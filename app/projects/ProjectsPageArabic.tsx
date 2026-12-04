@@ -17,11 +17,13 @@ const categoryMeta={
 type ProjectsPageProps={projects:Project[];filters:ProjectFilter[];locale:'ar'|'en'};
 export default function ProjectsPage({projects,filters,locale}:ProjectsPageProps){
   const [filter,setFilter]=useState<ProjectFilter['id']>('all');
+  const [query,setQuery]=useState('');
+  const [sort,setSort]=useState<'featured'|'name'|'name-desc'>('featured');
   const [selectedProject,setSelectedProject]=useState<Project|null>(null);
   useEffect(()=>{if(!selectedProject)return;const previous=document.body.style.overflow;document.body.style.overflow='hidden';const onKeyDown=(event:KeyboardEvent)=>{if(event.key==='Escape')setSelectedProject(null)};window.addEventListener('keydown',onKeyDown);return()=>{document.body.style.overflow=previous;window.removeEventListener('keydown',onKeyDown)}},[selectedProject]);
   const featured=projects.find(p=>p.slug==='aegis-titan');
   const archive=projects.filter(p=>p.slug!=='aegis-titan');
-  const visible=useMemo(()=>archive.filter(p=>filter==='all'||p.category===filter),[filter]);
+  const visible=useMemo(()=>{const q=query.trim().toLocaleLowerCase();return archive.filter(p=>(filter==='all'||p.category===filter)&&(!q||[p.name,p.label,p.summary,p.status,p.contribution,p.slug,...p.stack].join(' ').toLocaleLowerCase().includes(q))).sort((a,b)=>sort==='name'?a.name.localeCompare(b.name,'en'):sort==='name-desc'?b.name.localeCompare(a.name,'en'):Number(Boolean(b.featured))-Number(Boolean(a.featured)));},[archive,filter,query,sort]);
   const featuredVisible=!!featured&&(filter==='all'||featured.category===filter);
   const repositoryCount=projects.filter(p=>p.repository).length;
   const collaborativeCount=projects.filter(p=>p.status.includes('تعاوني')).length;
@@ -47,7 +49,7 @@ export default function ProjectsPage({projects,filters,locale}:ProjectsPageProps
       <div><span className="portfolio-archive-metric-icon"><FolderGit2 size={18}/></span><strong>{projects.length.toString().padStart(2,'0')}</strong><small>مشروع في الأرشيف</small></div>
       <div><span className="portfolio-archive-metric-icon"><Code2 size={18}/></span><strong>{repositoryCount.toString().padStart(2,'0')}</strong><small>مستودع مرتبط</small></div>
       <div><span className="portfolio-archive-metric-icon"><GraduationCap size={18}/></span><strong>{collaborativeCount.toString().padStart(2,'0')}</strong><small>مشاريع تعاونية</small></div>
-      <div><span className="portfolio-archive-metric-icon"><ShieldCheck size={18}/></span><strong>03</strong><small>مجالات عمل رئيسية</small></div>
+      <div><span className="portfolio-archive-metric-icon"><ShieldCheck size={18}/></span><strong>{new Set(projects.map(p=>p.category)).size.toString().padStart(2,'0')}</strong><small>مجالات عمل رئيسية</small></div>
     </section>
 
     {featuredVisible&&featured&&<section className="portfolio-featured-project">
@@ -103,6 +105,16 @@ export default function ProjectsPage({projects,filters,locale}:ProjectsPageProps
       <div className="portfolio-archive-filters" role="group" aria-label="تصفية المشاريع">
         {filters.map(f=><button key={f.id} onClick={()=>setFilter(f.id)} className={filter===f.id?'selected':''} aria-pressed={filter===f.id}>{locale==='en'?f.labelEn:f.labelAr}<span>{f.id==='all'?projects.length:archive.filter(p=>p.category===f.id).length+(f.id==='cyber-defense'&&featured?1:0)}</span></button>)}
       </div>
+      <div className="portfolio-project-tools" dir="rtl">
+        <label className="portfolio-project-search">
+          <span className="sr-only">البحث في المشاريع</span>
+          <input type="search" value={query} onChange={event=>setQuery(event.target.value)} placeholder="ابحث باسم المشروع أو التقنية أو المجال..." />
+          <Code2 size={17} aria-hidden="true"/>
+        </label>
+        <label className="portfolio-project-sort"><span>ترتيب النتائج</span><select value={sort} onChange={event=>setSort(event.target.value as typeof sort)}><option value="featured">الأولوية والمميزة</option><option value="name">الاسم: أ إلى ي</option><option value="name-desc">الاسم: ي إلى أ</option></select></label>
+        {(query||filter!=='all')&&<button type="button" className="portfolio-project-reset" onClick={()=>{setQuery('');setFilter('all');setSort('featured')}}>إعادة ضبط البحث والتصفية</button>}
+      </div>
+      <p className="portfolio-project-results" aria-live="polite">يعرض {visible.length+(featuredVisible?1:0)} من {projects.length} مشروعًا</p>
       <div className="portfolio-archive-grid">
         {visible.map((p,i)=>{
           const meta=categoryMeta[p.category];
@@ -118,7 +130,7 @@ export default function ProjectsPage({projects,filters,locale}:ProjectsPageProps
           </article>;
         })}
       </div>
-      {visible.length===0&&<div className="portfolio-archive-empty">لا توجد مشاريع ضمن هذا التصنيف حاليًا.</div>}
+      {visible.length===0&&!featuredVisible&&<div className="portfolio-archive-empty">لا توجد مشاريع تطابق البحث أو عوامل التصفية الحالية. جرّب تعديل عبارة البحث أو إعادة ضبط التصفية.</div>}
       <p className="portfolio-archive-disclaimer">تختلف مستويات التوثيق والتطوير من مشروع لآخر. وتُعرض المشاريع التعاونية بوصفها أعمالًا مشتركة، مع توضيح المساهمة الفردية وفق المعلومات المتاحة.</p>
     </section>
 
