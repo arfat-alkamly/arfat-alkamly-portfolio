@@ -109,25 +109,25 @@ export default function ProjectsPage({projects,filters,locale}:ProjectsPageProps
       <div className="portfolio-project-tools" dir="rtl">
         <label className="portfolio-project-search">
           <span className="sr-only">البحث في المشاريع</span>
-          <input type="search" value={query} onChange={event=>setQuery(event.target.value)} placeholder="ابحث باسم المشروع أو التقنية أو المجال..." />
+          <input type="search" value={query} onChange={event=>setQuery(event.target.value)} placeholder="ابحث باسم المشروع أو التقنية أو المجال..." />{query&&<button type="button" onClick={()=>setQuery('')} aria-label="مسح البحث">×</button>}
           <Code2 size={17} aria-hidden="true"/>
         </label>
         <label className="portfolio-project-sort"><span>ترتيب النتائج</span><select value={sort} onChange={event=>setSort(event.target.value as typeof sort)}><option value="featured">الأولوية والمميزة</option><option value="name">الاسم: أ إلى ي</option><option value="name-desc">الاسم: ي إلى أ</option></select></label>
         {(query||filter!=='all')&&<button type="button" className="portfolio-project-reset" onClick={()=>{setQuery('');setFilter('all');setSort('featured')}}>إعادة ضبط البحث والتصفية</button>}
       </div>
       <p className="portfolio-project-results" aria-live="polite">يعرض {visible.length+(featuredVisible?1:0)} من {projects.length} مشروعًا</p>
-      <div className="portfolio-archive-grid">
+      <div className="project-directory-list">
         {visible.map((p,i)=>{
           const meta=categoryMeta[p.category];
           const Icon=meta.Icon;
-          return <article className="portfolio-project-card" key={p.slug}>
-            <div className="portfolio-project-card-top"><span className="portfolio-project-icon"><Icon size={19}/></span><span className="portfolio-project-number">{String(i+1).padStart(2,'0')} / {meta.label}</span><ArrowUpRight className="portfolio-project-open" size={17}/></div>
-            <div className="portfolio-project-status"><i/>{p.status}</div>
-            <h3>{p.name}</h3>
-            <b className="portfolio-project-label">{p.label}</b>
-            <p>{p.summary}</p>
-            <div className="portfolio-project-stack">{p.stack.slice(0,4).map(x=><span key={x}>{x}</span>)}</div>
-            <div className="portfolio-project-bottom"><span>{p.repository?'REPOSITORY LINKED':'PROJECT PROFILE'}</span><button type="button" onClick={()=>setSelectedProject(p)} aria-haspopup="dialog">التفاصيل <ArrowUpLeft size={15}/></button><Link href={'/'+locale+'/projects/'+p.slug}>صفحة المشروع ↖</Link></div>
+          return <article className="project-directory-row" key={p.slug}>
+            <div className="project-directory-visual" aria-hidden="true"><span className="project-directory-visual-index">{String(i+1).padStart(2,'0')}</span><span className="project-directory-visual-icon"><Icon size={34} strokeWidth={1.35}/></span><small>{meta.label}</small></div>
+            <div className="project-directory-content">
+              <div className="project-directory-topline"><span className="project-directory-category">{meta.name}</span><span className="project-directory-status"><i/>{p.status}</span></div>
+              <h3>{p.name}</h3><b className="project-directory-label">{p.label}</b><p>{p.summary}</p>
+              <div className="project-directory-meta"><span>{p.repository?'مستودع برمجي متاح':'ملف مشروع'}</span><span>{p.stack.length} تقنية ومكوّنًا</span><span>{p.featured?'مشروع مميز':'ضمن أرشيف الأعمال'}</span></div>
+              <div className="project-directory-bottom"><div className="project-directory-tags">{p.stack.slice(0,5).map(x=><span key={x}>{x}</span>)}{p.stack.length>5&&<span>+{p.stack.length-5}</span>}</div><div className="project-directory-actions"><button type="button" onClick={()=>setSelectedProject(p)} aria-haspopup="dialog">التفاصيل <ArrowUpLeft size={15}/></button><Link href={'/'+locale+'/projects/'+p.slug}>الملف الكامل <ArrowUpLeft size={15}/></Link>{p.repository&&<a href={p.repository} target="_blank" rel="noreferrer">GitHub <ExternalLink size={13}/></a>}</div></div>
+            </div>
           </article>;
         })}
       </div>
