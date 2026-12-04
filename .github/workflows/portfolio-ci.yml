@@ -5,6 +5,7 @@ on:
     branches:
       - feature/bilingual-ar-en
       - professional-identity-evidence-2026-11
+      - feat/projects-center-refinement
   workflow_dispatch:
 
 permissions:
