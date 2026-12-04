@@ -58,7 +58,7 @@ export default function CredentialsCenter({ locale }: { locale: Locale }) {
             <span className="eyebrow">{en ? 'PROFESSIONAL DEVELOPMENT · 2026' : 'التطوير المهني · 2026'}</span>
             <h2 id="credentials-directory-title">{en ? 'All Certificates & Workshops' : 'جميع الشهادات والورش'}</h2>
           </div>
-          <span className="credentials-count">{en ? '17 RECORDS' : '17 اعتمادًا'}</span>
+          <span className="credentials-count">{en ? `${allCredentials.length} RECORDS` : `${allCredentials.length} اعتمادًا`}</span>
         </div>
         <CredentialsDirectory locale={locale} />
       </section>
