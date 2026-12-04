@@ -10,25 +10,32 @@ const orcid='0009-0008-1348-5146';
 const credentials=[
  {name:'Cybersecurity Defense Analyst Career Path',issuer:'Cisco · Splunk',id:'23bda189-2470-4ce0-8065-ee904979ba21'},
  {name:'Network Defense',issuer:'Cisco',id:'e16ca722-84d2-4da2-ad1f-46e972453890'},
+ {name:'Networking Basics',issuer:'Cisco',id:'2f9902ec-e035-4b56-bf1b-42c66f05ed75'},
+ {name:'Python Essentials 2',issuer:'Cisco · OpenEDG',id:'de9c51d6-2eb6-4f7e-833a-31670170e278'},
+ {name:'Python Essentials 1',issuer:'Cisco · OpenEDG',id:'43943e68-05c5-40ea-93d1-d2a26e07ced0'},
+ {name:'Introduction to Modern AI',issuer:'Cisco',id:'4e822fcc-656e-4891-bc51-666ca95cd6e8'},
  {name:'Endpoint Security',issuer:'Cisco',id:'f0520c01-63aa-4440-9df4-69c7303d8762'},
- {name:'Python Essentials 2',issuer:'Cisco · OpenEDG',id:'de9c51d6-2eb6-4f7e-833a-31670170e278'}
+ {name:'Create Digital Content, Communicate and Collaborate Online',issuer:'Cisco · OpenEDG',id:'a370a36f-7ce1-4531-b44b-b909e56ee52d'},
+ {name:'Introduction to Cybersecurity',issuer:'Cisco',id:'dd68b74c-65f9-468f-9a51-3bb78adad239'}
 ];
 const selectedSlugs=['aegis-titan','cryptolab-pro','academic-os','crypto-master-enterprise'];
 const skillGroups=[
- {key:'security',ar:'الأمن السيبراني والعمليات الدفاعية',en:'Cybersecurity & Defensive Operations',items:['SOC Operations','Threat Detection','Network Security','DFIR','Incident Response','Malware Analysis','Cryptography','Vulnerability Analysis','Open-source Code Review','Application Security Review']},
- {key:'software',ar:'هندسة البرمجيات والتطوير',en:'Software Engineering & Development',items:['Python','C#','Dart','Flutter','JavaScript','HTML5','CSS3','Java','Tauri','Git','GitHub','SQL','PL/SQL','SQLite']},
- {key:'systems',ar:'الأنظمة والأدوات الأمنية',en:'Systems & Security Tooling',items:['Kali Linux','Linux','Windows','VMware','Wireshark','Cisco Networking','Burp Suite','Nmap','VS Code','Oracle Database','Virtualization','Cloud Computing']}
+ {key:'security',ar:'الأمن السيبراني والعمليات الدفاعية',en:'Cybersecurity & Defensive Operations',items:['Network Security','Threat Detection','Digital Forensics Fundamentals','Incident Response','Malware Analysis (Developing)','Cryptography','Vulnerability Analysis','Open-source Code Review','Application Security Review']},
+ {key:'software',ar:'هندسة البرمجيات والتطوير',en:'Software Engineering & Development',items:['Python','C#','Dart','Flutter','JavaScript','HTML5','CSS3','Java','Tauri','Git & GitHub','SQL','PL/SQL','SQLite']},
+ {key:'systems',ar:'الأنظمة والأدوات الأمنية',en:'Systems & Security Tooling',items:['Kali Linux','Linux','Windows','VMware','Wireshark','Cisco Networking','VS Code','Oracle Database','Virtualization','Cloud Computing Fundamentals']}
 ];
 const copy={
  ar:{
   title:'السيرة الذاتية الهندسية',
-  role:'مهندس أمن سيبراني | مطور برمجيات',
+  role:'طالب أمن سيبراني وشبكات | مطوّر برمجيات',
   location:'اليمن',
-  summary:'مهندس أمن سيبراني ومطور برمجيات يركز على هندسة الدفاع السيبراني، وتحليل الأنظمة والشيفرات، وبناء تطبيقات وأدوات تقنية عملية. يجمع العمل بين تصميم الأنظمة، وتطوير البرمجيات، وتحليل الشبكات والأدلة الرقمية ضمن نطاقات واضحة وقابلة للتحقق. يطوّر مشاريع شخصية موثقة، مع اهتمام بالموثوقية، وأمن التطبيقات، وجودة التنفيذ.',
-  competencies:'الكفاءات التقنية الأساسية',
-  systems:'الأنظمة الهندسية والبحث الأمني',
-  certifications:'الشهادات المهنية المعتمدة',
+  summary:'طالب أمن سيبراني وشبكات ومطوّر مشاريع تقنية مستقل، أعمل على بناء تطبيقات وأدوات عملية، وأطوّر مهاراتي في الأمن الدفاعي وتحليل الشيفرات والشبكات. يجمع مساري بين الدراسة الأكاديمية والتطبيق عبر مشاريع شخصية وتجارب موثقة، مع التركيز على فهم الأنظمة والتحقق من النتائج والعمل ضمن نطاقات مصرح بها.',
+  competencies:'المهارات التقنية ومجالات الممارسة',
+  systems:'المشاريع التقنية المختارة',
+  certifications:'الشهادات والشارات الرقمية المختارة',
   education:'المؤهل الأكاديمي',
+  academicFocus:'المحاور الأكاديمية الحالية',
+  coursework:['تطوير الويب','التشفير','أمن المعلومات والشبكات','مناهج البحث العلمي','أساسيات تطوير البرمجيات','الذكاء الاصطناعي للأمن السيبراني','مهارات الاتصال'],
   verify:'التحقق من الشهادة',
   roleLabel:'الدور',
   stackLabel:'النطاق والتقنيات',
@@ -40,21 +47,23 @@ const copy={
    'crypto-master-enterprise':'تطوير تطبيق سطح مكتب تجريبي للتشفير وتحليل الشفرات، مع أدوات الإنتروبيا وAvalanche وقياس الأداء وتصدير التقارير؛ قيد التطوير.'
   },
   educationLine:'بكالوريوس الأمن السيبراني والشبكات — كلية المنار الجامعية للعلوم والتكنولوجيا (الخطة الأكاديمية: 2024–2028؛ المستوى الثالث).',
-  leadership:'مسؤول اللجنة العلمية — قسما الأمن السيبراني وتقنية المعلومات، المستوى الثالث.',
+  leadership:'مسؤول اللجنة العلمية — الملتقى الطلابي لقسمي الأمن السيبراني وتقنية المعلومات، المستوى الثالث.',
   back:'العودة إلى النبذة',
   print:'حفظ / طباعة بصيغة PDF',
   pageTitle:'السيرة الذاتية | عرفات الكاملي',
-  pageDescription:'السيرة الذاتية المهنية لعرفات الكاملي في هندسة الأمن السيبراني وتطوير البرمجيات.'
+  pageDescription:'السيرة الذاتية لعرفات الكاملي، طالب الأمن السيبراني والشبكات ومطوّر المشاريع التقنية.'
  },
  en:{
   title:'ENGINEERING CURRICULUM VITAE',
-  role:'Cybersecurity Engineer | Software Developer',
+  role:'Cybersecurity & Networks Student | Software Developer',
   location:'Yemen',
-  summary:'Cybersecurity engineer and software developer focused on defensive security engineering, systems and code analysis, and practical software tools. Combines systems design, application development, network analysis, and digital-evidence workflows within defined, verifiable scopes. Builds documented personal engineering projects with an emphasis on reliability, application security, and implementation quality.',
-  competencies:'CORE TECHNICAL COMPETENCIES',
-  systems:'ENGINEERED SYSTEMS & SECURITY RESEARCH',
-  certifications:'VERIFIED INDUSTRY CERTIFICATIONS',
+  summary:'Cybersecurity and Networks student and independent technology project developer. I build practical applications and tools while developing my capabilities in defensive security, source-code analysis, and networking. My work combines academic study with hands-on personal projects and documented experiments, emphasizing systems understanding, verifiable results, and authorized scope.',
+  competencies:'TECHNICAL SKILLS & AREAS OF PRACTICE',
+  systems:'SELECTED TECHNICAL PROJECTS',
+  certifications:'SELECTED DIGITAL CREDENTIALS',
   education:'EDUCATION',
+  academicFocus:'CURRENT ACADEMIC FOCUS',
+  coursework:['Web Development','Cryptography','Information Security & Networks','Research Methods','Software Development Fundamentals','AI for Cybersecurity','Communication Skills'],
   verify:'Verify credential',
   roleLabel:'ROLE',
   stackLabel:'TECHNICAL SCOPE / STACK',
@@ -66,11 +75,11 @@ const copy={
    'crypto-master-enterprise':'Developed an experimental desktop application for cryptography and cipher analysis, including entropy, Avalanche, benchmarking, and report-export tools; in development.'
   },
   educationLine:'Bachelor’s in Cybersecurity and Networks — Al-Manar College for Science & Technology (academic plan: 2024–2028; Level 3).',
-  leadership:'Scientific Committee Coordinator — Cybersecurity and Information Technology, Level 3.',
+  leadership:'Scientific Committee Coordinator — Student Forum for Cybersecurity and Information Technology, Level 3.',
   back:'Back to About',
   print:'Save / Print as PDF',
   pageTitle:'CV | Arfat Alkamli',
-  pageDescription:'Professional CV for Arfat Alkamli in cybersecurity engineering and software development.'
+  pageDescription:'Professional CV for Arfat Alkamli, a Cybersecurity and Networks student and independent technology project developer.'
  }
 } as const;
 
@@ -124,8 +133,12 @@ export default async function CVPage(){
     <div className={styles.projects}>
      {selected.map(project=><article className={styles.project} key={project.slug}>
       <div className={styles.projectHeading}>
-       <h3>{project.name}</h3>
+       <h3><a href={`${siteUrl}/${locale}/projects/${project.slug}`}>{project.name}</a></h3>
        <span>{project.status}</span>
+      </div>
+      <div className={styles.projectLinks}>
+       <a href={`${siteUrl}/${locale}/projects/${project.slug}`}>{isArabic?'عرض ملف المشروع':'View project'}</a>
+       {project.repository&&<a href={project.repository} target="_blank" rel="noreferrer">{isArabic?'مستودع GitHub':'GitHub repository'}</a>}
       </div>
       <p>{t.projectRole[project.slug as keyof typeof t.projectRole]}</p>
       <p className={styles.stack}><b>{t.stackLabel}:</b> {project.stack.join(' · ')}</p>
@@ -148,6 +161,11 @@ export default async function CVPage(){
     <div className={styles.education}>
      <p>{t.educationLine}</p>
      <p>{t.leadership}</p>
+     <p><a href="https://t.me/USF_CS_manar_CYS_3" target="_blank" rel="noreferrer">{isArabic?'القناة العلمية الرسمية':'Scientific committee channel'}</a></p>
+    </div>
+    <div className={styles.academicFocus}>
+     <h3>{t.academicFocus}</h3>
+     <ul>{t.coursework.map(item=><li key={item}>{item}</li>)}</ul>
     </div>
    </section>
    <footer className={styles.documentFooter}>

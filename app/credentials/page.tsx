@@ -4,13 +4,14 @@ import CredentialsPageEnglish from './CredentialsPageEnglish';
 import {localizedAlternates} from '../../lib/seo';
 import Script from 'next/script';
 import CertificatePreview from './CertificatePreview';
+import ShiraaWorkshops from './ShiraaWorkshops';
 import {credentialsJsonLd} from '../../lib/structured-data';
 
 export async function generateMetadata(): Promise<Metadata> {
   const en = (await cookies()).get('portfolio-locale')?.value === 'en';
   return en
-    ? { title: 'Digital Credentials', description: 'Verified Cisco and Credly credentials, digital badges, acquired skills, and verification links.', alternates: localizedAlternates('/credentials','en') }
-    : { title: 'الشهادات والشارات الرقمية', description: 'سجل الشهادات الأصلية والشارات الرقمية المعتمدة من Cisco وCredly، مع المهارات وروابط التحقق.', alternates: localizedAlternates('/credentials','ar') };
+    ? { title: 'Digital Credentials', description: 'Cisco and Credly professional credentials, SHIRAA 2026 qualifying workshops, digital badges, acquired skills, and certificate details.', alternates: localizedAlternates('/credentials','en') }
+    : { title: 'الشهادات والشارات الرقمية', description: 'سجل الشهادات المهنية من Cisco وCredly، وورش شراع 2026 التأهيلية، والشارات الرقمية والمهارات المكتسبة.', alternates: localizedAlternates('/credentials','ar') };
 }
 
 const credentials=[
@@ -131,6 +132,7 @@ function CredentialsPageArabic(){
         })}
       </div>
     </section>
+    <ShiraaWorkshops locale="ar" />
     <p className="disclaimer">تُعرض بيانات كل اعتماد وفق المعلومات المتاحة في سجل الشارة. روابط Credly مخصصة للتحقق من صحة الاعتماد، وملفات PDF هي نسخ الشهادات المرفقة.</p>
   </main>;
 }

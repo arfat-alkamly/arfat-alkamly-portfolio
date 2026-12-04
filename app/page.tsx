@@ -28,7 +28,7 @@ export default async function HomePage() {
         <div className="hv-hero-grid" aria-hidden="true" />
         <div className="hv-hero-copy">
           <div className="hv-overline"><span className="hv-live-dot" /> INDEPENDENT TECHNOLOGY PORTFOLIO <span className="hv-overline-line" /></div>
-          <p className="hv-role">CYBERSECURITY <i>×</i> SOFTWARE ENGINEERING</p>
+          <p className="hv-role">CYBERSECURITY & NETWORKS <i>×</i> SOFTWARE DEVELOPMENT</p>
           <h1 id="home-title">عرفات <span>الكاملي</span></h1>
           <a className="hv-hero-orcid" href="https://orcid.org/0009-0008-1348-5146" target="_blank" rel="noopener noreferrer"><span className="hv-orcid-mark">iD</span><span>المعرّف الأكاديمي الدولي للباحث</span><strong>0009-0008-1348-5146</strong><ArrowUpRight size={14} /></a>
           <h2 dir="ltr" style={{textAlign:"left"}}>Building Systems.<br /><em>Securing the Future.</em></h2>
@@ -48,6 +48,16 @@ export default async function HomePage() {
           <div className="hv-visual-foot"><span>ARFAT ALKAMLI</span><span>YEMEN · 2026</span></div>
         </div>
         <div className="hv-scroll-cue"><span /> SCROLL TO EXPLORE</div>
+      </section>
+
+      <section className="hv-proof-strip" aria-label="الأدلة المهنية والأكاديمية">
+        <div className="hv-proof-heading"><span>PROFESSIONAL SNAPSHOT / 2026</span><p>مسار أكاديمي، مسؤولية طلابية، واعتمادات ومشاريع يمكن استكشافها والتحقق منها.</p></div>
+        <div className="hv-proof-grid">
+          <Link href={`/${locale}/about`} className="hv-proof-card"><span>01 / ACADEMIC PATH</span><strong>بكالوريوس الأمن السيبراني والشبكات</strong><small>كلية المنار الجامعية · المستوى الثالث</small></Link>
+          <Link href={`/${locale}/about`} className="hv-proof-card"><span>02 / STUDENT LEADERSHIP</span><strong>مسؤول اللجنة العلمية</strong><small>قسما الأمن السيبراني وتقنية المعلومات · المستوى الثالث</small></Link>
+          <Link href={`/${locale}/credentials`} className="hv-proof-card"><span>03 / DIGITAL CREDENTIALS</span><strong>09 اعتمادات رقمية</strong><small>شارات تعليمية مع روابط تحقق من Credly</small></Link>
+          <Link href={`/${locale}/projects`} className="hv-proof-card"><span>04 / SELECTED WORK</span><strong>{projects.length.toString().padStart(2,'0')} مشروعًا تقنيًا</strong><small>أعمال شخصية وأكاديمية وتعاونية بنطاقات موضحة</small></Link>
+        </div>
       </section>
 
       <section className="hv-disciplines" aria-labelledby="disciplines-title">

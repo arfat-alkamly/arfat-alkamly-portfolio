@@ -1,5 +1,6 @@
 import Script from 'next/script';
 import CertificatePreview from './CertificatePreview';
+import ShiraaWorkshops from './ShiraaWorkshops';
 
 const credentials = [
 {name:'Cybersecurity Defense Analyst Career Path',date:'July 29, 2026',issuer:'Cisco with Splunk',id:'23bda189-2470-4ce0-8065-ee904979ba21',skills:['Cybersecurity','Cybersecurity Standards','Security','Splunk','Threat Detection','Analyst','Big Data Analysis','Cyber Kill Chain Framework','Cyber Risk','Cyber Safety','Cybersecurity Systems','Monitoring','SOC','Threat-Hunting'],file:'CybersecurityDefenseAnalystCareerPathv120261103-20-1nonu3.pdf',description:'A career-oriented learning path covering the cyber threat landscape and Security Operations Center (SOC) practices, including the use of Splunk for monitoring, investigation, threat hunting, and incident response.'},
@@ -48,6 +49,7 @@ export default function CredentialsPageEnglish(){
     </article>;})}
    </div>
   </section>
+  <ShiraaWorkshops locale="en"/>
   <p className="disclaimer">Credential details are presented according to the information available in each badge record. Credly links are provided for verification, and PDF files are copies of the attached certificates.</p>
  </main>;
 }
