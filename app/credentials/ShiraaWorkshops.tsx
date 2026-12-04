@@ -1,16 +1,13 @@
-const fileStamp='\u0662\u0660\u0662\u0666\u0661\u0661\u0662\u0668-';
-const certificateImage=(time:string)=>'/shiraa-upload/Screenshot_'+fileStamp+time+'_(1).png';
-
 type Workshop = { title:string; arabic:string; date:string; dateAr:string; code:string; image:string; };
 const workshops:Workshop[]=[
- {title:'AI for Solving Real-World Problems',arabic:'الذكاء الاصطناعي في حل المشكلات الواقعية',date:'7 November 2026',dateAr:'7 نوفمبر 2026',code:'SHR-2026-WS01-0329',image:certificateImage('\u0662\u0662\u0660\u0666\u0664\u0664')},
- {title:'The Age of AI Agents',arabic:'عصر وكلاء الذكاء الاصطناعي',date:'8 November 2026',dateAr:'8 نوفمبر 2026',code:'SHR-2026-WS02-0299',image:certificateImage('\u0662\u0662\u0660\u0667\u0660\u0660')},
- {title:'Smart Automation and AI Agents',arabic:'الأتمتة الذكية ووكلاء الذكاء الاصطناعي',date:'9 November 2026',dateAr:'9 نوفمبر 2026',code:'SHR-2026-WS03-0345',image:certificateImage('\u0662\u0662\u0660\u0666\u0662\u0669')},
- {title:'Risk Management in Entrepreneurial Projects',arabic:'إدارة المخاطر في المشاريع الريادية',date:'10 November 2026',dateAr:'10 نوفمبر 2026',code:'SHR-2026-WS04-0414',image:certificateImage('\u0662\u0662\u0660\u0665\u0665\u0665')},
- {title:'Programming and Programming Languages',arabic:'البرمجة ولغات البرمجة',date:'11 November 2026',dateAr:'11 نوفمبر 2026',code:'SHR-2026-WS05-0527',image:certificateImage('\u0662\u0662\u0660\u0665\u0661\u0666')},
- {title:'From Idea to Prototype with Vibe Coding',arabic:'من الفكرة إلى النموذج الأولي بـ Vibe Coding',date:'12 November 2026',dateAr:'12 نوفمبر 2026',code:'SHR-2026-WS06-0228',image:certificateImage('\u0662\u0662\u0660\u0667\u0661\u0665')},
- {title:'AI in Cybersecurity',arabic:'الذكاء الاصطناعي في الأمن السيبراني',date:'13 November 2026',dateAr:'13 نوفمبر 2026',code:'SHR-2026-WS07-0199',image:certificateImage('\u0662\u0662\u0660\u0667\u0662\u0662')},
- {title:'Introduction to Sales 360',arabic:'مدخل إلى مبيعات 360',date:'14 November 2026',dateAr:'14 نوفمبر 2026',code:'SHR-2026-WS08-0407',image:certificateImage('\u0662\u0662\u0660\u0667\u0663\u0666')}
+ {title:'AI for Solving Real-World Problems',arabic:'الذكاء الاصطناعي في حل المشكلات الواقعية',date:'7 November 2026',dateAr:'7 نوفمبر 2026',code:'SHR-2026-WS01-0329',image:'/certificates/shiraa-2026/workshop-01-ai-real-world-problems.png'},
+ {title:'The Age of AI Agents',arabic:'عصر وكلاء الذكاء الاصطناعي',date:'8 November 2026',dateAr:'8 نوفمبر 2026',code:'SHR-2026-WS02-0299',image:'/certificates/shiraa-2026/workshop-02-age-of-ai-agents.png'},
+ {title:'Smart Automation and AI Agents',arabic:'الأتمتة الذكية ووكلاء الذكاء الاصطناعي',date:'9 November 2026',dateAr:'9 نوفمبر 2026',code:'SHR-2026-WS03-0345',image:'/certificates/shiraa-2026/workshop-03-smart-automation-ai-agents.png'},
+ {title:'Risk Management in Entrepreneurial Projects',arabic:'إدارة المخاطر في المشاريع الريادية',date:'10 November 2026',dateAr:'10 نوفمبر 2026',code:'SHR-2026-WS04-0414',image:'/certificates/shiraa-2026/workshop-04-risk-management.png'},
+ {title:'Programming and Programming Languages',arabic:'البرمجة ولغات البرمجة',date:'11 November 2026',dateAr:'11 نوفمبر 2026',code:'SHR-2026-WS05-0527',image:'/certificates/shiraa-2026/workshop-05-programming-languages.png'},
+ {title:'From Idea to Prototype with Vibe Coding',arabic:'من الفكرة إلى النموذج الأولي بـ Vibe Coding',date:'12 November 2026',dateAr:'12 نوفمبر 2026',code:'SHR-2026-WS06-0228',image:'/certificates/shiraa-2026/workshop-06-vibe-coding.png'},
+ {title:'AI in Cybersecurity',arabic:'الذكاء الاصطناعي في الأمن السيبراني',date:'13 November 2026',dateAr:'13 نوفمبر 2026',code:'SHR-2026-WS07-0199',image:'/certificates/shiraa-2026/workshop-07-ai-cybersecurity.png'},
+ {title:'Introduction to Sales 360',arabic:'مدخل إلى مبيعات 360',date:'14 November 2026',dateAr:'14 نوفمبر 2026',code:'SHR-2026-WS08-0407',image:'/certificates/shiraa-2026/workshop-08-sales-360.png'}
 ];
 
 export default function ShiraaWorkshops({locale='ar'}:{locale?:'ar'|'en'}){
