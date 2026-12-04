@@ -9,13 +9,13 @@ export const projectLifecycle:Record<string,{stage:ProjectStage;labelAr:string;l
 'academic-os':{stage:'in-progress',labelAr:'قيد التطوير',labelEn:'In progress'},
 'crypto-master-enterprise':{stage:'in-progress',labelAr:'قيد التطوير',labelEn:'In progress'},
 'waynah':{stage:'collaborative',labelAr:'مشروع تعاوني',labelEn:'Collaborative project'},
-'manar-schedule-system':{stage:'collaborative',readiness: null as unknown as number,labelAr:'مشروع تعاوني',labelEn:'Collaborative project'},
+'manar-schedule-system':{stage:'collaborative',labelAr:'مشروع تعاوني',labelEn:'Collaborative project'},
 'virtual-pentesting-lab':{stage:'learning',labelAr:'مختبر تعلم تطبيقي',labelEn:'Practical learning lab'},
 'vulnerability-research-lab':{stage:'research',labelAr:'بحث وتوثيق',labelEn:'Research & documentation'},
 'network-security-projects':{stage:'learning',labelAr:'أعمال تطبيقية',labelEn:'Practical work'},
 'cybersecurity-portfolio':{stage:'in-progress',labelAr:'قيد التنظيم والتوثيق',labelEn:'Documentation in progress'},
 'student-management-system':{stage:'learning',labelAr:'عمل أكاديمي',labelEn:'Academic work'},
-'tourism-platform':{stage:'completed',readiness:75,labelAr:'عمل أكاديمي منجز',labelEn:'Completed academic work'}
+'tourism-platform':{stage:'learning',labelAr:'عمل أكاديمي',labelEn:'Academic work'}
 };
 export const projectStageOrder:Record<ProjectStage,number>={'completed':1,'prototype':2,'in-progress':3,'research':4,'learning':5,'concept':6,'collaborative':7};
 export const projects:Project[] = [
