@@ -1,6 +1,7 @@
 'use client';
 
 import CredentialsDirectory from './CredentialsDirectory';
+import { allCredentials } from '../data/credentials';
 
 type Locale = 'ar' | 'en';
 
@@ -27,6 +28,8 @@ function CiscoMark() {
 
 export default function CredentialsCenter({ locale }: { locale: Locale }) {
   const en = locale === 'en';
+  const professionalCount = allCredentials.filter((item) => item.kind === 'professional').length;
+  const workshopCount = allCredentials.filter((item) => item.kind === 'workshop').length;
   return (
     <main className="content-page credentials-page">
       <header className="credentials-hero" dir={en ? 'ltr' : 'rtl'}>
@@ -42,6 +45,12 @@ export default function CredentialsCenter({ locale }: { locale: Locale }) {
         </div>
         <div className="credentials-verified"><span>✓</span> {en ? 'Credential records' : 'سجل الاعتمادات'}</div>
       </header>
+
+      <section className="credentials-overview" dir={en ? 'ltr' : 'rtl'} aria-label={en ? 'Credential overview' : 'ملخص مركز الشهادات'}>
+        <div className="credentials-overview-item credentials-overview-total"><span className="credentials-overview-icon" aria-hidden="true">✦</span><div><strong>{allCredentials.length.toString().padStart(2, '0')}</strong><span>{en ? 'Total records' : 'إجمالي السجلات'}</span></div></div>
+        <div className="credentials-overview-item"><span className="credentials-overview-icon" aria-hidden="true">✓</span><div><strong>{professionalCount.toString().padStart(2, '0')}</strong><span>{en ? 'Digital credentials' : 'اعتمادات رقمية'}</span></div></div>
+        <div className="credentials-overview-item"><span className="credentials-overview-icon" aria-hidden="true">◇</span><div><strong>{workshopCount.toString().padStart(2, '0')}</strong><span>{en ? 'Workshops & training' : 'ورش وبرامج تدريبية'}</span></div></div>
+      </section>
 
       <section className="credentials-section" aria-labelledby="credentials-directory-title">
         <div className="credentials-section-heading" dir={en ? 'ltr' : 'rtl'}>
