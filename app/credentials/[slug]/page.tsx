@@ -98,7 +98,6 @@ export default async function CredentialDetailPage({ params }: PageProps) {
               <div><dt>{en ? 'Date' : 'التاريخ'}</dt><dd>{date}</dd></div>
               {credential.badgeId && <div><dt>{en ? 'Badge ID' : 'معرّف الشارة'}</dt><dd><code>{credential.badgeId}</code></dd></div>}
               {credential.credentialCode && <div><dt>{en ? 'Certificate code' : 'رمز الشهادة'}</dt><dd><code>{credential.credentialCode}</code></dd></div>}
-              {credential.kind === 'professional' && <div><dt>{en ? 'Expiration' : 'الصلاحية'}</dt><dd>{en ? 'No expiration' : 'لا تنتهي صلاحيتها'}</dd></div>}
             </dl>
           </section>
 
