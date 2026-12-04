@@ -3106,3 +3106,9 @@ button.selected,.filter-tabs button.selected{
  .credential-directory-row,.credential-directory-filters button,.credential-directory-thumb>span,.credential-detail-image-link>span,.credential-detail-document-actions a,.credential-detail-primary-action{transition:none!important}
  .credential-directory-row:hover{transform:none}
 }
+
+/* Credential directory: compact, readable result counts on every filter. */
+.credential-directory-filters button{display:inline-flex;align-items:center;gap:8px}
+.credential-directory-filters button small{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:6px;background:#edf4f8;color:#49677a;font:750 9px/1 ui-monospace,SFMono-Regular,monospace}
+.credential-directory-filters button.is-active small{background:rgba(255,255,255,.2);color:inherit}
+@media(max-width:520px){.credential-directory-filters button{gap:6px;padding-inline:10px}.credential-directory-filters button small{min-width:18px;height:18px}}
