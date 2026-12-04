@@ -4,6 +4,7 @@ import CredentialsPageEnglish from './CredentialsPageEnglish';
 import {localizedAlternates} from '../../lib/seo';
 import Script from 'next/script';
 import CertificatePreview from './CertificatePreview';
+import ShiraaWorkshops from './ShiraaWorkshops';
 import {credentialsJsonLd} from '../../lib/structured-data';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -131,6 +132,7 @@ function CredentialsPageArabic(){
         })}
       </div>
     </section>
+    <ShiraaWorkshops locale="ar" />
     <p className="disclaimer">تُعرض بيانات كل اعتماد وفق المعلومات المتاحة في سجل الشارة. روابط Credly مخصصة للتحقق من صحة الاعتماد، وملفات PDF هي نسخ الشهادات المرفقة.</p>
   </main>;
 }
