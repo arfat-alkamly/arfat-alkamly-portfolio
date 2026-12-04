@@ -2,7 +2,7 @@
 import {useEffect,useMemo,useState} from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import {projectLifecycle} from '../../data/projects';
+import {projectLifecycle,projectStageOrder} from '../../data/projects';
 import type {Project,ProjectFilter,ProjectStage} from '../../data/projects';
 import {
   ArrowUpLeft,ArrowUpRight,Code2,FolderGit2,
@@ -25,7 +25,7 @@ export default function ProjectsPage({projects,filters,locale}:ProjectsPageProps
   useEffect(()=>{if(!selectedProject)return;const previous=document.body.style.overflow;document.body.style.overflow='hidden';const onKeyDown=(event:KeyboardEvent)=>{if(event.key==='Escape')setSelectedProject(null)};window.addEventListener('keydown',onKeyDown);return()=>{document.body.style.overflow=previous;window.removeEventListener('keydown',onKeyDown)}},[selectedProject]);
   const featured=projects.find(p=>p.slug==='aegis-titan');
   const archive=projects.filter(p=>p.slug!=='aegis-titan');
-  const visible=useMemo(()=>{const q=query.trim().toLocaleLowerCase();return archive.filter(p=>(filter==='all'||p.category===filter)&&(stageFilter==='all'||projectLifecycle[p.slug]?.stage===stageFilter)&&(!q||[p.name,p.label,p.summary,p.status,p.contribution,p.slug,...p.stack].join(' ').toLocaleLowerCase().includes(q))).sort((a,b)=>sort==='name'?a.name.localeCompare(b.name,'en'):sort==='name-desc'?b.name.localeCompare(a.name,'en'):sort==='readiness'?(projectLifecycle[b.slug]?.readiness??-1)-(projectLifecycle[a.slug]?.readiness??-1):Number(Boolean(b.featured))-Number(Boolean(a.featured)));},[archive,filter,query,sort,stageFilter]);
+  const visible=useMemo(()=>{const q=query.trim().toLocaleLowerCase();return archive.filter(p=>(filter==='all'||p.category===filter)&&(stageFilter==='all'||projectLifecycle[p.slug]?.stage===stageFilter)&&(!q||[p.name,p.label,p.summary,p.status,p.contribution,p.slug,...p.stack].join(' ').toLocaleLowerCase().includes(q))).sort((a,b)=>sort==='name'?a.name.localeCompare(b.name,'en'):sort==='name-desc'?b.name.localeCompare(a.name,'en'):sort==='readiness'?(projectStageOrder[projectLifecycle[a.slug]?.stage??'learning']-projectStageOrder[projectLifecycle[b.slug]?.stage??'learning']):Number(Boolean(b.featured))-Number(Boolean(a.featured)));},[archive,filter,query,sort,stageFilter]);
   const normalizedQuery=query.trim().toLocaleLowerCase();
   const featuredVisible=!!featured&&(filter==='all'||featured.category===filter)&&(stageFilter==='all'||projectLifecycle[featured.slug]?.stage===stageFilter)&&(!normalizedQuery||[featured.name,featured.label,featured.summary,featured.status,featured.contribution,featured.slug,...featured.stack].join(' ').toLocaleLowerCase().includes(normalizedQuery));
   const repositoryCount=projects.filter(p=>p.repository).length;
@@ -114,7 +114,7 @@ export default function ProjectsPage({projects,filters,locale}:ProjectsPageProps
           <input type="search" value={query} onChange={event=>setQuery(event.target.value)} placeholder="ابحث باسم المشروع أو التقنية أو المجال..." />{query&&<button type="button" onClick={()=>setQuery('')} aria-label="مسح البحث">×</button>}
           <Code2 size={17} aria-hidden="true"/>
         </label>
-        <label className="portfolio-project-sort"><span>ترتيب النتائج</span><select value={sort} onChange={event=>setSort(event.target.value as typeof sort)}><option value="featured">الأولوية والمميزة</option><option value="readiness">الجاهزية الأعلى أولاً</option><option value="name">الاسم: أ إلى ي</option><option value="name-desc">الاسم: ي إلى أ</option></select></label>
+        <label className="portfolio-project-sort"><span>ترتيب النتائج</span><select value={sort} onChange={event=>setSort(event.target.value as typeof sort)}><option value="featured">الأولوية والمميزة</option><option value="readiness">الأقرب للاكتمال أولاً</option><option value="name">الاسم: أ إلى ي</option><option value="name-desc">الاسم: ي إلى أ</option></select></label>
         <label className="portfolio-project-sort"><span>مرحلة المشروع</span><select value={stageFilter} onChange={event=>setStageFilter(event.target.value as typeof stageFilter)}><option value="all">جميع المراحل</option><option value="concept">فكرة / تصور</option><option value="in-progress">قيد التطوير</option><option value="prototype">نموذج أولي</option><option value="completed">مكتمل</option><option value="research">بحث وتوثيق</option><option value="learning">مختبر / تعلم</option><option value="collaborative">تعاوني</option></select></label>
         {(query||filter!=='all'||stageFilter!=='all'||sort!=='featured')&&<button type="button" className="portfolio-project-reset" onClick={()=>{setQuery('');setFilter('all');setStageFilter('all');setSort('featured')}}>إعادة ضبط البحث والتصفية</button>}
       </div>
