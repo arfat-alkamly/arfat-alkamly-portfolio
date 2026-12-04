@@ -1,15 +1,18 @@
 import React from 'react';
 
+const fileStamp='\\u0662\\u0660\\u0662\\u0666\\u0661\\u0661\\u0662\\u0668-';
+const certificateImage=(time:string)=>'/shiraa-upload/Screenshot_'+fileStamp+time+'_(1).png';
+
 type Workshop = { title:string; arabic:string; date:string; dateAr:string; code:string; image:string; };
 const workshops:Workshop[]=[
- {title:'AI for Solving Real-World Problems',arabic:'الذكاء الاصطناعي في حل المشكلات الواقعية',date:'7 November 2026',dateAr:'7 نوفمبر 2026',code:'SHR-2026-WS01-0329',image:'/shiraa-upload/Screenshot_٢٠٢٦١١٢٨-٢٢٠٦٤٤_(1).png'},
- {title:'The Age of AI Agents',arabic:'عصر وكلاء الذكاء الاصطناعي',date:'8 November 2026',dateAr:'8 نوفمبر 2026',code:'SHR-2026-WS02-0299',image:'/shiraa-upload/Screenshot_٢٠٢٦١١٢٨-٢٢٠٧٠٠_(1).png'},
- {title:'Smart Automation and AI Agents',arabic:'الأتمتة الذكية ووكلاء الذكاء الاصطناعي',date:'9 November 2026',dateAr:'9 نوفمبر 2026',code:'SHR-2026-WS03-0345',image:'/shiraa-upload/Screenshot_٢٠٢٦١١٢٨-٢٢٠٦٢٩_(1).png'},
- {title:'Risk Management in Entrepreneurial Projects',arabic:'إدارة المخاطر في المشاريع الريادية',date:'10 November 2026',dateAr:'10 نوفمبر 2026',code:'SHR-2026-WS04-0414',image:'/shiraa-upload/Screenshot_%D9%A2%D9%A0%D9%A2%D9%A6%D9%A1%D9%A1%D9%A2%D9%A8-%D9%A2%D9%A2%D9%A0%D6%A4%D4%A4_(1).png'},
- {title:'Programming and Programming Languages',arabic:'البرمجة ولغات البرمجة',date:'11 November 2026',dateAr:'11 نوفمبر 2026',code:'SHR-2026-WS05-0527',image:'/shiraa-upload/Screenshot_٢٠٢٦١١٢٨-٢٢٠٥١٦_(1).png'},
- {title:'From Idea to Prototype with Vibe Coding',arabic:'من الفكرة إلى النموذج الأولي بـ Vibe Coding',date:'12 November 2026',dateAr:'12 نوفمبر 2026',code:'SHR-2026-WS06-0228',image:'/shiraa-upload/Screenshot_٢٠٢٦١١٢٨-٢٢٠٧١٥_(1).png'},
- {title:'AI in Cybersecurity',arabic:'الذكاء الاصطناعي في الأمن السيبراني',date:'13 November 2026',dateAr:'13 نوفمبر 2026',code:'SHR-2026-WS07-0199',image:'/shiraa-upload/Screenshot_٢٠٢٦١١٢٨-٢٢٠٧٢٢_(1).png'},
- {title:'Introduction to Sales 360',arabic:'مدخل إلى مبيعات 360',date:'14 November 2026',dateAr:'14 نوفمبر 2026',code:'SHR-2026-WS08-0407',image:'/shiraa-upload/Screenshot_%D9%A2%D9%A0%D9%A2%D9%A6%D9%A1%D9%A1%D9%A2%D9%A8-%D9%A2%D9%A2%D0%B5%D1%B1%D6%A6_(1).png'}
+ {title:'AI for Solving Real-World Problems',arabic:'الذكاء الاصطناعي في حل المشكلات الواقعية',date:'7 November 2026',dateAr:'7 نوفمبر 2026',code:'SHR-2026-WS01-0329',image:certificateImage('\\u0662\\u0662\\u0660\\u0666\\u0664\\u0664')},
+ {title:'The Age of AI Agents',arabic:'عصر وكلاء الذكاء الاصطناعي',date:'8 November 2026',dateAr:'8 نوفمبر 2026',code:'SHR-2026-WS02-0299',image:certificateImage('\\u0662\\u0662\\u0660\\u0667\\u0660\\u0660')},
+ {title:'Smart Automation and AI Agents',arabic:'الأتمتة الذكية ووكلاء الذكاء الاصطناعي',date:'9 November 2026',dateAr:'9 نوفمبر 2026',code:'SHR-2026-WS03-0345',image:certificateImage('\\u0662\\u0662\\u0660\\u0666\\u0662\\u0669')},
+ {title:'Risk Management in Entrepreneurial Projects',arabic:'إدارة المخاطر في المشاريع الريادية',date:'10 November 2026',dateAr:'10 نوفمبر 2026',code:'SHR-2026-WS04-0414',image:certificateImage('\\u0662\\u0662\\u0660\\u0665\\u0665\\u0665')},
+ {title:'Programming and Programming Languages',arabic:'البرمجة ولغات البرمجة',date:'11 November 2026',dateAr:'11 نوفمبر 2026',code:'SHR-2026-WS05-0527',image:certificateImage('\\u0662\\u0662\\u0660\\u0665\\u0661\\u0666')},
+ {title:'From Idea to Prototype with Vibe Coding',arabic:'من الفكرة إلى النموذج الأولي بـ Vibe Coding',date:'12 November 2026',dateAr:'12 نوفمبر 2026',code:'SHR-2026-WS06-0228',image:certificateImage('\\u0662\\u0662\\u0660\\u0667\\u0661\\u0665')},
+ {title:'AI in Cybersecurity',arabic:'الذكاء الاصطناعي في الأمن السيبراني',date:'13 November 2026',dateAr:'13 نوفمبر 2026',code:'SHR-2026-WS07-0199',image:certificateImage('\\u0662\\u0662\\u0660\\u0667\\u0662\\u0662')},
+ {title:'Introduction to Sales 360',arabic:'مدخل إلى مبيعات 360',date:'14 November 2026',dateAr:'14 نوفمبر 2026',code:'SHR-2026-WS08-0407',image:certificateImage('\\u0662\\u0662\\u0660\\u0667\\u0663\\u0666')}
 ];
 
 export default function ShiraaWorkshops({locale='ar'}:{locale?:'ar'|'en'}){
