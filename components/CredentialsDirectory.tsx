@@ -37,14 +37,33 @@ export default function CredentialsDirectory({ locale }: { locale: Locale }) {
         credential.programAr,
         credential.summaryEn,
         credential.summaryAr,
+        credential.descriptionEn,
+        credential.descriptionAr,
+        credential.slug,
+        credential.badgeId,
+        credential.credentialCode,
         ...(credential.skills ?? []),
-      ].join(' ').toLocaleLowerCase();
+      ].filter(Boolean).join(' ').toLocaleLowerCase();
       return searchable.includes(normalized);
     });
   }, [activeFilter, query]);
 
   const professional = filtered.filter((item) => item.kind === 'professional');
   const workshops = filtered.filter((item) => item.kind === 'workshop');
+  const normalizedQuery = query.trim().toLocaleLowerCase();
+  const matchingQueryRecords = allCredentials.filter((credential) => {
+    if (!normalizedQuery) return true;
+    return [credential.titleEn, credential.titleAr, credential.issuerEn, credential.issuerAr, credential.programEn, credential.programAr, credential.summaryEn, credential.summaryAr, credential.descriptionEn, credential.descriptionAr, credential.slug, credential.badgeId, credential.credentialCode, ...(credential.skills ?? [])].filter(Boolean).join(' ').toLocaleLowerCase().includes(normalizedQuery);
+  });
+  const filterCounts: Record<Filter, number> = {
+    all: matchingQueryRecords.length,
+    cybersecurity: matchingQueryRecords.filter((item) => item.category === 'cybersecurity').length,
+    networking: matchingQueryRecords.filter((item) => item.category === 'networking').length,
+    programming: matchingQueryRecords.filter((item) => item.category === 'programming').length,
+    ai: matchingQueryRecords.filter((item) => item.category === 'ai').length,
+    digital: matchingQueryRecords.filter((item) => item.category === 'digital').length,
+    entrepreneurship: matchingQueryRecords.filter((item) => item.category === 'entrepreneurship').length,
+  };
   const countLabel = en
     ? `${filtered.length} of ${allCredentials.length} credentials`
     : `${filtered.length} من أصل ${allCredentials.length} شهادة وورشة`;
@@ -126,7 +145,8 @@ export default function CredentialsDirectory({ locale }: { locale: Locale }) {
             aria-pressed={activeFilter === filter.value}
             onClick={() => setActiveFilter(filter.value)}
           >
-            {en ? filter.en : filter.ar}
+            <span>{en ? filter.en : filter.ar}</span>
+            <small aria-label={en ? `${filterCounts[filter.value]} results` : `${filterCounts[filter.value]} نتائج`}>{filterCounts[filter.value]}</small>
           </button>
         ))}
       </div>
