@@ -1,0 +1,154 @@
+import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
+import { notFound } from 'next/navigation';
+import Link from 'next/link';
+import Script from 'next/script';
+import { allCredentials, getCredential } from '../../../data/credentials';
+import { localizedAlternates } from '../../../lib/seo';
+
+type PageProps = { params: Promise<{ slug: string }> };
+
+export function generateStaticParams() {
+  return allCredentials.map((credential) => ({ slug: credential.slug }));
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const credential = getCredential(slug);
+  if (!credential) return { title: 'Credential not found' };
+  const locale = (await cookies()).get('portfolio-locale')?.value === 'en' ? 'en' : 'ar';
+  const en = locale === 'en';
+  return {
+    title: en ? credential.titleEn : credential.titleAr,
+    description: en ? credential.summaryEn : credential.summaryAr,
+    alternates: localizedAlternates(`/credentials/${slug}`, locale),
+    openGraph: {
+      type: 'article',
+      title: en ? credential.titleEn : credential.titleAr,
+      description: en ? credential.summaryEn : credential.summaryAr,
+      images: [{ url: credential.image, alt: en ? credential.titleEn : credential.titleAr }],
+    },
+  };
+}
+
+export default async function CredentialDetailPage({ params }: PageProps) {
+  const { slug } = await params;
+  const credential = getCredential(slug);
+  if (!credential) notFound();
+
+  const locale = (await cookies()).get('portfolio-locale')?.value === 'en' ? 'en' : 'ar';
+  const en = locale === 'en';
+  const index = allCredentials.findIndex((item) => item.slug === slug);
+  const previous = index > 0 ? allCredentials[index - 1] : undefined;
+  const next = index < allCredentials.length - 1 ? allCredentials[index + 1] : undefined;
+  const title = en ? credential.titleEn : credential.titleAr;
+  const issuer = en ? credential.issuerEn : credential.issuerAr;
+  const date = en ? credential.dateEn : credential.dateAr;
+  const program = en ? credential.programEn : credential.programAr;
+  const description = en ? credential.descriptionEn : credential.descriptionAr;
+
+  return (
+    <main className="content-page credential-detail-page" dir={en ? 'ltr' : 'rtl'}>
+      {credential.badgeId && <Script src="https://cdn.credly.com/assets/utilities/embed.js" strategy="lazyOnload" />}
+      <nav className="credential-detail-breadcrumb" aria-label={en ? 'Breadcrumb' : 'مسار التنقل'}>
+        <Link href="/credentials">{en ? '← All credentials' : '→ جميع الشهادات'}</Link>
+        <span aria-hidden="true">/</span>
+        <span>{en ? (credential.kind === 'professional' ? 'Professional credential' : 'Workshop certificate') : (credential.kind === 'professional' ? 'شهادة مهنية' : 'شهادة ورشة')}</span>
+      </nav>
+
+      <header className="credential-detail-header">
+        <div className="credential-detail-kicker">
+          <span>{credential.kind === 'professional' ? 'PROFESSIONAL CREDENTIAL' : 'SHIRAA 2026 · WORKSHOP'}</span>
+          <span className={credential.kind === 'professional' ? 'credential-directory-status is-verified' : 'credential-directory-status is-completed'}>
+            {en ? (credential.kind === 'professional' ? 'Verified digital badge' : 'Completed workshop') : (credential.kind === 'professional' ? 'شارة رقمية موثقة' : 'ورشة مكتملة')}
+          </span>
+        </div>
+        <h1>{title}</h1>
+        <p>{en ? credential.summaryEn : credential.summaryAr}</p>
+        <div className="credential-detail-meta">
+          <span><small>{en ? 'ISSUER' : 'الجهة المانحة'}</small><strong>{issuer}</strong></span>
+          <span><small>{en ? 'ISSUE DATE' : 'تاريخ الإصدار'}</small><strong>{date}</strong></span>
+          <span><small>{en ? 'PROGRAM' : 'البرنامج'}</small><strong>{program}</strong></span>
+        </div>
+      </header>
+
+      <div className="credential-detail-layout">
+        <section className="credential-detail-document" aria-labelledby="credential-document-title">
+          <div className="credential-detail-section-heading">
+            <div><span>{en ? 'ORIGINAL DOCUMENT' : 'الوثيقة الأصلية'}</span><h2 id="credential-document-title">{en ? 'Certificate preview' : 'معاينة الشهادة'}</h2></div>
+            <span>{en ? 'FULL RESOLUTION' : 'جودة الصورة الأصلية'}</span>
+          </div>
+          <a className="credential-detail-image-link" href={credential.image} target="_blank" rel="noopener noreferrer" aria-label={en ? 'Open full-size certificate image in a new tab' : 'فتح صورة الشهادة بالحجم الكامل في نافذة جديدة'}>
+            <img src={credential.image} alt={en ? `Full certificate image for ${title}` : `صورة الشهادة الكاملة: ${title}`} />
+            <span>{en ? 'Open full-size image ↗' : 'فتح الصورة بالحجم الكامل ↗'}</span>
+          </a>
+          <div className="credential-detail-document-actions">
+            {credential.documentUrl && <a href={credential.documentUrl} target="_blank" rel="noopener noreferrer">{en ? 'Open original PDF ↗' : 'فتح ملف PDF الأصلي ↗'}</a>}
+            {credential.verifyUrl && <a href={credential.verifyUrl} target="_blank" rel="noopener noreferrer">{en ? 'Verify credential on Credly ↗' : 'التحقق من الشهادة عبر Credly ↗'}</a>}
+          </div>
+        </section>
+
+        <aside className="credential-detail-side">
+          <section className="credential-detail-panel" aria-labelledby="credential-description-title">
+            <span className="credential-detail-panel-kicker">{en ? 'OVERVIEW' : 'نبذة'}</span>
+            <h2 id="credential-description-title">{en ? 'About this credential' : 'عن الشهادة'}</h2>
+            <p>{description}</p>
+            <dl className="credential-detail-facts">
+              <div><dt>{en ? 'Issuing organization' : 'الجهة المانحة'}</dt><dd>{issuer}</dd></div>
+              <div><dt>{en ? 'Date' : 'التاريخ'}</dt><dd>{date}</dd></div>
+              {credential.badgeId && <div><dt>{en ? 'Badge ID' : 'معرّف الشارة'}</dt><dd><code>{credential.badgeId}</code></dd></div>}
+              {credential.credentialCode && <div><dt>{en ? 'Certificate code' : 'رمز الشهادة'}</dt><dd><code>{credential.credentialCode}</code></dd></div>}
+              {credential.kind === 'professional' && <div><dt>{en ? 'Expiration' : 'الصلاحية'}</dt><dd>{en ? 'No expiration' : 'لا تنتهي صلاحيتها'}</dd></div>}
+            </dl>
+          </section>
+
+          {credential.skills && credential.skills.length > 0 && (
+            <section className="credential-detail-panel" aria-labelledby="credential-skills-title">
+              <span className="credential-detail-panel-kicker">{en ? 'SKILLS ACQUIRED' : 'المهارات المكتسبة'}</span>
+              <h2 id="credential-skills-title">{en ? 'Skills & competencies' : 'المهارات والكفاءات'}</h2>
+              <div className="credential-detail-skills">
+                {credential.skills.map((skill) => <span key={skill}>{skill}</span>)}
+              </div>
+            </section>
+          )}
+
+          {credential.badgeId && (
+            <section className="credential-detail-panel credential-detail-verification" aria-labelledby="credential-verification-title">
+              <span className="credential-detail-panel-kicker">CREDLY · DIGITAL BADGE</span>
+              <h2 id="credential-verification-title">{en ? 'Digital verification' : 'التحقق الرقمي'}</h2>
+              <div className="credential-detail-credly">
+                <div data-iframe-width="150" data-iframe-height="170" data-share-badge-id={credential.badgeId} data-share-badge-host="https://www.credly.com" />
+              </div>
+              <a className="credential-detail-primary-action" href={credential.verifyUrl} target="_blank" rel="noopener noreferrer">{en ? 'Open verified Credly record ↗' : 'فتح سجل الاعتماد الموثق على Credly ↗'}</a>
+            </section>
+          )}
+
+          {credential.credentialCode && (
+            <section className="credential-detail-panel credential-detail-verification" aria-labelledby="workshop-verification-title">
+              <span className="credential-detail-panel-kicker">{en ? 'CERTIFICATE IDENTIFIER' : 'معرّف الشهادة'}</span>
+              <h2 id="workshop-verification-title">{en ? 'Certificate details' : 'بيانات الشهادة'}</h2>
+              <p>{en ? 'The original certificate image contains the issuing details and QR code. Open the full-size image to inspect and scan it.' : 'تتضمن صورة الشهادة الأصلية بيانات الإصدار ورمز QR. افتح الصورة بالحجم الكامل لمشاهدة الرمز ومسحه.'}</p>
+              <a className="credential-detail-primary-action" href={credential.image} target="_blank" rel="noopener noreferrer">{en ? 'View QR code on original certificate ↗' : 'عرض رمز QR في الشهادة الأصلية ↗'}</a>
+            </section>
+          )}
+        </aside>
+      </div>
+
+      <nav className="credential-detail-pagination" aria-label={en ? 'Browse credentials' : 'تصفح الشهادات'}>
+        {previous ? (
+          <Link href={`/credentials/${previous.slug}`} rel="prev">
+            <small>{en ? 'PREVIOUS' : 'السابق'}</small>
+            <strong>{en ? previous.titleEn : previous.titleAr}</strong>
+          </Link>
+        ) : <span />}
+        {next ? (
+          <Link href={`/credentials/${next.slug}`} rel="next">
+            <small>{en ? 'NEXT' : 'التالي'}</small>
+            <strong>{en ? next.titleEn : next.titleAr}</strong>
+          </Link>
+        ) : <span />}
+      </nav>
+      <div className="credential-detail-back"><Link href="/credentials">{en ? 'Back to the credential center' : 'العودة إلى مركز الشهادات'}</Link></div>
+    </main>
+  );
+}
