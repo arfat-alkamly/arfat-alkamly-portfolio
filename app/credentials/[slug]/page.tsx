@@ -94,17 +94,30 @@ export default async function CredentialDetailPage({ params }: PageProps) {
             <h2 id="credential-description-title">{en ? 'About this credential' : 'عن الشهادة'}</h2>
             <p>{description}</p>
             <dl className="credential-detail-facts">
-              <div><dt>{en ? 'Issuing organization' : 'الجهة المانحة'}</dt><dd>{issuer}</dd></div>
-              <div><dt>{en ? 'Date' : 'التاريخ'}</dt><dd>{date}</dd></div>
               {credential.badgeId && <div><dt>{en ? 'Badge ID' : 'معرّف الشارة'}</dt><dd><code>{credential.badgeId}</code></dd></div>}
               {credential.credentialCode && <div><dt>{en ? 'Certificate code' : 'رمز الشهادة'}</dt><dd><code>{credential.credentialCode}</code></dd></div>}
             </dl>
           </section>
 
+          {credential.competencies && credential.competencies.length > 0 && (
+            <section className="credential-detail-panel" aria-labelledby="credential-competencies-title">
+              <span className="credential-detail-panel-kicker">{en ? 'DEMONSTRATED COMPETENCIES' : 'الكفاءات التي تغطيها الشهادة'}</span>
+              <h2 id="credential-competencies-title">{en ? 'Competency areas' : 'مجالات الكفاءة'}</h2>
+              <div className="credential-detail-competencies">
+                {credential.competencies.map((item) => (
+                  <article className="credential-detail-competency" key={item.titleEn}>
+                    <h3>{en ? item.titleEn : item.titleAr}</h3>
+                    <p>{en ? item.descriptionEn : item.descriptionAr}</p>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+
           {credential.skills && credential.skills.length > 0 && (
             <section className="credential-detail-panel" aria-labelledby="credential-skills-title">
-              <span className="credential-detail-panel-kicker">{en ? 'SKILLS ACQUIRED' : 'المهارات المكتسبة'}</span>
-              <h2 id="credential-skills-title">{en ? 'Skills & competencies' : 'المهارات والكفاءات'}</h2>
+              <span className="credential-detail-panel-kicker">{en ? 'SKILLS LIST' : 'المهارات المكتسبة'}</span>
+              <h2 id="credential-skills-title">{en ? 'Skills covered' : 'المهارات المرتبطة بالشهادة'}</h2>
               <div className="credential-detail-skills">
                 {credential.skills.map((skill) => <span key={skill}>{skill}</span>)}
               </div>
