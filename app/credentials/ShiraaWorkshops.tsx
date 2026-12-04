@@ -2,7 +2,7 @@ import React from 'react';
 
 type Workshop = { title:string; arabic:string; date:string; dateAr:string; code:string; image:string; };
 const workshops:Workshop[]=[
- {title:'AI for Solving Real-World Problems',arabic:'الذكاء الاصطناعي في حل المشكلات الواقعية',date:'7 November 2026',dateAr:'7 نوفمبر 2026',code:'SHR-2026-WS01-0329',image:'/shiraa-upload/Screenshot_٢٠٢٦١١٢٨-٢٢٠٥٥٥_(1).png'},
+ {title:'AI for Solving Real-World Problems',arabic:'الذكاء الاصطناعي في حل المشكلات الواقعية',date:'7 November 2026',dateAr:'7 نوفمبر 2026',code:'SHR-2026-WS01-0329',image:'/shiraa-upload/Screenshot_٢٠٢٦١١٢٨-٢٢٠٦٤٤_(1).png'},
  {title:'The Age of AI Agents',arabic:'عصر وكلاء الذكاء الاصطناعي',date:'8 November 2026',dateAr:'8 نوفمبر 2026',code:'SHR-2026-WS02-0299',image:'/shiraa-upload/Screenshot_٢٠٢٦١١٢٨-٢٢٠٧٠٠_(1).png'},
  {title:'Smart Automation and AI Agents',arabic:'الأتمتة الذكية ووكلاء الذكاء الاصطناعي',date:'9 November 2026',dateAr:'9 نوفمبر 2026',code:'SHR-2026-WS03-0345',image:'/shiraa-upload/Screenshot_٢٠٢٦١١٢٨-٢٢٠٦٢٩_(1).png'},
  {title:'Risk Management in Entrepreneurial Projects',arabic:'إدارة المخاطر في المشاريع الريادية',date:'10 November 2026',dateAr:'10 نوفمبر 2026',code:'SHR-2026-WS04-0414',image:'/shiraa-upload/Screenshot_%D9%A2%D9%A0%D9%A2%D9%A6%D9%A1%D9%A1%D9%A2%D9%A8-%D9%A2%D9%A2%D9%A0%D6%A4%D4%A4_(1).png'},
