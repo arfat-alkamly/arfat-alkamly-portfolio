@@ -128,7 +128,7 @@ export default function ProjectsPage({projects,filters,locale}:ProjectsPageProps
             <div className="project-directory-content">
               <div className="project-directory-topline"><span className="project-directory-category">{meta.name}</span><span className="project-directory-status"><i/>{projectLifecycle[p.slug]?.labelAr??p.status}</span></div>
               <h3>{p.name}</h3><b className="project-directory-label">{p.label}</b><p>{p.summary}</p>
-              <div className="project-directory-meta"><span>{p.repository?'مستودع برمجي متاح':'ملف مشروع'}</span><span>{p.stack.length} تقنية ومكوّنًا</span><span>{p.featured?'مشروع مميز':'ضمن أرشيف الأعمال'}</span><span>{projectLifecycle[p.slug]?.readiness===null?'الجاهزية غير مقيمة':`مؤشر ترتيب الجاهزية ${projectLifecycle[p.slug]?.readiness??'—'}`}</span></div>
+              <div className="project-directory-meta"><span>{p.repository?'مستودع برمجي متاح':'ملف مشروع'}</span><span>{p.stack.length} تقنية ومكوّنًا</span><span>{p.featured?'مشروع مميز':'ضمن أرشيف الأعمال'}</span></div>
               <div className="project-directory-bottom"><div className="project-directory-tags">{p.stack.slice(0,5).map(x=><span key={x}>{x}</span>)}{p.stack.length>5&&<span>+{p.stack.length-5}</span>}</div><div className="project-directory-actions"><button type="button" onClick={()=>setSelectedProject(p)} aria-haspopup="dialog">التفاصيل <ArrowUpLeft size={15}/></button><Link href={'/'+locale+'/projects/'+p.slug}>الملف الكامل <ArrowUpLeft size={15}/></Link>{p.repository&&<a href={p.repository} target="_blank" rel="noreferrer">GitHub <ExternalLink size={13}/></a>}</div></div>
             </div>
           </article>;
