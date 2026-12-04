@@ -2431,7 +2431,7 @@ button.selected,.filter-tabs button.selected{
   outline:0;
   background:transparent;
   color:#12364e;
-  font:500 12px/1.5 inherit;
+  font-family:inherit;font-size:12px;font-weight:500;line-height:1.5;
 }
 .credential-directory-search input::placeholder{color:#71899a;opacity:1}
 .credential-directory-search button{
