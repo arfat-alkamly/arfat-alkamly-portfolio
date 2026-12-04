@@ -1,4 +1,5 @@
 import {cookies} from 'next/headers';
+import './projects.css';
 import ProjectsPageArabic from './ProjectsPageArabic';
 import ProjectsExplorerEnglish from './ProjectsExplorerEnglish';
 import type {Metadata} from 'next';
