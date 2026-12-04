@@ -1,6 +1,6 @@
 export type ProjectCategory = 'cyber-defense' | 'software' | 'academic';
 export type ProjectStage = 'concept' | 'in-progress' | 'prototype' | 'completed' | 'research' | 'learning' | 'collaborative';
-export type Project = { slug:string; name:string; category:ProjectCategory; label:string; summary:string; stack:string[]; status:string; contribution:string; repository?:string; featured?:boolean; stage?:ProjectStage; readiness?:number; updatedAt?:string };
+export type Project = { slug:string; name:string; category:ProjectCategory; label:string; summary:string; stack:string[]; status:string; contribution:string; repository?:string; featured?:boolean; stage?:ProjectStage; readiness?:number|null; updatedAt?:string };
 
 // Lifecycle labels describe the current documented state, not a quality score or a claim of production readiness.
 export const projectLifecycle:Record<string,{stage:ProjectStage;readiness:number;labelAr:string;labelEn:string}>={
@@ -8,7 +8,7 @@ export const projectLifecycle:Record<string,{stage:ProjectStage;readiness:number
 'cryptolab-pro':{stage:'completed',readiness:90,labelAr:'إصدار مكتمل ومتاح',labelEn:'Completed release'},
 'academic-os':{stage:'in-progress',readiness:60,labelAr:'قيد التطوير',labelEn:'In progress'},
 'crypto-master-enterprise':{stage:'in-progress',readiness:45,labelAr:'قيد التطوير',labelEn:'In progress'},
-'waynah':{stage:'collaborative',readiness: null as unknown as number,labelAr:'مشروع تعاوني',labelEn:'Collaborative project'},
+'waynah':{stage:'collaborative',readiness:null,labelAr:'مشروع تعاوني',labelEn:'Collaborative project'},
 'manar-schedule-system':{stage:'collaborative',readiness: null as unknown as number,labelAr:'مشروع تعاوني',labelEn:'Collaborative project'},
 'virtual-pentesting-lab':{stage:'learning',readiness:35,labelAr:'مختبر تعلم تطبيقي',labelEn:'Practical learning lab'},
 'vulnerability-research-lab':{stage:'research',readiness:50,labelAr:'بحث وتوثيق',labelEn:'Research & documentation'},
