@@ -24,7 +24,8 @@ export default function ProjectsPage({projects,filters,locale}:ProjectsPageProps
   const featured=projects.find(p=>p.slug==='aegis-titan');
   const archive=projects.filter(p=>p.slug!=='aegis-titan');
   const visible=useMemo(()=>{const q=query.trim().toLocaleLowerCase();return archive.filter(p=>(filter==='all'||p.category===filter)&&(!q||[p.name,p.label,p.summary,p.status,p.contribution,p.slug,...p.stack].join(' ').toLocaleLowerCase().includes(q))).sort((a,b)=>sort==='name'?a.name.localeCompare(b.name,'en'):sort==='name-desc'?b.name.localeCompare(a.name,'en'):Number(Boolean(b.featured))-Number(Boolean(a.featured)));},[archive,filter,query,sort]);
-  const featuredVisible=!!featured&&(filter==='all'||featured.category===filter);
+  const normalizedQuery=query.trim().toLocaleLowerCase();
+  const featuredVisible=!!featured&&(filter==='all'||featured.category===filter)&&(!normalizedQuery||[featured.name,featured.label,featured.summary,featured.status,featured.contribution,featured.slug,...featured.stack].join(' ').toLocaleLowerCase().includes(normalizedQuery));
   const repositoryCount=projects.filter(p=>p.repository).length;
   const collaborativeCount=projects.filter(p=>p.status.includes('تعاوني')).length;
 
