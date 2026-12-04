@@ -29,7 +29,8 @@ export default function ProjectsExplorerEnglish({projects,filters,locale}:Projec
  useEffect(()=>{if(!selected)return;const prev=document.body.style.overflow;document.body.style.overflow='hidden';const key=(e:KeyboardEvent)=>{if(e.key==='Escape')setSelected(null)};window.addEventListener('keydown',key);return()=>{document.body.style.overflow=prev;window.removeEventListener('keydown',key)}},[selected]);
  const featured=projects.find(p=>p.slug==='aegis-titan'),archive=projects.filter(p=>p.slug!=='aegis-titan');
  const visible=useMemo(()=>{const q=query.trim().toLocaleLowerCase();return archive.filter(p=>(filter==='all'||p.category===filter)&&(!q||[p.name,p.label,p.summary,p.status,p.contribution,p.slug,...p.stack,copy[p.slug]?.label,copy[p.slug]?.summary].filter(Boolean).join(' ').toLocaleLowerCase().includes(q))).sort((a,b)=>sort==='name'?a.name.localeCompare(b.name,'en'):sort==='name-desc'?b.name.localeCompare(a.name,'en'):Number(Boolean(b.featured))-Number(Boolean(a.featured)));},[archive,filter,query,sort]);
- const featuredVisible=!!featured&&(filter==='all'||featured.category===filter);
+ const normalizedQuery=query.trim().toLocaleLowerCase();
+ const featuredVisible=!!featured&&(filter==='all'||featured.category===filter)&&(!normalizedQuery||[featured.name,featured.label,featured.summary,featured.status,featured.contribution,featured.slug,...featured.stack,copy[featured.slug]?.label,copy[featured.slug]?.summary].filter(Boolean).join(' ').toLocaleLowerCase().includes(normalizedQuery));
  const repoCount=projects.filter(p=>p.repository).length,collabCount=projects.filter(p=>p.slug==='manar-schedule-system'||p.slug==='waynah').length;
  const info=(p:Project)=>copy[p.slug]||{label:'Technical project',summary:'A technical project documented according to its available scope and evidence.',status:p.status,contribution:p.contribution};
  return <main className="content-page projects-page portfolio-archive" dir="ltr">
