@@ -1,9 +1,8 @@
 'use client';
 import {useEffect,useMemo,useState} from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import {projectLifecycle,projectStageOrder} from '../../data/projects';
-import type {Project,ProjectFilter,ProjectStage} from '../../data/projects';
+import type {Project,ProjectFilter} from '../../data/projects';
 import {
   ArrowUpLeft,ArrowUpRight,Code2,FolderGit2,
   GraduationCap,Layers3,ShieldCheck,Sparkles,X,ExternalLink,Terminal,GitBranch,FileText,ArrowUpRight as ArrowRightIcon
@@ -20,16 +19,13 @@ export default function ProjectsPage({projects,filters,locale}:ProjectsPageProps
   const [filter,setFilter]=useState<ProjectFilter['id']>('all');
   const [query,setQuery]=useState('');
   const [sort,setSort]=useState<'readiness'|'newest'|'oldest'|'name'|'name-desc'>('readiness');
-  const [stageFilter,setStageFilter]=useState<'all'|ProjectStage>('all');
   const [selectedProject,setSelectedProject]=useState<Project|null>(null);
   useEffect(()=>{if(!selectedProject)return;const previous=document.activeElement instanceof HTMLElement?document.activeElement:null;const oldOverflow=document.body.style.overflow;document.body.style.overflow='hidden';const dialog=document.querySelector<HTMLElement>('.project-modal[role="dialog"]');dialog?.querySelector<HTMLElement>('.project-modal-close')?.focus();const onKeyDown=(event:KeyboardEvent)=>{if(event.key==='Escape'){event.preventDefault();setSelectedProject(null);return}if(event.key==='Tab'&&dialog){const items=Array.from(dialog.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),[tabindex]:not([tabindex="-1"])')).filter(item=>!item.hasAttribute('hidden'));if(!items.length){event.preventDefault();dialog.focus();return}const first=items[0],last=items[items.length-1];if(event.shiftKey&&(document.activeElement===first||!dialog.contains(document.activeElement))){event.preventDefault();last.focus()}else if(!event.shiftKey&&(document.activeElement===last||!dialog.contains(document.activeElement))){event.preventDefault();first.focus()}}};window.addEventListener('keydown',onKeyDown);return()=>{document.body.style.overflow=oldOverflow;window.removeEventListener('keydown',onKeyDown);if(previous?.isConnected)previous.focus()}},[selectedProject]);
   const featured=projects.find(p=>p.slug==='aegis-titan');
   const archive=projects.filter(p=>p.slug!=='aegis-titan');
-  const visible=useMemo(()=>{const q=query.trim().toLocaleLowerCase();return archive.filter(p=>(filter==='all'||p.category===filter)&&(stageFilter==='all'||projectLifecycle[p.slug]?.stage===stageFilter)&&(!q||[p.name,p.label,p.summary,p.status,p.contribution,p.slug,...p.stack].join(' ').toLocaleLowerCase().includes(q))).sort((a,b)=>sort==='name'?a.name.localeCompare(b.name,'en'):sort==='name-desc'?b.name.localeCompare(a.name,'en'):sort==='newest'?((Date.parse(b.updatedAt??'')||0)-(Date.parse(a.updatedAt??'')||0)):sort==='oldest'?((Date.parse(a.updatedAt??'')||Number.MAX_SAFE_INTEGER)-(Date.parse(b.updatedAt??'')||Number.MAX_SAFE_INTEGER)):(projectStageOrder[projectLifecycle[a.slug]?.stage??'starting']-projectStageOrder[projectLifecycle[b.slug]?.stage??'starting']));},[archive,filter,query,sort,stageFilter]);
+  const visible=useMemo(()=>{const q=query.trim().toLocaleLowerCase();return archive.filter(p=>(filter==='all'||p.category===filter)&&(!q||[p.name,p.label,p.summary,p.status,p.contribution,p.slug,...p.stack].join(' ').toLocaleLowerCase().includes(q))).sort((a,b)=>sort==='name'?a.name.localeCompare(b.name,'en'):sort==='name-desc'?b.name.localeCompare(a.name,'en'):sort==='newest'?((Date.parse(b.updatedAt??'')||0)-(Date.parse(a.updatedAt??'')||0)):sort==='oldest'?((Date.parse(a.updatedAt??'')||Number.MAX_SAFE_INTEGER)-(Date.parse(b.updatedAt??'')||Number.MAX_SAFE_INTEGER)):(projectStageOrder[projectLifecycle[a.slug]?.stage??'starting']-projectStageOrder[projectLifecycle[b.slug]?.stage??'starting']));},[archive,filter,query,sort]);
   const normalizedQuery=query.trim().toLocaleLowerCase();
-  const featuredVisible=!!featured&&(filter==='all'||featured.category===filter)&&(stageFilter==='all'||projectLifecycle[featured.slug]?.stage===stageFilter)&&(!normalizedQuery||[featured.name,featured.label,featured.summary,featured.status,featured.contribution,featured.slug,...featured.stack].join(' ').toLocaleLowerCase().includes(normalizedQuery));
-  const repositoryCount=projects.filter(p=>p.repository).length;
-  const collaborativeCount=projects.filter(p=>p.status.includes('تعاوني')).length;
+  const featuredVisible=!!featured&&(filter==='all'||featured.category===filter)&&(!normalizedQuery||[featured.name,featured.label,featured.summary,featured.status,featured.contribution,featured.slug,...featured.stack].join(' ').toLocaleLowerCase().includes(normalizedQuery));
 
   return <main className="content-page projects-page portfolio-archive">
     <section className="portfolio-archive-hero">
@@ -55,7 +51,7 @@ export default function ProjectsPage({projects,filters,locale}:ProjectsPageProps
         <div className="portfolio-featured-orbit featured-orbit-two"/>
         <div className="portfolio-featured-shield"><ShieldCheck size={74} strokeWidth={1}/><span>AEGIS</span><small>SOVEREIGN DEFENSE</small></div>
         <span className="portfolio-featured-visual-index">AT / 09</span>
-        <span className="portfolio-featured-visual-caption">PRIVATE ENGINEERING ECOSYSTEM</span>
+        <span className="portfolio-featured-visual-caption">CYBERSECURITY ENGINEERING SYSTEM</span>
       </div>
       <div className="portfolio-featured-copy">
         <div className="portfolio-featured-overline"><Sparkles size={14}/> FEATURED ENGINEERING SYSTEM <span>01 / 01</span></div>
@@ -86,8 +82,8 @@ export default function ProjectsPage({projects,filters,locale}:ProjectsPageProps
           <Code2 size={17} aria-hidden="true"/>
         </label>
         <label className="portfolio-project-sort"><span>ترتيب النتائج</span><select value={sort} onChange={event=>setSort(event.target.value as typeof sort)}><option value="readiness">حسب جاهزية المشروع</option><option value="newest">التاريخ: الأحدث أولاً</option><option value="oldest">التاريخ: الأقدم أولاً</option><option value="name">الاسم: أ إلى ي</option><option value="name-desc">الاسم: ي إلى أ</option></select></label>
-        <div className="portfolio-stage-filters" role="group" aria-label="تصنيف المشاريع حسب الجاهزية"><span>تصنيف الجاهزية</span><div>{([{id:'all',label:'كل المشاريع'},{id:'starting',label:'مبتدئ'},{id:'in-progress',label:'قيد التنفيذ'},{id:'completed',label:'منجز'}] as const).map(stage=><button key={stage.id} type="button" className={stageFilter===stage.id?'selected':''} aria-pressed={stageFilter===stage.id} onClick={()=>setStageFilter(stage.id)}>{stage.label}<small>{stage.id==='all'?projects.length:projects.filter(p=>projectLifecycle[p.slug]?.stage===stage.id).length}</small></button>)}</div></div>
-        {(query||filter!=='all'||stageFilter!=='all'||sort!=='readiness')&&<button type="button" className="portfolio-project-reset" onClick={()=>{setQuery('');setFilter('all');setStageFilter('all');setSort('readiness')}}>إعادة ضبط البحث والتصفية</button>}
+        </div>
+        {(query||filter!=='all'||sort!=='readiness')&&<button type="button" className="portfolio-project-reset" onClick={()=>{setQuery('');setFilter('all');setSort('readiness')}}>إعادة ضبط البحث والتصفية</button>}
       </div>
       <p className="portfolio-project-results" aria-live="polite">يعرض {visible.length+(featuredVisible?1:0)} من {projects.length} مشروعًا</p>
       <div className="project-directory-list">
