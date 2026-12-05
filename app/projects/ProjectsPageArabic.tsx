@@ -44,25 +44,22 @@ export default function ProjectsPage({projects,filters,locale}:ProjectsPageProps
       <div className="portfolio-archive-hero-foot"><span>DESIGN / ENGINEERING / SECURITY</span><span dir="ltr">BUILDING SYSTEMS. SECURING THE FUTURE.</span></div>
     </section>
 
-    {featuredVisible&&featured&&<section className="portfolio-featured-project">
-      <div className="portfolio-featured-visual">
-        <div className="portfolio-featured-visual-grid"/>
-        <div className="portfolio-featured-orbit featured-orbit-one"/>
-        <div className="portfolio-featured-orbit featured-orbit-two"/>
-        <div className="portfolio-featured-shield"><ShieldCheck size={74} strokeWidth={1}/><span>AEGIS</span><small>SOVEREIGN DEFENSE</small></div>
-        <span className="portfolio-featured-visual-index">AK / 01</span>
-        <span className="portfolio-featured-visual-caption">SELECTED ENGINEERING PROJECT</span>
+    {featuredVisible&&featured&&<section className="portfolio-featured-project portfolio-featured-project--royal" aria-label="المشروع الأبرز">
+      <div className="portfolio-featured-emblem" aria-hidden="true">
+        <span className="portfolio-featured-emblem-index">FEATURED / 01</span>
+        <div className="portfolio-featured-emblem-mark"><ShieldCheck size={43} strokeWidth={1.35}/></div>
+        <strong>AEGIS-TITAN</strong>
+        <small>INDEPENDENT ENGINEERING</small>
       </div>
       <div className="portfolio-featured-copy">
-        <div className="portfolio-featured-overline"><Sparkles size={14}/> FEATURED ENGINEERING PROJECT <span>01 / 01</span></div>
+        <div className="portfolio-featured-overline"><Sparkles size={14}/> PROJECT SPOTLIGHT <span>01 / 01</span></div>
         <div className="portfolio-featured-status"><i/>{featured.status}</div>
         <h2>{featured.name}</h2>
         <h3>{featured.label}</h3>
         <p>{featured.summary}</p>
-        <div className="portfolio-featured-tags">{featured.stack.slice(0,4).map(x=><span key={x}>{x}</span>)}</div>
         <div className="portfolio-featured-footer">
           <span>PROJECT INITIATOR &amp; LEAD<br/><b>ARFAT ALKAMLI</b></span>
-          <Link href={'/'+locale+'/projects/aegis-titan'}>استكشف المشروع <ArrowUpLeft size={17}/></Link>
+          <Link href={'/'+locale+'/projects/aegis-titan'}>استكشف المشروع <ArrowUpLeft size={16}/></Link>
         </div>
       </div>
     </section>}
