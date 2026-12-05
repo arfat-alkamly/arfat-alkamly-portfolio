@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import {ArrowLeft,ArrowUpRight} from 'lucide-react';
+import {ArrowLeft,ArrowUpRight,ShieldCheck} from 'lucide-react';
 import {notFound} from 'next/navigation';
 import {projects} from '../../../data/projects';
 import {projectJsonLd} from '../../../lib/structured-data';
