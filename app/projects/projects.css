@@ -249,3 +249,17 @@
 @media(max-width:900px){.project-directory-row{grid-template-columns:minmax(180px,1fr) minmax(0,2fr)}}
 @media(max-width:650px){.project-directory-row{grid-template-columns:112px minmax(0,1fr)}.portfolio-stage-filters{width:100%}.portfolio-stage-filters>div{gap:5px}.portfolio-stage-filters button{min-height:32px;padding:6px 8px;font-size:9px}}
 @media(max-width:380px){.project-directory-row{grid-template-columns:100px minmax(0,1fr)}}
+
+
+/* Consistent high-contrast filter palette from the approved project direction. */
+.portfolio-archive-filters{padding:8px;border:1px solid #e2e8f0;background:#f1f5f9}
+.portfolio-archive-filters button{border:1px solid #cbd5e1;background:#fff;color:#1e293b}
+.portfolio-archive-filters button span{background:#f1f5f9;color:#475569}
+.portfolio-archive-filters button:hover{border-color:#7aaec9;background:#f8fbfd;color:#0b2e46}
+.portfolio-archive-filters button.selected{border-color:#0f4c75;background:#0f4c75;color:#fff}
+.portfolio-archive-filters button.selected span{background:rgba(255,255,255,.16);color:#fff}
+.portfolio-stage-filters{padding:9px 10px;border:1px solid #e2e8f0;border-radius:9px;background:#f1f5f9}
+.portfolio-stage-filters>span{color:#0b2e46}
+.portfolio-stage-filters button{border-color:#cbd5e1;background:#fff;color:#1e293b}
+.portfolio-stage-filters button.selected{border-color:#0f4c75;background:#0f4c75;color:#fff}
+@media(max-width:650px){.portfolio-stage-filters{padding:8px}}
