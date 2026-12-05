@@ -48,13 +48,6 @@ export default function ProjectsPage({projects,filters,locale}:ProjectsPageProps
       <div className="portfolio-archive-hero-foot"><span>DESIGN / ENGINEERING / SECURITY</span><span dir="ltr">BUILDING SYSTEMS. SECURING THE FUTURE.</span></div>
     </section>
 
-    <section className="portfolio-archive-metrics" aria-label="ملخص المشاريع">
-      <div><span className="portfolio-archive-metric-icon"><FolderGit2 size={18}/></span><strong>{projects.length.toString().padStart(2,'0')}</strong><small>مشروع في الأرشيف</small></div>
-      <div><span className="portfolio-archive-metric-icon"><Code2 size={18}/></span><strong>{repositoryCount.toString().padStart(2,'0')}</strong><small>مستودع مرتبط</small></div>
-      <div><span className="portfolio-archive-metric-icon"><GraduationCap size={18}/></span><strong>{collaborativeCount.toString().padStart(2,'0')}</strong><small>مشاريع تعاونية</small></div>
-      <div><span className="portfolio-archive-metric-icon"><ShieldCheck size={18}/></span><strong>{new Set(projects.map(p=>p.category)).size.toString().padStart(2,'0')}</strong><small>مجالات عمل رئيسية</small></div>
-    </section>
-
     {featuredVisible&&featured&&<section className="portfolio-featured-project">
       <div className="portfolio-featured-visual">
         <div className="portfolio-featured-visual-grid"/>
@@ -73,31 +66,9 @@ export default function ProjectsPage({projects,filters,locale}:ProjectsPageProps
         <div className="portfolio-featured-tags">{featured.stack.slice(0,4).map(x=><span key={x}>{x}</span>)}</div>
         <div className="portfolio-featured-footer">
           <span>FOUNDER &amp; LEAD SYSTEMS ARCHITECT<br/><b>ARFAT ALKAMLI</b></span>
-          <button type="button" onClick={()=>setSelectedProject(featured)}>استكشف المنظومة <ArrowUpLeft size={17}/></button><Link href={'/'+locale+'/projects/aegis-titan'}>الملف الهندسي ↖</Link>
+          <Link href={'/'+locale+'/projects/aegis-titan'}>استكشف المنظومة <ArrowUpLeft size={17}/></Link>
         </div>
       </div>
-    </section>}
-
-    {featuredVisible&&<section className="portfolio-aegis-gallery" aria-labelledby="aegis-gallery-title">
-      <div className="portfolio-aegis-gallery-heading">
-        <div><span>AEGIS-TITAN / VISUAL ENGINEERING NOTES</span><h2 id="aegis-gallery-title">لمحة عن التصور الهندسي</h2><p>مخططات توضيحية عالية المستوى تساعد على فهم مجالات المنظومة؛ ولا تمثل واجهات تشغيل فعلية أو كشفًا للبنية الداخلية.</p></div>
-        <span className="portfolio-aegis-gallery-index">VISUAL ARCHIVE / 03</span>
-      </div>
-      <div className="portfolio-aegis-gallery-grid">
-        <article className="portfolio-aegis-visual-card">
-          <div className="portfolio-aegis-visual-frame"><Image src="/images/aegis/defensive-command-environment.svg" alt="تصور توضيحي لبيئة القيادة الدفاعية في AEGIS-TITAN" fill sizes="(max-width: 650px) 92vw, (max-width: 1000px) 45vw, 30vw" /></div>
-          <div><span>01 / COMMAND ENVIRONMENT</span><h3>بيئة القيادة الدفاعية</h3><p>تصور بصري لمشهد عمليات دفاعية ومتابعة الإشارات.</p></div>
-        </article>
-        <article className="portfolio-aegis-visual-card">
-          <div className="portfolio-aegis-visual-frame"><Image src="/images/aegis/defense-domain.svg" alt="مخطط توضيحي لمجالات الدفاع السيبراني" fill sizes="(max-width: 650px) 92vw, (max-width: 1000px) 45vw, 30vw" /></div>
-          <div><span>02 / DEFENSE DOMAINS</span><h3>مجالات الدفاع السيبراني</h3><p>عرض مفاهيمي للمجالات الدفاعية التي تتكامل ضمن الرؤية العامة.</p></div>
-        </article>
-        <article className="portfolio-aegis-visual-card">
-          <div className="portfolio-aegis-visual-frame"><Image src="/images/aegis/enterprise-operations.svg" alt="تصور توضيحي للعمليات المؤسسية" fill sizes="(max-width: 650px) 92vw, (max-width: 1000px) 45vw, 30vw" /></div>
-          <div><span>03 / ENTERPRISE OPERATIONS</span><h3>العمليات المؤسسية</h3><p>تصور للعلاقة بين الرؤية التشغيلية والتنظيم المؤسسي.</p></div>
-        </article>
-      </div>
-      <Link href={'/'+locale+'/projects/aegis-titan'} className="portfolio-aegis-gallery-link">استعراض الملف الهندسي الكامل لـ AEGIS-TITAN <ArrowUpLeft size={16}/></Link>
     </section>}
 
     <section className="portfolio-archive-collection" id="project-collection">
@@ -128,7 +99,7 @@ export default function ProjectsPage({projects,filters,locale}:ProjectsPageProps
             <div className="project-directory-content">
               <div className="project-directory-topline"><span className="project-directory-category">{meta.name}</span><span className="project-directory-status"><i/>{projectLifecycle[p.slug]?.labelAr??p.status}</span></div>
               <h3>{p.name}</h3><b className="project-directory-label">{p.label}</b><p>{p.summary}</p>
-              <div className="project-directory-meta"><span>{p.repository?'مستودع برمجي متاح':'ملف مشروع'}</span><span>{p.stack.length} تقنية ومكوّنًا</span><span>{p.updatedAt?`آخر تحديث للمستودع: ${p.updatedAt}`:'تاريخ التحديث غير موثق'}</span><span>{p.featured?'مشروع مميز':'ضمن أرشيف الأعمال'}</span></div>
+              <div className="project-directory-meta"><span>{p.repository?'مستودع المشروع':'ملف المشروع'}</span><span>{p.stack.length} تقنية ومكوّنًا</span><span>{projectLifecycle[p.slug]?.labelAr??p.status}</span></div>
               <div className="project-directory-bottom"><div className="project-directory-tags">{p.stack.slice(0,5).map(x=><span key={x}>{x}</span>)}{p.stack.length>5&&<span>+{p.stack.length-5}</span>}</div><div className="project-directory-actions"><button type="button" onClick={()=>setSelectedProject(p)} aria-haspopup="dialog">التفاصيل <ArrowUpLeft size={15}/></button><Link href={'/'+locale+'/projects/'+p.slug}>الملف الكامل <ArrowUpLeft size={15}/></Link>{p.repository&&<a href={p.repository} target="_blank" rel="noreferrer">GitHub <ExternalLink size={13}/></a>}</div></div>
             </div>
           </article>;
