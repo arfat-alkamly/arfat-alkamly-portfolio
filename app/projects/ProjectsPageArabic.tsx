@@ -11,7 +11,7 @@ import {
 const categoryMeta={
   'cyber-defense':{label:'CYBERSECURITY',name:'الأمن السيبراني',Icon:ShieldCheck},
   software:{label:'SOFTWARE ENGINEERING',name:'هندسة البرمجيات',Icon:Code2},
-  academic:{label:'ACADEMIC / COLLABORATIVE',name:'أكاديمي وتعاوني',Icon:GraduationCap}
+  academic:{label:'APPLIED / COLLABORATIVE',name:'تطبيقي وتعاوني',Icon:GraduationCap}
 };
 
 type ProjectsPageProps={projects:Project[];filters:ProjectFilter[];locale:'ar'|'en'};
@@ -102,7 +102,7 @@ export default function ProjectsPage({projects,filters,locale}:ProjectsPageProps
         })}
       </div>
       {visible.length===0&&!featuredVisible&&<div className="portfolio-archive-empty">لا توجد مشاريع تطابق البحث أو عوامل التصفية الحالية. جرّب تعديل عبارة البحث أو إعادة ضبط التصفية.</div>}
-      <p className="portfolio-archive-disclaimer">تختلف مستويات التوثيق والتطوير من مشروع لآخر. وتُعرض المشاريع التعاونية بوصفها أعمالًا مشتركة، مع توضيح المساهمة الفردية وفق المعلومات المتاحة.</p>
+      
     </section>
 
 
