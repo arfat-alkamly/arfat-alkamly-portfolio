@@ -50,19 +50,19 @@ export default function ProjectsPage({projects,filters,locale}:ProjectsPageProps
         <div className="portfolio-featured-orbit featured-orbit-one"/>
         <div className="portfolio-featured-orbit featured-orbit-two"/>
         <div className="portfolio-featured-shield"><ShieldCheck size={74} strokeWidth={1}/><span>AEGIS</span><small>SOVEREIGN DEFENSE</small></div>
-        <span className="portfolio-featured-visual-index">AT / 09</span>
-        <span className="portfolio-featured-visual-caption">CYBERSECURITY ENGINEERING SYSTEM</span>
+        <span className="portfolio-featured-visual-index">AK / 01</span>
+        <span className="portfolio-featured-visual-caption">SELECTED ENGINEERING PROJECT</span>
       </div>
       <div className="portfolio-featured-copy">
-        <div className="portfolio-featured-overline"><Sparkles size={14}/> FEATURED ENGINEERING SYSTEM <span>01 / 01</span></div>
+        <div className="portfolio-featured-overline"><Sparkles size={14}/> FEATURED ENGINEERING PROJECT <span>01 / 01</span></div>
         <div className="portfolio-featured-status"><i/>{featured.status}</div>
         <h2>{featured.name}</h2>
         <h3>{featured.label}</h3>
         <p>{featured.summary}</p>
         <div className="portfolio-featured-tags">{featured.stack.slice(0,4).map(x=><span key={x}>{x}</span>)}</div>
         <div className="portfolio-featured-footer">
-          <span>FOUNDER &amp; LEAD SYSTEMS ARCHITECT<br/><b>ARFAT ALKAMLI</b></span>
-          <Link href={'/'+locale+'/projects/aegis-titan'}>استكشف المنظومة <ArrowUpLeft size={17}/></Link>
+          <span>PROJECT INITIATOR &amp; LEAD<br/><b>ARFAT ALKAMLI</b></span>
+          <Link href={'/'+locale+'/projects/aegis-titan'}>استكشف المشروع <ArrowUpLeft size={17}/></Link>
         </div>
       </div>
     </section>}

@@ -20,7 +20,7 @@ const disciplines = [
 export default async function HomePage() {
   const locale=(await cookies()).get('portfolio-locale')?.value==='en'?'en':'ar';
   if(locale==='en') return <HomePageEnglish/>;
-  const featured = projects.filter((project) => project.featured).slice(0, 3);
+  const featured = projects.filter((project) => project.featured).slice(0, 1);
 
   return (
     <main className="home-v2">
@@ -74,9 +74,9 @@ export default async function HomePage() {
         <div className="hv-project-grid">
           {featured.map((project, index) => <Link href={`/${locale}/projects/${project.slug}`} className={'hv-project-card hv-project-' + (index + 1)} key={project.slug}>
             <div className="hv-project-top"><span>0{index + 1} / FEATURED</span><ArrowUpLeft size={18} /></div>
-            <div className="hv-project-art">{project.slug === 'aegis-titan' ? <Image src="/images/aegis/defensive-command-environment.svg" alt="تصور بصري لبيئة القيادة الدفاعية" fill sizes="(max-width: 640px) 90vw, 30vw" /> : project.slug === 'cryptolab-pro' ? <div className="hv-art-code"><span>CRYPTO LAB / 01</span><b>AES<span>256</span></b><small>ENCRYPT · HASH · VERIFY</small></div> : <div className="hv-art-academic"><Layers3 size={48}/><span>ACADEMIC OS</span><small>OFFLINE · ORGANIZED · PRIVATE</small></div>}</div>
+            <div className="hv-project-art">{project.slug === 'aegis-titan' ? <div className="hv-art-academic hv-art-aegis"><ShieldCheck size={54}/><span>AEGIS-TITAN</span><small>INDEPENDENT ENGINEERING</small></div> : project.slug === 'cryptolab-pro' ? <div className="hv-art-code"><span>CRYPTO LAB / 01</span><b>AES<span>256</span></b><small>ENCRYPT · HASH · VERIFY</small></div> : <div className="hv-art-academic"><Layers3 size={48}/><span>ACADEMIC OS</span><small>OFFLINE · ORGANIZED · PRIVATE</small></div>}</div>
             <div className="hv-project-copy"><span className="hv-project-label">{project.label}</span><h3>{project.name}</h3><p>{project.summary}</p></div>
-            <div className="hv-project-bottom"><span>{project.stack.slice(0, 3).join(' / ')}</span><b>استكشف المشروع ↖</b></div>
+            <div className="hv-project-bottom"><span>{project.slug === 'aegis-titan' ? 'INDEPENDENT ENGINEERING PROJECT' : project.stack.slice(0, 3).join(' / ')}</span><b>استكشف المشروع ↖</b></div>
           </Link>)}
         </div>
       </section>
