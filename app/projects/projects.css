@@ -213,3 +213,24 @@
 .portfolio-project-search>button{position:absolute;inset-inline-start:9px;display:grid;place-items:center;width:27px;height:27px;border:0;border-radius:50%;background:#e8f2f7;color:#315b70;font-size:19px;cursor:pointer}
 @media(max-width:700px){.project-directory-row{grid-template-columns:1fr}.project-directory-visual{min-height:112px;flex-direction:row;justify-content:flex-start;gap:12px;padding:14px 18px;border-inline-end:0;border-bottom:1px solid #d8e8f0}.project-directory-visual:before{width:112px;height:112px;inset-inline-end:12px;left:auto}.project-directory-visual:after{width:82px;height:82px;inset-inline-end:27px;left:auto}.project-directory-visual-index{top:10px}.project-directory-visual-icon{width:55px;height:55px;border-radius:15px}.project-directory-visual-icon svg{width:27px;height:27px}.project-directory-content{padding:15px}.project-directory-content h3{font-size:18px}.project-directory-actions>*{flex:1}.project-directory-meta{gap:7px 12px}}
 @media(prefers-reduced-motion:reduce){.project-directory-row{transition:none}}
+
+/* Project directory responsive layout */
+@media(max-width:650px){
+  .project-directory-row{grid-template-columns:112px minmax(0,1fr)}
+  .project-directory-visual{min-height:160px;padding:12px}
+  .project-directory-visual-icon{width:58px;height:58px;border-radius:17px}
+  .project-directory-visual-icon svg{width:27px;height:27px}
+  .project-directory-visual small{font-size:7px;letter-spacing:.04em}
+  .project-directory-content{padding:14px 13px}
+  .project-directory-content h3{font-size:16px;line-height:1.4}
+  .project-directory-content>p{font-size:10px;line-height:1.8}
+  .project-directory-meta{gap:6px 10px;font-size:8px}
+  .project-directory-tags{gap:5px}
+  .project-directory-tags span{padding:4px 6px;font-size:8px}
+  .project-directory-actions button,.project-directory-actions a{min-height:32px;padding:6px 8px;font-size:8px}
+}
+@media(max-width:380px){
+  .project-directory-row{grid-template-columns:100px minmax(0,1fr)}
+  .project-directory-content{padding:12px 10px}
+  .project-directory-visual-index{inset-inline-start:9px}
+}
