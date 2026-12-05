@@ -2885,3 +2885,44 @@ button.selected,.filter-tabs button.selected{
  .projects-page.portfolio-archive .project-directory-row,.projects-page.portfolio-archive .portfolio-featured-project--royal{transition:none!important}
  .projects-page.portfolio-archive .project-directory-row:hover,.projects-page.portfolio-archive .portfolio-featured-project--royal:hover{transform:none}
 }
+
+
+/* Readability pass: keep project metadata comfortably legible at every breakpoint */
+.projects-page.portfolio-archive .project-directory-content{padding:13px 15px}
+.projects-page.portfolio-archive .project-directory-category{font-size:8px}
+.projects-page.portfolio-archive .project-directory-status{font-size:8px;padding:3px 7px}
+.projects-page.portfolio-archive .project-directory-content h3{font-size:14px;line-height:1.45}
+.projects-page.portfolio-archive .project-directory-label{font-size:9px}
+.projects-page.portfolio-archive .project-directory-content>p{font-size:10px;line-height:1.75}
+.projects-page.portfolio-archive .project-directory-meta{font-size:8px}
+.projects-page.portfolio-archive .project-directory-tags span{font-size:7px}
+.projects-page.portfolio-archive .project-directory-actions button,.projects-page.portfolio-archive .project-directory-actions a{font-size:8px;min-height:30px;padding:6px 8px}
+.projects-page.portfolio-archive .portfolio-featured-project--royal .portfolio-featured-overline{font-size:9px}
+.projects-page.portfolio-archive .portfolio-featured-project--royal .portfolio-featured-status{font-size:9px}
+.projects-page.portfolio-archive .portfolio-featured-project--royal .portfolio-featured-copy h2{font-size:clamp(24px,2.6vw,30px)}
+.projects-page.portfolio-archive .portfolio-featured-project--royal .portfolio-featured-copy h3{font-size:12px}
+.projects-page.portfolio-archive .portfolio-featured-project--royal .portfolio-featured-copy>p{font-size:11px;line-height:1.8}
+.projects-page.portfolio-archive .portfolio-featured-project--royal .portfolio-featured-footer{font-size:8px}
+.projects-page.portfolio-archive .portfolio-featured-project--royal .portfolio-featured-footer a{font-size:9px}
+@media(max-width:700px){
+ .projects-page.portfolio-archive .project-directory-content{padding:10px}
+ .projects-page.portfolio-archive .project-directory-category,.projects-page.portfolio-archive .project-directory-status{font-size:7px}
+ .projects-page.portfolio-archive .project-directory-content h3{font-size:13px}
+ .projects-page.portfolio-archive .project-directory-label{font-size:9px}
+ .projects-page.portfolio-archive .project-directory-content>p{font-size:9px;line-height:1.65}
+ .projects-page.portfolio-archive .project-directory-meta{font-size:7px}
+ .projects-page.portfolio-archive .project-directory-actions button,.projects-page.portfolio-archive .project-directory-actions a{font-size:7px;min-height:28px}
+ .projects-page.portfolio-archive .portfolio-featured-project--royal .portfolio-featured-overline{font-size:7px}
+ .projects-page.portfolio-archive .portfolio-featured-project--royal .portfolio-featured-status{font-size:8px}
+ .projects-page.portfolio-archive .portfolio-featured-project--royal .portfolio-featured-copy h2{font-size:17px}
+ .projects-page.portfolio-archive .portfolio-featured-project--royal .portfolio-featured-copy h3{font-size:9px}
+ .projects-page.portfolio-archive .portfolio-featured-project--royal .portfolio-featured-copy>p{font-size:8.5px;line-height:1.65}
+ .projects-page.portfolio-archive .portfolio-featured-project--royal .portfolio-featured-footer{font-size:7px}
+ .projects-page.portfolio-archive .portfolio-featured-project--royal .portfolio-featured-footer a{font-size:8px}
+}
+@media(max-width:390px){
+ .projects-page.portfolio-archive .project-directory-category,.projects-page.portfolio-archive .project-directory-status{font-size:7px}
+ .projects-page.portfolio-archive .project-directory-content h3{font-size:12px}
+ .projects-page.portfolio-archive .project-directory-content>p{font-size:8.5px}
+ .projects-page.portfolio-archive .project-directory-actions button,.projects-page.portfolio-archive .project-directory-actions a{font-size:7px}
+}
