@@ -41,7 +41,7 @@ const copy={
   stackLabel:'النطاق والتقنيات',
   statusLabel:'الحالة',
   projectRole:{
-   'aegis-titan':'صاحب الفكرة والرؤية المعمارية ومؤسس ومطوّر المنظومة؛ تصور دفاعي مؤسسي يربط الرصد والتحليل والاستجابة والتحقيق والحوكمة ضمن بنية واحدة.',
+   'aegis-titan':'قيادة وتطوير فردي لمشروع هندسي مستقل طويل الأمد، مع التركيز على وضوح الرؤية، والانضباط في التطوير، والتحسين المستمر.',
    'cryptolab-pro':'تصميم وتطوير فردي لمنصة تشفير وتحليل تجمع الخوارزميات الكلاسيكية وAES-256-GCM وتشفير الملفات الثنائية والتحقق من السلامة والتوثيق.',
    'academic-os':'تصميم وتطوير تطبيق أكاديمي متعدد المنصات ببنية Clean Architecture وتخزين محلي وإدارة مهام ومقررات وجداول واختبارات؛ قيد التطوير.',
    'crypto-master-enterprise':'تطوير تطبيق سطح مكتب تجريبي للتشفير وتحليل الشفرات، مع أدوات الإنتروبيا وAvalanche وقياس الأداء وتصدير التقارير؛ قيد التطوير.'
@@ -69,7 +69,7 @@ const copy={
   stackLabel:'TECHNICAL SCOPE / STACK',
   statusLabel:'STATUS',
   projectRole:{
-   'aegis-titan':'Originator, architectural lead, founder, and developer. An institutional defensive-security concept connecting monitoring, analysis, response, investigation, and governance in one system.',
+   'aegis-titan':'Individually led and continuously developed as a long-term independent engineering project, with an emphasis on clear direction, disciplined development, and continuous improvement.',
    'cryptolab-pro':'Individually designed and developed a cryptography and analysis platform combining classical ciphers, AES-256-GCM, binary-file encryption, integrity checks, and authentication.',
    'academic-os':'Designed and developed a cross-platform academic application using Clean Architecture and local storage for tasks, courses, schedules, and exams; in development.',
    'crypto-master-enterprise':'Developed an experimental desktop application for cryptography and cipher analysis, including entropy, Avalanche, benchmarking, and report-export tools; in development.'
