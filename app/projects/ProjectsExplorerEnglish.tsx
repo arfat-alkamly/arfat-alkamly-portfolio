@@ -38,7 +38,7 @@ export default function ProjectsExplorerEnglish({projects,filters,locale}:Projec
   <section className="portfolio-archive-hero"><div className="portfolio-archive-hero-copy"><span className="portfolio-archive-eyebrow"><span/> ENGINEERING PORTFOLIO <i/> PROJECT ARCHIVE</span><h1>Engineering ideas.<br/><em>Building systems.</em></h1><p>A collection of engineering projects and practical work across cybersecurity and software development—from architecture and implementation to documentation.</p><a className="portfolio-archive-explore" href="#project-collection">Explore projects <ArrowUpRight size={16}/></a></div><div className="portfolio-archive-hero-mark" aria-hidden="true"><div className="portfolio-archive-mark-orbit orbit-a"/><div className="portfolio-archive-mark-orbit orbit-b"/><div className="portfolio-archive-mark-core"><Layers3 size={42}/><b>BUILD</b><small>ENGINEERED SYSTEMS</small></div><span className="portfolio-archive-mark-code">PA / 01</span></div><div className="portfolio-archive-hero-foot"><span>DESIGN / ENGINEERING / SECURITY</span><span>BUILDING SYSTEMS. SECURING THE FUTURE.</span></div></section>
   {featuredVisible&&featured&&<section className="portfolio-featured-project portfolio-featured-project--royal" aria-label="Featured project">
     <div className="portfolio-featured-emblem" aria-hidden="true">
-      <span className="portfolio-featured-emblem-index">FEATURED / 01</span>
+      <span className="portfolio-featured-emblem-index">FLAGSHIP / 01</span>
       <div className="portfolio-featured-emblem-mark"><ShieldCheck size={43} strokeWidth={1.35}/></div>
       <strong>AEGIS-TITAN</strong>
       <small>INDEPENDENT ENGINEERING</small>
