@@ -69,7 +69,7 @@ export default function ProjectsPage({projects,filters,locale}:ProjectsPageProps
 
     <section className="portfolio-archive-collection" id="project-collection">
       <div className="portfolio-archive-section-heading">
-        <div><span>THE WORK / SELECTED PROJECTS</span><h2>المشاريع والأعمال الهندسية</h2><p>استعرض الأعمال بحسب المجال، مع توضيح طبيعة كل مشروع وحالته ومصادره المتاحة.</p></div>
+        <div><span>THE WORK / SELECTED PROJECTS</span><h2>المشاريع والأعمال الهندسية</h2><p>اختر المجال لاستعراض المشاريع وفتح ملفاتها الهندسية والتقنية.</p></div>
         <div className="portfolio-archive-count"><strong>{(visible.length+(featuredVisible?1:0)).toString().padStart(2,'0')}</strong><small>PROJECTS</small></div>
       </div>
       <div className="portfolio-archive-filters" role="group" aria-label="تصفية المشاريع">
@@ -82,7 +82,6 @@ export default function ProjectsPage({projects,filters,locale}:ProjectsPageProps
           <Code2 size={17} aria-hidden="true"/>
         </label>
         <label className="portfolio-project-sort"><span>ترتيب النتائج</span><select value={sort} onChange={event=>setSort(event.target.value as typeof sort)}><option value="readiness">حسب جاهزية المشروع</option><option value="newest">التاريخ: الأحدث أولاً</option><option value="oldest">التاريخ: الأقدم أولاً</option><option value="name">الاسم: أ إلى ي</option><option value="name-desc">الاسم: ي إلى أ</option></select></label>
-        </div>
         {(query||filter!=='all'||sort!=='readiness')&&<button type="button" className="portfolio-project-reset" onClick={()=>{setQuery('');setFilter('all');setSort('readiness')}}>إعادة ضبط البحث والتصفية</button>}
       </div>
       <p className="portfolio-project-results" aria-live="polite">يعرض {visible.length+(featuredVisible?1:0)} من {projects.length} مشروعًا</p>
