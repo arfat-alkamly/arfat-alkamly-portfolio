@@ -234,3 +234,18 @@
   .project-directory-content{padding:12px 10px}
   .project-directory-visual-index{inset-inline-start:9px}
 }
+
+
+/* Agreed three-stage readiness controls and balanced project-card split. */
+.project-directory-row{grid-template-columns:minmax(220px,1fr) minmax(0,2fr)}
+.portfolio-stage-filters{display:flex;flex-direction:column;gap:7px;min-width:0}
+.portfolio-stage-filters>span{color:#334155;font-size:10px;font-weight:800}
+.portfolio-stage-filters>div{display:flex;flex-wrap:wrap;gap:6px}
+.portfolio-stage-filters button{display:inline-flex;align-items:center;gap:8px;min-height:35px;padding:7px 10px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;color:#1e293b;font-size:10px;font-weight:700;cursor:pointer;transition:background .16s,border-color .16s,color .16s}
+.portfolio-stage-filters button small{display:grid;place-items:center;min-width:19px;height:19px;padding:0 4px;border-radius:5px;background:#f1f5f9;color:#475569;font:700 9px ui-monospace,monospace}
+.portfolio-stage-filters button:hover{border-color:#7aaec9;background:#f8fcff}
+.portfolio-stage-filters button.selected{border-color:#0f4c75;background:#0f4c75;color:#fff}
+.portfolio-stage-filters button.selected small{background:rgba(255,255,255,.16);color:#fff}
+@media(max-width:900px){.project-directory-row{grid-template-columns:minmax(180px,1fr) minmax(0,2fr)}}
+@media(max-width:650px){.project-directory-row{grid-template-columns:112px minmax(0,1fr)}.portfolio-stage-filters{width:100%}.portfolio-stage-filters>div{gap:5px}.portfolio-stage-filters button{min-height:32px;padding:6px 8px;font-size:9px}}
+@media(max-width:380px){.project-directory-row{grid-template-columns:100px minmax(0,1fr)}}
