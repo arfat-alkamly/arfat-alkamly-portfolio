@@ -263,3 +263,330 @@
 .portfolio-stage-filters button{border-color:#cbd5e1;background:#fff;color:#1e293b}
 .portfolio-stage-filters button.selected{border-color:#0f4c75;background:#0f4c75;color:#fff}
 @media(max-width:650px){.portfolio-stage-filters{padding:8px}}
+
+
+/* Final presentation: AEGIS-TITAN is the sole featured project; the archive follows the Credentials Center row system. */
+.projects-page.portfolio-archive .project-directory-list{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:10px;
+}
+.projects-page.portfolio-archive .project-directory-row{
+  display:grid;
+  grid-template-columns:148px minmax(0,1fr);
+  min-height:154px;
+  overflow:hidden;
+  border:1px solid #d8e5ed;
+  border-radius:13px;
+  background:#fff;
+  box-shadow:0 4px 14px rgba(15,54,78,.035);
+  transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease;
+}
+.projects-page.portfolio-archive .project-directory-row:hover{
+  transform:translateY(-1px);
+  border-color:#9bcde4;
+  box-shadow:0 9px 23px rgba(15,75,108,.085);
+}
+.projects-page.portfolio-archive .project-directory-visual{
+  position:relative;
+  display:flex;
+  min-height:154px;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  padding:12px;
+  border-inline-end:1px solid #e2edf3;
+  border-bottom:0;
+  background:linear-gradient(145deg,#f8fbfd,#edf5f9);
+  color:#155b7b;
+}
+.projects-page.portfolio-archive .project-directory-visual:before{
+  inset:auto;
+  width:116px;
+  height:116px;
+  border:1px solid rgba(14,116,160,.13);
+}
+.projects-page.portfolio-archive .project-directory-visual:after{
+  width:88px;
+  height:88px;
+  border:1px solid rgba(14,116,160,.11);
+}
+.projects-page.portfolio-archive .project-directory-visual-index{
+  top:11px;
+  inset-inline-start:12px;
+  color:#658093;
+  font-size:9px;
+}
+.projects-page.portfolio-archive .project-directory-visual-icon{
+  width:58px;
+  height:58px;
+  border:1px solid #c9e2ee;
+  border-radius:15px;
+  background:rgba(255,255,255,.9);
+  box-shadow:0 4px 12px rgba(15,54,78,.055);
+}
+.projects-page.portfolio-archive .project-directory-visual-icon svg{width:29px;height:29px}
+.projects-page.portfolio-archive .project-directory-visual small{
+  max-width:100%;
+  color:#607b8e;
+  font-size:7px;
+  letter-spacing:.06em;
+}
+.projects-page.portfolio-archive .project-directory-content{
+  display:flex;
+  min-width:0;
+  flex-direction:column;
+  justify-content:center;
+  padding:13px 16px;
+}
+.projects-page.portfolio-archive .project-directory-topline{gap:8px}
+.projects-page.portfolio-archive .project-directory-category{font-size:8px}
+.projects-page.portfolio-archive .project-directory-status{
+  padding:3px 8px;
+  border:1px solid #dcebe7;
+  border-radius:999px;
+  background:#f3faf7;
+  color:#356b5a;
+  font-size:8px;
+}
+.projects-page.portfolio-archive .project-directory-status i{width:6px;height:6px;flex:0 0 6px}
+.projects-page.portfolio-archive .project-directory-content h3{
+  margin:6px 0 2px;
+  color:#0b2e46;
+  font-size:16px;
+  font-weight:800;
+  line-height:1.45;
+}
+.projects-page.portfolio-archive .project-directory-label{color:#17618e;font-size:10px;line-height:1.6}
+.projects-page.portfolio-archive .project-directory-content>p{
+  display:-webkit-box;
+  overflow:hidden;
+  margin:5px 0 0;
+  color:#4b667a;
+  font-size:10px;
+  line-height:1.7;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+}
+.projects-page.portfolio-archive .project-directory-meta{
+  gap:5px 14px;
+  margin:7px 0 0;
+  color:#5b7487;
+  font-size:8px;
+}
+.projects-page.portfolio-archive .project-directory-bottom{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:9px;
+  flex-wrap:wrap;
+  margin-top:auto;
+  padding-top:9px;
+  border-top:1px solid #e8eef2;
+}
+.projects-page.portfolio-archive .project-directory-tags{gap:4px}
+.projects-page.portfolio-archive .project-directory-tags span{
+  padding:3px 6px;
+  border:1px solid #e0eaf0;
+  border-radius:5px;
+  background:#f6fafc;
+  color:#58778b;
+  font-size:7px;
+}
+.projects-page.portfolio-archive .project-directory-actions{gap:6px}
+.projects-page.portfolio-archive .project-directory-actions button,
+.projects-page.portfolio-archive .project-directory-actions a{
+  min-height:30px;
+  padding:5px 9px;
+  border:1px solid #cbdde7;
+  border-radius:6px;
+  background:#fff;
+  color:#155b7b;
+  font-size:8px;
+}
+.projects-page.portfolio-archive .project-directory-actions a:nth-of-type(1){
+  border-color:#0f4c75;
+  background:#0f4c75;
+  color:#fff;
+}
+.projects-page.portfolio-archive .portfolio-featured-project--royal{
+  position:relative;
+  grid-template-columns:minmax(230px,.78fr) minmax(0,1.22fr);
+  min-height:238px;
+  margin:16px 0 42px;
+  overflow:hidden;
+  border:1px solid rgba(125,190,211,.48);
+  border-radius:16px;
+  background:
+    radial-gradient(ellipse at 12% 48%,rgba(56,189,248,.18),transparent 43%),
+    radial-gradient(ellipse at 100% 0,rgba(198,173,123,.12),transparent 34%),
+    linear-gradient(118deg,#071d2d 0%,#0b2e46 52%,#103e59 100%);
+  box-shadow:0 18px 42px rgba(11,46,70,.19),inset 0 1px rgba(255,255,255,.1);
+}
+.projects-page.portfolio-archive .portfolio-featured-project--royal:before{
+  position:absolute;
+  inset:9px;
+  border:1px solid rgba(192,220,230,.13);
+  border-radius:10px;
+  content:"";
+  pointer-events:none;
+}
+.projects-page.portfolio-archive .portfolio-featured-project--royal .portfolio-featured-emblem{
+  position:relative;
+  display:flex;
+  min-height:238px;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:13px;
+  overflow:hidden;
+  border-inline-end:1px solid rgba(160,207,220,.17);
+  background:radial-gradient(circle at 50% 45%,rgba(56,189,248,.16),transparent 56%);
+}
+.projects-page.portfolio-archive .portfolio-featured-project--royal .portfolio-featured-emblem:before,
+.projects-page.portfolio-archive .portfolio-featured-project--royal .portfolio-featured-emblem:after{
+  position:absolute;
+  width:190px;
+  height:190px;
+  border:1px solid rgba(119,205,224,.2);
+  border-radius:50%;
+  content:"";
+}
+.projects-page.portfolio-archive .portfolio-featured-project--royal .portfolio-featured-emblem:after{
+  width:145px;
+  height:145px;
+  border-color:rgba(198,173,123,.2);
+}
+.projects-page.portfolio-archive .portfolio-featured-project--royal .portfolio-featured-emblem-index{
+  position:absolute;
+  top:22px;
+  inset-inline-start:22px;
+  color:#9ac5d2;
+  font:800 8px ui-monospace,monospace;
+  letter-spacing:.15em;
+}
+.projects-page.portfolio-archive .portfolio-featured-project--royal .portfolio-featured-emblem-mark{
+  z-index:1;
+  display:grid;
+  place-items:center;
+  width:88px;
+  height:88px;
+  border:1px solid rgba(145,216,231,.58);
+  border-radius:25px;
+  background:linear-gradient(145deg,rgba(29,91,116,.88),rgba(6,25,40,.94));
+  color:#a8e7f2;
+  box-shadow:0 0 35px rgba(56,189,248,.16),inset 0 1px rgba(255,255,255,.16);
+}
+.projects-page.portfolio-archive .portfolio-featured-project--royal .portfolio-featured-emblem-mark svg{width:48px;height:48px}
+.projects-page.portfolio-archive .portfolio-featured-project--royal .portfolio-featured-emblem strong{
+  z-index:1;
+  color:#f4fbfd;
+  font:800 14px ui-monospace,monospace;
+  letter-spacing:.13em;
+}
+.projects-page.portfolio-archive .portfolio-featured-project--royal .portfolio-featured-emblem small{
+  z-index:1;
+  color:#9bbdca;
+  font:7px ui-monospace,monospace;
+  letter-spacing:.13em;
+}
+.projects-page.portfolio-archive .portfolio-featured-project--royal .portfolio-featured-copy{
+  position:relative;
+  padding:25px clamp(22px,3.2vw,40px);
+}
+.projects-page.portfolio-archive .portfolio-featured-project--royal .portfolio-featured-overline{
+  color:#9bd9e8;
+  font-size:9px;
+}
+.projects-page.portfolio-archive .portfolio-featured-project--royal .portfolio-featured-overline>span{color:#8baebb}
+.projects-page.portfolio-archive .portfolio-featured-project--royal .portfolio-featured-status{
+  width:max-content;
+  max-width:100%;
+  margin-top:17px;
+  padding:5px 10px;
+  border:1px solid rgba(137,199,178,.22);
+  border-radius:999px;
+  background:rgba(31,112,91,.15);
+  color:#c0e8d8;
+  font-size:9px;
+}
+.projects-page.portfolio-archive .portfolio-featured-project--royal .portfolio-featured-copy h2{
+  margin:10px 0 3px;
+  color:#fff;
+  font-size:clamp(27px,3vw,36px);
+  letter-spacing:-.035em;
+}
+.projects-page.portfolio-archive .portfolio-featured-project--royal .portfolio-featured-copy h3{
+  margin:5px 0 9px;
+  color:#b8d5df;
+  font-size:13px;
+}
+.projects-page.portfolio-archive .portfolio-featured-project--royal .portfolio-featured-copy>p{
+  max-width:650px;
+  color:#c1d1d8;
+  font-size:11px;
+  line-height:1.9;
+}
+.projects-page.portfolio-archive .portfolio-featured-project--royal .portfolio-featured-footer{
+  margin-top:16px;
+  padding-top:12px;
+  border-color:rgba(168,204,214,.2);
+}
+.projects-page.portfolio-archive .portfolio-featured-project--royal .portfolio-featured-footer>span{color:#a1bbc5}
+.projects-page.portfolio-archive .portfolio-featured-project--royal .portfolio-featured-footer>span b{color:#e2f1f5}
+.projects-page.portfolio-archive .portfolio-featured-project--royal .portfolio-featured-footer a{
+  min-height:36px;
+  padding:8px 13px;
+  border-color:rgba(139,212,230,.48);
+  border-radius:7px;
+  background:linear-gradient(135deg,rgba(31,126,160,.35),rgba(20,77,105,.35));
+  color:#f0fbfd;
+  font-size:10px;
+}
+.projects-page.portfolio-archive .portfolio-featured-project--royal .portfolio-featured-footer a:hover{
+  border-color:#9be6f4;
+  background:rgba(35,135,169,.42);
+}
+@media(max-width:760px){
+  .projects-page.portfolio-archive .project-directory-row{grid-template-columns:116px minmax(0,1fr)}
+  .projects-page.portfolio-archive .project-directory-visual{min-height:150px;padding:10px}
+  .projects-page.portfolio-archive .project-directory-content{padding:12px}
+  .projects-page.portfolio-archive .project-directory-content h3{font-size:14px}
+  .projects-page.portfolio-archive .project-directory-content>p{font-size:9px}
+  .projects-page.portfolio-archive .project-directory-bottom{align-items:flex-start;flex-direction:column}
+  .projects-page.portfolio-archive .portfolio-featured-project--royal{grid-template-columns:1fr}
+  .projects-page.portfolio-archive .portfolio-featured-project--royal .portfolio-featured-emblem{
+    min-height:164px;
+    border-inline-end:0;
+    border-bottom:1px solid rgba(160,207,220,.17);
+  }
+  .projects-page.portfolio-archive .portfolio-featured-project--royal .portfolio-featured-emblem-mark{width:65px;height:65px;border-radius:19px}
+  .projects-page.portfolio-archive .portfolio-featured-project--royal .portfolio-featured-emblem-mark svg{width:37px;height:37px}
+  .projects-page.portfolio-archive .portfolio-featured-project--royal .portfolio-featured-copy{padding:20px}
+}
+@media(max-width:520px){
+  .projects-page.portfolio-archive .project-directory-row{grid-template-columns:1fr}
+  .projects-page.portfolio-archive .project-directory-visual{
+    min-height:104px;
+    flex-direction:row;
+    justify-content:flex-start;
+    gap:12px;
+    padding:12px 16px;
+    border-inline-end:0;
+    border-bottom:1px solid #e2edf3;
+  }
+  .projects-page.portfolio-archive .project-directory-visual:before{width:104px;height:104px;inset-inline-end:12px;inset-inline-start:auto}
+  .projects-page.portfolio-archive .project-directory-visual:after{width:78px;height:78px;inset-inline-end:25px;inset-inline-start:auto}
+  .projects-page.portfolio-archive .project-directory-visual-icon{width:51px;height:51px}
+  .projects-page.portfolio-archive .project-directory-visual small{font-size:7px}
+  .projects-page.portfolio-archive .project-directory-content{padding:13px}
+  .projects-page.portfolio-archive .project-directory-bottom{flex-direction:row;align-items:center}
+  .projects-page.portfolio-archive .project-directory-tags{display:none}
+  .projects-page.portfolio-archive .project-directory-actions{width:100%}
+  .projects-page.portfolio-archive .project-directory-actions>*{flex:1}
+}
+@media(prefers-reduced-motion:reduce){
+  .projects-page.portfolio-archive .project-directory-row,
+  .projects-page.portfolio-archive .portfolio-featured-project--royal{transition:none!important}
+}
