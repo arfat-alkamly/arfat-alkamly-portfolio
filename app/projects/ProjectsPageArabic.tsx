@@ -13,6 +13,8 @@ const categoryMeta={
   software:{label:'SOFTWARE ENGINEERING',name:'هندسة البرمجيات',Icon:Code2},
   academic:{label:'APPLIED / COLLABORATIVE',name:'تطبيقي وتعاوني',Icon:GraduationCap}
 };
+const artworkCells:Record<string,[number,number]>={'aegis-titan':[0,0],'cryptolab-pro':[1,0],'academic-os':[2,0],'crypto-master-enterprise':[3,0],'waynah':[0,1],'manar-schedule-system':[1,1],'virtual-pentesting-lab':[2,1],'vulnerability-research-lab':[3,1],'network-security-projects':[0,2],'cybersecurity-portfolio':[1,2],'student-management-system':[2,2],'tourism-platform':[3,2]};
+const artworkStyle=(slug:string)=>{const cell=artworkCells[slug]||[0,0];return {backgroundImage:"url('/projects/project-artwork.svg')",backgroundSize:'400% 300%',backgroundPosition:(cell[0]*100/3)+'% '+(cell[1]*50)+'%',backgroundRepeat:'no-repeat'};};
 
 type ProjectsPageProps={projects:Project[];filters:ProjectFilter[];locale:'ar'|'en'};
 export default function ProjectsPage({projects,filters,locale}:ProjectsPageProps){
@@ -47,7 +49,7 @@ export default function ProjectsPage({projects,filters,locale}:ProjectsPageProps
     {featuredVisible&&featured&&<section className="portfolio-featured-project portfolio-featured-project--royal" aria-label="المشروع الأبرز">
       <div className="portfolio-featured-emblem" aria-hidden="true">
         <span className="portfolio-featured-emblem-index">FLAGSHIP / 01</span>
-        <div className="portfolio-featured-emblem-mark"><ShieldCheck size={43} strokeWidth={1.35}/></div>
+        <div className="portfolio-featured-emblem-mark" style={artworkStyle('aegis-titan')}/>
         <strong>AEGIS-TITAN</strong>
         <small>INDEPENDENT ENGINEERING</small>
       </div>
@@ -87,7 +89,7 @@ export default function ProjectsPage({projects,filters,locale}:ProjectsPageProps
           const meta=categoryMeta[p.category];
           const Icon=meta.Icon;
           return <article className="project-directory-row" key={p.slug}>
-            <div className="project-directory-visual" aria-hidden="true"><span className="project-directory-visual-index">{String(i+1).padStart(2,'0')}</span><span className="project-directory-visual-icon"><Icon size={34} strokeWidth={1.35}/></span><small>{meta.label}</small></div>
+            <div className="project-directory-visual" aria-hidden="true"><span className="project-directory-visual-index">{String(i+1).padStart(2,'0')}</span><span className="project-directory-visual-icon" style={artworkStyle(p.slug)}/><small>{meta.label}</small></div>
             <div className="project-directory-content">
               <div className="project-directory-topline"><span className="project-directory-category">{meta.name}</span><span className="project-directory-status"><i/>{projectLifecycle[p.slug]?.labelAr??p.status}</span></div>
               <h3>{p.name}</h3><b className="project-directory-label">{p.label}</b><p>{p.summary}</p>
