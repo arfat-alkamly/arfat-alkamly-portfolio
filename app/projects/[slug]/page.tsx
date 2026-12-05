@@ -5,7 +5,6 @@ import {localizedAlternates} from '../../../lib/seo';
 import {notFound} from 'next/navigation';
 import {ArrowLeft,ArrowUpRight} from 'lucide-react';
 import {projects} from '../../../data/projects';
-import AcademicOSShowcase from '../../../components/academic-os-showcase';
 import {projectJsonLd} from '../../../lib/structured-data';
 
 const details:Record<string,{overview:string;purpose:string;architecture:string[];role:string;note?:string;proof?:string;highlights?:{title:string;description:string}[]} >={
@@ -58,7 +57,42 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
   }
   return {title:p.name,description:p.summary,alternates:localizedAlternates('/projects/'+slug,'ar'),openGraph:{title:p.name,description:p.summary,type:'article'}};
 }
-async function ProjectPageArabic({params}:{params:Promise<{slug:string}>}){const {slug}=await params;const p=projects.find(x=>x.slug===slug);if(!p)notFound();if(slug==='academic-os')return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(projectJsonLd(p,'ar')).replace(/</g,'\\u003c')}}/><AcademicOSShowcase locale="ar"/></>; const projectData=projectJsonLd(p);const d=details[slug]??{overview:p.summary,purpose:'تطبيق المفاهيم التقنية المرتبطة بالمشروع ضمن نطاقه الأكاديمي أو العملي.',architecture:p.stack,role:p.status};return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(projectData).replace(/</g,'\\u003c')}}/><main className="content-page project-case"><Link className="back-link" href="/projects"><ArrowLeft size={16}/> العودة إلى أرشيف المشاريع</Link><span className="eyebrow">PROJECT PROFILE / {p.category.toUpperCase()}</span><h1>{p.name}</h1><p className="lead">{p.summary}</p><div className="case-meta"><span>{p.label}</span><span>{p.status}</span></div><section className="content-panel"><h2>01 / نظرة عامة</h2><p>{d.overview}</p></section>{researchBriefs[slug]&&<><section className="content-panel"><h2>02 / مشكلة المشروع والحاجة البحثية</h2><p>{researchBriefs[slug].problem}</p></section><section className="content-panel"><h2>03 / أهداف المشروع</h2><div className="architecture-list">{researchBriefs[slug].objectives.map((x,i)=><div key={x}><b>{String(i+1).padStart(2,'0')}</b>{x}</div>)}</div></section><section className="content-panel"><h2>04 / النطاق والحدود</h2><div className="architecture-list">{researchBriefs[slug].scope.map((x,i)=><div key={x}><b>{String(i+1).padStart(2,'0')}</b>{x}</div>)}</div></section><section className="content-panel"><h2>05 / منهجية العمل</h2><div className="architecture-list">{researchBriefs[slug].method.map((x,i)=><div key={x}><b>{String(i+1).padStart(2,'0')}</b>{x}</div>)}</div></section><section className="content-panel"><h2>06 / التحقق والأدلة</h2><p>{researchBriefs[slug].validation}</p></section><section className="content-panel"><h2>07 / سؤال المشروع</h2><p>{researchBriefs[slug].question??'كيف يمكن تصميم مكونات المشروع وتنظيمها لتحقيق أهدافه ضمن نطاقه المحدد؟'}</p></section><section className="content-panel"><h2>08 / فرص التطوير القادمة</h2><div className="architecture-list">{researchBriefs[slug].roadmap.map((x,i)=><div key={x}><b>{String(i+1).padStart(2,'0')}</b>{x}</div>)}</div></section></>}<section className="content-panel"><h2>{researchBriefs[slug]?'09':'02'} / الهدف العام</h2><p>{d.purpose}</p></section>{d.highlights&&<section className="content-panel"><h2>03 / الوحدات والوظائف الرئيسية</h2><div className="architecture-list">{d.highlights.map((item,i)=><div key={item.title}><b>{String(i+1).padStart(2,'0')}</b><span><strong>{item.title}</strong><br/>{item.description}</span></div>)}</div></section>}<section className="content-panel"><h2>{researchBriefs[slug]?'10':d.highlights?'04':'03'} / البنية والمكونات التقنية</h2><div className="architecture-list">{d.architecture.map((x,i)=><div key={x}><b>{String(i+1).padStart(2,'0')}</b>{x}</div>)}</div></section><section className="content-panel"><h2>{researchBriefs[slug]?'11':d.highlights?'05':'04'} / المكدس التقني</h2><div className="skill-tags">{p.stack.map(x=><span key={x}>{x}</span>)}</div></section><section className="content-panel"><h2>{researchBriefs[slug]?'12':d.highlights?'06':'05'} / المساهمة الشخصية</h2><p>{p.contribution}</p><h3>حالة المشروع</h3><p>{d.role}</p></section>{evidence[slug]&&<section className="content-panel"><h2>14 / مصادر المشروع</h2><b>{evidence[slug].level}</b><p>{evidence[slug].description.replace('، ولا تمثل هذه الروابط إثباتًا على ملكية فردية','')}</p>{evidence[slug].links.length>0&&<div className="case-actions">{evidence[slug].links.map(link=><a key={link.url} href={link.url} target="_blank" rel="noreferrer">{link.label} <ArrowUpRight size={16}/></a>)}</div>}</section>}<div className="case-actions">{p.repository&&<a href={p.repository} target="_blank" rel="noreferrer">مستودع GitHub <ArrowUpRight size={16}/></a>}<Link href="/projects">مشاريع أخرى <ArrowUpRight size={16}/></Link></div></main></>}
+async function ProjectPageArabic({params}:{params:Promise<{slug:string}>}) {
+ const {slug}=await params;
+ const p=projects.find(x=>x.slug===slug);
+ if(!p) notFound();
+ const projectData=projectJsonLd(p);
+ const d=details[slug]??{overview:p.summary,purpose:'يقدم المشروع معالجة عملية للمجال الذي صُمم من أجله.',architecture:p.stack,role:p.contribution};
+ const brief=researchBriefs[slug];
+ return <>
+  <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(projectData).replace(/</g,'\\u003c')}}/>
+  <main className="content-page project-case">
+   <Link className="back-link" href="/projects"><ArrowLeft size={16}/> العودة إلى المشاريع</Link>
+   <span className="eyebrow">PROJECT PROFILE / {p.category.toUpperCase()}</span>
+   <h1>{p.name}</h1>
+   <p className="lead">{p.summary}</p>
+   <div className="case-meta"><span>{p.label}</span><span>{p.status}</span></div>
+   <section className="content-panel"><h2>01 / المقدمة</h2><p>{d.overview}</p></section>
+   {brief&&<>
+    <section className="content-panel"><h2>02 / مشكلة المشروع</h2><p>{brief.problem}</p></section>
+    <section className="content-panel"><h2>03 / سؤال المشروع</h2><p>{brief.question??'كيف يمكن تصميم حل مترابط يحقق أهداف المشروع ضمن نطاقه؟'}</p></section>
+    <section className="content-panel"><h2>04 / أهمية المشروع</h2><p>{d.purpose}</p></section>
+    <section className="content-panel"><h2>05 / الأهداف</h2><div className="architecture-list">{brief.objectives.map((x,i)=><div key={x}><b>{String(i+1).padStart(2,'0')}</b>{x}</div>)}</div></section>
+    <section className="content-panel"><h2>06 / نطاق العمل</h2><div className="architecture-list">{brief.scope.map((x,i)=><div key={x}><b>{String(i+1).padStart(2,'0')}</b>{x}</div>)}</div></section>
+    <section className="content-panel"><h2>07 / منهجية العمل</h2><div className="architecture-list">{brief.method.map((x,i)=><div key={x}><b>{String(i+1).padStart(2,'0')}</b>{x}</div>)}</div></section>
+   </>}
+   <section className="content-panel"><h2>08 / التصميم والبنية</h2><div className="architecture-list">{d.architecture.map((x,i)=><div key={x}><b>{String(i+1).padStart(2,'0')}</b>{x}</div>)}</div></section>
+   <section className="content-panel"><h2>09 / التنفيذ والمساهمة</h2><p>{p.contribution}</p></section>
+   {d.highlights&&<section className="content-panel"><h2>10 / الوظائف والمكونات الرئيسية</h2><div className="architecture-list">{d.highlights.map((item,i)=><div key={item.title}><b>{String(i+1).padStart(2,'0')}</b><span><strong>{item.title}</strong><br/>{item.description}</span></div>)}</div></section>}
+   <section className="content-panel"><h2>11 / التقنيات والأدوات</h2><div className="skill-tags">{p.stack.map(x=><span key={x}>{x}</span>)}</div></section>
+   {brief&&<section className="content-panel"><h2>12 / الاختبار والتحقق</h2><p>{brief.validation}</p></section>}
+   <section className="content-panel"><h2>13 / المخرجات والقيمة التطبيقية</h2><p>{d.role}</p></section>
+   {brief&&<section className="content-panel"><h2>14 / التطوير المستقبلي</h2><div className="architecture-list">{brief.roadmap.map((x,i)=><div key={x}><b>{String(i+1).padStart(2,'0')}</b>{x}</div>)}</div></section>}
+   {evidence[slug]&&evidence[slug].links.length>0&&<section className="content-panel"><h2>مراجع وروابط المشروع</h2><div className="case-actions">{evidence[slug].links.map(link=><a key={link.url} href={link.url} target="_blank" rel="noreferrer">{link.label} <ArrowUpRight size={16}/></a>)}</div></section>}
+   <div className="case-actions">{p.repository&&<a href={p.repository} target="_blank" rel="noreferrer">مستودع المشروع <ArrowUpRight size={16}/></a>}<Link href="/projects">العودة إلى جميع المشاريع <ArrowUpRight size={16}/></Link></div>
+  </main>
+ </>;
+}
 
 export default async function ProjectPage({params}:{params:Promise<{slug:string}>}){
  const [{slug},localeCookie]=await Promise.all([params,cookies()]);
