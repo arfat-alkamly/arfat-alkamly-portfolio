@@ -1,23 +1,24 @@
 export type ProjectCategory = 'cyber-defense' | 'software' | 'academic';
-export type ProjectStage = 'concept' | 'in-progress' | 'prototype' | 'completed' | 'research' | 'learning' | 'collaborative';
+export type ProjectStage = 'starting' | 'in-progress' | 'completed';
 export type Project = { slug:string; name:string; category:ProjectCategory; label:string; summary:string; stack:string[]; status:string; contribution:string; repository?:string; featured?:boolean; stage?:ProjectStage; updatedAt?:string };
 
 // Lifecycle labels describe the documented work stage, not a quality score or a claim of production readiness.
+// Readiness is deliberately limited to three clear stages. Collaboration/research remain descriptive metadata, not readiness levels.
 export const projectLifecycle:Record<string,{stage:ProjectStage;labelAr:string;labelEn:string}>={
 'aegis-titan':{stage:'in-progress',labelAr:'قيد التطوير الهندسي',labelEn:'Engineering in progress'},
-'cryptolab-pro':{stage:'in-progress',labelAr:'إصدار متاح وقابل للتحسين',labelEn:'Available release · ongoing refinement'},
+'cryptolab-pro':{stage:'completed',labelAr:'منجز — إصدار متاح وقابل للتحسين',labelEn:'Delivered — release available for refinement'},
 'academic-os':{stage:'in-progress',labelAr:'قيد التطوير',labelEn:'In progress'},
-'crypto-master-enterprise':{stage:'in-progress',labelAr:'قيد التطوير',labelEn:'In progress'},
-'waynah':{stage:'collaborative',labelAr:'مشروع تعاوني',labelEn:'Collaborative project'},
-'manar-schedule-system':{stage:'collaborative',labelAr:'مشروع تعاوني',labelEn:'Collaborative project'},
-'virtual-pentesting-lab':{stage:'learning',labelAr:'مختبر تعلم تطبيقي',labelEn:'Practical learning lab'},
-'vulnerability-research-lab':{stage:'research',labelAr:'بحث وتوثيق',labelEn:'Research & documentation'},
-'network-security-projects':{stage:'learning',labelAr:'أعمال تطبيقية',labelEn:'Practical work'},
-'cybersecurity-portfolio':{stage:'in-progress',labelAr:'قيد التنظيم والتوثيق',labelEn:'Documentation in progress'},
-'student-management-system':{stage:'learning',labelAr:'عمل أكاديمي',labelEn:'Academic work'},
-'tourism-platform':{stage:'learning',labelAr:'عمل أكاديمي',labelEn:'Academic work'}
+'crypto-master-enterprise':{stage:'in-progress',labelAr:'قيد التطوير',labelEn:'In development'},
+'waynah':{stage:'in-progress',labelAr:'قيد التنفيذ — مشروع تعاوني',labelEn:'In progress — collaborative'},
+'manar-schedule-system':{stage:'in-progress',labelAr:'قيد التنفيذ — مشروع تعاوني',labelEn:'In progress — collaborative'},
+'virtual-pentesting-lab':{stage:'starting',labelAr:'مرحلة تأسيس وتعلّم',labelEn:'Setup & learning stage'},
+'vulnerability-research-lab':{stage:'in-progress',labelAr:'بحث وتوثيق مستمر',labelEn:'Ongoing research & documentation'},
+'network-security-projects':{stage:'starting',labelAr:'أعمال تطبيقية في مرحلة التأسيس',labelEn:'Foundational practical work'},
+'cybersecurity-portfolio':{stage:'starting',labelAr:'قيد التنظيم والتوثيق',labelEn:'Organization & documentation'},
+'student-management-system':{stage:'starting',labelAr:'عمل أكاديمي تمهيدي',labelEn:'Foundational academic work'},
+'tourism-platform':{stage:'starting',labelAr:'عمل أكاديمي تمهيدي',labelEn:'Foundational academic work'}
 };
-export const projectStageOrder:Record<ProjectStage,number>={'completed':1,'prototype':2,'in-progress':3,'research':4,'learning':5,'concept':6,'collaborative':7};
+export const projectStageOrder:Record<ProjectStage,number>={'completed':1,'in-progress':2,'starting':3};
 export const projects:Project[] = [
 {slug:'aegis-titan',name:'AEGIS-TITAN',category:'cyber-defense',label:'منظومة الدفاع السيبراني الاستراتيجية',summary:'رؤية لمنظومة دفاع سيبراني سيادية ذات توجه مؤسسي، تستهدف المؤسسات والشركات عبر قدرات مترابطة للرصد والتحليل والاستجابة والتحقيق والحوكمة، مع قابلية التخصيص وفق بيئة الجهة ومتطلباتها. التفاصيل الهندسية الداخلية خاصة، والجاهزية التجارية والامتثال تخضع للتحقق والتعاقد.',stack:['Strategic Cyber Defense','Threat Intelligence','Security Operations','Digital Forensics','Private Engineering'],status:'PRIVATE SYSTEM · v9.0 SOVEREIGN',contribution:'المهندس عرفات عبدالله الكاملي — صاحب الفكرة والرؤية المعمارية ومؤسس ومطوّر المنظومة.',featured:true},
 {slug:'cryptolab-pro',updatedAt:'2026-11-05',name:'CryptoLab-Pro',category:'software',label:'منصة تشفير وتحليل تعليمية متكاملة',summary:'مختبر تشفير تعليمي عربي بواجهة متجاوبة، يجمع قيصر وبلايفير وفيجينير وأفاين وسياج السكك، مع AES-256-GCM لتشفير النصوص والملفات الثنائية، وSHA-256 وHMAC-SHA-256 للتحقق من السلامة والتوثيق.',stack:['JavaScript','Web Crypto API','AES-256-GCM','PBKDF2-HMAC-SHA-256','CLP2 Binary File Container','Caesar / Vigenère / Affine','Playfair / Rail Fence','HMAC-SHA-256','SHA-256','Chi-Square Analysis','Responsive UI','HTML5 / CSS3'],status:'مشروع شخصي · Professional Workspace v2',contribution:'تطوير فردي للواجهة ومحركات التشفير والتحليل. شمل الإصدار الحالي إعادة تنظيم التنقل وحذف الوحدات الثانوية المشتتة، وإضافة Vigenère وAffine وRail Fence، وإصلاح مسار تشفير الملفات الثنائية عبر File.arrayBuffer وحاوية CLP2 مع بيانات الملف الأصلية والتحقق الموثق عند فك التشفير، وتحسين عرض الهاتف، مع الحفاظ على قيصر وبلايفير وAES-GCM وSHA-256 وHMAC.',repository:'https://github.com/arfat-alkamly/CryptoLab-Pro',featured:true},
