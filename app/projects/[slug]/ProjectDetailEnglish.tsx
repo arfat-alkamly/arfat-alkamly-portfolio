@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import AcademicOSShowcase from '../../../components/academic-os-showcase';
 import {ArrowLeft,ArrowUpRight,ShieldCheck,LockKeyhole} from 'lucide-react';
 import {notFound} from 'next/navigation';
 import {projects} from '../../../data/projects';
@@ -42,25 +41,39 @@ const researchBriefs:Record<string,{problem:string;question?:string;objectives:s
 'student-management-system':{problem:'Student-management exercises provide a practical context for modeling records and operations while applying object-oriented programming concepts.',objectives:['Apply Java and OOP concepts in an academic context','Organize student records and core operations','Practice separation of responsibilities in code'],scope:['Java','Classes and objects','Student-data operations within the academic exercise'],method:['Model the core entities','Apply encapsulation and responsibility separation','Implement the documented create, view, or update operations'],validation:'The application applies Java and object-oriented programming concepts to student records and core data operations.',limitations:'Academic work. Undocumented features are not presented as implemented or tested.',roadmap:['Add a functional specification and class diagram','Publish a structured repository and run instructions','Add tests for core operations']},
 'tourism-platform':{problem:'Tourism content needs a structured web interface that presents information clearly and supports navigation between related pages.',objectives:['Apply frontend web-development fundamentals','Organize tourism content into connected pages','Improve readability and browsing experience'],scope:['HTML5, CSS3, and JavaScript','Page structure and visual styling','Basic frontend interactions according to the available project description'],method:['Structure content with HTML','Style layouts with CSS','Add interaction with JavaScript'],validation:'The platform presents tourism content through connected pages and uses frontend web technologies to build the browsing experience.',limitations:'Academic work. Booking, maps, or external integrations are not assumed without evidence.',roadmap:['Add verified screenshots and interface notes','Test responsiveness and accessibility','Publish a repository with clear run instructions']}
 };
-export default function ProjectDetailEnglish({slug}:{slug:string}){
- const p=projects.find(x=>x.slug===slug);if(!p)notFound();if(slug==='academic-os')return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(projectJsonLd(p,'en')).replace(/</g,'\\u003c')}}/><AcademicOSShowcase locale="en"/></>; 
- const d=copy[slug]??{label:p.label,summary:p.summary,status:p.status,contribution:p.contribution,overview:p.summary,purpose:'Apply the technical concepts associated with this project within its academic or practical scope.',architecture:p.stack,role:p.status};
+export default function ProjectDetailEnglish({slug}:{slug:string}) {
+ const p=projects.find(x=>x.slug===slug);
+ if(!p) notFound();
+ const d=copy[slug]??{label:p.label,summary:p.summary,status:p.status,contribution:p.contribution,overview:p.summary,purpose:'Apply the project’s technical approach to its intended problem space.',architecture:p.stack,role:p.contribution};
+ const brief=researchBriefs[slug];
  const ev=evidence[slug];
  const structuredData=projectJsonLd(p,'en');
- return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(structuredData).replace(/</g,'\\u003c')}}/><main className="content-page project-case" dir="ltr">
-  <Link className="back-link" href="/en/projects"><ArrowLeft size={16}/> Back to project archive</Link>
-  <span className="eyebrow">PROJECT PROFILE / {p.category.replace('-',' ').toUpperCase()}</span>
-  <h1>{d.name||p.name}</h1><p className="lead">{d.summary}</p>
-  <div className="case-meta"><span>{d.label}</span><span>{d.status}</span></div>
-  
-  <section className="content-panel"><h2>01 / Overview</h2><p>{d.overview}</p></section>
-  {researchBriefs[slug]&&<><section className="content-panel"><h2>02 / Problem Statement</h2><p>{researchBriefs[slug].problem}</p></section><section className="content-panel"><h2>03 / Project Objectives</h2><div className="architecture-list">{researchBriefs[slug].objectives.map((x,i)=><div key={x}><b>{String(i+1).padStart(2,'0')}</b>{x}</div>)}</div></section><section className="content-panel"><h2>04 / Scope & Boundaries</h2><div className="architecture-list">{researchBriefs[slug].scope.map((x,i)=><div key={x}><b>{String(i+1).padStart(2,'0')}</b>{x}</div>)}</div></section><section className="content-panel"><h2>05 / Methodology</h2><div className="architecture-list">{researchBriefs[slug].method.map((x,i)=><div key={x}><b>{String(i+1).padStart(2,'0')}</b>{x}</div>)}</div></section><section className="content-panel"><h2>06 / Verification & Evidence</h2><p>{researchBriefs[slug].validation}</p></section><section className="content-panel"><h2>07 / Project Question</h2><p>{researchBriefs[slug].question??'How can the project components be structured to achieve its goals within the defined scope?'}</p></section><section className="content-panel"><h2>08 / Future Development Roadmap</h2><div className="architecture-list">{researchBriefs[slug].roadmap.map((x,i)=><div key={x}><b>{String(i+1).padStart(2,'0')}</b>{x}</div>)}</div></section></>}
-  <section className="content-panel"><h2>{researchBriefs[slug]?'09':'02'} / Purpose</h2><p>{d.purpose}</p></section>
-  {d.highlights&&<section className="content-panel"><h2>03 / Core Modules & Capabilities</h2><div className="architecture-list">{d.highlights.map((item,i)=><div key={item.title}><b>{String(i+1).padStart(2,'0')}</b><span><strong>{item.title}</strong><br/>{item.description}</span></div>)}</div></section>}
-  <section className="content-panel"><h2>{researchBriefs[slug]?'10':d.highlights?'04':'03'} / Architecture & Technical Components</h2><div className="architecture-list">{d.architecture.map((x,i)=><div key={x}><b>{String(i+1).padStart(2,'0')}</b>{x}</div>)}</div></section>
-  <section className="content-panel"><h2>{researchBriefs[slug]?'11':d.highlights?'05':'04'} / Technology Stack</h2><div className="skill-tags">{p.stack.map(x=><span key={x}>{x}</span>)}</div></section>
-  <section className="content-panel"><h2>{researchBriefs[slug]?'12':d.highlights?'06':'05'} / Contribution & Project Status</h2><p>{d.contribution}</p><h3>Project status</h3><p>{d.role}</p></section>
-  {ev&&<section className="content-panel"><h2>14 / Project References</h2><b>{ev.level}</b><p>{ev.description.replace('These links do not establish sole ownership or individual authorship.','')}</p>{ev.links.length>0&&<div className="case-actions">{ev.links.map(link=><a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">{link.label} <ArrowUpRight size={16}/></a>)}</div>}</section>}
-  <div className="case-actions">{p.repository&&<a href={p.repository} target="_blank" rel="noopener noreferrer">GitHub repository <ArrowUpRight size={16}/></a>}<Link href="/en/projects">Explore other projects <ArrowUpRight size={16}/></Link></div>
- </main></>;
+ return <>
+  <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(structuredData).replace(/</g,'\\u003c')}}/>
+  <main className="content-page project-case" dir="ltr">
+   <Link className="back-link" href="/en/projects"><ArrowLeft size={16}/> Back to projects</Link>
+   <span className="eyebrow">PROJECT PROFILE / {p.category.replace('-',' ').toUpperCase()}</span>
+   <h1>{d.name||p.name}</h1>
+   <p className="lead">{d.summary}</p>
+   <div className="case-meta"><span>{d.label}</span><span>{d.status}</span></div>
+   <section className="content-panel"><h2>01 / Introduction</h2><p>{d.overview}</p></section>
+   {brief&&<>
+    <section className="content-panel"><h2>02 / Problem Statement</h2><p>{brief.problem}</p></section>
+    <section className="content-panel"><h2>03 / Project Question</h2><p>{brief.question??'How can a coherent solution achieve the project goals within its intended scope?'}</p></section>
+    <section className="content-panel"><h2>04 / Project Significance</h2><p>{d.purpose}</p></section>
+    <section className="content-panel"><h2>05 / Objectives</h2><div className="architecture-list">{brief.objectives.map((x,i)=><div key={x}><b>{String(i+1).padStart(2,'0')}</b>{x}</div>)}</div></section>
+    <section className="content-panel"><h2>06 / Scope</h2><div className="architecture-list">{brief.scope.map((x,i)=><div key={x}><b>{String(i+1).padStart(2,'0')}</b>{x}</div>)}</div></section>
+    <section className="content-panel"><h2>07 / Methodology</h2><div className="architecture-list">{brief.method.map((x,i)=><div key={x}><b>{String(i+1).padStart(2,'0')}</b>{x}</div>)}</div></section>
+   </>}
+   <section className="content-panel"><h2>08 / System Design & Architecture</h2><div className="architecture-list">{d.architecture.map((x,i)=><div key={x}><b>{String(i+1).padStart(2,'0')}</b>{x}</div>)}</div></section>
+   <section className="content-panel"><h2>09 / Implementation & Contribution</h2><p>{d.contribution}</p></section>
+   {d.highlights&&<section className="content-panel"><h2>10 / Core Capabilities</h2><div className="architecture-list">{d.highlights.map((item,i)=><div key={item.title}><b>{String(i+1).padStart(2,'0')}</b><span><strong>{item.title}</strong><br/>{item.description}</span></div>)}</div></section>}
+   <section className="content-panel"><h2>11 / Technologies & Tools</h2><div className="skill-tags">{p.stack.map(x=><span key={x}>{x}</span>)}</div></section>
+   {brief&&<section className="content-panel"><h2>12 / Testing & Validation</h2><p>{brief.validation}</p></section>}
+   <section className="content-panel"><h2>13 / Outcomes & Practical Value</h2><p>{d.role}</p></section>
+   {brief&&<section className="content-panel"><h2>14 / Future Development</h2><div className="architecture-list">{brief.roadmap.map((x,i)=><div key={x}><b>{String(i+1).padStart(2,'0')}</b>{x}</div>)}</div></section>}
+   {ev&&ev.links.length>0&&<section className="content-panel"><h2>Project References</h2><div className="case-actions">{ev.links.map(link=><a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">{link.label} <ArrowUpRight size={16}/></a>)}</div></section>}
+   <div className="case-actions">{p.repository&&<a href={p.repository} target="_blank" rel="noopener noreferrer">Project repository <ArrowUpRight size={16}/></a>}<Link href="/en/projects">Back to all projects <ArrowUpRight size={16}/></Link></div>
+  </main>
+ </>;
 }
