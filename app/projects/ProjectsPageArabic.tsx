@@ -2,7 +2,8 @@
 import {useEffect,useMemo,useState} from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import type {Project,ProjectFilter} from '../../data/projects';
+import {projectLifecycle,projectStageOrder} from '../../data/projects';
+import type {Project,ProjectFilter,ProjectStage} from '../../data/projects';
 import {
   ArrowUpLeft,ArrowUpRight,Code2,FolderGit2,
   GraduationCap,Layers3,ShieldCheck,Sparkles,X,ExternalLink,Terminal,GitBranch,FileText,ArrowUpRight as ArrowRightIcon
@@ -17,12 +18,16 @@ const categoryMeta={
 type ProjectsPageProps={projects:Project[];filters:ProjectFilter[];locale:'ar'|'en'};
 export default function ProjectsPage({projects,filters,locale}:ProjectsPageProps){
   const [filter,setFilter]=useState<ProjectFilter['id']>('all');
+  const [query,setQuery]=useState('');
+  const [sort,setSort]=useState<'readiness'|'newest'|'oldest'|'name'|'name-desc'>('readiness');
+  const [stageFilter,setStageFilter]=useState<'all'|ProjectStage>('all');
   const [selectedProject,setSelectedProject]=useState<Project|null>(null);
-  useEffect(()=>{if(!selectedProject)return;const previous=document.body.style.overflow;document.body.style.overflow='hidden';const onKeyDown=(event:KeyboardEvent)=>{if(event.key==='Escape')setSelectedProject(null)};window.addEventListener('keydown',onKeyDown);return()=>{document.body.style.overflow=previous;window.removeEventListener('keydown',onKeyDown)}},[selectedProject]);
+  useEffect(()=>{if(!selectedProject)return;const previous=document.activeElement instanceof HTMLElement?document.activeElement:null;const oldOverflow=document.body.style.overflow;document.body.style.overflow='hidden';const dialog=document.querySelector<HTMLElement>('.project-modal[role="dialog"]');dialog?.querySelector<HTMLElement>('.project-modal-close')?.focus();const onKeyDown=(event:KeyboardEvent)=>{if(event.key==='Escape'){event.preventDefault();setSelectedProject(null);return}if(event.key==='Tab'&&dialog){const items=Array.from(dialog.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),[tabindex]:not([tabindex="-1"])')).filter(item=>!item.hasAttribute('hidden'));if(!items.length){event.preventDefault();dialog.focus();return}const first=items[0],last=items[items.length-1];if(event.shiftKey&&(document.activeElement===first||!dialog.contains(document.activeElement))){event.preventDefault();last.focus()}else if(!event.shiftKey&&(document.activeElement===last||!dialog.contains(document.activeElement))){event.preventDefault();first.focus()}}};window.addEventListener('keydown',onKeyDown);return()=>{document.body.style.overflow=oldOverflow;window.removeEventListener('keydown',onKeyDown);if(previous?.isConnected)previous.focus()}},[selectedProject]);
   const featured=projects.find(p=>p.slug==='aegis-titan');
   const archive=projects.filter(p=>p.slug!=='aegis-titan');
-  const visible=useMemo(()=>archive.filter(p=>filter==='all'||p.category===filter),[filter]);
-  const featuredVisible=!!featured&&(filter==='all'||featured.category===filter);
+  const visible=useMemo(()=>{const q=query.trim().toLocaleLowerCase();return archive.filter(p=>(filter==='all'||p.category===filter)&&(stageFilter==='all'||projectLifecycle[p.slug]?.stage===stageFilter)&&(!q||[p.name,p.label,p.summary,p.status,p.contribution,p.slug,...p.stack].join(' ').toLocaleLowerCase().includes(q))).sort((a,b)=>sort==='name'?a.name.localeCompare(b.name,'en'):sort==='name-desc'?b.name.localeCompare(a.name,'en'):sort==='newest'?((Date.parse(b.updatedAt??'')||0)-(Date.parse(a.updatedAt??'')||0)):sort==='oldest'?((Date.parse(a.updatedAt??'')||Number.MAX_SAFE_INTEGER)-(Date.parse(b.updatedAt??'')||Number.MAX_SAFE_INTEGER)):(projectStageOrder[projectLifecycle[a.slug]?.stage??'starting']-projectStageOrder[projectLifecycle[b.slug]?.stage??'starting']));},[archive,filter,query,sort,stageFilter]);
+  const normalizedQuery=query.trim().toLocaleLowerCase();
+  const featuredVisible=!!featured&&(filter==='all'||featured.category===filter)&&(stageFilter==='all'||projectLifecycle[featured.slug]?.stage===stageFilter)&&(!normalizedQuery||[featured.name,featured.label,featured.summary,featured.status,featured.contribution,featured.slug,...featured.stack].join(' ').toLocaleLowerCase().includes(normalizedQuery));
   const repositoryCount=projects.filter(p=>p.repository).length;
   const collaborativeCount=projects.filter(p=>p.status.includes('تعاوني')).length;
 
@@ -47,7 +52,7 @@ export default function ProjectsPage({projects,filters,locale}:ProjectsPageProps
       <div><span className="portfolio-archive-metric-icon"><FolderGit2 size={18}/></span><strong>{projects.length.toString().padStart(2,'0')}</strong><small>مشروع في الأرشيف</small></div>
       <div><span className="portfolio-archive-metric-icon"><Code2 size={18}/></span><strong>{repositoryCount.toString().padStart(2,'0')}</strong><small>مستودع مرتبط</small></div>
       <div><span className="portfolio-archive-metric-icon"><GraduationCap size={18}/></span><strong>{collaborativeCount.toString().padStart(2,'0')}</strong><small>مشاريع تعاونية</small></div>
-      <div><span className="portfolio-archive-metric-icon"><ShieldCheck size={18}/></span><strong>03</strong><small>مجالات عمل رئيسية</small></div>
+      <div><span className="portfolio-archive-metric-icon"><ShieldCheck size={18}/></span><strong>{new Set(projects.map(p=>p.category)).size.toString().padStart(2,'0')}</strong><small>مجالات عمل رئيسية</small></div>
     </section>
 
     {featuredVisible&&featured&&<section className="portfolio-featured-project">
@@ -103,29 +108,40 @@ export default function ProjectsPage({projects,filters,locale}:ProjectsPageProps
       <div className="portfolio-archive-filters" role="group" aria-label="تصفية المشاريع">
         {filters.map(f=><button key={f.id} onClick={()=>setFilter(f.id)} className={filter===f.id?'selected':''} aria-pressed={filter===f.id}>{locale==='en'?f.labelEn:f.labelAr}<span>{f.id==='all'?projects.length:archive.filter(p=>p.category===f.id).length+(f.id==='cyber-defense'&&featured?1:0)}</span></button>)}
       </div>
-      <div className="portfolio-archive-grid">
+      <div className="portfolio-project-tools" dir="rtl">
+        <label className="portfolio-project-search">
+          <span className="sr-only">البحث في المشاريع</span>
+          <input type="search" value={query} onChange={event=>setQuery(event.target.value)} placeholder="ابحث باسم المشروع أو التقنية أو المجال..." />{query&&<button type="button" onClick={()=>setQuery('')} aria-label="مسح البحث">×</button>}
+          <Code2 size={17} aria-hidden="true"/>
+        </label>
+        <label className="portfolio-project-sort"><span>ترتيب النتائج</span><select value={sort} onChange={event=>setSort(event.target.value as typeof sort)}><option value="readiness">حسب جاهزية المشروع</option><option value="newest">التاريخ: الأحدث أولاً</option><option value="oldest">التاريخ: الأقدم أولاً</option><option value="name">الاسم: أ إلى ي</option><option value="name-desc">الاسم: ي إلى أ</option></select></label>
+        <div className="portfolio-stage-filters" role="group" aria-label="تصنيف المشاريع حسب الجاهزية"><span>تصنيف الجاهزية</span><div>{([{id:'all',label:'كل المشاريع'},{id:'starting',label:'مبتدئ'},{id:'in-progress',label:'قيد التنفيذ'},{id:'completed',label:'منجز'}] as const).map(stage=><button key={stage.id} type="button" className={stageFilter===stage.id?'selected':''} aria-pressed={stageFilter===stage.id} onClick={()=>setStageFilter(stage.id)}>{stage.label}<small>{stage.id==='all'?projects.length:projects.filter(p=>projectLifecycle[p.slug]?.stage===stage.id).length}</small></button>)}</div></div>
+        {(query||filter!=='all'||stageFilter!=='all'||sort!=='readiness')&&<button type="button" className="portfolio-project-reset" onClick={()=>{setQuery('');setFilter('all');setStageFilter('all');setSort('readiness')}}>إعادة ضبط البحث والتصفية</button>}
+      </div>
+      <p className="portfolio-project-results" aria-live="polite">يعرض {visible.length+(featuredVisible?1:0)} من {projects.length} مشروعًا</p>
+      <div className="project-directory-list">
         {visible.map((p,i)=>{
           const meta=categoryMeta[p.category];
           const Icon=meta.Icon;
-          return <article className="portfolio-project-card" key={p.slug}>
-            <div className="portfolio-project-card-top"><span className="portfolio-project-icon"><Icon size={19}/></span><span className="portfolio-project-number">{String(i+1).padStart(2,'0')} / {meta.label}</span><ArrowUpRight className="portfolio-project-open" size={17}/></div>
-            <div className="portfolio-project-status"><i/>{p.status}</div>
-            <h3>{p.name}</h3>
-            <b className="portfolio-project-label">{p.label}</b>
-            <p>{p.summary}</p>
-            <div className="portfolio-project-stack">{p.stack.slice(0,4).map(x=><span key={x}>{x}</span>)}</div>
-            <div className="portfolio-project-bottom"><span>{p.repository?'REPOSITORY LINKED':'PROJECT PROFILE'}</span><button type="button" onClick={()=>setSelectedProject(p)} aria-haspopup="dialog">التفاصيل <ArrowUpLeft size={15}/></button><Link href={'/'+locale+'/projects/'+p.slug}>صفحة المشروع ↖</Link></div>
+          return <article className="project-directory-row" key={p.slug}>
+            <div className="project-directory-visual" aria-hidden="true"><span className="project-directory-visual-index">{String(i+1).padStart(2,'0')}</span><span className="project-directory-visual-icon"><Icon size={34} strokeWidth={1.35}/></span><small>{meta.label}</small></div>
+            <div className="project-directory-content">
+              <div className="project-directory-topline"><span className="project-directory-category">{meta.name}</span><span className="project-directory-status"><i/>{projectLifecycle[p.slug]?.labelAr??p.status}</span></div>
+              <h3>{p.name}</h3><b className="project-directory-label">{p.label}</b><p>{p.summary}</p>
+              <div className="project-directory-meta"><span>{p.repository?'مستودع برمجي متاح':'ملف مشروع'}</span><span>{p.stack.length} تقنية ومكوّنًا</span><span>{p.updatedAt?`آخر تحديث للمستودع: ${p.updatedAt}`:'تاريخ التحديث غير موثق'}</span><span>{p.featured?'مشروع مميز':'ضمن أرشيف الأعمال'}</span></div>
+              <div className="project-directory-bottom"><div className="project-directory-tags">{p.stack.slice(0,5).map(x=><span key={x}>{x}</span>)}{p.stack.length>5&&<span>+{p.stack.length-5}</span>}</div><div className="project-directory-actions"><button type="button" onClick={()=>setSelectedProject(p)} aria-haspopup="dialog">التفاصيل <ArrowUpLeft size={15}/></button><Link href={'/'+locale+'/projects/'+p.slug}>الملف الكامل <ArrowUpLeft size={15}/></Link>{p.repository&&<a href={p.repository} target="_blank" rel="noreferrer">GitHub <ExternalLink size={13}/></a>}</div></div>
+            </div>
           </article>;
         })}
       </div>
-      {visible.length===0&&<div className="portfolio-archive-empty">لا توجد مشاريع ضمن هذا التصنيف حاليًا.</div>}
+      {visible.length===0&&!featuredVisible&&<div className="portfolio-archive-empty">لا توجد مشاريع تطابق البحث أو عوامل التصفية الحالية. جرّب تعديل عبارة البحث أو إعادة ضبط التصفية.</div>}
       <p className="portfolio-archive-disclaimer">تختلف مستويات التوثيق والتطوير من مشروع لآخر. وتُعرض المشاريع التعاونية بوصفها أعمالًا مشتركة، مع توضيح المساهمة الفردية وفق المعلومات المتاحة.</p>
     </section>
 
 
 
     {selectedProject&&<div className="project-modal-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setSelectedProject(null)}}>
-      <section className="project-modal" role="dialog" aria-modal="true" aria-labelledby="project-modal-title" dir="rtl">
+      <section className="project-modal" role="dialog" aria-modal="true" aria-labelledby="project-modal-title" tabIndex={-1} dir="rtl">
         <header className="project-modal-header">
           <div className="project-modal-brand"><span className="project-modal-brand-icon"><Layers3 size={21}/></span><span><small>ARFAT ALKAMLI / PROJECT PROFILE</small><b>ملف المشروع الهندسي</b></span></div>
           <button type="button" className="project-modal-close" onClick={()=>setSelectedProject(null)} aria-label="إغلاق النافذة"><X size={19}/></button>

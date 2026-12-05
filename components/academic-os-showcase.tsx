@@ -60,6 +60,15 @@ export default function AcademicOSShowcase({locale='ar'}:{locale?:'ar'|'en'}) {
       <div className="aos-hero-foot"><span>01 / STUDENT PRODUCTIVITY</span><span>DESIGNED TO CONNECT THE WHOLE SEMESTER</span></div>
     </section>
 
+    <section className="aos-research-brief">
+      <div className="aos-section-heading"><div><span>{en?'PROJECT CASE / RESEARCH CONTEXT':'دراسة المشروع / سياق المشكلة'}</span><h2>{en?'The problem, the purpose, the intended outcome.':'المشكلة، والهدف، والأثر المقصود.'}</h2></div></div>
+      <div className="aos-research-grid">
+        <article><span>01 / PROBLEM STATEMENT</span><h3>{en?'The challenge':'المشكلة'}</h3><p>{en?'Students often manage courses, deadlines, lecture schedules, study sessions, exams and grades across disconnected tools. This fragmentation makes it harder to maintain context and see the semester as one manageable workflow.':'يتعامل الطالب غالبًا مع المقررات والمهام ومواعيد المحاضرات وجلسات المذاكرة والاختبارات والدرجات عبر أدوات متفرقة؛ وهذا التشتت يصعّب متابعة الصورة الأكاديمية كاملة وربط الالتزامات اليومية بخطة واحدة.'}</p></article>
+        <article><span>02 / PROJECT OBJECTIVES</span><h3>{en?'Objectives':'الأهداف'}</h3><ul>{(en?['Bring core academic workflows into one workspace','Connect tasks and reminders with courses and schedules','Support planning, focus, exams and grade tracking','Keep the application maintainable through separated layers']:['جمع المهام والمقررات والجدول في مساحة أكاديمية واحدة','ربط التذكيرات والالتزامات بسياق المقرر والوقت','مساندة التخطيط والمذاكرة والاختبارات ومتابعة الدرجات','تنظيم البنية البرمجية لتسهيل الصيانة والتطوير']).map(x=><li key={x}>{x}</li>)}</ul></article>
+      </div>
+      <p className="aos-research-note">{en?'Scope note: these objectives describe the documented product direction. They do not imply that every planned capability is complete or independently validated.':'ملاحظة النطاق: تعبّر هذه الأهداف عن توجه المشروع الموثق، ولا تعني أن جميع الوظائف المخطط لها مكتملة أو خضعت لتحقق مستقل.'}</p>
+    </section>
+
     <section className="aos-journey">
       <div className="aos-section-heading"><div><span>FROM PLAN TO PROGRESS</span><h2>{en?'A clearer rhythm for the semester.':'رحلة دراسية أكثر تنظيمًا.'}</h2></div><p>{en?'A simple flow that connects everyday academic work.':'مسار يربط التخطيط اليومي بالمذاكرة وتقييم الأداء.'}</p></div>
       <div className="aos-journey-grid">{journey.map((step,i)=>{const Icon=step.icon;return <article className="aos-journey-step" key={step.en}><div className="aos-journey-top"><span>{String(i+1).padStart(2,'0')}</span><Icon size={19}/></div><h3>{en?step.en:step.ar}</h3><p>{en?step.enText:step.arText}</p></article>})}</div>

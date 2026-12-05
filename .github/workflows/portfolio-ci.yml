@@ -5,6 +5,10 @@ on:
     branches:
       - feature/bilingual-ar-en
       - professional-identity-evidence-2026-11
+      - feat/projects-center-refinement
+  pull_request:
+    branches:
+      - portfolio
   workflow_dispatch:
 
 permissions:

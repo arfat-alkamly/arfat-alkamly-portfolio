@@ -81,6 +81,15 @@ export default function AegisShowcase() {
       <div className="aegis-manifesto-mark"><Orbit/><span>PROTECTED COMPONENTS</span></div>
     </section>
 
+    <section className="aegis-research-brief">
+      <div className="aegis-research-heading"><span>PROJECT RATIONALE / PUBLIC SCOPE</span><h2>المشكلة التي تستهدفها المنظومة<br/><em>والأهداف الهندسية.</em></h2><p>عرض على مستوى الرؤية العامة فقط؛ لا يكشف تفاصيل التصميم الداخلي أو المكونات المحمية.</p></div>
+      <div className="aegis-research-grid">
+        <article><span>01 / PROBLEM CONTEXT</span><h3>سياق المشكلة</h3><p>تعتمد بيئات كثيرة على أدوات دفاعية متفرقة، ما قد يجزّئ الرؤية الأمنية ويزيد صعوبة ربط الإشارات والتحليل والاستجابة وحفظ الأدلة ضمن مسار تشغيلي متماسك.</p></article>
+        <article><span>02 / ENGINEERING OBJECTIVES</span><h3>الأهداف الهندسية</h3><ul><li>توحيد الرؤية الدفاعية عبر مجالات الرصد والتحليل والاستجابة والتحقيق.</li><li>تصميم مسارات قرار تستند إلى السياق والأدلة والسياسات.</li><li>دعم قابلية التخصيص والتكامل وفق بيئة المؤسسة.</li><li>إبقاء التحقق والحوكمة وحدود النشر جزءًا من دورة التطوير.</li></ul></article>
+      </div>
+      <p className="aegis-research-note">هذه صياغة للمشكلة والأهداف التي تتناولها الرؤية المعمارية، وليست ادعاءً بأن جميع القدرات مكتملة أو معتمدة أو جاهزة للنشر التجاري.</p>
+    </section>
+
     <section className="aegis-enterprise-vision" id="enterprise-vision">
       <div className="aegis-enterprise-heading"><span>INSTITUTIONAL / DEFENSIVE CYBER ARCHITECTURE</span><h2>رؤية دفاعية.<br/><em>مصممة لاحتياجات المؤسسات.</em></h2><p>AEGIS-TITAN ليست واجهة مراقبة فحسب؛ إنها رؤية منتج دفاعي مؤسسي خاص، يستهدف بناء قدرة موحدة للرؤية الأمنية والتحليل والاستجابة والحوكمة، مع قابلية تكييف نطاقه وفق طبيعة كل مؤسسة.</p></div>
       <div className="aegis-enterprise-image"><img src="/images/aegis/sovereign-core.svg" alt="تصور بصري لهوية AEGIS-TITAN الهندسية" loading="lazy"/></div>
