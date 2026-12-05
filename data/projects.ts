@@ -16,7 +16,7 @@ export const projectLifecycle:Record<string,{stage:ProjectStage;labelAr:string;l
 'network-security-projects':{stage:'starting',labelAr:'تطبيقات أمن الشبكات',labelEn:'Network security practice'},
 'cybersecurity-portfolio':{stage:'starting',labelAr:'توثيق وأعمال الأمن السيبراني',labelEn:'Cybersecurity documentation & work'},
 'student-management-system':{stage:'starting',labelAr:'مشروع برمجي فردي',labelEn:'Individual software project'},
-'tourism-platform':{stage:'starting',labelAr:'عمل أكاديمي تمهيدي',labelEn:'Foundational academic work'}
+'tourism-platform':{stage:'starting',labelAr:'منصة محتوى سياحي',labelEn:'Tourism content platform'}
 };
 export const projectStageOrder:Record<ProjectStage,number>={'completed':1,'in-progress':2,'starting':3};
 export const projects:Project[] = [
@@ -28,10 +28,10 @@ export const projects:Project[] = [
 {slug:'manar-schedule-system',name:'Manar Schedule System',category:'academic',label:'نظام الجدولة الجامعية',summary:'مشروع برمجي تعاوني لتنظيم الجداول والمعلومات الأكاديمية وتدفقات العمل ذات الصلة.',stack:['React','Vite','Node.js','Express','Prisma','PostgreSQL','JWT','RBAC'],status:'مشروع تعاوني',contribution:'مساهمة ضمن فريق تطوير النظام، الذي ينظم الجداول الجامعية وتدفقات العمل الأكاديمية لمختلف الأدوار.',repository:'https://github.com/mghalaosimi-web/manar-schedule-system'},
 {slug:'virtual-pentesting-lab',name:'Virtual Pentesting Lab',category:'cyber-defense',label:'معمل اختبار افتراضي',summary:'بيئة تعلم افتراضية معزولة للتدرب على منهجيات التقييم الأمني والأدوات ضمن أنظمة وتجارب مصرح بها.',stack:['VMware','Kali Linux','Linux','Virtualization'],status:'معمل تطبيقي للتعلم',contribution:'إعداد واستخدام بيئة افتراضية شخصية للتعلم والتجارب الأمنية ضمن نطاقات مصرح بها.'},
 {slug:'vulnerability-research-lab',updatedAt:'2026-11-02',name:'Vulnerability Research Lab',category:'cyber-defense',label:'مختبر البحث الأمني',summary:'مساحة لتوثيق منهجيات البحث الأمني وتحليل الثغرات ومراجعة سلوك التطبيقات؛ تتضمن تجربة فحص تدفق تسجيل الدخول الموحد SSO في KodBox وتوثيق ملاحظة أمنية سبق الإبلاغ عنها.',stack:['SAST','SSO Security Review','Vulnerability Analysis','CWE','Technical Reporting'],status:'بحث وتوثيق أمني',contribution:'بحث وتحليل فردي لتدفق تسجيل الدخول الموحد (SSO)، مع توثيق الملاحظات الفنية ومراجعة سلوك إعادة التوجيه ومعالجة الرموز.',repository:'https://github.com/arfat-alkamly/Vulnerability-Research-Lab'},
-{slug:'network-security-projects',name:'Network Security Projects',category:'cyber-defense',label:'مشاريع أمن الشبكات',summary:'مجموعة تطبيقات في أمن الشبكات تشمل فهم البروتوكولات وتحليل حركة البيانات واستخدام أدوات المراقبة الدفاعية.',stack:['Cisco','Wireshark','Snort','TCP/IP'],status:'أعمال أكاديمية وعملية',contribution:'تجميع وتطبيق مفاهيم وتمارين في أمن الشبكات؛ لا تمثل هذه الصفحة مشروعًا برمجيًا واحدًا أو منتجًا منشورًا.'},
-{slug:'cybersecurity-portfolio',name:'Cybersecurity Portfolio',category:'cyber-defense',label:'توثيق الأمن السيبراني',summary:'مساحة تقنية منظمة تجمع الملاحظات والتجارب والموارد والأعمال المرتبطة بمجالات الأمن السيبراني.',stack:['Markdown','Git','GitHub'],status:'مشروع شخصي',contribution:'تنظيم وتوثيق شخصي للموارد والتجارب؛ لم تُحدد بعد وحدات مستقلة قابلة للعرض كمنتج.'},
-{slug:'student-management-system',name:'Student Management System',category:'academic',label:'نظام إدارة طلاب',summary:'تطبيق لإدارة سجلات الطلاب وتنظيم البيانات والعمليات الأساسية باستخدام Java ومبادئ البرمجة كائنية التوجه.',stack:['Java','OOP'],status:'مشروع أكاديمي',contribution:'عمل أكاديمي لتطبيق مفاهيم Java والبرمجة كائنية التوجه؛ لا يتوفر توثيق عام كافٍ لتحديد نطاق التنفيذ التفصيلي.'},
-{slug:'tourism-platform',name:'Tourism Platform',category:'academic',label:'منصة سياحية',summary:'منصة ويب لعرض المحتوى السياحي وتنظيم الصفحات وتحسين تجربة التصفح باستخدام تقنيات الواجهة الأمامية.',stack:['HTML5','CSS3','JavaScript'],status:'مشروع أكاديمي',contribution:'عمل أكاديمي في تطوير الويب؛ لا يتوفر توثيق عام كافٍ لتحديد نطاق التنفيذ التفصيلي.'},
+{slug:'network-security-projects',name:'Network Security Projects',category:'cyber-defense',label:'مشاريع أمن الشبكات',summary:'مجموعة تطبيقات في أمن الشبكات تشمل فهم البروتوكولات وتحليل حركة البيانات واستخدام أدوات المراقبة الدفاعية.',stack:['Cisco','Wireshark','Snort','TCP/IP'],status:'تطبيقات أمن الشبكات',contribution:'تنفيذ تطبيقات عملية في أمن الشبكات شملت البروتوكولات وتحليل حركة البيانات واستخدام أدوات المراقبة الدفاعية.'},
+{slug:'cybersecurity-portfolio',name:'Cybersecurity Portfolio',category:'cyber-defense',label:'توثيق الأمن السيبراني',summary:'مساحة تقنية منظمة تجمع الملاحظات والتجارب والموارد والأعمال المرتبطة بمجالات الأمن السيبراني.',stack:['Markdown','Git','GitHub'],status:'مشروع توثيق تقني',contribution:'بناء وتنظيم مساحة توثيق تقنية تجمع الملاحظات والتجارب والموارد والأعمال المرتبطة بالأمن السيبراني.'},
+{slug:'student-management-system',name:'Student Management System',category:'academic',label:'نظام إدارة طلاب',summary:'تطبيق لإدارة سجلات الطلاب وتنظيم البيانات والعمليات الأساسية باستخدام Java ومبادئ البرمجة كائنية التوجه.',stack:['Java','OOP'],status:'مشروع برمجي فردي',contribution:'تطوير تطبيق لإدارة سجلات الطلاب والعمليات المرتبطة بها باستخدام Java ومبادئ البرمجة كائنية التوجه.'},
+{slug:'tourism-platform',name:'Tourism Platform',category:'academic',label:'منصة سياحية',summary:'منصة ويب لعرض المحتوى السياحي وتنظيم الصفحات وتحسين تجربة التصفح باستخدام تقنيات الواجهة الأمامية.',stack:['HTML5','CSS3','JavaScript'],status:'مشروع تطوير ويب فردي',contribution:'تصميم وتطوير واجهة ويب للمحتوى السياحي باستخدام HTML وCSS وJavaScript.'},
 ];
 
 export type ProjectFilter = {id:'all'|ProjectCategory;labelAr:string;labelEn:string};
@@ -39,5 +39,5 @@ export const projectFilters:ProjectFilter[]=[
 {id:'all',labelAr:'جميع المشاريع',labelEn:'All projects'},
 {id:'cyber-defense',labelAr:'الأمن السيبراني',labelEn:'Cybersecurity'},
 {id:'software',labelAr:'هندسة البرمجيات',labelEn:'Software engineering'},
-{id:'academic',labelAr:'الأكاديمية والتعاونية',labelEn:'Academic & collaborative'}
+{id:'academic',labelAr:'التطبيقات الفردية والتعاونية',labelEn:'Applied & collaborative'}
 ];
