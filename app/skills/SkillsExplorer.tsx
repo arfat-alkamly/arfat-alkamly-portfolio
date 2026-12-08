@@ -94,7 +94,6 @@ const evidenceByDomain:Record<string,{label:string;href:string;note:string}[]> =
  ],
  data:[
   {label:'Academic OS',href:'/projects/academic-os',note:'SQLite · تصميم طبقات البيانات'},
-  {label:'Manar Schedule System',href:'/projects/manar-schedule-system',note:'PostgreSQL · Prisma · مشروع تعاوني'}
  ],
  research:[
   {label:'Vulnerability Research Lab',href:'/projects/vulnerability-research-lab',note:'بحث وتوثيق أمني تطبيقي'},
