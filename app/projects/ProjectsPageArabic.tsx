@@ -1,11 +1,11 @@
 'use client';
-import {useEffect,useMemo,useState} from 'react';
+import {useMemo,useState} from 'react';
 import Link from 'next/link';
 import {projectLifecycle,projectStageOrder} from '../../data/projects';
 import type {Project,ProjectFilter} from '../../data/projects';
 import {
-  ArrowUpLeft,ArrowUpRight,Code2,FolderGit2,
-  GraduationCap,Layers3,ShieldCheck,Sparkles,X,ExternalLink,Terminal,GitBranch,FileText,ArrowUpRight as ArrowRightIcon
+  ArrowUpLeft,ArrowUpRight,Code2,
+  GraduationCap,Layers3,ShieldCheck,Sparkles,ExternalLink
 } from 'lucide-react';
 
 const categoryMeta={
@@ -13,16 +13,16 @@ const categoryMeta={
   software:{label:'SOFTWARE ENGINEERING',name:'هندسة البرمجيات',Icon:Code2},
   academic:{label:'APPLIED / COLLABORATIVE',name:'تطبيقي وتعاوني',Icon:GraduationCap}
 };
-const artworkCells:Record<string,[number,number]>={'aegis-titan':[0,0],'cryptolab-pro':[1,0],'academic-os':[2,0],'crypto-master-enterprise':[3,0],'waynah':[0,1],'manar-schedule-system':[1,1],'virtual-pentesting-lab':[2,1],'vulnerability-research-lab':[3,1],'network-security-projects':[0,2],'cybersecurity-portfolio':[1,2],'student-management-system':[2,2],'tourism-platform':[3,2]};
+const artworkCells:Record<string,[number,number]>={'aegis-titan':[0,0],'cryptolab-pro':[1,0],'academic-os':[2,0],'crypto-master-enterprise':[3,0],'virtual-pentesting-lab':[2,1],'vulnerability-research-lab':[3,1],'network-security-projects':[0,2],'cybersecurity-portfolio':[1,2],'tourism-platform':[3,2]};
 const artworkStyle=(slug:string)=>{const cell=artworkCells[slug]||[0,0];return {backgroundImage:"url('/projects/project-artwork.svg')",backgroundSize:'400% 300%',backgroundPosition:(cell[0]*100/3)+'% '+(cell[1]*50)+'%',backgroundRepeat:'no-repeat'};};
+const projectPhotoStyle=(slug:string)=>({backgroundImage:`url('/projects/photos/${slug}.jpg')`,backgroundSize:'cover',backgroundPosition:'center'});
 
 type ProjectsPageProps={projects:Project[];filters:ProjectFilter[];locale:'ar'|'en'};
 export default function ProjectsPage({projects,filters,locale}:ProjectsPageProps){
   const [filter,setFilter]=useState<ProjectFilter['id']>('all');
   const [query,setQuery]=useState('');
   const [sort,setSort]=useState<'readiness'|'newest'|'oldest'|'name'|'name-desc'>('readiness');
-  const [selectedProject,setSelectedProject]=useState<Project|null>(null);
-  useEffect(()=>{if(!selectedProject)return;const previous=document.activeElement instanceof HTMLElement?document.activeElement:null;const oldOverflow=document.body.style.overflow;document.body.style.overflow='hidden';const dialog=document.querySelector<HTMLElement>('.project-modal[role="dialog"]');dialog?.querySelector<HTMLElement>('.project-modal-close')?.focus();const onKeyDown=(event:KeyboardEvent)=>{if(event.key==='Escape'){event.preventDefault();setSelectedProject(null);return}if(event.key==='Tab'&&dialog){const items=Array.from(dialog.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),[tabindex]:not([tabindex="-1"])')).filter(item=>!item.hasAttribute('hidden'));if(!items.length){event.preventDefault();dialog.focus();return}const first=items[0],last=items[items.length-1];if(event.shiftKey&&(document.activeElement===first||!dialog.contains(document.activeElement))){event.preventDefault();last.focus()}else if(!event.shiftKey&&(document.activeElement===last||!dialog.contains(document.activeElement))){event.preventDefault();first.focus()}}};window.addEventListener('keydown',onKeyDown);return()=>{document.body.style.overflow=oldOverflow;window.removeEventListener('keydown',onKeyDown);if(previous?.isConnected)previous.focus()}},[selectedProject]);
+
   const featured=projects.find(p=>p.slug==='aegis-titan');
   const archive=projects.filter(p=>p.slug!=='aegis-titan');
   const visible=useMemo(()=>{const q=query.trim().toLocaleLowerCase();return archive.filter(p=>(filter==='all'||p.category===filter)&&(!q||[p.name,p.label,p.summary,p.status,p.contribution,p.slug,...p.stack].join(' ').toLocaleLowerCase().includes(q))).sort((a,b)=>sort==='name'?a.name.localeCompare(b.name,'en'):sort==='name-desc'?b.name.localeCompare(a.name,'en'):sort==='newest'?((Date.parse(b.updatedAt??'')||0)-(Date.parse(a.updatedAt??'')||0)):sort==='oldest'?((Date.parse(a.updatedAt??'')||Number.MAX_SAFE_INTEGER)-(Date.parse(b.updatedAt??'')||Number.MAX_SAFE_INTEGER)):(projectStageOrder[projectLifecycle[a.slug]?.stage??'starting']-projectStageOrder[projectLifecycle[b.slug]?.stage??'starting']));},[archive,filter,query,sort]);
@@ -87,16 +87,15 @@ export default function ProjectsPage({projects,filters,locale}:ProjectsPageProps
       <div className="project-directory-list">
         {visible.map((p,i)=>{
           const meta=categoryMeta[p.category];
-          const Icon=meta.Icon;
-          return <article className="project-directory-row" key={p.slug}>
-            <div className="project-directory-visual" aria-hidden="true"><span className="project-directory-visual-index">{String(i+1).padStart(2,'0')}</span><span className="project-directory-visual-icon" style={artworkStyle(p.slug)}/><small>{meta.label}</small></div>
+          return <Link className="project-directory-row" key={p.slug} href={'/'+locale+'/projects/'+p.slug}>
+            <div className="project-directory-visual" aria-hidden="true"><span className="project-directory-photo" style={projectPhotoStyle(p.slug)}/><span className="project-directory-visual-index">{String(i+1).padStart(2,'0')}</span><small>{meta.label}</small></div>
             <div className="project-directory-content">
               <div className="project-directory-topline"><span className="project-directory-category">{meta.name}</span><span className="project-directory-status"><i/>{projectLifecycle[p.slug]?.labelAr??p.status}</span></div>
               <h3>{p.name}</h3><b className="project-directory-label">{p.label}</b><p>{p.summary}</p>
               <div className="project-directory-meta"><span>{p.repository?'مستودع المشروع':'ملف المشروع'}</span>{p.stack.length>0&&<span>{p.stack.length} تقنيات موثقة</span>}</div>
-              <div className="project-directory-bottom"><div className="project-directory-tags">{p.stack.slice(0,5).map(x=><span key={x}>{x}</span>)}{p.stack.length>5&&<span>+{p.stack.length-5}</span>}</div><div className="project-directory-actions"><button type="button" onClick={()=>setSelectedProject(p)} aria-haspopup="dialog">التفاصيل <ArrowUpLeft size={15}/></button><Link href={'/'+locale+'/projects/'+p.slug}>الملف الكامل <ArrowUpLeft size={15}/></Link>{p.repository&&<a href={p.repository} target="_blank" rel="noreferrer">GitHub <ExternalLink size={13}/></a>}</div></div>
+              <div className="project-directory-bottom"><div className="project-directory-tags">{p.stack.slice(0,5).map(x=><span key={x}>{x}</span>)}{p.stack.length>5&&<span>+{p.stack.length-5}</span>}</div><span className="project-directory-open-label">فتح ملف المشروع <ArrowUpLeft size={15}/></span></div>
             </div>
-          </article>;
+          </Link>;
         })}
       </div>
       {visible.length===0&&!featuredVisible&&<div className="portfolio-archive-empty">لا توجد مشاريع تطابق البحث أو عوامل التصفية الحالية. جرّب تعديل عبارة البحث أو إعادة ضبط التصفية.</div>}
@@ -105,46 +104,5 @@ export default function ProjectsPage({projects,filters,locale}:ProjectsPageProps
 
 
 
-    {selectedProject&&<div className="project-modal-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setSelectedProject(null)}}>
-      <section className="project-modal" role="dialog" aria-modal="true" aria-labelledby="project-modal-title" tabIndex={-1} dir="rtl">
-        <header className="project-modal-header">
-          <div className="project-modal-brand"><span className="project-modal-brand-icon"><Layers3 size={21}/></span><span><small>ARFAT ALKAMLI / PROJECT PROFILE</small><b>ملف المشروع الهندسي</b></span></div>
-          <button type="button" className="project-modal-close" onClick={()=>setSelectedProject(null)} aria-label="إغلاق النافذة"><X size={19}/></button>
-        </header>
-        <div className="project-modal-content">
-          <div className="project-modal-hero">
-            <div className="project-modal-symbol"><ShieldCheck size={37} strokeWidth={1.3}/><span>ENGINEERED<br/>PROJECT</span></div>
-            <div className="project-modal-heading">
-              <span className="project-modal-category">{categoryMeta[selectedProject.category].label}</span>
-              <div className="project-modal-status"><i/>{selectedProject.status}</div>
-              <h2 id="project-modal-title">{selectedProject.name}</h2>
-              <h3>{selectedProject.label}</h3>
-            </div>
-          </div>
-          <section className="project-modal-section">
-            <div className="project-modal-section-title"><FileText size={16}/><h4>نبذة عن المشروع</h4><span>01 / OVERVIEW</span></div>
-            <p className="project-modal-description">{selectedProject.summary}</p>
-          </section>
-          <div className="project-modal-detail-grid">
-            <section className="project-modal-section project-modal-contribution">
-              <div className="project-modal-section-title"><Terminal size={16}/><h4>المساهمة والدور الهندسي</h4><span>02 / ROLE</span></div>
-              <p>{selectedProject.contribution}</p>
-            </section>
-            <section className="project-modal-section">
-              <div className="project-modal-section-title"><Code2 size={16}/><h4>التقنيات والمكونات</h4><span>03 / STACK</span></div>
-              <div className="project-modal-tech">{selectedProject.stack.map(item=><span key={item}>{item}</span>)}</div>
-            </section>
-          </div>
-          <footer className="project-modal-footer">
-            <span className="project-modal-reference"><GitBranch size={14}/> PROJECT REF / {selectedProject.slug.toUpperCase()}</span>
-            <div className="project-modal-actions">
-              {selectedProject.repository&&<a href={selectedProject.repository} target="_blank" rel="noreferrer"><FolderGit2 size={15}/> المستودع البرمجي <ExternalLink size={13}/></a>}
-              <Link href={'/'+locale+'/projects/'+selectedProject.slug}>صفحة المشروع <ArrowRightIcon size={15}/></Link>
-              <button type="button" className="project-modal-done" onClick={()=>setSelectedProject(null)}>إغلاق الملف</button>
-            </div>
-          </footer>
-        </div>
-      </section>
-    </div>}
   </main>;
 }
