@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 const base=process.env.SECURITY_SMOKE_URL||'http://127.0.0.1:3100';
 
 async function request(path,init){
- const response=await fetch(new URL(path,base),init);
+ const response=await fetch(new URL(path,base),{...init,signal:AbortSignal.timeout(10000)});
  return response;
 }
 
