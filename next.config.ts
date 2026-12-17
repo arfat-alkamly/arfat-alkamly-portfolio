@@ -10,6 +10,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   // Keep static generation within constrained build environments instead of
   // spawning a worker per available CPU and failing with EAGAIN.
   experimental: {
