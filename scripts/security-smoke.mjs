@@ -19,10 +19,10 @@ assert.equal(page.headers.get('x-powered-by'),null,'X-Powered-By must be disable
 for(const header of ['strict-transport-security','x-content-type-options','x-frame-options','referrer-policy','permissions-policy']){
  assert.ok(page.headers.get(header),`Missing security header: ${header}`);
 }
-const scripts=[...html.matchAll(/<script\\b([^>]*)>/gi)];
+const scripts=[...html.matchAll(/<script\b([^>]*)>/gi)];
 assert.ok(scripts.length>0,'Expected Next.js script elements in rendered HTML');
 for(const script of scripts){
- assert.match(script[1],/\\bnonce=(["'])[^"']+\\1/i,'Every rendered script must carry a CSP nonce');
+ assert.match(script[1],/\bnonce=(["'])[^"']+\1/i,'Every rendered script must carry a CSP nonce');
 }
 assert.match(page.headers.get('set-cookie')||'',/portfolio-locale=.*Secure/i,'Production locale cookie must be Secure');
 
