@@ -9,6 +9,7 @@ on:
   pull_request:
     branches:
       - portfolio
+      - security/hardening-headers-session-2026-12
   workflow_dispatch:
 
 permissions:
@@ -31,3 +32,13 @@ jobs:
         run: npm run typecheck
       - name: Production build
         run: npm run build
+      - name: Runtime security smoke tests
+        run: |
+          npm run start -- --hostname 127.0.0.1 --port 3100 > /tmp/next-security-smoke.log 2>&1 &
+          server_pid=$!
+          trap 'kill $server_pid' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:3100/ar > /dev/null; then break; fi
+            sleep 2
+          done
+          node scripts/security-smoke.mjs
