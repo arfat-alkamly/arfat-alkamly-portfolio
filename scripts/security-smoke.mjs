@@ -10,14 +10,14 @@ async function request(path, init) {
 }
 
 function pass(message) {
-  console.log(`PASS: ${message}`);
+  console.log(\`PASS: \${message}\`);
 }
 
 try {
-  console.log(`Security smoke target: ${base}`);
+  console.log(\`Security smoke target: \${base}\`);
 
   const page = await request('/ar');
-  console.log(`GET /ar -> ${page.status}`);
+  console.log(\`GET /ar -> \${page.status}\`);
   assert.equal(page.status, 200, 'Arabic home route must return HTTP 200');
   const html = await page.text();
   const csp = page.headers.get('content-security-policy') || '';
@@ -35,30 +35,30 @@ try {
     'referrer-policy',
     'permissions-policy',
   ]) {
-    assert.ok(page.headers.get(header), `Missing security header: ${header}`);
+    assert.ok(page.headers.get(header), \`Missing security header: \${header}\`);
   }
   pass('baseline security response headers');
 
-  const scripts = [...html.matchAll(/<script\\b([^>]*)>/gi)];
+  const scripts = [...html.matchAll(/<script\b([^>]*)>/gi)];
   assert.ok(scripts.length > 0, 'Expected Next.js script elements in rendered HTML');
   for (let index = 0; index < scripts.length; index += 1) {
     assert.match(
       scripts[index][1],
-      /\\bnonce=(["'])[^"']+\\1/i,
-      `Rendered script ${index + 1} must carry a CSP nonce: ${scripts[index][0].slice(0, 180)}`,
+      /\bnonce=(["'])[^"']+\1/i,
+      \`Rendered script \${index + 1} must carry a CSP nonce: \${scripts[index][0].slice(0, 180)}\`,
     );
   }
-  pass(`CSP nonce on all ${scripts.length} rendered script elements`);
+  pass(\`CSP nonce on all \${scripts.length} rendered script elements\`);
 
   const setCookies = typeof page.headers.getSetCookie === 'function'
     ? page.headers.getSetCookie()
     : [page.headers.get('set-cookie') || ''];
-  const localeCookie = setCookies.find((cookie) => /(?:^|,\\s*)portfolio-locale=/i.test(cookie)) || '';
-  assert.match(localeCookie, /\\bSecure\\b/i, 'Production locale cookie must be Secure');
+  const localeCookie = setCookies.find((cookie) => /(?:^|,\s*)portfolio-locale=/i.test(cookie)) || '';
+  assert.match(localeCookie, /\bSecure\b/i, 'Production locale cookie must be Secure');
   pass('production Secure locale cookie');
 
   const session = await request('/api/auth/session');
-  console.log(`GET /api/auth/session -> ${session.status}`);
+  console.log(\`GET /api/auth/session -> \${session.status}\`);
   assert.equal(session.status, 200, 'Session status endpoint must be available');
   assert.match(
     session.headers.get('cache-control') || '',
