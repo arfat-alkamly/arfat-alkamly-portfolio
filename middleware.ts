@@ -45,7 +45,6 @@ export function middleware(request:NextRequest){
   return NextResponse.next();
  }
 
- const {requestHeaders,policy}=securityContext(request);
  const segments=pathname.split('/');
  const first=segments[1];
 
@@ -57,6 +56,7 @@ export function middleware(request:NextRequest){
   const target=request.nextUrl.clone();
   target.pathname=rest==='/'?'/':rest;
   request.cookies.set('portfolio-locale',locale);
+  const {requestHeaders,policy}=securityContext(request);
   const response=NextResponse.rewrite(target,{request:{headers:requestHeaders}});
   response.cookies.set('portfolio-locale',locale,localeCookieOptions);
   if(policy)response.headers.set('Content-Security-Policy',policy);
@@ -69,6 +69,7 @@ export function middleware(request:NextRequest){
  const saved=request.cookies.get('portfolio-locale')?.value;
  const locale:Locale=saved==='en'?'en':'ar';
  request.cookies.set('portfolio-locale',locale);
+ const {requestHeaders,policy}=securityContext(request);
  const response=NextResponse.rewrite(request.nextUrl,{request:{headers:requestHeaders}});
  response.cookies.set('portfolio-locale',locale,localeCookieOptions);
  if(policy)response.headers.set('Content-Security-Policy',policy);
