@@ -2,6 +2,7 @@ import type {Metadata} from 'next';
 import {cookies} from 'next/headers';
 import AboutTabs from './AboutTabs';
 import AboutTabsEnglish from './AboutTabsEnglish';
+import './about-theme.css';
 import {localizedAlternates} from '../../lib/seo';
 export async function generateMetadata():Promise<Metadata>{
  const en=(await cookies()).get('portfolio-locale')?.value==='en';
