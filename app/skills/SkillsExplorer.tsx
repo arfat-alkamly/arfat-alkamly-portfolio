@@ -106,7 +106,8 @@ export default function SkillsExplorer({locale='ar'}:{locale?:'ar'|'en'}){
  const [query,setQuery]=useState('');
  const [expanded,setExpanded]=useState<string[]>(['cyber-defense','engineering']);
  const visible=useMemo(()=>domains.map(d=>({...d,skills:d.skills.filter(s=>(s.name+' '+s.note+' '+d.title+' '+d.en).toLowerCase().includes(query.trim().toLowerCase()))})).filter(d=>(active==='all'||d.id===active)&&d.skills.length>0),[active,query]);
- const total=domains.reduce((n,d)=>n+d.skills.length,0);\n const visibleSkillCount=visible.reduce((n,d)=>n+d.skills.length,0);
+ const total=domains.reduce((n,d)=>n+d.skills.length,0);
+ const visibleSkillCount=visible.reduce((n,d)=>n+d.skills.length,0);
  const practical=domains.reduce((n,d)=>n+d.skills.filter(s=>s.level==='تطبيق عملي').length,0);
  const toggle=(id:string)=>setExpanded(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]);
  return <main className="content-page skills-page sk-page">
