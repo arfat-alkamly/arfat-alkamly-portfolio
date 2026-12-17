@@ -1,41 +1,84 @@
 import assert from 'node:assert/strict';
 
-const base=process.env.SECURITY_SMOKE_URL||'http://127.0.0.1:3100';
+const base = process.env.SECURITY_SMOKE_URL || 'http://127.0.0.1:3100';
 
-async function request(path,init){
- const response=await fetch(new URL(path,base),{...init,signal:AbortSignal.timeout(10000)});
- return response;
+async function request(path, init) {
+  return fetch(new URL(path, base), {
+    ...init,
+    signal: AbortSignal.timeout(10000),
+  });
 }
 
-const page=await request('/ar');
-assert.equal(page.status,200,'Arabic home route must return HTTP 200');
-const html=await page.text();
-const csp=page.headers.get('content-security-policy')||'';
-assert.match(csp,/script-src[^;]*'nonce-[^']+'/,'CSP must include a per-request script nonce');
-assert.match(csp,/object-src 'none'/,'CSP must block plugin objects');
-assert.match(csp,/frame-ancestors 'none'/,'CSP must prevent framing');
-assert.doesNotMatch(csp,/'unsafe-eval'/,'CSP must not enable unsafe-eval');
-assert.equal(page.headers.get('x-powered-by'),null,'X-Powered-By must be disabled');
-for(const header of ['strict-transport-security','x-content-type-options','x-frame-options','referrer-policy','permissions-policy']){
- assert.ok(page.headers.get(header),`Missing security header: ${header}`);
+function pass(message) {
+  console.log(`PASS: ${message}`);
 }
-const scripts=[...html.matchAll(/<script\b([^>]*)>/gi)];
-assert.ok(scripts.length>0,'Expected Next.js script elements in rendered HTML');
-for(const script of scripts){
- assert.match(script[1],/\bnonce=(["'])[^"']+\1/i,'Every rendered script must carry a CSP nonce');
+
+try {
+  console.log(`Security smoke target: ${base}`);
+
+  const page = await request('/ar');
+  console.log(`GET /ar -> ${page.status}`);
+  assert.equal(page.status, 200, 'Arabic home route must return HTTP 200');
+  const html = await page.text();
+  const csp = page.headers.get('content-security-policy') || '';
+  assert.match(csp, /script-src[^;]*'nonce-[^']+'/, 'CSP must include a per-request script nonce');
+  assert.match(csp, /object-src 'none'/, 'CSP must block plugin objects');
+  assert.match(csp, /frame-ancestors 'none'/, 'CSP must prevent framing');
+  assert.doesNotMatch(csp, /'unsafe-eval'/, 'CSP must not enable unsafe-eval');
+  pass('CSP directives');
+
+  assert.equal(page.headers.get('x-powered-by'), null, 'X-Powered-By must be disabled');
+  for (const header of [
+    'strict-transport-security',
+    'x-content-type-options',
+    'x-frame-options',
+    'referrer-policy',
+    'permissions-policy',
+  ]) {
+    assert.ok(page.headers.get(header), `Missing security header: ${header}`);
+  }
+  pass('baseline security response headers');
+
+  const scripts = [...html.matchAll(/<script\\b([^>]*)>/gi)];
+  assert.ok(scripts.length > 0, 'Expected Next.js script elements in rendered HTML');
+  for (let index = 0; index < scripts.length; index += 1) {
+    assert.match(
+      scripts[index][1],
+      /\\bnonce=(["'])[^"']+\\1/i,
+      `Rendered script ${index + 1} must carry a CSP nonce: ${scripts[index][0].slice(0, 180)}`,
+    );
+  }
+  pass(`CSP nonce on all ${scripts.length} rendered script elements`);
+
+  const setCookies = typeof page.headers.getSetCookie === 'function'
+    ? page.headers.getSetCookie()
+    : [page.headers.get('set-cookie') || ''];
+  const localeCookie = setCookies.find((cookie) => /(?:^|,\\s*)portfolio-locale=/i.test(cookie)) || '';
+  assert.match(localeCookie, /\\bSecure\\b/i, 'Production locale cookie must be Secure');
+  pass('production Secure locale cookie');
+
+  const session = await request('/api/auth/session');
+  console.log(`GET /api/auth/session -> ${session.status}`);
+  assert.equal(session.status, 200, 'Session status endpoint must be available');
+  assert.match(
+    session.headers.get('cache-control') || '',
+    /no-store/i,
+    'Session response must not be cached',
+  );
+  const sessionBody = await session.json();
+  assert.equal(sessionBody.authenticated, false, 'Unauthenticated smoke-test session should be anonymous');
+  pass('session endpoint and no-store behavior');
+
+  const rejectedLogout = await request('/api/auth/session', { method: 'DELETE' });
+  assert.equal(rejectedLogout.status, 403, 'Logout must reject a request without a same-origin Origin header');
+  pass('same-origin protection on logout');
+
+  const rejectedContact = await request('/api/contact', { method: 'POST' });
+  assert.equal(rejectedContact.status, 403, 'Contact API must reject a request without a same-origin Origin header');
+  pass('same-origin protection on contact API');
+
+  console.log('Security smoke tests passed.');
+} catch (error) {
+  console.error('Security smoke test failed:', error);
+  process.exitCode = 1;
 }
-assert.match(page.headers.get('set-cookie')||'',/portfolio-locale=.*Secure/i,'Production locale cookie must be Secure');
-
-const session=await request('/api/auth/session');
-assert.equal(session.status,200,'Session status endpoint must be available');
-assert.match(session.headers.get('cache-control')||'',/no-store/i,'Session response must not be cached');
-const sessionBody=await session.json();
-assert.equal(sessionBody.authenticated,false,'Unauthenticated smoke-test session should be anonymous');
-
-const rejectedLogout=await request('/api/auth/session',{method:'DELETE'});
-assert.equal(rejectedLogout.status,403,'Logout must reject a request without a same-origin Origin header');
-
-const rejectedContact=await request('/api/contact',{method:'POST'});
-assert.equal(rejectedContact.status,403,'Contact API must reject a request without a same-origin Origin header');
-
-console.log('Security smoke tests passed: CSP nonce, headers, locale cookie, session cache, and CSRF rejection.');
