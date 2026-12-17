@@ -1,3 +1,4 @@
+import './skills-theme.css';
 import type {Metadata} from 'next';
 import {cookies} from 'next/headers';
 import SkillsExplorer from './SkillsExplorer';
