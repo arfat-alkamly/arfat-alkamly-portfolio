@@ -2,7 +2,7 @@ name: Security checks
 
 on:
   pull_request:
-    branches: [portfolio]
+    branches: [portfolio, security/hardening-headers-session-2026-12]
   push:
     branches: [portfolio]
   workflow_dispatch:
