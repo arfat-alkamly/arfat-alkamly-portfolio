@@ -31,3 +31,19 @@ jobs:
         run: npm run typecheck
       - name: Production build
         run: npm run build
+      - name: Runtime security smoke tests
+        run: |
+          node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3100 > /tmp/next-security-smoke.log 2>&1 &
+          server_pid=$!
+          cleanup() {
+            kill "$server_pid" 2>/dev/null || true
+            wait "$server_pid" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          ready=0
+          for attempt in $(seq 1 30); do
+            if curl --silent --show-error --fail --max-time 3 http://127.0.0.1:3100/ar > /dev/null; then ready=1; break; fi
+            sleep 2
+          done
+          if [ "$ready" -ne 1 ]; then cat /tmp/next-security-smoke.log; exit 1; fi
+          timeout 60s node scripts/security-smoke.mjs
