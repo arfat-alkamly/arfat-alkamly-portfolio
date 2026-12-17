@@ -52,7 +52,8 @@ const workflow=[{Icon:Layers3,title:'Understand',detail:'Understand the system a
 export default function SkillsExplorerEnglish({locale='en'}:{locale?:'ar'|'en'}){
  const [active,setActive]=useState('all'),[query,setQuery]=useState(''),[expanded,setExpanded]=useState<string[]>(['cyber-defense','engineering']);
  const visible=useMemo(()=>domains.map(d=>({...d,skills:d.skills.filter(s=>(s.name+' '+s.note+' '+d.title).toLowerCase().includes(query.trim().toLowerCase()))})).filter(d=>(active==='all'||d.id===active)&&d.skills.length>0),[active,query]);
- const total=domains.reduce((n,d)=>n+d.skills.length,0),practical=domains.reduce((n,d)=>n+d.skills.filter(s=>s.level==='Practical use').length,0);\n const visibleSkillCount=visible.reduce((n,d)=>n+d.skills.length,0);
+ const total=domains.reduce((n,d)=>n+d.skills.length,0),practical=domains.reduce((n,d)=>n+d.skills.filter(s=>s.level==='Practical use').length,0);
+ const visibleSkillCount=visible.reduce((n,d)=>n+d.skills.length,0);
  const toggle=(id:string)=>setExpanded(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]);
  return <main className="content-page skills-page sk-page" dir="ltr">
   <div className="sk-topline"><span>CAPABILITY MAP / 2026</span><span>ARFAT ALKAMLI <i/> TECHNICAL PROFILE</span></div>
