@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
 type Locale='ar'|'en';
-const links=[['/','الرئيسية','Home'],['/about','نبذة','About'],['/skills','المهارات','Skills'],['/projects','المشاريع','Projects'],['/labs','المعامل','Labs'],['/research','الأبحاث','Research'],['/credentials','الشهادات','Credentials'],['/contact','التواصل','Contact']] as const;
+const links=[['/','الرئيسية','Home'],['/about','نبذة','About'],['/skills','المهارات','Skills'],['/projects','المشاريع','Projects'],['/labs','المعامل','Labs'],['/research','الأبحاث','Research'],['/credentials','الشهادات','Credentials'],['/organizations/edunivora','المؤسسة','Organization'],['/contact','التواصل','Contact']] as const;
 export default function SiteHeader({locale='ar'}:{locale?:Locale}){
  const rawPath=usePathname()||'/';
  const current=rawPath.replace(/^\/(ar|en)(?=\/|$)/,'')||'/';

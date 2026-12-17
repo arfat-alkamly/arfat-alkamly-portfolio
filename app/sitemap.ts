@@ -15,7 +15,7 @@ function languageAlternates(path: string) {
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const routes = ['', '/about', '/cv', '/skills', '/projects', '/labs', '/research', '/credentials', '/contact'];
+  const routes = ['', '/about', '/cv', '/skills', '/projects', '/labs', '/research', '/credentials', '/organizations/edunivora', '/contact'];
 
   const staticPages = routes.flatMap((route) =>
     locales.map((locale) => ({
