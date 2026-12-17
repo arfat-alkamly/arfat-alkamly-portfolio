@@ -10,6 +10,34 @@ const localeCookieOptions={
  secure:process.env.NODE_ENV==='production',
 };
 
+function securityContext(request:NextRequest){
+ const requestHeaders=new Headers(request.headers);
+ let policy:string|undefined;
+ if(process.env.NODE_ENV==='production'){
+  const nonce=btoa(crypto.randomUUID());
+  policy=[
+   "default-src 'self'",
+   "base-uri 'self'",
+   "object-src 'none'",
+   "frame-ancestors 'none'",
+   "frame-src 'self' https://www.credly.com https://credly.com",
+   "form-action 'self'",
+   `script-src 'self' https://cdn.credly.com 'nonce-${nonce}' 'strict-dynamic'`,
+   "style-src 'self' 'unsafe-inline' https://cdn.credly.com https://www.credly.com",
+   "img-src 'self' data: blob: https:",
+   "font-src 'self' data: https:",
+   "connect-src 'self' https://www.credly.com https://api.credly.com https://cdn.credly.com",
+   "media-src 'self' blob:",
+   "worker-src 'self' blob:",
+   "manifest-src 'self'",
+   "upgrade-insecure-requests",
+  ].join('; ');
+  requestHeaders.set('x-nonce',nonce);
+  requestHeaders.set('Content-Security-Policy',policy);
+ }
+ return {requestHeaders,policy};
+}
+
 export function middleware(request:NextRequest){
  const {pathname}=request.nextUrl;
 
@@ -28,8 +56,10 @@ export function middleware(request:NextRequest){
   const target=request.nextUrl.clone();
   target.pathname=rest==='/'?'/':rest;
   request.cookies.set('portfolio-locale',locale);
-  const response=NextResponse.rewrite(target,{request});
+  const {requestHeaders,policy}=securityContext(request);
+  const response=NextResponse.rewrite(target,{request:{headers:requestHeaders}});
   response.cookies.set('portfolio-locale',locale,localeCookieOptions);
+  if(policy)response.headers.set('Content-Security-Policy',policy);
   return response;
  }
 
@@ -39,8 +69,10 @@ export function middleware(request:NextRequest){
  const saved=request.cookies.get('portfolio-locale')?.value;
  const locale:Locale=saved==='en'?'en':'ar';
  request.cookies.set('portfolio-locale',locale);
- const response=NextResponse.rewrite(request.nextUrl,{request});
+ const {requestHeaders,policy}=securityContext(request);
+ const response=NextResponse.rewrite(request.nextUrl,{request:{headers:requestHeaders}});
  response.cookies.set('portfolio-locale',locale,localeCookieOptions);
+ if(policy)response.headers.set('Content-Security-Policy',policy);
  return response;
 }
 
