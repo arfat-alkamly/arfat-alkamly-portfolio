@@ -113,3 +113,35 @@
   .sk-page .sk-domain-toggle>svg{transition:none}
   .sk-page *{scroll-behavior:auto}
 }
+
+/* Directory interaction and hierarchy refinements */
+.sk-page .sk-search{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 13px}
+.sk-page .sk-search input{min-width:0;flex:1;background:transparent;outline:0}
+.sk-page .sk-search>button{flex:0 0 auto;border:0;border-radius:7px;padding:6px 9px;background:#E0F2FE;color:#075985;font-size:12px;font-weight:700;cursor:pointer}
+.sk-page .sk-search>button:hover{background:#BAE6FD}
+.sk-page .sk-directory-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 16px;padding:10px 13px;border:1px solid #E2E8F0;border-radius:9px;background:#F8FAFC;color:#475569;font-size:13px}
+.sk-page .sk-directory-toolbar b{color:#0B2E46;font-variant-numeric:tabular-nums}
+.sk-page .sk-directory-toolbar button{border:1px solid #BAE6FD;border-radius:7px;background:#FFFFFF;color:#0369A1;padding:6px 10px;font-weight:700;cursor:pointer}
+.sk-page .sk-directory-toolbar button:hover{background:#E0F2FE}
+.sk-page .sk-domain{transition:border-color .18s ease,box-shadow .18s ease}
+.sk-page .sk-domain:hover{border-color:#7DD3FC;box-shadow:0 8px 22px rgba(15,46,70,.065)}
+.sk-page .sk-skill{transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.sk-page .sk-skill:hover{border-color:#BAE6FD;background:#FFFFFF;transform:translateY(-1px)}
+.sk-page .sk-skill>div{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+.sk-page .sk-level{white-space:nowrap}
+.sk-page .sk-domain-evidence>div>a{transition:border-color .18s ease,background .18s ease}
+.sk-page .sk-filters{display:flex;flex-wrap:wrap;gap:8px}
+.sk-page .sk-filters button{min-height:36px;padding:8px 12px;font-size:12px;font-weight:650;cursor:pointer}
+.sk-page .sk-domain-toggle{width:100%;text-align:start}
+.sk-page .sk-domain-toggle:focus-visible,.sk-page .sk-filters button:focus-visible,.sk-page .sk-search>button:focus-visible,.sk-page .sk-directory-toolbar button:focus-visible{outline:2px solid #0284C7;outline-offset:3px}
+@media(max-width:600px){
+ .sk-page .sk-directory-toolbar{align-items:flex-start;flex-direction:column;font-size:11px}
+ .sk-page .sk-directory-toolbar button{width:100%}
+ .sk-page .sk-search{min-height:46px}
+ .sk-page .sk-search>button{font-size:11px}
+ .sk-page .sk-skill>div{align-items:flex-start;flex-direction:column;gap:6px}
+}
+@media(prefers-reduced-motion:reduce){
+ .sk-page .sk-domain,.sk-page .sk-skill,.sk-page .sk-domain-evidence>div>a{transition:none}
+ .sk-page .sk-skill:hover{transform:none}
+}
