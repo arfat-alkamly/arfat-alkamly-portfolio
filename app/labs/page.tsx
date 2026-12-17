@@ -1,3 +1,4 @@
+import './labs-theme.css';
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import LabsExplorer from './LabsExplorer';
