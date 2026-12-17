@@ -34,11 +34,17 @@ jobs:
         run: npm run build
       - name: Runtime security smoke tests
         run: |
-          npm run start -- --hostname 127.0.0.1 --port 3100 > /tmp/next-security-smoke.log 2>&1 &
+          node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3100 > /tmp/next-security-smoke.log 2>&1 &
           server_pid=$!
-          trap 'kill $server_pid' EXIT
+          cleanup() {
+            kill "$server_pid" 2>/dev/null || true
+            wait "$server_pid" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          ready=0
           for attempt in $(seq 1 30); do
-            if curl --silent --fail http://127.0.0.1:3100/ar > /dev/null; then break; fi
+            if curl --silent --fail --max-time 3 http://127.0.0.1:3100/ar > /dev/null; then ready=1; break; fi
             sleep 2
           done
+          if [ "$ready" -ne 1 ]; then cat /tmp/next-security-smoke.log; exit 1; fi
           node scripts/security-smoke.mjs
