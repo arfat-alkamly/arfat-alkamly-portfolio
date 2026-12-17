@@ -78,7 +78,8 @@ try {
   pass('same-origin protection on contact API');
 
   console.log('Security smoke tests passed.');
+  process.exit(0);
 } catch (error) {
   console.error('Security smoke test failed:', error);
-  process.exitCode = 1;
+  process.exit(1);
 }
