@@ -57,7 +57,7 @@ Evidence must identify the exact commit/build/environment, test case, input cond
 | TC-CMS-008 | Verify domain-specific statuses do not overstate completion, publication or credential verification | FR-CMS-008, FR-DOM-003/005/006 | P3/P6 — V0→V4 |
 | TC-CMS-009 | Verify revision history and restore create traceable events without erasing prior audit history | FR-CMS-009, FR-SEC-001 | P6 — V2→V3 |
 | TC-CMS-010 | Verify stale edits produce a conflict and do not silently overwrite newer content | FR-CMS-010, NFR-REL-001 | P6 — V2→V3 |
-| TC-CMS-011 | If scheduling is approved, verify timezone, queue, cancellation, retry and failure semantics | FR-CMS-011, DEC-REQ-011 | P6/P9 — V3→V5 |
+| TC-CMS-011 | If scheduling is approved, verify timezone, queue, cancellation, retry and failure semantics | FR-CMS-011 | P6/P9 — V3→V5 |
 | TC-DOM-001 | Verify project category, stack, contribution, ownership, status, locale and external-link integrity | FR-DOM-002 | P6/P7 — V2→V4 |
 | TC-DOM-002 | Verify credential type, issuer, holder, date, certificate evidence and verification URL accuracy | FR-DOM-003 | P6 — V2→V4 |
 | TC-DOM-003 | Reconcile skill taxonomy with CV representation and prevent conflicting duplicate sources | FR-DOM-004, CT-OPEN-01 | P3/P6 — V1→V4 |
