@@ -154,3 +154,50 @@ Never fabricate evidence IDs, links, results, measurements or test runs. Add exa
 - Add exact test results, including failures.
 - Never delete historical records; mark rejected/deferred/superseded.
 - At each session close, update roadmap, tasks, decisions, integration and evidence records.
+
+
+## 10. Live verification refresh — 2026-12-18
+
+This section supersedes stale assumptions where current GitHub evidence differs. It is a repository/API inspection snapshot, not a claim of local execution.
+
+### 10.1 Branch and documentation state
+- Production branch `portfolio` was rechecked at `1498ccb4a7bbfe13e59ef1becdbe2587064cca5a`.
+- Documentation/work branch `ee/security-ci-foundation` was rechecked at `b7f2993a844ae192a2e086daf92297608eafeeac`.
+- The work branch contains the five `docs/DIPEP/` governance documents; its commits are documentation-only. No application source/configuration change was made on this branch in this refresh.
+- The production branch does not yet contain the DIPEP documentation because no integration has been approved or performed.
+
+### 10.2 Rechecked production configuration
+- `package.json` is at blob `8a55684e5f165a6d296730e18a0fe596c1e5b7e2`; it defines dev/build/start/typecheck scripts only, with no committed lockfile found in the production tree.
+- The production package manifest specifies Next.js 15.5.28, React 19.1.2 and TypeScript 5.8.3.
+- Both current GitHub workflow files use Node.js 20. Vercel's previously inspected project configuration used Node.js 26.x; revalidate the active deployment project before changing either side.
+- `next.config.ts` contains baseline response headers but no CSP implementation in the production snapshot.
+- `middleware.ts` handles locale routing and bypasses API/static paths; do not casually replace it when adding security middleware because locale behavior is coupled to request rewrites.
+- `app/robots.ts` currently allows `/` globally and publishes the sitemap. Revisit robots policy when private/admin routes are introduced; robots rules are not authorization.
+- `app/sitemap.ts` builds localized routes from current static routes, projects and credentials.
+- `app/layout.tsx` provides global Person JSON-LD and home-level metadata. Section-specific social metadata must be audited route by route before changes.
+
+### 10.3 PR #40 current reconciliation
+- PR #40 remains open, base `portfolio`, head `security/csp-nonce-clean-2026-12`, head SHA `7348304e9bead3bda8ae90d74b59e0e0d3eda27e`.
+- Its recorded base SHA is `0c9ef242d219f75d875fed00c1060cd148fa3027`; current production is `1498ccb4a7bbfe13e59ef1becdbe2587064cca5a`.
+- Current compare reports 9 commits ahead, 2 behind, status `diverged`; GitHub reports `mergeable=false`. Do not merge directly.
+- The PR changes seven files: two workflows, `app/layout.tsx`, `middleware.ts`, `next.config.ts`, `package.json`, and `scripts/security-smoke.mjs`.
+- On the latest recorded head, dependency audit, Gitleaks, TypeScript validation and production build checks succeeded. The runtime security smoke-test step failed in the `validate` job. The precise failure message still needs to be recovered from the job log.
+- Vercel's preview-comments check succeeded, but that is not proof of a visually accessible/SSO-authorized preview or successful CSP compatibility with Credly.
+- PR #39 remains an older overlapping security implementation. Reconcile its unique changes against #40 and production; do not merge both.
+- PR #26 includes substantial SEO/content changes and claims prior ports of changes from #22–#25. Its claims must be checked against the current production tree and latest PR head; no wholesale merge.
+- PR #24 remains open and overlaps content/UI work claimed by #26. Verify current production and PR #26 before deciding whether any unique changes remain.
+
+### 10.4 Revised Phase 0 work remaining
+- Recover the exact runtime smoke-test failure from PR #40's job logs.
+- Complete a file-level inventory of route groups, shared components, data modules, auth/session/contact endpoints, metadata and CSS/design ownership.
+- Reconcile PR #24/#26 against current production at file and feature level, including content ownership.
+- Recheck all open PRs and branches at the moment integration is proposed.
+- Establish mobile/desktop, Lighthouse/Core Web Vitals and accessibility baselines with reproducible evidence; no numerical baseline is currently recorded here.
+- Produce the Phase 0 closeout report and obtain the required next-phase approval.
+
+### 10.5 New quality evidence
+| Evidence ID | Task ID | Commit/PR | Quality track | Test/measurement | Environment | Result | Artifact/link | Date |
+|---|---|---|---|---|---|---|---|---|
+| QE-P0-003 | DIPEP-P0-003 | production 1498ccb4 / docs branch b7f2993a | Architecture / DevOps / Security | Re-read core configuration, workflows, route metadata, robots and sitemap | GitHub API source inspection | PASS WITH LIMITATIONS | Files and blob SHAs recorded in this section | 2026-12-18 |
+| QE-P0-004 | DIPEP-P0-002 | PR #40 head 7348304e | Security / Testing / DevOps | Inspect latest recorded check-run conclusions and PR diff | GitHub Actions metadata | PARTIAL — runtime smoke failed | PR #40 checks and jobs; exact failing log line pending | 2026-12-18 |
+
