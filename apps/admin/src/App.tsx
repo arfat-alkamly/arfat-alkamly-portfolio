@@ -74,6 +74,7 @@ export default function App() {
 
   async function verifyOwnerEmail() {
     setError("");
+    if (!email.trim() || !verificationCode.trim()) { setError("VERIFICATION_FAILED"); return; }
     try {
       await authClient.emailOtp.verifyEmail({ email: email.trim(), otp: verificationCode.trim() });
       setVerificationMode(false);
