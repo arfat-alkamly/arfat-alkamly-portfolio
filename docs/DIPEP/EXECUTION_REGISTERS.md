@@ -1221,3 +1221,10 @@ The document is a proposed operational standard. Track owner approval separately
 - Pinned the Worker to its workers.dev staging hostname and disabled public version-preview URLs.
 - Deployment remains untriggered until the owner configures the two GitHub secrets, two repository variables, and required reviewer on the `admin-staging` environment, then explicitly pushes an `admin-staging-*` tag to the approved feature-branch commit.
 - No Worker deployment, tests, typechecks, build, merge or public-site change was performed.
+
+
+### 26.23 Pre-import recovery snapshot — 2026-12-19
+
+- Created Neon branch `pre-content-import-snapshot` (`br-purple-queen-bhbgr442`) from the current `development` branch at LSN `0/1AD9568`.
+- The snapshot contains the applied schema and empty content tables, uses no compute endpoint, and is reserved as a recovery point before the first content import.
+- No content data was written and no tests/builds/deployment were run.

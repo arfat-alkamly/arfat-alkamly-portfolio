@@ -10,7 +10,7 @@ The active workstream is isolated on `feat/admin-platform-foundation` and Neon `
 
 1. Provisioned the Neon PostgreSQL 17 project and development branch; Neon Auth Managed Better Auth is enabled on development.
 2. Configured email/password sign-in, disabled public sign-up, required email verification, selected OTP verification, enabled session revocation on password reset, and allowlisted the intended admin origin.
-3. Applied schema migrations `0001_initial.sql`, `0002_content_operation_guard.sql`, and `0003_content_type_scoped_slugs.sql` to Neon development.
+3. Applied schema migrations `0001_initial.sql`, `0002_content_operation_guard.sql`, and `0003_content_type_scoped_slugs.sql` to Neon development; created a no-compute recovery snapshot branch `pre-content-import-snapshot` before content import.
 4. Created the `dipep_admin_runtime` database role and narrowed its grants: no table deletes, no owner-allowlist writes, and append-only revision/audit access.
 5. Implemented the independent React/Vite administration SPA and Cloudflare Worker API foundation, including owner-only content CRUD, versioned revisions, audit history, publication gating, and public read projections.
 6. Corrected the public-content query path so it no longer references an undefined filter collection; added content-type/slug validation and controlled database-unavailable responses.
