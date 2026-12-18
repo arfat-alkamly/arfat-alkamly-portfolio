@@ -25,16 +25,16 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       VITE_NEON_AUTH_URL: ${{ vars.VITE_NEON_AUTH_URL }}
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.19.0"
       - name: Check deployment configuration
         shell: bash
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" || { echo "Missing repository secret CLOUDFLARE_API_TOKEN"; exit 1; }
           test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "Missing repository variable CLOUDFLARE_ACCOUNT_ID"; exit 1; }
           test -n "$VITE_NEON_AUTH_URL" || { echo "Missing repository variable VITE_NEON_AUTH_URL"; exit 1; }
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22.19.0"
       - name: Install admin application dependencies
         run: npm install
       - name: Build and deploy isolated admin Worker
