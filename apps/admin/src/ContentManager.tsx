@@ -1,16 +1,17 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { Archive, Edit3, Plus, RefreshCw, Search, Send, X } from "lucide-react";
+import { Archive, Edit3, History, Plus, RefreshCw, Search, Send, X } from "lucide-react";
 import { getAdminToken } from "./auth/client";
 
 type Locale = "ar" | "en";
 type Row = { id:string; contentType:string; slug:string; status:string; visibility:string; version:number; updatedAt:string; title:string|null };
+type Revision = { id:string; version:number; createdAt:string; changeSummary:string|null; snapshot:Record<string,unknown> };
 type Detail = { item: { id:string; contentType:string; slug:string; ownershipBasis:string; visibility:string; status:string; featured:boolean; sortOrder:number; payload:Record<string,unknown>; version:number }; translations:{locale:string;title:string;summary:string|null;body:Record<string,unknown>;translationStatus:string}[] };
 type PayloadField = {key:string;kind:"text"|"textarea"|"url"|"list"|"number"|"select";labelAr:string;labelEn:string;options?:string[]};
 const types=["profile","education","experience","project","product","credential","skill","research","lab","contribution","publication","organization","award","achievement"];
 const text={
- ar:{title:"إدارة المحتوى",sub:"السجلات المحفوظة في قاعدة التطوير",add:"إضافة سجل",edit:"تعديل",search:"ابحث بالعنوان أو المعرّف",type:"النوع",slug:"المعرّف (Slug)",ownership:"أساس الملكية",visibility:"الظهور",arTitle:"العنوان بالعربية",enTitle:"العنوان بالإنجليزية",arSummary:"الملخص بالعربية",enSummary:"الملخص بالإنجليزية",bodyAr:"التفاصيل بالعربية JSON",bodyEn:"التفاصيل بالإنجليزية JSON",payload:"البيانات المنظمة JSON",advanced:"تحرير JSON المتقدم",save:"حفظ",cancel:"إلغاء",loading:"جارٍ التحميل...",empty:"لا توجد سجلات بعد.",status:"الحالة",date:"آخر تحديث",archive:"أرشفة",publish:"نشر",review:"مراجعة",draft:"مسودة",confirm:"هل تريد أرشفة هذا السجل؟",confirmPublish:"هل تريد نشر هذا المحتوى للعامة؟",version:"تعارض في النسخة؛ أعد تحميل السجل.",owner:"مملوك للمالك",contribution:"مساهمة للمالك",external:"جهة خارجية",third:"مرجع لطرف ثالث",private:"خاص",public:"عام",sensitive:"حساس",operational:"تشغيلي",featured:"محتوى مميز",sortOrder:"ترتيب العرض",saved:"تم حفظ السجل.",error:"تعذر تنفيذ العملية. راجع المدخلات وحاول مجددًا."},
- en:{title:"Content management",sub:"Records stored in the development database",add:"Add record",edit:"Edit",search:"Search title or slug",type:"Type",slug:"Slug",ownership:"Ownership",visibility:"Visibility",arTitle:"Arabic title",enTitle:"English title",arSummary:"Arabic summary",enSummary:"English summary",bodyAr:"Arabic detail JSON",bodyEn:"English detail JSON",payload:"Structured payload JSON",advanced:"Advanced JSON editor",save:"Save",cancel:"Cancel",loading:"Loading...",empty:"No records yet.",status:"Status",date:"Last updated",archive:"Archive",publish:"Publish",review:"In review",draft:"Draft",confirm:"Archive this record?",confirmPublish:"Publish this content publicly?",version:"Version conflict; reload the record.",owner:"Owner owned",contribution:"Owner contribution",external:"External organization",third:"Third-party reference",private:"Private",public:"Public",sensitive:"Sensitive",operational:"Operational",featured:"Featured content",sortOrder:"Display order",saved:"Record saved.",error:"Could not complete the operation. Review inputs and retry."}
+ ar:{title:"إدارة المحتوى",sub:"السجلات المحفوظة في قاعدة التطوير",add:"إضافة سجل",edit:"تعديل",search:"ابحث بالعنوان أو المعرّف",type:"النوع",slug:"المعرّف (Slug)",ownership:"أساس الملكية",visibility:"الظهور",arTitle:"العنوان بالعربية",enTitle:"العنوان بالإنجليزية",arSummary:"الملخص بالعربية",enSummary:"الملخص بالإنجليزية",bodyAr:"التفاصيل بالعربية JSON",bodyEn:"التفاصيل بالإنجليزية JSON",payload:"البيانات المنظمة JSON",advanced:"تحرير JSON المتقدم",save:"حفظ",cancel:"إلغاء",loading:"جارٍ التحميل...",empty:"لا توجد سجلات بعد.",status:"الحالة",date:"آخر تحديث",history:"سجل التعديلات",revisions:"إصدارات المحتوى",noRevisions:"لا توجد إصدارات مسجلة",archive:"أرشفة",publish:"نشر",review:"مراجعة",draft:"مسودة",confirm:"هل تريد أرشفة هذا السجل؟",confirmPublish:"هل تريد نشر هذا المحتوى للعامة؟",version:"تعارض في النسخة؛ أعد تحميل السجل.",owner:"مملوك للمالك",contribution:"مساهمة للمالك",external:"جهة خارجية",third:"مرجع لطرف ثالث",private:"خاص",public:"عام",sensitive:"حساس",operational:"تشغيلي",featured:"محتوى مميز",sortOrder:"ترتيب العرض",saved:"تم حفظ السجل.",error:"تعذر تنفيذ العملية. راجع المدخلات وحاول مجددًا."},
+ en:{title:"Content management",sub:"Records stored in the development database",add:"Add record",edit:"Edit",search:"Search title or slug",type:"Type",slug:"Slug",ownership:"Ownership",visibility:"Visibility",arTitle:"Arabic title",enTitle:"English title",arSummary:"Arabic summary",enSummary:"English summary",bodyAr:"Arabic detail JSON",bodyEn:"English detail JSON",payload:"Structured payload JSON",advanced:"Advanced JSON editor",save:"Save",cancel:"Cancel",loading:"Loading...",empty:"No records yet.",status:"Status",date:"Last updated",history:"Revision history",revisions:"Content revisions",noRevisions:"No revisions recorded",archive:"Archive",publish:"Publish",review:"In review",draft:"Draft",confirm:"Archive this record?",confirmPublish:"Publish this content publicly?",version:"Version conflict; reload the record.",owner:"Owner owned",contribution:"Owner contribution",external:"External organization",third:"Third-party reference",private:"Private",public:"Public",sensitive:"Sensitive",operational:"Operational",featured:"Featured content",sortOrder:"Display order",saved:"Record saved.",error:"Could not complete the operation. Review inputs and retry."}
 };
 const fieldSets:Record<string,PayloadField[]> = {
  project:[
@@ -83,6 +84,9 @@ export default function ContentManager({locale}:{locale:Locale}) {
  const [busy,setBusy]=useState(false);
  const [message,setMessage]=useState("");
  const [editing,setEditing]=useState<{id:string;version:number}|null>(null);
+ const [revisionTarget,setRevisionTarget]=useState<string|null>(null);
+ const [revisionRows,setRevisionRows]=useState<Revision[]>([]);
+ const [revisionLoading,setRevisionLoading]=useState(false);
  const [form,setForm]=useState(blank);
 
  async function load() {
@@ -149,6 +153,17 @@ export default function ContentManager({locale}:{locale:Locale}) {
   finally {setBusy(false);}
  }
 
+ async function showRevisions(row:Row) {
+  setRevisionTarget(row.slug);setRevisionLoading(true);setRevisionRows([]);
+  try {
+   const token=await getAdminToken();
+   const response=await fetch("/api/admin/content/"+row.id+"/revisions",{headers:{Authorization:"Bearer "+token}});
+   if(!response.ok) throw new Error("REVISIONS");
+   const data=await response.json() as {revisions:Revision[]};
+   setRevisionRows(data.revisions);
+  } catch {setMessage(t.error);}
+  finally {setRevisionLoading(false);}
+ }
  async function publish(row:Row) {
   if(!window.confirm(t.confirmPublish)) return;
   try {
@@ -204,6 +219,7 @@ export default function ContentManager({locale}:{locale:Locale}) {
    <details className="advanced-json"><summary>{t.advanced}</summary><textarea dir="ltr" spellCheck={false} value={form.payload} onChange={e=>setForm({...form,payload:e.target.value})}/></details>
    <div className="editor-actions"><button type="button" className="manager-secondary" onClick={closeForm}>{t.cancel}</button><button className="manager-primary" disabled={busy}>{busy?t.loading:t.save}</button></div>
   </form></div>}
-  <div className="records-panel">{loading?<p className="records-empty">{t.loading}</p>:rows.length===0?<p className="records-empty">{t.empty}</p>:<div className="records-table-wrap"><table className="records-table"><thead><tr><th>{t.type}</th><th>{locale==="ar"?"العنوان":"Title"}</th><th>{t.slug}</th><th>{t.status}</th><th>{t.date}</th><th></th></tr></thead><tbody>{rows.map(row=><tr key={row.id}><td><span className="type-pill">{row.contentType}</span></td><td>{row.title||row.slug}</td><td dir="ltr">{row.slug}</td><td><span className="draft-pill">{row.status}</span></td><td>{new Date(row.updatedAt).toLocaleDateString(locale)}</td><td className="row-actions"><button onClick={()=>void edit(row)} title={t.edit}><Edit3 size={14}/></button>{row.status==="review"&&row.visibility==="public"&&<button onClick={()=>void publish(row)} title={t.publish}><Send size={14}/></button>}<button onClick={()=>void archive(row)} title={t.archive}><Archive size={14}/></button></td></tr>)}</tbody></table></div>}</div>
+  {revisionTarget&&<div className="editor-backdrop"><div className="editor-card revision-card"><div className="editor-head"><div><h2>{t.revisions}</h2><p>{revisionTarget}</p></div><button type="button" onClick={()=>setRevisionTarget(null)} aria-label="Close"><X size={18}/></button></div>{revisionLoading?<p className="records-empty">{t.loading}</p>:revisionRows.length===0?<p className="records-empty">{t.noRevisions}</p>:<div className="revision-list">{revisionRows.map(rev=><article key={rev.id} className="revision-item"><div><strong>v{rev.version}</strong><span>{new Date(rev.createdAt).toLocaleString(locale)}</span></div><p>{rev.changeSummary||"—"}</p><details><summary>{t.advanced}</summary><pre>{JSON.stringify(rev.snapshot,null,2)}</pre></details></article>)}</div>}</div></div>}
+  <div className="records-panel">{loading?<p className="records-empty">{t.loading}</p>:rows.length===0?<p className="records-empty">{t.empty}</p>:<div className="records-table-wrap"><table className="records-table"><thead><tr><th>{t.type}</th><th>{locale==="ar"?"العنوان":"Title"}</th><th>{t.slug}</th><th>{t.status}</th><th>{t.date}</th><th></th></tr></thead><tbody>{rows.map(row=><tr key={row.id}><td><span className="type-pill">{row.contentType}</span></td><td>{row.title||row.slug}</td><td dir="ltr">{row.slug}</td><td><span className="draft-pill">{row.status}</span></td><td>{new Date(row.updatedAt).toLocaleDateString(locale)}</td><td className="row-actions"><button onClick={()=>void edit(row)} title={t.edit}><Edit3 size={14}/></button><button onClick={()=>void showRevisions(row)} title={t.history}><History size={14}/></button>{row.status==="review"&&row.visibility==="public"&&<button onClick={()=>void publish(row)} title={t.publish}><Send size={14}/></button>}<button onClick={()=>void archive(row)} title={t.archive}><Archive size={14}/></button></td></tr>)}</tbody></table></div>}</div>
  </section>;
 }
