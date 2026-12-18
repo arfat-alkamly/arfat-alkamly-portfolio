@@ -318,14 +318,20 @@ const publicPayloadKeys: Record<string,string[]> = {
   credential:["kind","category","issuerAr","issuerEn","programAr","programEn","dateAr","dateEn","skills","competencies","badgeId","verifyUrl","imagePath"],
   skill:["domainId","domainTitleAr","domainTitleEn","level","levelAr","levelEn","domainOrder","skillOrder"],
   lab:["category","categoryEn","status","environment","tools","objectives","workflow","safety","outputs","icon"],
-  research:["categoryAr","categoryEn","status","statusAr","statusEn","tone","tags"]
+  research:["categoryAr","categoryEn","status","statusAr","statusEn","tone","tags"],
+  profile:["roleAr","roleEn","locationAr","locationEn","programAr","programEn","academicLevel","programStartYear","programEndYear","orcid","tagline"],
+  education:["institutionAr","institutionEn","degreeAr","degreeEn","programAr","programEn","startYear","endYear","currentLevel","status"],
+  experience:["organizationAr","organizationEn","roleAr","roleEn","groupAr","groupEn","link"]
 };
 const publicBodyKeys: Record<string,string[]> = {
   project:["label","status","contribution"],
   credential:["description","issuer","program","date"],
   skill:["level","domain"],
   lab:["goal","environment","tools","objectives","workflow","safety","outputs","category"],
-  research:["category","question","method","outcome","tags"]
+  research:["category","question","method","outcome","tags"],
+  profile:["overview","journey","focusAreas","workHighlights","leadership","principles","longTermDirection"],
+  education:["description","foundation","current"],
+  experience:["description","additional"]
 };
 function pickKeys(value: unknown, keys: string[]): Record<string,unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};

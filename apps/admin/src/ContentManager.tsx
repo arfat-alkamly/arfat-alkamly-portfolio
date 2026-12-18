@@ -46,6 +46,35 @@ const fieldSets:Record<string,PayloadField[]> = {
   {key:"level",kind:"text",labelAr:"المستوى بالعربية",labelEn:"Level (Arabic)"},
   {key:"levelEn",kind:"text",labelAr:"المستوى بالإنجليزية",labelEn:"Level (English)"}
  ],
+ profile:[
+  {key:"roleAr",kind:"text",labelAr:"الدور بالعربية",labelEn:"Role (Arabic)"},
+  {key:"roleEn",kind:"text",labelAr:"الدور بالإنجليزية",labelEn:"Role (English)"},
+  {key:"locationAr",kind:"text",labelAr:"الموقع بالعربية",labelEn:"Location (Arabic)"},
+  {key:"locationEn",kind:"text",labelAr:"الموقع بالإنجليزية",labelEn:"Location (English)"},
+  {key:"programAr",kind:"text",labelAr:"البرنامج بالعربية",labelEn:"Program (Arabic)"},
+  {key:"programEn",kind:"text",labelAr:"البرنامج بالإنجليزية",labelEn:"Program (English)"},
+  {key:"academicLevel",kind:"number",labelAr:"المستوى الأكاديمي",labelEn:"Academic level"},
+  {key:"orcid",kind:"text",labelAr:"معرّف ORCID",labelEn:"ORCID"}
+ ],
+ education:[
+  {key:"institutionAr",kind:"text",labelAr:"المؤسسة بالعربية",labelEn:"Institution (Arabic)"},
+  {key:"institutionEn",kind:"text",labelAr:"المؤسسة بالإنجليزية",labelEn:"Institution (English)"},
+  {key:"programAr",kind:"text",labelAr:"البرنامج بالعربية",labelEn:"Program (Arabic)"},
+  {key:"programEn",kind:"text",labelAr:"البرنامج بالإنجليزية",labelEn:"Program (English)"},
+  {key:"startYear",kind:"number",labelAr:"سنة البداية",labelEn:"Start year"},
+  {key:"endYear",kind:"number",labelAr:"سنة النهاية",labelEn:"End year"},
+  {key:"currentLevel",kind:"number",labelAr:"المستوى الحالي",labelEn:"Current level"},
+  {key:"status",kind:"text",labelAr:"الحالة",labelEn:"Status"}
+ ],
+ experience:[
+  {key:"organizationAr",kind:"text",labelAr:"الجهة بالعربية",labelEn:"Organization (Arabic)"},
+  {key:"organizationEn",kind:"text",labelAr:"الجهة بالإنجليزية",labelEn:"Organization (English)"},
+  {key:"roleAr",kind:"text",labelAr:"الدور بالعربية",labelEn:"Role (Arabic)"},
+  {key:"roleEn",kind:"text",labelAr:"الدور بالإنجليزية",labelEn:"Role (English)"},
+  {key:"groupAr",kind:"text",labelAr:"الفريق بالعربية",labelEn:"Group (Arabic)"},
+  {key:"groupEn",kind:"text",labelAr:"الفريق بالإنجليزية",labelEn:"Group (English)"},
+  {key:"link",kind:"url",labelAr:"الرابط",labelEn:"Link"}
+ ],
  lab:[
   {key:"category",kind:"text",labelAr:"التصنيف",labelEn:"Category"},
   {key:"status",kind:"text",labelAr:"الحالة",labelEn:"Status"},

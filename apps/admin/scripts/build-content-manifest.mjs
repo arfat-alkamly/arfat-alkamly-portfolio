@@ -86,8 +86,8 @@ records.push(record({
     programStartYear:identity.programStartYear,programEndYear:identity.programEndYear,orcid:identity.orcid,tagline:identity.tagline
   },
   translations:[
-    {locale:"ar",title:identity.nameAr,summary:profileCatalog.overview.summaryAr.join("\\n\\n"),body:profileBodyAr},
-    {locale:"en",title:identity.nameEn,summary:profileCatalog.overview.summaryEn.join("\\n\\n"),body:profileBodyEn}
+    {locale:"ar",title:identity.nameAr,summary:profileCatalog.overview.summaryAr.join("\n\n"),body:profileBodyAr},
+    {locale:"en",title:identity.nameEn,summary:profileCatalog.overview.summaryEn.join("\n\n"),body:profileBodyEn}
   ]
 }));
 records.push(record({
