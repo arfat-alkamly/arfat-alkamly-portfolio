@@ -970,6 +970,7 @@ The following documents were added to elaborate the approved master plan. Their 
 | SYSTEM_DESIGN_CONTRACTS.md | Logical layers, candidate bounded contexts and system/API/data/media/localization contracts | IMPLEMENTED — design baseline |
 | SECURITY_PRIVACY_THREAT_MODEL.md | Assets, trust boundaries, initial threat scenarios and data handling | IMPLEMENTED — design baseline |
 | QUALITY_VERIFICATION_FRAMEWORK.md | Quality evidence, verification levels, acceptance and regression framework | IMPLEMENTED — verification baseline |
+| PRODUCT_VISION_AUDIENCES_AND_SCOPE.md | Phase 1 product vision, audiences, intended outcomes and scope boundaries | IMPLEMENTED — owner review pending |
 
 README, MASTER_PLAN, EXECUTION_METHODOLOGY and CHANGE_CONTROL_AND_HANDOFF were updated to establish document precedence, mandatory reading and the correct Gate B status.
 
@@ -979,7 +980,7 @@ Parent tasks remain authoritative; child tasks make their scope executable. Stat
 
 | Task ID | Parent | Work package | Status | Dependency | Required output |
 |---|---|---|---|---|---|
-| DIPEP-P1-001-A | P1-001 | Confirm product vision, audiences, outcomes and scope boundaries | IN_PROGRESS | Gate B | Product definition and scope matrix |
+| DIPEP-P1-001-A | P1-001 | Confirm product vision, audiences, outcomes and scope boundaries | IMPLEMENTED | Gate B | PRODUCT_VISION_AUDIENCES_AND_SCOPE.md; commit 675ded06 | Written proposal complete; owner review pending; no runtime tests executed |
 | DIPEP-P1-001-B | P1-001 | Define public visitor and owner journeys | NOT_STARTED | P1-001-A | Journey maps and workflow inventory |
 | DIPEP-P1-001-C | P1-001 | Define content taxonomy, ownership and visibility classification | NOT_STARTED | P1-001-A | Taxonomy and public/private classification |
 | DIPEP-P1-001-D | P1-001 | Define functional and non-functional requirements with stable IDs | NOT_STARTED | P1-001-A, B, C | Requirements specification |
@@ -1028,3 +1029,16 @@ No source code, database/storage resource, authentication implementation, dashbo
 | DIPEP-GOV-002 | IMPLEMENTED (documentation) / OWNER REVIEW PENDING | [ENGINEERING_WORKFLOW_AND_PRODUCTIVITY.md](./ENGINEERING_WORKFLOW_AND_PRODUCTIVITY.md) | Defines task lifecycle, bounded batching, safe parallel work, tool selection, recommended toolchain, test selection, session efficiency and ready/done criteria. Does not authorize implementation, provider/tool adoption, merge or deployment. |
 
 The document is a proposed operational standard. Track owner approval separately; until then it supplements existing mandatory controls without changing their authority. No application source, CI configuration, dependencies, Vercel settings, PR state or deployment was changed by this documentation update.
+
+
+### 26.6 DIPEP-P1-001-A product definition delivery — 2026-12-19
+
+- Created `PRODUCT_VISION_AUDIENCES_AND_SCOPE.md` on `ee/security-ci-foundation`.
+- Document commit: `675ded06382f11b8b0293f6c401ecc9495aa9b14`.
+- Scope: product identity and vision, measurable intended outcomes (targets, not achieved results), public audiences, owner/admin role, accessibility audience, public/private product surfaces, included/excluded scope, ownership/integrity rules, assumptions and open decisions.
+- The product is defined as one bilingual personal digital identity platform with a public identity surface and a private owner-only portal/CMS management gateway. The private portal is part of the same product; implementation remains deferred to its authorized phases.
+- Ownership separation, no fabricated evidence, no third-party identity/content appropriation and the AEGIS-TITAN public privacy boundary are explicit.
+- DIPEP-P1-001-A status: **IMPLEMENTED — owner review pending**. It is not VERIFIED or ACCEPTED.
+- No runtime/application tests were run in this planning/documentation task, per the current session's test deferral. No test pass is claimed.
+- No application source, dependencies, CI, database/storage, authentication, dashboard implementation, production settings, PRs, merge or deployment were changed.
+- Next dependency: owner review of the product definition, then P1-001-B public visitor and owner journeys. Continue to P1-001-C/D/E in order; do not start P1-002 until P1-001 is complete.
