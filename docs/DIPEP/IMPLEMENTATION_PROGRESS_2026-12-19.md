@@ -24,6 +24,8 @@ The active workstream is isolated on `feat/admin-platform-foundation` and Neon `
 14. Added a tag-gated Cloudflare staging deployment workflow using `cf deploy --secrets-file`; it runs only on an explicit `admin-staging-*` tag after the `admin-staging` GitHub Environment approval and keeps the Neon connection string out of source and browser bundles.
 15. Hardened the import pipeline so a partial import can only be resumed with the exact same source hash; changed manifests are rejected until reconciled or restored from the pre-import snapshot.
 16. Added a tag-gated no-write content-preview workflow that generates the 103-record manifest and uploads it for review without requiring database credentials or running tests.
+17. Updated the public credential projection to expose the verified PDF document link while keeping internal verification metadata and credential codes private; aligned the API contract document with the actual Worker routes.
+18. Added Worker-level error containment, JWKS reuse, and no-store caching for public API errors.
 
 ## Current blockers and pending implementation
 

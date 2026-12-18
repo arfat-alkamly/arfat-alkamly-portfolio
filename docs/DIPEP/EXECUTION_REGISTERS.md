@@ -1245,3 +1245,12 @@ The document is a proposed operational standard. Track owner approval separately
 - The workflow installs only the admin app dependencies, generates the canonical manifest, runs the importer's dry-run mode without `--apply`, and uploads the manifest artifact for 14 days.
 - The workflow has no Neon credentials, does not write to the database, and does not invoke tests or typechecks.
 - It has not been triggered; no manifest artifact exists yet.
+
+
+### 26.26 Public credential projection and API contract alignment — 2026-12-19
+
+- Exposed the verified public credential PDF URL in the public credential payload alongside the existing Credly verification URL and image path.
+- Kept private verification metadata, credential codes and admin-only fields outside the public projection.
+- Rewrote `ADMIN_API_CONTRACTS.md` to enumerate the actual implemented owner endpoints, lifecycle gates, public filters, CORS and field projection rules, and the still-unimplemented taxonomy/media/settings routes.
+- Added successful-response-only caching for public content; error responses use `Cache-Control: no-store`.
+- No content records were imported, no tests/typechecks/builds were run, and no Worker or public site was deployed.
