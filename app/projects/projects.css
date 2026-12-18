@@ -145,7 +145,7 @@
 .portfolio-aegis-gallery-heading>div>span,.portfolio-aegis-visual-card>div:last-child>span{color:#7fc9d7;font:700 8px ui-monospace,monospace;letter-spacing:.12em}
 .portfolio-aegis-gallery-heading h2{margin:7px 0;color:#eaf0ee;font-size:clamp(18px,2.5vw,25px)}
 .portfolio-aegis-gallery-heading p{max-width:660px;margin:0;color:#96a9ae;font-size:11px;line-height:1.9}
-.portfolio-aegis-gallery-index{flex-shrink:0;color:#78949e;font:8px ui-monospace,monospace;letter-spacing:.1em}
+.portfolio-aegis-gallery-index{flex-shrink:0;color:#b8d5de;font:800 8px ui-monospace,monospace;letter-spacing:.1em}
 .portfolio-aegis-gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .portfolio-aegis-visual-card{min-width:0;overflow:hidden;border:1px solid rgba(120,177,190,.17);border-radius:9px;background:rgba(4,14,22,.45)}
 .portfolio-aegis-visual-frame{position:relative;aspect-ratio:16/10;overflow:hidden;background:radial-gradient(ellipse at center,rgba(39,117,138,.2),rgba(4,13,21,.96))}

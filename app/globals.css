@@ -1511,6 +1511,9 @@ button.selected,.filter-tabs button.selected{
 }
 @media(prefers-reduced-motion:reduce){.ab-orcid-link,.ab-cv-button{transition:none}}
 
+/* Avoid layout shift from the global footer on the standalone CV document. */
+body:has(.cv-print-route) .site-footer{display:none}
+
 @media print{
   body:has(.cv-print-route) .site-header,
   body:has(.cv-print-route) .site-footer,
