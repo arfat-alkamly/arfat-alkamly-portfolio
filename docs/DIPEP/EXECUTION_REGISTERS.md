@@ -85,7 +85,7 @@ Add one row per coherent task. Use stable IDs such as `DIPEP-P0-001`.
 | DIPEP-P9-001 | 9 | Complete security/performance/reliability hardening | NOT_STARTED | — | — | P2..P8 | — | |
 | DIPEP-P10-001 | 10 | Complete integration/regression suite | NOT_STARTED | — | — | P9 | — | |
 | DIPEP-P11-001 | 11 | Production readiness and release approval | NOT_STARTED | — | — | P10 | — | Deployment approval separate |
-| DIPEP-P12-001 | 12 | Establish continuous improvement cadence | NOT_STARTED | — | — | P11 | — | |
+| DIPEP-P12-001 | 12 | Establish continuous improvement cadence | NOT_STARTED | — | — | P11 | — | |\n| DIPEP-GOV-001 | Cross-program | Adopt and publish owner-created four-axis execution methodology | IMPLEMENTED | ee/security-ci-foundation | d29aebb6 | Owner direction | Documentation commits a70d7f6a, 256a6124, d29aebb6 | Documentation-only; branch not merged |
 
 This is the initial register, not an exhaustive breakdown of every subtask. Add granular tasks before implementation, with acceptance criteria and owners.
 
@@ -96,7 +96,7 @@ Record decisions in this format:
 | ADR ID | Date | Decision | Status | Context/options | Rationale | Consequences |
 |---|---|---|---|---|---|---|
 | ADR-0001 | 2026-12-18 | Adopt Modular Monolith as target architecture | APPROVED | Modular Monolith vs microservices | Lean, cohesive deployment with explicit internal boundaries | Must enforce module contracts and avoid coupling |
-| ADR-0002 | 2026-12-18 | Treat this directory as durable DIPEP source of truth | APPROVED | Chat-only notes vs repository docs | Durable across sessions and contributors | Keep registers and handoffs current |
+| ADR-0002 | 2026-12-18 | Treat this directory as durable DIPEP source of truth | APPROVED | Chat-only notes vs repository docs | Durable across sessions and contributors | Keep registers and handoffs current |\n| ADR-0007 | 2026-12-18 | Adopt owner-created four-axis execution method for DIPEP delivery | APPROVED | Repeated full acceptance cycles after every small task vs consolidated delivery/testing cycles | Improve delivery speed and reduce repeated acceptance overhead without reducing requirements or quality | Mandatory method in EXECUTION_METHODOLOGY.md; master plan scope, standards, phase gates and acceptance remain authoritative |
 | ADR-0003 | Pending | Database provider and region | NOT_DECIDED | Evaluate PostgreSQL providers | Cost, security, backups, region and compatibility | No provisioning until approved |
 | ADR-0004 | Pending | ORM and migration strategy | NOT_DECIDED | Compare supported candidates | Type safety, migration quality and portability | No ORM commitment until approved |
 | ADR-0005 | Pending | Object storage provider | NOT_DECIDED | Compare cost, access controls and delivery | Secure media lifecycle | No production bucket until approved |
@@ -201,3 +201,32 @@ This section supersedes stale assumptions where current GitHub evidence differs.
 | QE-P0-003 | DIPEP-P0-003 | production 1498ccb4 / docs branch b7f2993a | Architecture / DevOps / Security | Re-read core configuration, workflows, route metadata, robots and sitemap | GitHub API source inspection | PASS WITH LIMITATIONS | Files and blob SHAs recorded in this section | 2026-12-18 |
 | QE-P0-004 | DIPEP-P0-002 | PR #40 head 7348304e | Security / Testing / DevOps | Inspect latest recorded check-run conclusions and PR diff | GitHub Actions metadata | PARTIAL — runtime smoke failed | PR #40 checks and jobs; exact failing log line pending | 2026-12-18 |
 
+
+
+## 11. Owner-created execution methodology adoption — 2026-12-18
+
+**Decision:** The project owner adopted a project-specific four-axis operating method for all DIPEP work:
+**Planning → Design → Implementation → Experimentation & Testing.**
+
+The governing details are in [EXECUTION_METHODOLOGY.md](./EXECUTION_METHODOLOGY.md). This method changes work organization and delivery cadence only; it does not replace or reduce MASTER_PLAN.md.
+
+Implementation is explicitly staged:
+1. Engineering structure, environment and required foundations.
+2. Complete coding of all tasks in the approved scope.
+3. Implementation closeout, integration completeness review and test readiness.
+
+The dedicated test cycle is consolidated:
+1. Comprehensive test pass across the integrated scope.
+2. One traceable findings report.
+3. Organized batch remediation.
+4. Comprehensive re-test.
+5. Evidence-based phase decision.
+
+Essential early technical guardrails and focused diagnostics remain permitted when needed for safe development. They do not become repeated full acceptance campaigns after each small task.
+
+### Adoption boundaries
+- Applies to all DIPEP Phases 0–12 and future sessions.
+- The master plan remains authoritative for requirements, standards, quality weights, security/privacy controls, phase deliverables and acceptance.
+- Existing approval gates for implementation, integration and production deployment remain unchanged.
+- No application source code, runtime configuration, production branch, merge or deployment was changed by this documentation adoption.
+- Current adoption state: documentation implemented and remotely re-read; not merged into production.
