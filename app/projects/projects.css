@@ -811,3 +811,13 @@
 .project-case .content-panel a{min-width:0;max-width:100%;overflow-wrap:anywhere;}
 .project-case .architecture-list>div>*{min-width:0;max-width:100%;overflow-wrap:anywhere;}
 .project-case img,.project-case figure{max-width:100%;}
+
+
+/* Final responsive and contrast corrections from Playwright/Axe regression. */
+@media(max-width:900px){
+ .at-profile.at-en .at-research-layout{grid-template-columns:minmax(0,1fr);}
+ .at-profile .at-research-index,.at-profile .at-research-sections{width:100%;min-width:0;}
+}
+.at-profile .at-research-index i,.at-profile .at-research-number{color:#075f82;}
+.project-case .architecture-list>div{color:#334155;}
+.project-case .architecture-list>div>b{color:#0b2e46;}
