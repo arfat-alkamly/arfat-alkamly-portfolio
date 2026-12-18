@@ -795,3 +795,19 @@
 @media(prefers-reduced-motion:reduce){.projects-page.portfolio-archive .project-directory-photo,.portfolio-featured-project--royal:after{transition:none;animation:none}}
 
 .projects-page.portfolio-archive .project-directory-photo img{object-fit:cover;border-radius:50%}
+
+/* Robust image geometry in both RTL and LTR project archives. */
+.projects-page.portfolio-archive .project-directory-photo{
+  display:block;aspect-ratio:1/1;border-radius:50%!important;
+}
+.projects-page.portfolio-archive .project-directory-photo img{
+  display:block;width:100%!important;height:100%!important;
+  object-fit:cover!important;border-radius:50%!important;
+}
+/* Long technical labels must wrap instead of widening project detail pages. */
+.project-case{min-width:0;max-width:100%;}
+.project-case .content-panel,.project-case .architecture-list,
+.project-case .architecture-list>div,.project-case .content-panel p,
+.project-case .content-panel a{min-width:0;max-width:100%;overflow-wrap:anywhere;}
+.project-case .architecture-list>div>*{min-width:0;max-width:100%;overflow-wrap:anywhere;}
+.project-case img,.project-case figure{max-width:100%;}
