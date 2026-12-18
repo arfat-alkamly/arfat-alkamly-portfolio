@@ -407,3 +407,36 @@ DIPEP governs the transformation of the existing professional website into a dur
 The repository documentation is the durable source of truth across conversations and work sessions. The project must never confuse planning with implementation, implementation with verification, verification with integration, integration with deployment, or deployment with final acceptance.
 
 **North-star outcome:** a secure, owner-controlled, bilingual and maintainable digital identity platform whose content, infrastructure and public presentation can evolve without losing integrity or control.
+
+
+---
+
+## 23. Expanded execution and verification specifications
+
+The master plan remains the highest-level program authority. Its phase names, scope, standards, quality weights and approval gates are elaborated—not replaced—by the controlled supporting specifications:
+
+- [PHASE_EXECUTION_SPECIFICATIONS.md](./PHASE_EXECUTION_SPECIFICATIONS.md): detailed objectives, entry conditions, ordered work packages, deliverables, dependencies, acceptance and exit criteria for Phases 0–12. Phase 0 is recorded as accepted/closed; its section is historical and does not reopen it.
+- [SYSTEM_DESIGN_CONTRACTS.md](./SYSTEM_DESIGN_CONTRACTS.md): system layers, candidate bounded contexts, domain/API/media/localization contracts and required architecture diagrams.
+- [SECURITY_PRIVACY_THREAT_MODEL.md](./SECURITY_PRIVACY_THREAT_MODEL.md): assets, trust boundaries, threat scenarios, data classification and security design requirements.
+- [QUALITY_VERIFICATION_FRAMEWORK.md](./QUALITY_VERIFICATION_FRAMEWORK.md): measurable quality evidence, verification levels, cross-surface regression, accessibility, performance, security and acceptance reporting.
+
+### 23.1 Traceability requirement
+
+Every master-plan requirement must be traceable to:
+1. A phase and granular task.
+2. A design decision/specification where applicable.
+3. One or more observable acceptance criteria.
+4. A verification procedure and evidence record.
+5. An owner gate where approval is required.
+
+Gaps must be recorded as open work, not assumed complete. A supporting document cannot weaken a master-plan requirement. Where a conflict exists, stop the affected work and resolve it through documented change control.
+
+### 23.2 Standards and claims
+
+WCAG 2.2 AA, ISO 9241-210:2019, ISO/IEC 25010:2023, OWASP ASVS 5.0.0, Schema.org and W3C references remain engineering frameworks/targets as stated in this plan. Their inclusion does not establish certification or conformance. Only applicable criteria with recorded verification evidence may be reported as passed.
+
+### 23.3 Design maturity and approval
+
+Candidate architecture diagrams, entities, providers, APIs and module boundaries are proposals until their relevant ADR/specification is reviewed and approved. In particular, no database, ORM, authentication provider, object-storage provider, analytics service or deployment topology is treated as selected solely because it appears in a candidate design.
+
+Phase 1 remains planning/design only until the owner explicitly grants Gate C for a defined implementation scope. Gate D and Gate E remain separate approvals.
