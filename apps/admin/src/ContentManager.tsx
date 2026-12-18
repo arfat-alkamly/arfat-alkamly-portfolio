@@ -5,13 +5,13 @@ import { getAdminToken } from "./auth/client";
 
 type Locale = "ar" | "en";
 type Row = { id:string; contentType:string; slug:string; status:string; visibility:string; version:number; updatedAt:string; title:string|null };
-type Detail = { item: { id:string; contentType:string; slug:string; ownershipBasis:string; visibility:string; status:string; payload:Record<string,unknown>; version:number }; translations:{locale:string;title:string;summary:string|null;translationStatus:string}[] };
+type Detail = { item: { id:string; contentType:string; slug:string; ownershipBasis:string; visibility:string; status:string; payload:Record<string,unknown>; version:number }; translations:{locale:string;title:string;summary:string|null;body:Record<string,unknown>;translationStatus:string}[] };
 const types=["profile","education","experience","project","product","credential","skill","research","lab","contribution","publication","organization","award","achievement"];
 const text={
- ar:{title:"إدارة المحتوى",sub:"السجلات المحفوظة في قاعدة التطوير",add:"إضافة سجل",edit:"تعديل",search:"ابحث بالعنوان أو المعرّف",type:"النوع",slug:"المعرّف (Slug)",ownership:"أساس الملكية",visibility:"الظهور",arTitle:"العنوان بالعربية",enTitle:"العنوان بالإنجليزية",arSummary:"الملخص بالعربية",enSummary:"الملخص بالإنجليزية",payload:"البيانات المنظمة JSON",save:"حفظ كمسودة",cancel:"إلغاء",loading:"جارٍ التحميل...",empty:"لا توجد سجلات بعد.",status:"الحالة",draft:"مسودة",date:"آخر تحديث",archive:"أرشفة",publish:"نشر",review:"مراجعة",confirm:"هل تريد أرشفة هذا السجل؟",confirmPublish:"هل تريد نشر هذا المحتوى للعامة؟",version:"تعارض في النسخة؛ أعد تحميل السجل.",owner:"مملوك للمالك",contribution:"مساهمة للمالك",external:"جهة خارجية",third:"مرجع لطرف ثالث",private:"خاص",public:"عام",sensitive:"حساس",operational:"تشغيلي",saved:"تم حفظ السجل.",error:"تعذر تنفيذ العملية. راجع المدخلات وحاول مجددًا."},
- en:{title:"Content management",sub:"Records stored in the development database",add:"Add record",edit:"Edit",search:"Search title or slug",type:"Type",slug:"Slug",ownership:"Ownership",visibility:"Visibility",arTitle:"Arabic title",enTitle:"English title",arSummary:"Arabic summary",enSummary:"English summary",payload:"Structured payload JSON",save:"Save as draft",cancel:"Cancel",loading:"Loading...",empty:"No records yet.",status:"Status",draft:"Draft",date:"Last updated",archive:"Archive",publish:"Publish",review:"In review",confirm:"Archive this record?",confirmPublish:"Publish this content publicly?",version:"Version conflict; reload the record.",owner:"Owner owned",contribution:"Owner contribution",external:"External organization",third:"Third-party reference",private:"Private",public:"Public",sensitive:"Sensitive",operational:"Operational",saved:"Record saved.",error:"Could not complete the operation. Review inputs and retry."}
+ ar:{title:"إدارة المحتوى",sub:"السجلات المحفوظة في قاعدة التطوير",add:"إضافة سجل",edit:"تعديل",search:"ابحث بالعنوان أو المعرّف",type:"النوع",slug:"المعرّف (Slug)",ownership:"أساس الملكية",visibility:"الظهور",arTitle:"العنوان بالعربية",enTitle:"العنوان بالإنجليزية",arSummary:"الملخص بالعربية",enSummary:"الملخص بالإنجليزية",bodyAr:"التفاصيل بالعربية JSON",bodyEn:"التفاصيل بالإنجليزية JSON",payload:"البيانات المنظمة JSON",save:"حفظ كمسودة",cancel:"إلغاء",loading:"جارٍ التحميل...",empty:"لا توجد سجلات بعد.",status:"الحالة",draft:"مسودة",date:"آخر تحديث",archive:"أرشفة",publish:"نشر",review:"مراجعة",confirm:"هل تريد أرشفة هذا السجل؟",confirmPublish:"هل تريد نشر هذا المحتوى للعامة؟",version:"تعارض في النسخة؛ أعد تحميل السجل.",owner:"مملوك للمالك",contribution:"مساهمة للمالك",external:"جهة خارجية",third:"مرجع لطرف ثالث",private:"خاص",public:"عام",sensitive:"حساس",operational:"تشغيلي",saved:"تم حفظ السجل.",error:"تعذر تنفيذ العملية. راجع المدخلات وحاول مجددًا."},
+ en:{title:"Content management",sub:"Records stored in the development database",add:"Add record",edit:"Edit",search:"Search title or slug",type:"Type",slug:"Slug",ownership:"Ownership",visibility:"Visibility",arTitle:"Arabic title",enTitle:"English title",arSummary:"Arabic summary",enSummary:"English summary",bodyAr:"Arabic detail JSON",bodyEn:"English detail JSON",payload:"Structured payload JSON",save:"Save as draft",cancel:"Cancel",loading:"Loading...",empty:"No records yet.",status:"Status",draft:"Draft",date:"Last updated",archive:"Archive",publish:"Publish",review:"In review",confirm:"Archive this record?",confirmPublish:"Publish this content publicly?",version:"Version conflict; reload the record.",owner:"Owner owned",contribution:"Owner contribution",external:"External organization",third:"Third-party reference",private:"Private",public:"Public",sensitive:"Sensitive",operational:"Operational",saved:"Record saved.",error:"Could not complete the operation. Review inputs and retry."}
 };
-const blank={contentType:"project",slug:"",ownershipBasis:"owner_owned",visibility:"owner_private",status:"draft",titleAr:"",titleEn:"",summaryAr:"",summaryEn:"",payload:"{}"};
+const blank={contentType:"project",slug:"",ownershipBasis:"owner_owned",visibility:"owner_private",status:"draft",titleAr:"",titleEn:"",summaryAr:"",summaryEn:"",bodyAr:"{}",bodyEn:"{}",payload:"{}"};
 
 export default function ContentManager({locale}:{locale:Locale}) {
  const t=text[locale];
@@ -51,7 +51,7 @@ export default function ContentManager({locale}:{locale:Locale}) {
    setForm({
     contentType:data.item.contentType,slug:data.item.slug,ownershipBasis:data.item.ownershipBasis,
     visibility:data.item.visibility,titleAr:ar?.title??"",titleEn:en?.title??"",
-    summaryAr:ar?.summary??"",summaryEn:en?.summary??"",status:data.item.status==="review"?"review":"draft",payload:JSON.stringify(data.item.payload,null,2)
+    summaryAr:ar?.summary??"",summaryEn:en?.summary??"",bodyAr:JSON.stringify(ar?.body??{},null,2),bodyEn:JSON.stringify(en?.body??{},null,2),status:(data.item.status==="review"||data.item.status==="published")?"review":"draft",payload:JSON.stringify(data.item.payload,null,2)
    });
    setEditing({id:data.item.id,version:data.item.version});setShowForm(true);setMessage("");
   } catch {setMessage(t.error);}
@@ -61,10 +61,12 @@ export default function ContentManager({locale}:{locale:Locale}) {
   event.preventDefault();setBusy(true);setMessage("");
   try {
    const payload=JSON.parse(form.payload) as Record<string,unknown>;
+   const bodyAr=JSON.parse(form.bodyAr) as Record<string,unknown>;
+   const bodyEn=JSON.parse(form.bodyEn) as Record<string,unknown>;
    const token=await getAdminToken();
    if(!token) throw new Error("AUTH");
-   const translations=[{locale:"ar",title:form.titleAr,summary:form.summaryAr,body:{},translationStatus:"complete"}];
-   if(form.titleEn.trim()) translations.push({locale:"en",title:form.titleEn,summary:form.summaryEn,body:{},translationStatus:"complete"});
+   const translations=[{locale:"ar",title:form.titleAr,summary:form.summaryAr,body:bodyAr,translationStatus:"complete"}];
+   if(form.titleEn.trim()) translations.push({locale:"en",title:form.titleEn,summary:form.summaryEn,body:bodyEn,translationStatus:"complete"});
    const body={
     contentType:form.contentType,slug:form.slug,ownershipBasis:form.ownershipBasis,visibility:form.visibility,
     status:form.status,featured:false,sortOrder:0,payload,translations,changeSummary:editing?"Content updated":"Initial content entry",
@@ -123,6 +125,8 @@ export default function ContentManager({locale}:{locale:Locale}) {
     <label>{t.enTitle}<input value={form.titleEn} onChange={e=>setForm({...form,titleEn:e.target.value})}/></label>
     <label>{t.arSummary}<textarea value={form.summaryAr} onChange={e=>setForm({...form,summaryAr:e.target.value})}/></label>
     <label>{t.enSummary}<textarea value={form.summaryEn} onChange={e=>setForm({...form,summaryEn:e.target.value})}/></label>
+    <label>{t.bodyAr}<textarea dir="ltr" spellCheck={false} value={form.bodyAr} onChange={e=>setForm({...form,bodyAr:e.target.value})}/></label>
+    <label>{t.bodyEn}<textarea dir="ltr" spellCheck={false} value={form.bodyEn} onChange={e=>setForm({...form,bodyEn:e.target.value})}/></label>
     <label className="payload-field">{t.payload}<textarea dir="ltr" spellCheck={false} value={form.payload} onChange={e=>setForm({...form,payload:e.target.value})}/></label>
    </div>
    <div className="editor-actions"><button type="button" className="manager-secondary" onClick={closeForm}>{t.cancel}</button><button className="manager-primary" disabled={busy}>{busy?t.loading:t.save}</button></div>
