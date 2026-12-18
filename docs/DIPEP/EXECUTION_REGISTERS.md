@@ -982,7 +982,7 @@ Parent tasks remain authoritative; child tasks make their scope executable. Stat
 |---|---|---|---|---|---|
 | DIPEP-P1-001-A | P1-001 | Confirm product vision, audiences, outcomes and scope boundaries | VERIFIED | Gate B + explicit owner review (2026-12-19) | PRODUCT_VISION_AUDIENCES_AND_SCOPE.md; owner response “جاهز” | Owner-approved design baseline; no runtime tests applicable/executed |
 | DIPEP-P1-001-B | P1-001 | Define public visitor and owner journeys | IMPLEMENTED | P1-001-A VERIFIED | PUBLIC_VISITOR_AND_OWNER_JOURNEYS.md; commit d79b3195 | Journey baseline written; owner workflow priorities and policy decisions remain open; no runtime tests executed |
-| DIPEP-P1-001-C | P1-001 | Define content taxonomy, ownership and visibility classification | NOT_STARTED | P1-001-A | Taxonomy and public/private classification |
+| DIPEP-P1-001-C | P1-001 | Define content taxonomy, ownership and visibility classification | IMPLEMENTED | P1-001-A VERIFIED; P1-001-B IMPLEMENTED (working input, owner review pending) | CONTENT_TAXONOMY_OWNERSHIP_AND_VISIBILITY.md; source inventory at production 1498ccb4 |
 | DIPEP-P1-001-D | P1-001 | Define functional and non-functional requirements with stable IDs | NOT_STARTED | P1-001-A, B, C | Requirements specification |
 | DIPEP-P1-001-E | P1-001 | Build requirement-to-phase/test traceability and open-question log | NOT_STARTED | P1-001-D | Traceability matrix and decision backlog |
 | DIPEP-P1-002-A | P1-002 | Identify candidate entities, invariants and lifecycle states | NOT_STARTED | P1-001-A..E | Domain glossary and entity catalog |
@@ -1054,3 +1054,19 @@ The document is a proposed operational standard. Track owner approval separately
 - No runtime or application tests were run per the owner's instruction to defer the test campaign. No test pass is claimed.
 - No application source, dependencies, CI, database/storage, authentication, dashboard implementation, production settings, PRs, merge or deployment were changed.
 - Next: owner review of the journey baseline, then P1-001-C content taxonomy/ownership/visibility. P1-001-D/E and P1-002/P1-003 remain blocked by their documented dependencies.
+
+
+### 26.8 DIPEP-P1-001-C content taxonomy and ownership baseline — 2026-12-19
+
+- Inspected the live production branch `portfolio` at `1498ccb4a7bbfe13e59ef1becdbe2587064cca5a` and the current documentation branch before this update at `b900ec2811789a5e8d9696228a64f07d6058b4c5`.
+- Created `CONTENT_TAXONOMY_OWNERSHIP_AND_VISIBILITY.md` as a planning/design artifact.
+- Defined content families for identity, projects, credentials, skills, research, labs, organizations, media, site configuration, SEO, contact, analytics, administration, audit and infrastructure.
+- Defined PUBLIC, OWNER_PRIVATE, SENSITIVE and OPERATIONAL classifications; separated ownership from visibility and publication lifecycle.
+- Mapped the current code-derived content sources, including projects, credentials, skills, labs, research, CV duplication, contact/auth flows, SEO, static media, organization pages and AEGIS-TITAN routes.
+- Confirmed within the inspected production source tree that no Prisma schema/migrations, Neon integration, database client, dedicated media-upload/storage integration, analytics pipeline or owner-admin authentication implementation was identified. These findings are bounded to the inspected repository baseline and do not assert account-level provider state.
+- Identified source duplication and migration risks: CV credential/skill copies, parallel labs data sources, research records embedded in a route, and identity copy spread across page components.
+- Preserved the AEGIS-TITAN disclosure boundary and required a dedicated privacy review before any CMS import.
+- `DIPEP-P1-001-C`: IMPLEMENTED — owner review pending. No migration, schema, application source, provider, secret, production setting, PR, merge or deployment was changed.
+- `DIPEP-P1-001-B` remains IMPLEMENTED and owner-review pending; it was used as a working input without claiming owner approval.
+- No runtime or application tests were run, per the owner's instruction to defer the test campaign. Static GitHub source inspection only; no test pass is claimed.
+- Next: P1-001-D functional/non-functional requirements with stable IDs, followed by P1-001-E traceability. Phase 1 remains IN_PROGRESS and Gate C is not granted.
