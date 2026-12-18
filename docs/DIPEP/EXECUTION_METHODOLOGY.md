@@ -181,3 +181,8 @@ The phase acceptance report must distinguish:
 - Closed historical phases from later tasks that address their carryover findings.
 
 A task or phase must not be declared complete merely because its documentation has been written. The specified work and acceptance evidence must exist.
+
+
+## 13. Engineering workflow and productivity controls
+
+The practical task lifecycle, work-package sizing, safe parallel execution, tool-selection strategy, recommended engineering toolchain, test-selection matrix, session-efficiency rules and ready/done definitions are specified in [ENGINEERING_WORKFLOW_AND_PRODUCTIVITY.md](./ENGINEERING_WORKFLOW_AND_PRODUCTIVITY.md). Apply it as an operational supplement. It does not override the master plan, reduce required tests, authorize unapproved tools/providers, or bypass Gate C, D or E.
