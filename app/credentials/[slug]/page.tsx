@@ -130,7 +130,7 @@ export default async function CredentialDetailPage({ params }: PageProps) {
             <section className="credential-detail-panel credential-detail-verification" aria-labelledby="credential-verification-title">
               <span className="credential-detail-panel-kicker">CREDLY · DIGITAL BADGE</span>
               <h2 id="credential-verification-title">{en ? 'Digital verification' : 'التحقق الرقمي'}</h2>
-              <div className="credential-detail-credly">
+              <div className="credential-detail-credly" aria-hidden="true">
                 <div data-iframe-width="150" data-iframe-height="170" data-share-badge-id={credential.badgeId} data-share-badge-host="https://www.credly.com" />
               </div>
               <a className="credential-detail-primary-action" href={credential.verifyUrl} target="_blank" rel="noopener noreferrer">{en ? 'Open verified Credly record ↗' : 'فتح سجل الاعتماد الموثق على Credly ↗'}</a>
