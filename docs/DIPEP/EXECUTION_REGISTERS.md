@@ -970,7 +970,7 @@ The following documents were added to elaborate the approved master plan. Their 
 | SYSTEM_DESIGN_CONTRACTS.md | Logical layers, candidate bounded contexts and system/API/data/media/localization contracts | IMPLEMENTED — design baseline |
 | SECURITY_PRIVACY_THREAT_MODEL.md | Assets, trust boundaries, initial threat scenarios and data handling | IMPLEMENTED — design baseline |
 | QUALITY_VERIFICATION_FRAMEWORK.md | Quality evidence, verification levels, acceptance and regression framework | IMPLEMENTED — verification baseline |
-| PRODUCT_VISION_AUDIENCES_AND_SCOPE.md | Phase 1 product vision, audiences, intended outcomes and scope boundaries | IMPLEMENTED — owner review pending |
+| PRODUCT_VISION_AUDIENCES_AND_SCOPE.md | Phase 1 product vision, audiences, intended outcomes and scope boundaries | VERIFIED — owner reviewed 2026-12-19 |
 
 README, MASTER_PLAN, EXECUTION_METHODOLOGY and CHANGE_CONTROL_AND_HANDOFF were updated to establish document precedence, mandatory reading and the correct Gate B status.
 
@@ -980,8 +980,8 @@ Parent tasks remain authoritative; child tasks make their scope executable. Stat
 
 | Task ID | Parent | Work package | Status | Dependency | Required output |
 |---|---|---|---|---|---|
-| DIPEP-P1-001-A | P1-001 | Confirm product vision, audiences, outcomes and scope boundaries | IMPLEMENTED | Gate B | PRODUCT_VISION_AUDIENCES_AND_SCOPE.md; commit 675ded06 | Written proposal complete; owner review pending; no runtime tests executed |
-| DIPEP-P1-001-B | P1-001 | Define public visitor and owner journeys | NOT_STARTED | P1-001-A | Journey maps and workflow inventory |
+| DIPEP-P1-001-A | P1-001 | Confirm product vision, audiences, outcomes and scope boundaries | VERIFIED | Gate B + explicit owner review (2026-12-19) | PRODUCT_VISION_AUDIENCES_AND_SCOPE.md; owner response “جاهز” | Owner-approved design baseline; no runtime tests applicable/executed |
+| DIPEP-P1-001-B | P1-001 | Define public visitor and owner journeys | IMPLEMENTED | P1-001-A VERIFIED | PUBLIC_VISITOR_AND_OWNER_JOURNEYS.md; commit d79b3195 | Journey baseline written; owner workflow priorities and policy decisions remain open; no runtime tests executed |
 | DIPEP-P1-001-C | P1-001 | Define content taxonomy, ownership and visibility classification | NOT_STARTED | P1-001-A | Taxonomy and public/private classification |
 | DIPEP-P1-001-D | P1-001 | Define functional and non-functional requirements with stable IDs | NOT_STARTED | P1-001-A, B, C | Requirements specification |
 | DIPEP-P1-001-E | P1-001 | Build requirement-to-phase/test traceability and open-question log | NOT_STARTED | P1-001-D | Traceability matrix and decision backlog |
@@ -1042,3 +1042,15 @@ The document is a proposed operational standard. Track owner approval separately
 - No runtime/application tests were run in this planning/documentation task, per the current session's test deferral. No test pass is claimed.
 - No application source, dependencies, CI, database/storage, authentication, dashboard implementation, production settings, PRs, merge or deployment were changed.
 - Next dependency: owner review of the product definition, then P1-001-B public visitor and owner journeys. Continue to P1-001-C/D/E in order; do not start P1-002 until P1-001 is complete.
+
+
+### 26.7 DIPEP-P1-001-A owner review and P1-001-B delivery — 2026-12-19
+
+- Owner explicitly responded "جاهز" after reviewing the product vision/audience/scope proposal. P1-001-A is now VERIFIED for owner review of that design artifact; this is not runtime verification.
+- Created PUBLIC_VISITOR_AND_OWNER_JOURNEYS.md (commit d79b319541e0017c3aade634e99e4d06280a72e6).
+- Journey coverage: six public journeys (identity assessment, project evaluation, credentials, academic/research exploration, bilingual navigation, contact) and ten future owner journeys (secure access, dashboard, create, edit/preview, publication lifecycle, translation, media, audit/recovery, session end, account recovery/security event).
+- Included alternate/error paths, public/private boundaries, AEGIS-TITAN disclosure restrictions, localization, accessibility, SEO, security, cache and cross-surface impact concerns, journey acceptance criteria and open decisions.
+- DIPEP-P1-001-B status: IMPLEMENTED — written journey baseline complete; not yet owner-reviewed/VERIFIED.
+- No runtime or application tests were run per the owner's instruction to defer the test campaign. No test pass is claimed.
+- No application source, dependencies, CI, database/storage, authentication, dashboard implementation, production settings, PRs, merge or deployment were changed.
+- Next: owner review of the journey baseline, then P1-001-C content taxonomy/ownership/visibility. P1-001-D/E and P1-002/P1-003 remain blocked by their documented dependencies.
