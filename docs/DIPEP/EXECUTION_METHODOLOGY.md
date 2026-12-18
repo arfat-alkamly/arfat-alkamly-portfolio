@@ -114,7 +114,7 @@ Cross-phase dependencies remain binding. A later phase must not begin merely bec
 
 ## 8. Mandatory instruction for every future session
 
-Before continuing DIPEP work, read this document together with MASTER_PLAN.md, ARCHITECTURE_BLUEPRINT.md, EXECUTION_REGISTERS.md and CHANGE_CONTROL_AND_HANDOFF.md.
+Before continuing DIPEP work, read README.md, MASTER_PLAN.md, PHASE_EXECUTION_SPECIFICATIONS.md, ARCHITECTURE_BLUEPRINT.md, SYSTEM_DESIGN_CONTRACTS.md, SECURITY_PRIVACY_THREAT_MODEL.md, QUALITY_VERIFICATION_FRAMEWORK.md, EXECUTION_REGISTERS.md and CHANGE_CONTROL_AND_HANDOFF.md.
 
 **Mandatory operating sequence:** Planning → Design → Implementation (Structure/Environment → Complete Coding → Implementation Closeout) → Stage-gated Testing (task guardrails → module tests → phase acceptance) → Consolidated findings → Batch Remediation → Relevant regression/re-test → Evidence-based phase decision. Cross-phase integration and final program acceptance still require broader end-to-end testing.
 
@@ -164,3 +164,20 @@ For CSS and design work, inspect cascade order, specificity, shared tokens, glob
 **Stop rule:** if the impact surface is unclear, do not make the change yet. Expand the impact map or split the change into a safer bounded unit. Never assume that a change is local merely because it is made in one file.
 
 This rule is mandatory for all DIPEP work and exists specifically to prevent a fix in one area from silently breaking another.
+
+
+## 12. Phase-level specification and verification evidence
+
+Every phase must be planned against `PHASE_EXECUTION_SPECIFICATIONS.md` before implementation begins. Convert each applicable work package into granular registry tasks with dependencies, impact boundaries, deliverables, acceptance criteria, test levels and evidence artifacts.
+
+Use `SYSTEM_DESIGN_CONTRACTS.md` for architecture/interface design, `SECURITY_PRIVACY_THREAT_MODEL.md` for threat-informed controls and `QUALITY_VERIFICATION_FRAMEWORK.md` for test selection and evidence quality. These documents elaborate the master plan; they do not authorize implementation, provider provisioning, merge or deployment.
+
+The phase acceptance report must distinguish:
+- Implemented work from verified work.
+- Verified work from integrated work.
+- Integrated work from deployed work.
+- Measured results from targets or assumptions.
+- Approved decisions from proposed/pending options.
+- Closed historical phases from later tasks that address their carryover findings.
+
+A task or phase must not be declared complete merely because its documentation has been written. The specified work and acceptance evidence must exist.
