@@ -382,7 +382,7 @@ function publicResponse(data: unknown, request: Request, status=200): Response {
   if (origin && !publicOrigins.has(origin)) return json({error:"ORIGIN_DENIED"},403);
   const headers=new Headers({
     "Content-Type":"application/json; charset=utf-8",
-    "Cache-Control":"public, max-age=60, s-maxage=300, stale-while-revalidate=600",
+    "Cache-Control":status>=400?"no-store":"public, max-age=60, s-maxage=300, stale-while-revalidate=600",
     "Vary":"Origin",
     "X-Content-Type-Options":"nosniff"
   });
