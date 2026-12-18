@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import { Activity, BadgeCheck, BookOpen, FolderKanban, Globe2, LayoutDashboard, LockKeyhole, LogOut, ShieldCheck, UserRound } from "lucide-react";
 import { authClient, getAdminToken } from "./auth/client";
 import ContentManager from "./ContentManager";
+import AuditLog from "./AuditLog";
 
 type Locale = "ar" | "en";
 type Overview = { owner: { email: string; name: string | null }; contentCounts: { contentType: string; status: string; total: number }[] };
@@ -20,7 +21,7 @@ export default function App() {
   const [owner,setOwner] = useState<Overview["owner"] | null>(null);
   const [overview,setOverview] = useState<Overview | null>(null);
   const [error,setError] = useState("");
-  const [section,setSection] = useState<"overview"|"content">("overview");
+  const [section,setSection] = useState<"overview"|"content"|"activity">("overview");
   const t = labels[locale];
   const totals = useMemo(() => {
     const rows = overview?.contentCounts ?? [];
@@ -91,8 +92,8 @@ export default function App() {
   const cards = [{name:t.total,value:totals.all,icon:FolderKanban},{name:t.published,value:totals.published,icon:BadgeCheck},{name:t.drafts,value:totals.drafts,icon:BookOpen},{name:t.archived,value:totals.archived,icon:Activity}];
   return <main className="dashboard" dir={locale==="ar"?"rtl":"ltr"}>
     <aside className="sidebar"><div className="brand"><span className="brand-icon"><ShieldCheck/></span><div><strong>{t.brand}</strong><small>{t.portal}</small></div></div><div className="side-title">{t.dashboard}</div><div className="side-active"><LayoutDashboard size={18}/>{t.overview}</div><div className="side-bottom"><span><UserRound size={16}/>{owner.name||owner.email}</span><button onClick={signOut}><LogOut size={16}/>{t.logout}</button></div></aside>
-    <section className="main-area"><header><div><small>{t.dashboard}</small><strong>{section==="overview"?t.overview:(locale==="ar"?"إدارة المحتوى":"Content management")}</strong></div><div className="header-actions"><button onClick={()=>setSection(section==="overview"?"content":"overview")}>{section==="overview"?(locale==="ar"?"إدارة المحتوى":"Content management"):(locale==="ar"?"نظرة عامة":"Overview")}</button><button onClick={()=>setLocale(locale==="ar"?"en":"ar")}><Globe2 size={16}/>{t.language}</button></div></header>
-      {section==="content"?<ContentManager locale={locale}/>:<div className="page"><div className="welcome"><span className="live"><Activity size={14}/>{t.live}</span><h1>{t.welcome}، {owner.name||owner.email}</h1><p>{t.noFake}</p></div>
+    <section className="main-area"><header><div><small>{t.dashboard}</small><strong>{section==="overview"?t.overview:section==="content"?(locale==="ar"?"إدارة المحتوى":"Content management"):(locale==="ar"?"سجل النشاط":"Activity log")}</strong></div><div className="header-actions"><button className={section==="overview"?"active":""} onClick={()=>setSection("overview")}>{locale==="ar"?"نظرة عامة":"Overview"}</button><button className={section==="content"?"active":""} onClick={()=>setSection("content")}>{locale==="ar"?"المحتوى":"Content"}</button><button className={section==="activity"?"active":""} onClick={()=>setSection("activity")}>{locale==="ar"?"النشاط":"Activity"}</button><button onClick={()=>setLocale(locale==="ar"?"en":"ar")}><Globe2 size={16}/>{t.language}</button></div></header>
+      {section==="content"?<ContentManager locale={locale}/>:section==="activity"?<AuditLog locale={locale}/>:<div className="page"><div className="welcome"><span className="live"><Activity size={14}/>{t.live}</span><h1>{t.welcome}، {owner.name||owner.email}</h1><p>{t.noFake}</p></div>
         <div className="cards">{cards.map(card=>{const Icon=card.icon;return <article key={card.name}><span><Icon size={19}/></span><small>{card.name}</small><strong>{card.value.toLocaleString(locale)}</strong></article>})}</div>
         <section className="panel"><h2>{t.system}</h2><div className="status"><ShieldCheck size={18}/><span>{t.auth}</span><b>READY</b></div><div className="status"><Activity size={18}/><span>{t.db}</span><b>READY</b></div><div className="status"><UserRound size={18}/><span>{t.pending}</span><b>ACTIVE</b></div>
           {overview?.contentCounts.length ? overview.contentCounts.map(row=><div className="status" key={row.contentType+row.status}><span>{row.contentType} · {row.status}</span><b>{row.total}</b></div>):<p className="empty">{t.empty}</p>}
