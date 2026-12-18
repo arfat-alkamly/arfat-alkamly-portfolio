@@ -865,3 +865,63 @@ Observations:
 |---|---|---|---|---|---|---|---|---|
 | QE-P0-037 | DIPEP-GOV-001 | work commit 7b62b93a | Governance / QA | Review and update methodology test cadence | GitHub source update | IMPLEMENTED — task/module/phase/integration/final stage-gated tests defined; not merged | EXECUTION_METHODOLOGY.md Sections 4, 5, 8 | 2026-12-19 |
 | QE-P0-038 | DIPEP-P0-001 / P0-003 | work 064e46e; production 1498ccb4 | Architecture / DevOps | Live GitHub compare, production package/CI file read, primary Vercel deployment lookup | GitHub + Vercel | CONFIRMED — 22 ahead / 0 behind at pre-amendment head; six docs-only files; preview READY; current package/CI facts refreshed | Sections 23.2–23.3 | 2026-12-19 |
+
+
+## 24. Phase 0 bounded closeout evidence and mandatory impact-control rule — 2026-12-19
+
+### 24.1 Owner direction: cross-impact prevention
+- The owner explicitly requires that no change be made without first tracing the other components, routes, styles, data, integrations and runtime surfaces it may affect, after a prior change caused an unintended regression elsewhere.
+- Added mandatory Section 11, "Change-impact analysis and regression protection", to `EXECUTION_METHODOLOGY.md`.
+- The rule requires: change boundary → dependency/consumer tracing → cross-surface impact assessment → risk and regression plan → bounded implementation → verification of affected consumers → evidence update.
+- Specific checks are required for shared components, CSS cascade/global selectors/dynamic classes, bilingual RTL/LTR, responsive layouts, APIs/data contracts, dependencies/configuration, CI and Vercel.
+- Stop rule: if impact is unclear, do not modify until the impact map is completed or the change is safely split.
+- Methodology commit containing the new rule: `464ff21d451634be2068d41c8aabb794f507dd94`.
+
+### 24.2 Current pull-request reconciliation
+- Live GitHub fetch confirms these historical PRs remain OPEN and unmerged, all targeting `portfolio`:
+  - #40 — CSP nonce/security checks, head `7348304e9bead3bda8ae90d74b59e0e0d3eda27e`.
+  - #39 — earlier overlapping CSP/security candidate, head `b05c2d58e0f86c12df8394d61bae252f51da370b`.
+  - #26 — older technical SEO/OPSEC proposal, head `0aeed89646aa603d32f43823041de7d40b91d693`.
+  - #24 — older credentials/mobile proposal, head `88099fabb4203b034c0cbf33f609cb218660d834`.
+  - #1 — stale Vercel dependency/CVE proposal, head `982db0d9b337ae4841722a17623bb552604996d4`.
+- GitHub reports `mergeable=false` for all five at the time of retrieval. No PR was merged, closed, retargeted or modified.
+- #40's security candidate includes nonce-based CSP, disabling X-Powered-By, Next.js/PostCSS updates, dependency audit, secret scan and runtime smoke tests. It is not accepted for merge: its previously inspected runtime smoke job did not execute because readiness polling expired before server startup completed; additional CSP/Credly and middleware compatibility verification is required.
+- #39 overlaps #40 and is superseded in intent but remains open. #26 and #24 contain stale architecture/content implementations; #1 is based on obsolete dependency versions. Keep all unmerged until selective reconciliation in the appropriate implementation phase.
+- Open-PR search endpoint returned an empty list despite direct PR fetches confirming open PRs; direct fetches are treated as authoritative. This connector search inconsistency is recorded to prevent false conclusions.
+
+### 24.3 Minimal live bilingual baseline refresh
+- A single parallel live fetch inspected six public routes: `/ar`, `/en`, `/ar/projects`, `/en/projects`, `/ar/credentials`, `/en/credentials`.
+- All six returned rendered page content without per-URL fetch errors. Arabic/English language content and expected page sections were present.
+- Home routes had localized document title, description, canonical, Open Graph and Twitter metadata.
+- Projects and Credentials routes had correct localized canonical URLs, but their document title/description and Open Graph/Twitter title/description/URL resolved to the localized homepage metadata rather than route-specific metadata. This reconfirms DIPEP-P7-002.
+- Projects route content exposed nine records in both locales; Credentials exposed 17 records in both locales (nine digital credentials and eight workshops). No content-count discrepancy was observed in this pass.
+- These are HTTP/rendered-content and metadata checks only. They do not establish pixel-level visual quality, responsive acceptance, Lighthouse/Core Web Vitals scores or WCAG conformance.
+- Live fetch output contained no per-route fetch errors. No application source was changed.
+
+### 24.4 Phase 0 scope-based exit assessment
+- MASTER_PLAN Phase 0 requires a repository baseline, source/route/component/data/dependency/workflow/environment/hosting/branch/PR inventory, identification of merged/duplicated/stale work and an initial risk/task register, with measurements where possible.
+- The repository map, route inventory, data/media reconciliation, dependency/runtime/workflow inventory, hosting/branch/PR reconciliation, known risks and baseline route evidence are now documented across Sections 17–24.
+- The remaining deep CSS runtime proof, full performance lab measurements, pixel-level visual review, formal accessibility audit and production environment provider-scope confirmation are explicitly not claimed as passed. They are moved to the relevant implementation/quality phases with baseline risks retained; they are not silently discarded.
+- Current known blocking or scheduled risks:
+  1. Route-level OG/Twitter metadata inheritance — DIPEP-P7-002.
+  2. Missing `/llms.txt` — scheduled SEO/discoverability work.
+  3. No production CSP and visible `X-Powered-By` — security hardening candidate; do not blindly merge #40.
+  4. Existing Google OAuth endpoint returns 503; provider variable configuration/operational intent needs owner confirmation before any OAuth-dependent work.
+  5. No committed production lockfile and no lint/unit/E2E/a11y CI gates — Phase 2 engineering foundation.
+  6. Performance, accessibility and pixel-level responsive metrics remain unmeasured — Phase 8/9 and phase acceptance.
+  7. Five old PRs remain open and unmerged — no direct merge; reconcile changes selectively in their correct phases.
+- Phase 0 closeout is considered READY FOR OWNER GATE B REVIEW on the baseline/inventory scope. This is not a claim that the production site meets final quality criteria, nor approval to implement, merge or deploy.
+- P0-001: VERIFIED.
+- P0-002: VERIFIED for inventory/reconciliation; all five outstanding PRs are explicitly classified and retained open.
+- P0-003: VERIFIED for baseline inventory; unverified environment/provider details and deep CSS usage remain tracked risks, not asserted facts.
+- P0-004: VERIFIED for baseline route/rendered-content/SEO observation; numerical performance and formal accessibility/visual acceptance are explicitly deferred to their relevant phases.
+- P0-005: IMPLEMENTED — closeout report and evidence are recorded in this section; phase acceptance awaits Gate B owner review.
+- No production code, styles, assets, PR states, Vercel settings or production deployments were changed.
+
+### 24.5 New evidence
+| Evidence ID | Task ID | Commit/PR | Quality track | Test/measurement | Environment | Result | Artifact/link | Date |
+|---|---|---|---|---|---|---|---|---|
+| QE-P0-039 | DIPEP-GOV-002 | work commit 464ff21d | Change Control / Regression | Review and document mandatory impact analysis | GitHub source update | IMPLEMENTED — cross-impact trace, stop rule and affected-consumer verification required before every change | EXECUTION_METHODOLOGY.md Section 11 | 2026-12-19 |
+| QE-P0-040 | DIPEP-P0-002 | PR #40/#39/#26/#24/#1 current heads | Integration / Governance | Direct fetch of five PRs and state/head/base metadata | GitHub API | CONFIRMED — all five OPEN, unmerged, mergeable=false; no mutation | Section 24.2 | 2026-12-19 |
+| QE-P0-041 | DIPEP-P0-004 | production 1498ccb4 | Localization / SEO / Content | Parallel live fetch of six Arabic/English home, projects and credentials routes | Production HTTP/rendered page fetch | PASS baseline availability/content; CONFIRMED route OG/Twitter inheritance on Projects/Credentials; no visual/CWV/WCAG claim | Section 24.3 | 2026-12-19 |
+
