@@ -954,3 +954,68 @@ Observations:
 - This update changes DIPEP governance/status documentation only.
 - No application source, styles, assets, dependencies, workflows, Vercel settings, PR state, production branch or deployment was changed.
 - Next safe action: build the Phase 1 requirements and user-journey specification from the approved master plan and current production baseline, with impact mapping before any design decision that could affect existing routes or content.
+
+
+---
+
+## 26. Expanded specification baseline — 2026-12-19
+
+### 26.1 New controlled specifications
+
+The following documents were added to elaborate the approved master plan. Their existence is documentation progress only; it does not mean the described product features or controls have been implemented or verified.
+
+| Document | Purpose | State |
+|---|---|---|
+| PHASE_EXECUTION_SPECIFICATIONS.md | Detailed work packages and exit criteria for Phases 0–12 | IMPLEMENTED — documentation |
+| SYSTEM_DESIGN_CONTRACTS.md | Logical layers, candidate bounded contexts and system/API/data/media/localization contracts | IMPLEMENTED — design baseline |
+| SECURITY_PRIVACY_THREAT_MODEL.md | Assets, trust boundaries, initial threat scenarios and data handling | IMPLEMENTED — design baseline |
+| QUALITY_VERIFICATION_FRAMEWORK.md | Quality evidence, verification levels, acceptance and regression framework | IMPLEMENTED — verification baseline |
+
+README, MASTER_PLAN, EXECUTION_METHODOLOGY and CHANGE_CONTROL_AND_HANDOFF were updated to establish document precedence, mandatory reading and the correct Gate B status.
+
+### 26.2 Phase 1 task decomposition
+
+Parent tasks remain authoritative; child tasks make their scope executable. Statuses below are conservative and must be advanced only with evidence.
+
+| Task ID | Parent | Work package | Status | Dependency | Required output |
+|---|---|---|---|---|---|
+| DIPEP-P1-001-A | P1-001 | Confirm product vision, audiences, outcomes and scope boundaries | IN_PROGRESS | Gate B | Product definition and scope matrix |
+| DIPEP-P1-001-B | P1-001 | Define public visitor and owner journeys | NOT_STARTED | P1-001-A | Journey maps and workflow inventory |
+| DIPEP-P1-001-C | P1-001 | Define content taxonomy, ownership and visibility classification | NOT_STARTED | P1-001-A | Taxonomy and public/private classification |
+| DIPEP-P1-001-D | P1-001 | Define functional and non-functional requirements with stable IDs | NOT_STARTED | P1-001-A, B, C | Requirements specification |
+| DIPEP-P1-001-E | P1-001 | Build requirement-to-phase/test traceability and open-question log | NOT_STARTED | P1-001-D | Traceability matrix and decision backlog |
+| DIPEP-P1-002-A | P1-002 | Identify candidate entities, invariants and lifecycle states | NOT_STARTED | P1-001-A..E | Domain glossary and entity catalog |
+| DIPEP-P1-002-B | P1-002 | Define attributes, constraints, relationships and cardinalities | NOT_STARTED | P1-002-A | Logical domain model |
+| DIPEP-P1-002-C | P1-002 | Define localization, publication, media and audit data needs | NOT_STARTED | P1-002-A, B | Lifecycle and data-policy specifications |
+| DIPEP-P1-002-D | P1-002 | Produce conceptual/logical ERDs and review migration mapping | NOT_STARTED | P1-002-A..C | ERDs and legacy mapping outline |
+| DIPEP-P1-003-A | P1-003 | Define bounded modules and dependency direction | NOT_STARTED | P1-001, P1-002 | Module catalog and dependency map |
+| DIPEP-P1-003-B | P1-003 | Define public/private API and application contracts | NOT_STARTED | P1-003-A | Contract specifications |
+| DIPEP-P1-003-C | P1-003 | Define auth/session, media, cache and error-flow contracts | NOT_STARTED | P1-003-A, B | Sequence diagrams and contract set |
+| DIPEP-P1-003-D | P1-003 | Prepare and review architecture/security/provider ADRs | NOT_STARTED | P1-001..003-C | Approved or explicitly pending ADRs |
+| DIPEP-P1-003-E | P1-003 | Define test strategy, acceptance matrix and cross-impact review | NOT_STARTED | P1-001..003-D | Verification and acceptance plan |
+
+These child tasks are a planning decomposition, not evidence that the work has been completed. P1-001 remains IN_PROGRESS; P1-002 and P1-003 remain NOT_STARTED until their dependencies and work actually begin.
+
+### 26.3 Specification-to-evidence rule
+
+For each requirement and child task, add stable references to:
+- Master requirement / phase / task ID.
+- Design document or ADR.
+- Acceptance criterion.
+- Verification case and evidence ID.
+- Related risk/defect and integration dependency where applicable.
+
+No evidence ID is assigned merely because a document template exists. Add evidence records only for actual reviewed artifacts or executed checks, and distinguish documentation review from runtime verification.
+
+### 26.4 Phase 0 disposition preserved
+
+Phase 0 remains ACCEPTED and CLOSED for the documented baseline scope under owner Gate B approval in Section 25. The expanded phase specifications do not reopen Phase 0. Historical limitations and carryover findings remain assigned to later phases or explicit follow-up tasks. Do not revise historical audit observations as if they were new results.
+
+### 26.5 Approval boundary
+
+- Gate B: already granted; authorizes Phase 1 planning/design only.
+- Gate C: not yet granted; required before implementation.
+- Gate D: separate explicit integration/merge approval.
+- Gate E: separate explicit production deployment approval.
+
+No source code, database/storage resource, authentication implementation, dashboard feature, production setting, PR merge or deployment is authorized by this documentation update.
