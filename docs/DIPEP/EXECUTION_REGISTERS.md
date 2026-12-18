@@ -1159,3 +1159,14 @@ The document is a proposed operational standard. Track owner approval separately
 - No manifest was generated in the runtime, no content import was executed, and no content records were inserted.
 - R2 is still not enabled; no bucket, subscription or media upload service exists.
 - No tests, typechecks, builds, Worker deployments, PR merges or production changes were performed.
+
+
+### 26.17 Public content projection foundation — 2026-12-19
+
+- Added `GET /api/public/content` with optional `type`, `slug`, `locale` and `limit` filters.
+- Public responses include only `status=published`, `visibility=public`, and complete translation records for the requested locale.
+- Added per-content-type payload/body allowlists; credential document URLs and internal administrative fields are not exposed.
+- AEGIS-TITAN public payload/body projection is restricted to its explicit public disclosure allowlist.
+- Added CORS allowlist for the two known Vercel origins and local Next.js development; public responses are cacheable for short bounded periods.
+- The public website has not been connected to this API. No public content has been imported or published.
+- No tests, typechecks, builds, deployment, merge or production changes were performed.

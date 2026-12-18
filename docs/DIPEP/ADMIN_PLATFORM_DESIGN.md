@@ -52,6 +52,7 @@ Type-specific payloads must be validated before persistence. Public projections 
 - `POST /api/admin/content`, `PATCH /api/admin/content/{id}` and `POST /api/admin/content/{id}/archive`: owner-only draft/review creation, versioned updates and soft archival with revision/audit records.
 - `POST /api/admin/content/{id}/publish`: owner-only publishing gate requiring public visibility, review state and complete ar/en translations.
 - `GET /api/admin/content/{id}/revisions` and `GET /api/admin/audit`: owner-only revision and audit history.
+- `GET /api/public/content`: unauthenticated, cacheable read model for published/public records only, with locale completion, CORS origin allowlist and per-content-type field projection.
 
 CRUD, publication, revisions, media, import and public projection APIs remain implementation work.
 
