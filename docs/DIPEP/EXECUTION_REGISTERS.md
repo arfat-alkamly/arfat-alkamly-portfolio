@@ -553,6 +553,8 @@ Observations:
 - Action performed: set project setting `previewDeploymentsDisabled=true` using the Vercel project update operation.
 - The operation returned successfully. The project was not deleted or paused; domain `ar-ab-al.vercel.app` remained attached, and the latest checked production deployment remained `READY` on commit `1498ccb4a7bbfe13e59ef1becdbe2587064cca5a`.
 - No active QUEUED/BUILDING deployment was present in the duplicate project's work-branch history at the time of the change, so there was nothing to cancel.
+- Subsequent checks show no new duplicate-project preview for work commits `69e9124` and `3ec3657`, while the primary `arfat` project continued to build those commits. This is operational evidence that the duplicate preview path is no longer generating new work.
+- Historical Vercel checks for PR #26 showed `ar-ab-al` failing with the Vercel `build-rate-limit` upgrade page while `arfat` succeeded; PR #24 showed both projects failing with the same rate-limit page. This is consistent with the owner's quota concern and supports disabling duplicate previews, but does not establish exact billed usage or sole causality.
 - Primary project `arfat` and its preview workflow were not changed.
 - Do not re-enable duplicate previews without explicit owner request. This action prevents future preview deployments; it does not prove a historical billed-credit saving amount.
 
@@ -643,3 +645,36 @@ Observations:
 - `DIPEP-P0-004`: IN_PROGRESS — mobile captures and one PSI report exist, but visual inspection, repeated Lighthouse runs, desktop matrix and accessibility evidence remain outstanding.
 - `DIPEP-P0-005`: NOT_STARTED — Phase 0 closeout remains blocked on P0-002 through P0-004.
 - `DIPEP-P7-002` and `DIPEP-P8-002` are planned only; they must not start before the phase dependencies and approvals are satisfied.
+
+
+## 19. Pull-request CI and Vercel quota status refresh — 2026-12-19
+
+### 19.1 Current legacy PR checks
+| PR | GitHub Actions | Vercel `ar-ab-al` | Vercel `arfat` | Interpretation |
+|---|---|---|---|---|
+| #40 CSP candidate | Build and typecheck passed; runtime security smoke-test step failed in two recorded runs | Success | Success | Do not merge; isolate and repair smoke-test readiness/runtime issue, then re-run |
+| #39 CSP/dependency candidate | No workflow run found for inspected head | Success | Success | No merge; overlapping/diverged candidate still requires semantic reconciliation |
+| #26 technical SEO candidate | Portfolio CI passed | Failure: `build-rate-limit` | Success | Stale candidate; preview quota failure is not a source-code failure |
+| #24 credentials accessibility candidate | Portfolio CI passed | Failure: `build-rate-limit` | Failure: `build-rate-limit` | Stale candidate; rate limit prevented preview evidence |
+| #1 Vercel dependency draft | Portfolio CI passed | Success (historical check before duplicate previews were disabled) | Success | Stale dependency snapshot; no merge |
+- PR state remains OPEN and none is merged. The work remains selective reconciliation only.
+- For PR #40, the failed GitHub job's step sequence confirms checkout, dependency install, TypeScript validation and production build all passed; the failing step was specifically `Runtime security smoke tests`. The latest inspected result does not prove the cause by itself; the earlier readiness-poll race diagnosis remains a hypothesis to validate against logs before changing the test.
+- Vercel status failures with `build-rate-limit` are platform quota/rate-limit failures, not evidence that the PR's application build failed.
+
+### 19.2 Duplicate-project stop verification
+- After setting `previewDeploymentsDisabled=true` on `ar-ab-al`, its deployment history contained no preview for commits `69e9124` or `3ec3657`.
+- The primary `arfat` project produced READY previews for both commits; the latest inspected deployment for `3ec3657` was READY.
+- This verifies the intended operational effect: the duplicate project's preview generation stopped while the primary preview path remained functional. The duplicate project's existing `ar-ab-al.vercel.app` domain and historical READY production deployments remained present.
+- No exact credit savings are asserted.
+
+### 19.3 New evidence
+| Evidence ID | Task ID | Commit/PR | Quality track | Test/measurement | Environment | Result | Artifact/link | Date |
+|---|---|---|---|---|---|---|---|---|
+| QE-P0-023 | DIPEP-P0-002 / DIPEP-P0-003 | PRs #24, #26, #39, #40, #1 | DevOps / CI / Cost | Refresh GitHub workflow runs and Vercel commit statuses | GitHub Actions + Vercel APIs | CONFIRMED — #40 runtime smoke-test step failure after successful build/typecheck; #24/#26 Vercel rate-limit failures; #39/#1 status details recorded above | PR check records; section 19.1 | 2026-12-19 |
+| QE-P0-024 | DIPEP-P0-003 | work commits `69e9124`, `3ec3657` | DevOps / Cost Awareness | Compare preview deployment history across both Vercel projects after duplicate preview disablement | Vercel deployment APIs | CONFIRMED — no new duplicate previews; primary previews READY | Sections 17.2 and 19.2 | 2026-12-19 |
+
+### 19.4 Updated Phase 0 status
+- `DIPEP-P0-002`: IN_PROGRESS — refreshed PR states/checks are recorded; selective security candidate review and final CI evidence remain.
+- `DIPEP-P0-003`: IN_PROGRESS — duplicate preview suppression verified operationally; full dependency graph, complete environment-name/scope map, selector-level CSS ownership and media mapping remain.
+- `DIPEP-P0-004`: IN_PROGRESS — responsive captures and PSI partial result exist; Lighthouse, desktop/mobile visual review and accessibility evidence remain.
+- `DIPEP-P0-005`: NOT_STARTED — no closeout and no Gate B request.
