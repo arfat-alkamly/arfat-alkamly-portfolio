@@ -7,8 +7,9 @@ const links=[['/','الرئيسية','Home'],['/about','نبذة','About'],['/sk
 export default function SiteHeader({locale='ar'}:{locale?:Locale}){
  const rawPath=usePathname()||'/';
  const current=rawPath.replace(/^\/(ar|en)(?=\/|$)/,'')||'/';
- const pathLocale=rawPath.match(/^\/(ar|en)(?=\/|$)/)?.[1] as Locale|undefined;
- const activeLocale=pathLocale??locale;
+ // The middleware rewrites /ar and /en URLs to unprefixed routes.
+ // Keep the server-resolved locale authoritative; usePathname is only for active-link matching.
+ const activeLocale=locale;
  const isEn=activeLocale==='en';
  const prefix=(href:string)=>href==='/'?`/${activeLocale}`:`/${activeLocale}${href}`;
  useEffect(()=>{

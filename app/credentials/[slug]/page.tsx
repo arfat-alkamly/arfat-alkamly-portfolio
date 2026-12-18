@@ -40,6 +40,7 @@ export default async function CredentialDetailPage({ params }: PageProps) {
 
   const locale = (await cookies()).get('portfolio-locale')?.value === 'en' ? 'en' : 'ar';
   const en = locale === 'en';
+  const credentialsHref = `/${locale}/credentials`;
   const index = allCredentials.findIndex((item) => item.slug === slug);
   const previous = index > 0 ? allCredentials[index - 1] : undefined;
   const next = index < allCredentials.length - 1 ? allCredentials[index + 1] : undefined;
@@ -54,7 +55,7 @@ export default async function CredentialDetailPage({ params }: PageProps) {
     <main className="content-page credential-detail-page" dir={en ? 'ltr' : 'rtl'}>
       {credential.badgeId && <Script src="https://cdn.credly.com/assets/utilities/embed.js" strategy="lazyOnload" />}
       <nav className="credential-detail-breadcrumb" aria-label={en ? 'Breadcrumb' : 'مسار التنقل'}>
-        <Link href="/credentials">{en ? '← All credentials' : '→ جميع الشهادات'}</Link>
+        <Link href={credentialsHref}>{en ? '← All credentials' : '→ جميع الشهادات'}</Link>
         <span aria-hidden="true">/</span>
         <span>{en ? (credential.kind === 'professional' ? 'Professional credential' : 'Workshop certificate') : (credential.kind === 'professional' ? 'شهادة مهنية' : 'شهادة ورشة')}</span>
       </nav>
@@ -151,19 +152,19 @@ export default async function CredentialDetailPage({ params }: PageProps) {
 
       <nav className="credential-detail-pagination" aria-label={en ? 'Browse credentials' : 'تصفح الشهادات'}>
         {previous ? (
-          <Link href={`/credentials/${previous.slug}`} rel="prev">
+          <Link href={`${credentialsHref}/${previous.slug}`} rel="prev">
             <small>{en ? 'PREVIOUS' : 'السابق'}</small>
             <strong>{en ? previous.titleEn : previous.titleAr}</strong>
           </Link>
         ) : <span />}
         {next ? (
-          <Link href={`/credentials/${next.slug}`} rel="next">
+          <Link href={`${credentialsHref}/${next.slug}`} rel="next">
             <small>{en ? 'NEXT' : 'التالي'}</small>
             <strong>{en ? next.titleEn : next.titleAr}</strong>
           </Link>
         ) : <span />}
       </nav>
-      <div className="credential-detail-back"><Link href="/credentials">{en ? 'Back to the credential center' : 'العودة إلى مركز الشهادات'}</Link></div>
+      <div className="credential-detail-back"><Link href={credentialsHref}>{en ? 'Back to the credential center' : 'العودة إلى مركز الشهادات'}</Link></div>
     </main>
   );
 }

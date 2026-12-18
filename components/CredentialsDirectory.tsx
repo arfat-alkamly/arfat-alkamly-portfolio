@@ -75,7 +75,7 @@ export default function CredentialsDirectory({ locale }: { locale: Locale }) {
         const summary = en ? credential.summaryEn : credential.summaryAr;
         const issuer = en ? credential.issuerEn : credential.issuerAr;
         const date = en ? credential.dateEn : credential.dateAr;
-        const href = `/credentials/${credential.slug}`;
+        const href = `/${locale}/credentials/${credential.slug}`;
         return (
           <article className="credential-directory-row" key={credential.slug}>
             <Link

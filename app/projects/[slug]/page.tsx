@@ -61,7 +61,7 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
   }
   return {title:p.name,description:p.summary,alternates:localizedAlternates('/projects/'+slug,'ar'),openGraph:{title:p.name,description:p.summary,type:'article'}};
 }
-async function ProjectPageArabic({params}:{params:Promise<{slug:string}>}) {
+async function ProjectPageArabic({params,locale}:{params:Promise<{slug:string}>;locale:'ar'}) {
  const {slug}=await params;
  const p=projects.find(x=>x.slug===slug);
  if(!p) notFound();
@@ -72,7 +72,7 @@ async function ProjectPageArabic({params}:{params:Promise<{slug:string}>}) {
  return <>
   <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(projectData).replace(/</g,'\\u003c')}}/>
   <main className="content-page project-case">
-   <Link className="back-link" href="/projects"><ArrowLeft size={16}/> العودة إلى المشاريع</Link>
+   <Link className="back-link" href={`/${locale}/projects`}><ArrowLeft size={16}/> العودة إلى المشاريع</Link>
    <span className="eyebrow">PROJECT PROFILE / {p.category.toUpperCase()}</span>
    <h1>{p.name}</h1>
    <p className="lead">{p.summary}</p>
@@ -97,7 +97,7 @@ async function ProjectPageArabic({params}:{params:Promise<{slug:string}>}) {
    <section className="content-panel"><h2>13 / المخرجات والقيمة التطبيقية</h2><p>{d.role}</p></section>
    {brief&&<section className="content-panel"><h2>14 / التطوير المستقبلي</h2><div className="architecture-list">{brief.roadmap.map((x,i)=><div key={x}><b>{String(i+1).padStart(2,'0')}</b>{x}</div>)}</div></section>}
    {evidence[slug]&&<section className="content-panel"><h2>الأدلة والمراجع</h2><b>{evidence[slug].level}</b><p>{evidence[slug].description}</p>{evidence[slug].links.length>0&&<div className="case-actions">{evidence[slug].links.map(link=><a key={link.url} href={link.url} target="_blank" rel="noreferrer">{link.label} <ArrowUpRight size={16}/></a>)}</div>}</section>}
-   <div className="case-actions">{p.repository&&<a href={p.repository} target="_blank" rel="noreferrer">مستودع المشروع <ArrowUpRight size={16}/></a>}<Link href="/projects">العودة إلى جميع المشاريع <ArrowUpRight size={16}/></Link></div>
+   <div className="case-actions">{p.repository&&<a href={p.repository} target="_blank" rel="noreferrer">مستودع المشروع <ArrowUpRight size={16}/></a>}<Link href={`/${locale}/projects`}>العودة إلى جميع المشاريع <ArrowUpRight size={16}/></Link></div>
   </main>
  </>;
 }
@@ -105,5 +105,5 @@ async function ProjectPageArabic({params}:{params:Promise<{slug:string}>}) {
 export default async function ProjectPage({params}:{params:Promise<{slug:string}>}){
  const [{slug},localeCookie]=await Promise.all([params,cookies()]);
  const en=localeCookie.get('portfolio-locale')?.value==='en';
- return en ? <ProjectDetailEnglish slug={slug}/> : <ProjectPageArabic params={Promise.resolve({slug})}/>;
+ return en ? <ProjectDetailEnglish slug={slug}/> : <ProjectPageArabic params={Promise.resolve({slug})} locale="ar"/>;
 }
