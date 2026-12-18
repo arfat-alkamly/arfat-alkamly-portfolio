@@ -776,3 +776,52 @@ Observations:
 - DIPEP-P0-004: IN_PROGRESS — route metadata defects reconfirmed; desktop/mobile visual inspection, repeated Lighthouse/CWV measurements and accessibility evidence remain outstanding.
 - DIPEP-P0-005: NOT_STARTED — Phase 0 is not closed and Gate B is not requested.
 - No application source, styles, assets, Vercel project settings, PRs or production deployments were modified by this audit update.
+
+## 22. Phase 0 media and CSS ownership refinement — 2026-12-19
+
+### 22.1 Correction to the earlier AEGIS-TITAN image classification
+- The earlier Section 18.4 classification of the missing /projects/photos/aegis-titan.jpg path as a broken live project-listing image is superseded by a full source-path review.
+- Both Arabic and English project listing components explicitly separate AEGIS-TITAN from the archive list. The featured AEGIS block uses the project-artwork.svg sprite sheet through artworkStyle('aegis-titan'); projectPhotoSrc(slug) is used only for the eight non-featured archive records.
+- The AEGIS-TITAN detail route deliberately maps its illustrative cover to the existing cybersecurity-portfolio.jpg asset. That asset exists. No current listing or detail-page request for /projects/photos/aegis-titan.jpg was found.
+- Therefore the absent aegis-titan.jpg file is an unused expected-path/optional future visual asset gap, not a confirmed broken image in the current live UI. Do not create a fabricated product screenshot or add an image solely to satisfy the unused path. A future visual uplift may choose a genuine, clearly illustrative photo if justified.
+
+### 22.2 Project and credential media-to-record mapping
+- Production data/projects.ts contains nine project records: one featured AEGIS-TITAN record plus eight archive records. The eight archive records each have an exact matching public/projects/photos/{slug}.jpg file; no archive photo is missing.
+- public/projects/photos/SOURCES.md confirms the eight files are genuine Unsplash editorial photographs selected to match project subject matter. They are illustrative photos, not project UI screenshots and not AI-generated images.
+- Production data/credentials.ts contains 17 actual credential records: nine professional credentials and eight SHIRAA workshop records. The raw count of 19 slug-related lines includes the type declaration and lookup-function parameter, not extra records.
+- All 17 credential image paths resolve to matching repository assets: nine certificate preview images and eight SHIRAA 2026 workshop images. No missing credential preview asset was found in the repository tree.
+- public/certificates/shiraa-2026/README.md identifies the eight SHIRAA files as original certificate images served by the portfolio. No certificate image was edited or replaced.
+
+### 22.3 Scoped CSS ownership and duplication scan
+- Scoped source inspection covered app/projects/projects.css, app/globals.css, app/cv/cv.module.css and components/LanguageStyles.css, plus the Arabic/English project listing, project detail/AEGIS components, credential center/directory, English credential view, certificate preview, workshop gallery, credential detail and CV page.
+- The scanned stylesheets total 320,595 bytes: projects.css 72,752; globals.css 241,867; cv.module.css 4,806; LanguageStyles.css 1,170.
+- Previously measured lexical complexity remains: projects.css has 610 rule blocks and 419 distinct selector/prelude strings; globals.css has 2,393 rule blocks and 1,387 distinct selector/prelude strings.
+- A scoped class-token scan found 615 unique class tokens across these stylesheets; 102 class tokens are defined in more than one stylesheet. 201 class tokens were mentioned in the selected project/credential source files; the remaining 414 are not classified as dead because the stylesheets also serve other routes, CSS-module naming, dynamic class generation and components outside this scoped source set.
+- The scan reconfirms candidate legacy groups in projects.css with no direct reference in the inspected current project listing/detail components: portfolio-project-card*, project-modal*, portfolio-aegis-gallery*, portfolio-archive-metrics/grid and portfolio-featured-visual*. These remain candidates only; runtime/dynamic usage and historical intent must be ruled out before removal.
+- AEGIS status diagram uses dynamically constructed at-node-${index} class names; literal token searches for at-node-0 through at-node-3 are insufficient to classify those styles as unused.
+- CredentialsCenter and CredentialsDirectory continue to rely on app/globals.css rather than a dedicated credentials stylesheet. No stylesheet was edited, removed or consolidated.
+
+### 22.4 Visual baseline capture status
+- Four screenshot baseline captures were requested through Firecrawl for Arabic Projects and Credentials at mobile and desktop viewport sizes.
+- The captures establish that baseline artifacts were produced, but no pixel-level visual review was completed in this pass. They are not accepted as responsive, layout, accessibility or visual-regression evidence.
+
+### 22.5 Dependency and security-candidate evidence
+- PR #40 Security checks job 154622401596 completed successfully on its merge-candidate snapshot 5c917391ba4e600a58a94c769bbc2696f039a5a7. Its secret scan job also completed successfully.
+- The candidate dependency audit ran Node 20.20.2 / npm 10.8.2, installed the candidate dependency tree with npm install --ignore-scripts --no-audit --no-fund, then ran npm audit --audit-level=high and reported 0 vulnerabilities.
+- This result applies only to the PR #40 merge-candidate dependency resolution. It is not a reproducible audit of production commit 1498ccb4 because the production repository has no committed lockfile and the candidate resolves a different dependency set.
+- The Vercel Security Review vulnerability-list endpoint returned HTTP 404 for the requested team/project scope. This is an unavailable finding source, not evidence that the project has zero vulnerabilities.
+
+### 22.6 New quality evidence
+| Evidence ID | Task ID | Commit/PR | Quality track | Test/measurement | Environment | Result | Artifact/link | Date |
+|---|---|---|---|---|---|---|---|---|
+| QE-P0-032 | DIPEP-P0-003 / DIPEP-P7-002 | production 1498ccb4 | Content Integrity / Media | Compare project and credential data references against repository asset tree | GitHub source tree | CONFIRMED — 9 project records, 8 archive photos all matched; 17 credential records and 17 certificate images all matched | Section 22.2 | 2026-12-19 |
+| QE-P0-033 | DIPEP-P0-003 | production 1498ccb4 | Code Quality / CSS Architecture | Scoped class-token and stylesheet ownership scan | GitHub source blobs | PARTIAL — 615 class tokens, 102 cross-stylesheet duplicates; legacy groups remain candidates, no deletion authorized | Section 22.3 | 2026-12-19 |
+| QE-P0-034 | DIPEP-P0-003 / DIPEP-P7-002 | production 1498ccb4 | Content Integrity / Media | Trace AEGIS featured and detail image paths through both locale components and detail route | GitHub source + live route | CORRECTION — missing aegis-titan.jpg is not requested by current list/detail paths; featured sprite and existing detail fallback are used | Section 22.1 | 2026-12-19 |
+| QE-P0-035 | DIPEP-P0-002 / DIPEP-P0-003 | PR #40 merge candidate 5c917391 | Security / Dependencies | npm audit --audit-level=high and secret scan | GitHub Actions | PASS — 0 vulnerabilities in candidate dependency resolution; secret scan passed; not a production-branch audit | Section 22.5 | 2026-12-19 |
+| QE-P0-036 | DIPEP-P0-004 | production 1498ccb4 | Responsive / Visual QA | Four Firecrawl screenshot baseline captures: Arabic Projects/Credentials, mobile/desktop | Production website | PARTIAL — captures produced; pixel-level review and acceptance testing remain outstanding | Section 22.4 | 2026-12-19 |
+
+### 22.7 Updated Phase 0 task state
+- DIPEP-P0-003: IN_PROGRESS — project and credential media mapping is now complete for current records; CSS ownership is partially mapped; complete environment/provider scope and a reproducible production dependency audit remain.
+- DIPEP-P0-004: IN_PROGRESS — four responsive screenshot baselines were captured, but visual inspection, Lighthouse/CWV measurement and accessibility evidence remain outstanding.
+- DIPEP-P0-002: IN_PROGRESS — PR #40 secret/dependency checks passed on its candidate snapshot; its runtime smoke-test readiness failure remains confirmed and no candidate is approved for merge.
+- No application source, CSS, images, Vercel settings, PR state or production deployment was modified by this audit refinement.
