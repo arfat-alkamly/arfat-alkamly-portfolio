@@ -747,11 +747,12 @@ Observations:
 - No admin authentication or dashboard work was introduced; this inventory concerns only existing production contact/OAuth functionality.
 
 ### 21.5 Live SEO and route metadata verification
-- Live fetches of /ar/projects, /en/projects, /ar/credentials and /en/credentials confirmed:
-  - Page titles and descriptions remain generic homepage identity metadata rather than section-specific metadata.
-  - Canonical URLs correctly identify each localized section route.
-  - Open Graph og:url incorrectly points to the locale homepage (/ar or /en) instead of the section route.
-  - Twitter title/description likewise repeat the generic homepage metadata.
+- Direct HTML fetches of /ar/projects, /en/projects, /ar/credentials and /en/credentials confirmed:
+  - The document title and standard meta description are correctly section-specific; canonical and hreflang URLs also identify the correct localized section.
+  - Open Graph og:title, og:description and og:url, plus Twitter title and description, still inherit the locale-homepage values. og:url points to /ar or /en rather than the actual section route.
+  - Source-level cause is confirmed: app/layout.tsx defines global Open Graph and Twitter metadata; the section pages define title, description and alternates but do not override the nested openGraph/twitter fields, so the root values remain inherited.
+  - The live HTML response headers contain no Content-Security-Policy header and still expose x-powered-by: Next.js on the tested routes. PR #40 proposes the corresponding security hardening, but it is not integrated.
+- The supplementary /llms.txt endpoint currently returns HTTP 404. This remains a tracked SEO/discoverability gap, not a replacement for sitemap or conventional SEO.
 - This independently reconfirms the route-level social metadata defect already tracked as DIPEP-P7-002; it remains scheduled for its proper phase and has not been changed.
 - Live sitemap still advertises 72 URLs. The current robots response allows /. Crawler policy is not access control. No visual, Lighthouse, Core Web Vitals or WCAG acceptance claim is made from these content fetches.
 
@@ -765,8 +766,9 @@ Observations:
 | QE-P0-026 | DIPEP-P0-002 / DIPEP-P0-003 | work ea415602, production 1498ccb4 | Architecture / DevOps | Live refs, GitHub compare and latest deployment records | GitHub + Vercel APIs | CONFIRMED — 19 ahead / 0 behind; six docs-only files; primary preview READY; duplicate history remains behind work head | Sections 21.1–21.2 | 2026-12-19 |
 | QE-P0-027 | DIPEP-P0-002 | PR #40 head 7348304e | Security / CI | Failed GitHub job logs and workflow step timeline | GitHub Actions | CONFIRMED — readiness polling expired before Next server became ready; security smoke script never ran | Run 50143662315, job 154622400289 | 2026-12-19 |
 | QE-P0-028 | DIPEP-P0-003 | production 1498ccb4 | Security / Runtime Configuration | Environment-name search, non-decrypting Vercel env inventory, live OAuth route request and runtime error aggregation | GitHub + Vercel + live endpoint | PARTIAL — eight unique env references mapped; no Vercel env entries returned; OAuth route returns 503; no seven-day runtime error clusters | Section 21.4 | 2026-12-19 |
-| QE-P0-029 | DIPEP-P0-004 / DIPEP-P7-002 | production 1498ccb4 | SEO / Discoverability | Live metadata fetch for four localized Projects/Credentials routes | Production HTTP fetch | CONFIRMED DEFECT — canonical routes correct; OG URL and Open Graph/Twitter titles/descriptions still inherit locale-home metadata | Section 21.5 | 2026-12-19 |
+| QE-P0-029 | DIPEP-P0-004 / DIPEP-P7-002 | production 1498ccb4 | SEO / Discoverability | Direct HTML metadata inspection for four localized Projects/Credentials routes plus llms.txt request | Production HTTP fetch | CONFIRMED DEFECT — document title, description and canonical are correct; Open Graph/Twitter fields inherit locale-home metadata; llms.txt returns 404 | Section 21.5 | 2026-12-19 |
 | QE-P0-030 | DIPEP-P0-003 | production 1498ccb4 | Code Quality / CSS Architecture | Exact repository searches for five candidate legacy selectors | GitHub code search | PARTIAL — stylesheet-only hits reconfirmed; dynamic/runtime usage not ruled out | Section 21.6 | 2026-12-19 |
+| QE-P0-031 | DIPEP-P0-003 / DIPEP-P0-002 | production 1498ccb4 | Security / HTTP Hardening | Inspect response headers on localized Projects and Credentials HTML routes | Production HTTP fetch | CONFIRMED — no Content-Security-Policy response header; x-powered-by: Next.js remains exposed; PR #40 contains an unmerged candidate for these controls | Section 21.5 | 2026-12-19 |
 
 ### 21.8 Updated Phase 0 task state
 - DIPEP-P0-002: IN_PROGRESS — PR inventory and CI evidence refreshed; PR #40 readiness failure root cause is now confirmed, but candidate remediation/reconciliation and final workflow evidence remain.
