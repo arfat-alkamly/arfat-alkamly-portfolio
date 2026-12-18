@@ -64,7 +64,7 @@ const profileBodyAr={
   overview:overviewAr,
   journey:profileCatalog.journey.map(x=>({period:x.period,title:x.titleAr,description:x.descriptionAr,note:x.noteAr})),
   focusAreas:profileCatalog.focusAreas.map(x=>({title:x.titleAr,description:x.descriptionAr})),
-  workHighlights:profileCatalog.workHighlights.map(x=>({kind:x.kind,title:x.titleAr,description:x.descriptionAr,tags:x.tags,href:x.href})),
+  workHighlights:profileCatalog.workHighlights.map(x=>({id:x.id,kind:x.kind,title:x.titleAr,description:x.descriptionAr,tags:x.tags,href:x.href})),
   leadership:{title:profileCatalog.leadership.titleAr,group:profileCatalog.leadership.groupAr,description:profileCatalog.leadership.descriptionAr,additional:profileCatalog.leadership.additionalAr,link:profileCatalog.leadership.link},
   principles:profileCatalog.principles.map(x=>({title:x.titleAr,description:x.descriptionAr})),
   longTermDirection:{title:profileCatalog.longTermDirection.titleAr,description:profileCatalog.longTermDirection.descriptionAr}
@@ -73,7 +73,7 @@ const profileBodyEn={
   overview:overviewEn,
   journey:profileCatalog.journey.map(x=>({period:x.period,title:x.titleEn,description:x.descriptionEn,note:x.noteEn})),
   focusAreas:profileCatalog.focusAreas.map(x=>({title:x.titleEn,description:x.descriptionEn})),
-  workHighlights:profileCatalog.workHighlights.map(x=>({kind:x.kind,title:x.titleEn,description:x.descriptionEn,tags:x.tags,href:x.href})),
+  workHighlights:profileCatalog.workHighlights.map(x=>({id:x.id,kind:x.kind,title:x.titleEn,description:x.descriptionEn,tags:x.tags,href:x.href})),
   leadership:{title:profileCatalog.leadership.titleEn,group:profileCatalog.leadership.groupEn,description:profileCatalog.leadership.descriptionEn,additional:profileCatalog.leadership.additionalEn,link:profileCatalog.leadership.link},
   principles:profileCatalog.principles.map(x=>({title:x.titleEn,description:x.descriptionEn})),
   longTermDirection:{title:profileCatalog.longTermDirection.titleEn,description:profileCatalog.longTermDirection.descriptionEn}

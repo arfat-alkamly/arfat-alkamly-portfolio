@@ -244,16 +244,51 @@ async function publishContent(request: Request, env: Env, owner: Owner, id: stri
     return json({ error: "PUBLISH_REQUIRES_PUBLIC_REVIEW_STATE" }, 422);
   }
   const translations = await db.select().from(contentTranslations).where(eq(contentTranslations.contentId, id));
-  if (item.slug === "aegis-titan") {
+  if (item.contentType === "project" && item.slug === "aegis-titan") {
     const allowedPayloadKeys = new Set([
       "category","stack","statusAr","statusEn","contribution","contributionEn","labelAr","labelEn",
       "repository","stage","lifecycleLabelAr","lifecycleLabelEn","updatedAt","imagePath","disclosureScope"
     ]);
     const allowedBodyKeys = new Set(["label","status","contribution"]);
-    const payloadKeys = Object.keys((item.payload ?? {}) as Record<string,unknown>);
+    const payload = (item.payload ?? {}) as Record<string,unknown>;
+    const payloadKeys = Object.keys(payload);
     const bodyKeys = translations.flatMap(t => Object.keys((t.body ?? {}) as Record<string,unknown>));
+    const expected = {
+      ar:{summary:"مشروع هندسي مستقل طويل الأمد، يعكس توجهاً نحو بناء حلول متقدمة بمنهجية واضحة وتطوير متدرج. يُعرض هنا على مستوى الرؤية والقيمة المهنية، دون تفاصيل داخلية.",label:"مشروع هندسي مستقل",status:"مشروع مستقل · قيد التطوير",contribution:"تطوير وقيادة فردية للمشروع، من بلورة الفكرة إلى مواصلة العمل الهندسي والتحسين المنهجي."},
+      en:{summary:"A long-term independent engineering project shaped by disciplined thinking and iterative development. Presented through its professional direction and value, without internal project details.",label:"Independent Engineering Project",status:"Independent project · In development",contribution:"Individually led and continuously developed."}
+    } as const;
     if (payloadKeys.some(key => !allowedPayloadKeys.has(key)) || bodyKeys.some(key => !allowedBodyKeys.has(key))) {
       return json({ error: "AEGIS_PUBLIC_DISCLOSURE_POLICY_DENIED" }, 422);
+    }
+    for (const translation of translations) {
+      const locale = translation.locale === "en" ? "en" : "ar";
+      const body = (translation.body ?? {}) as Record<string,unknown>;
+      const safe = expected[locale];
+      if (translation.title !== "AEGIS-TITAN" || translation.summary !== safe.summary ||
+          body.label !== safe.label || body.status !== safe.status || body.contribution !== safe.contribution) {
+        return json({ error: "AEGIS_PUBLIC_DISCLOSURE_TEXT_REQUIRES_ENGINEERING_REVIEW" }, 422);
+      }
+    }
+  }
+  if (item.contentType === "profile") {
+    const approvedAegis = {
+      ar:{title:"AEGIS-TITAN",description:"مشروع هندسي مستقل طويل الأمد، يعكس عملاً متواصلاً على فكرة تقنية وتطويرها بمنهجية واضحة. يُعرض هنا على مستوى الرؤية والقيمة المهنية فقط."},
+      en:{title:"AEGIS-TITAN",description:"A long-term independent engineering project shaped by disciplined thinking and iterative development. Its public profile focuses on professional direction and value only."}
+    } as const;
+    for (const translation of translations) {
+      const locale = translation.locale === "en" ? "en" : "ar";
+      const body = (translation.body ?? {}) as Record<string,unknown>;
+      const highlights = Array.isArray(body.workHighlights) ? body.workHighlights : [];
+      const aegis = highlights.find((entry) => typeof entry === "object" && entry !== null && (entry as Record<string,unknown>).id === "aegis-titan") as Record<string,unknown> | undefined;
+      if (aegis) {
+        const allowed = new Set(["id","kind","title","description","tags","href"]);
+        if (Object.keys(aegis).some(key=>!allowed.has(key)) ||
+            aegis.title !== approvedAegis[locale].title ||
+            aegis.description !== approvedAegis[locale].description ||
+            aegis.href !== "/projects/aegis-titan") {
+          return json({ error: "AEGIS_PROFILE_DISCLOSURE_POLICY_DENIED" }, 422);
+        }
+      }
     }
   }
   const completeLocales = new Set(translations.filter(t => t.translationStatus === "complete").map(t => t.locale));
