@@ -54,3 +54,7 @@ CRUD, publication, revisions, media, import and public projection APIs remain im
 ## Import safety
 
 Existing TypeScript content remains the factual source. Before import, inventory every source, map fields, preserve both locales and all verified links/media/dates, record ownership and visibility, exclude restricted AEGIS-TITAN details, produce a reconciliation report and obtain owner review. No content was imported in the initial schema migration.
+
+## 9. Existing content source inventory
+
+The source inventory is documented in `CONTENT_SOURCE_INVENTORY.md`. The current production baseline has 9 project records, 17 credential records, 44 active UI skills, 17 active labs and 13 paired bilingual research ideas. Some secondary files and CV/page modules duplicate or diverge from the active UI sources. No bulk import may begin until those duplicates are reconciled and the owner reviews the dry-run report.
