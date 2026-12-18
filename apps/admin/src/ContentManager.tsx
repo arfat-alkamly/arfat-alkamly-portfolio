@@ -54,13 +54,16 @@ const fieldSets:Record<string,PayloadField[]> = {
   {key:"programAr",kind:"text",labelAr:"البرنامج بالعربية",labelEn:"Program (Arabic)"},
   {key:"programEn",kind:"text",labelAr:"البرنامج بالإنجليزية",labelEn:"Program (English)"},
   {key:"academicLevel",kind:"number",labelAr:"المستوى الأكاديمي",labelEn:"Academic level"},
-  {key:"orcid",kind:"text",labelAr:"معرّف ORCID",labelEn:"ORCID"}
+  {key:"orcid",kind:"text",labelAr:"معرّف ORCID",labelEn:"ORCID"},
+  {key:"tagline",kind:"text",labelAr:"الشعار المهني",labelEn:"Professional tagline"}
  ],
  education:[
   {key:"institutionAr",kind:"text",labelAr:"المؤسسة بالعربية",labelEn:"Institution (Arabic)"},
   {key:"institutionEn",kind:"text",labelAr:"المؤسسة بالإنجليزية",labelEn:"Institution (English)"},
   {key:"programAr",kind:"text",labelAr:"البرنامج بالعربية",labelEn:"Program (Arabic)"},
   {key:"programEn",kind:"text",labelAr:"البرنامج بالإنجليزية",labelEn:"Program (English)"},
+  {key:"degreeAr",kind:"text",labelAr:"الدرجة بالعربية",labelEn:"Degree (Arabic)"},
+  {key:"degreeEn",kind:"text",labelAr:"الدرجة بالإنجليزية",labelEn:"Degree (English)"},
   {key:"startYear",kind:"number",labelAr:"سنة البداية",labelEn:"Start year"},
   {key:"endYear",kind:"number",labelAr:"سنة النهاية",labelEn:"End year"},
   {key:"currentLevel",kind:"number",labelAr:"المستوى الحالي",labelEn:"Current level"},
