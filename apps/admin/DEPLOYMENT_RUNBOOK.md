@@ -41,7 +41,9 @@ The native Cloudflare Git integration is not connected; this is not a blocker be
 
 ## Data import
 
-1. Generate `.generated/content-import-manifest.json` with `npm run content:manifest`.
+A no-write preview workflow is available at `.github/workflows/admin-content-preview.yml`. It runs only when an explicit `admin-import-preview-*` tag is pushed, generates the canonical manifest, invokes the importer's dry-run mode, and uploads the manifest as a 14-day GitHub Actions artifact. It does not need database credentials and cannot write to Neon.
+
+1. Generate `.generated/content-import-manifest.json` with `npm run content:manifest` (locally or through the preview workflow).
 2. Review the source hash, record counts, locale completeness, media references, ownership classifications and AEGIS-TITAN disclosure fields.
 3. Keep the importer disabled until the owner has reviewed the generated report.
 4. To apply the import, the explicit importer requires both `--apply` and `DIPEP_IMPORT_APPROVED=YES`; use Neon `development` only.

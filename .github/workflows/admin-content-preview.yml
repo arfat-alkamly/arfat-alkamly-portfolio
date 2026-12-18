@@ -1,0 +1,35 @@
+name: Generate DIPEP Content Import Preview
+
+on:
+  push:
+    tags:
+      - "admin-import-preview-*"
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  content-preview:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/admin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.19.0"
+      - name: Install manifest dependencies
+        run: npm install --no-audit --no-fund
+      - name: Generate canonical content manifest
+        run: npm run content:manifest
+      - name: Produce non-writing import preview
+        run: npm run content:import
+      - name: Upload manifest for owner review
+        uses: actions/upload-artifact@v4
+        with:
+          name: dipep-content-import-preview
+          path: apps/admin/.generated/content-import-manifest.json
+          if-no-files-found: error
+          retention-days: 14
