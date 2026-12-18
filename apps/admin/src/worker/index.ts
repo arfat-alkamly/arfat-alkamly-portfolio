@@ -7,6 +7,8 @@ import { archiveSchema, contentCreateSchema, contentTypes, contentUpdateSchema, 
 
 type Owner = { id: string; authUserId: string; email: string; name: string | null };
 
+let jwksCache: { url: string; value: ReturnType<typeof createRemoteJWKSet> } | null = null;
+
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
     status,
@@ -47,8 +49,10 @@ async function requireOwner(request: Request, env: Env): Promise<Owner | Respons
   let payload;
   try {
     const issuer = new URL(env.NEON_AUTH_BASE_URL).origin;
-    const jwks = createRemoteJWKSet(new URL(env.NEON_AUTH_JWKS_URL));
-    const verified = await jwtVerify(authorization.slice(7).trim(), jwks, {
+    if (!jwksCache || jwksCache.url !== env.NEON_AUTH_JWKS_URL) {
+      jwksCache = { url: env.NEON_AUTH_JWKS_URL, value: createRemoteJWKSet(new URL(env.NEON_AUTH_JWKS_URL)) };
+    }
+    const verified = await jwtVerify(authorization.slice(7).trim(), jwksCache.value, {
       algorithms: ["EdDSA"], issuer, audience: issuer
     });
     payload = verified.payload;
@@ -437,6 +441,7 @@ async function publicContent(request: Request, env: Env): Promise<Response> {
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+    try {
     const url = new URL(request.url);
     if (url.pathname === "/api/public/content" && request.method === "OPTIONS") return publicPreflight(request);
     if (url.pathname === "/api/public/content" && request.method === "GET") {
@@ -501,5 +506,8 @@ export default {
     const isHtml = response.headers.get("content-type")?.includes("text/html") ?? false;
     const isLocal = url.hostname === "localhost" || url.hostname === "127.0.0.1";
     return secure(response, isHtml && !isLocal);
+    } catch (error) {
+      return secure(databaseError(error));
+    }
   }
 } satisfies ExportedHandler<Env>;
