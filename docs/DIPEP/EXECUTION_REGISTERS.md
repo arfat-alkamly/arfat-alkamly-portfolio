@@ -1237,3 +1237,11 @@ The document is a proposed operational standard. Track owner approval separately
 - Added a preflight guard to the importer: if any previous content-import audit rows exist, a resumed import must use the identical source hash. A changed manifest is rejected for reconciliation or recovery from the pre-import snapshot rather than silently mixing data versions.
 - The import script remains explicitly gated by `--apply` and `DIPEP_IMPORT_APPROVED=YES`; it has not been run.
 - No tests, typechecks, builds, content writes, deployment or merge were performed.
+
+
+### 26.25 No-write content import preview workflow — 2026-12-19
+
+- Added `.github/workflows/admin-content-preview.yml`, triggered only by an explicit `admin-import-preview-*` tag on the feature branch.
+- The workflow installs only the admin app dependencies, generates the canonical manifest, runs the importer's dry-run mode without `--apply`, and uploads the manifest artifact for 14 days.
+- The workflow has no Neon credentials, does not write to the database, and does not invoke tests or typechecks.
+- It has not been triggered; no manifest artifact exists yet.

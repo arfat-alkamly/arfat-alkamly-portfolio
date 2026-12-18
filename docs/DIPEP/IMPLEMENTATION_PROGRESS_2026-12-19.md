@@ -23,6 +23,7 @@ The active workstream is isolated on `feat/admin-platform-foundation` and Neon `
 13. Retrieved all 9 professional credential PDFs and all 9 matching Credly pages on 2026-12-19; all returned HTTP 200. The manifest records these verification states internally.
 14. Added a tag-gated Cloudflare staging deployment workflow using `cf deploy --secrets-file`; it runs only on an explicit `admin-staging-*` tag after the `admin-staging` GitHub Environment approval and keeps the Neon connection string out of source and browser bundles.
 15. Hardened the import pipeline so a partial import can only be resumed with the exact same source hash; changed manifests are rejected until reconciled or restored from the pre-import snapshot.
+16. Added a tag-gated no-write content-preview workflow that generates the 103-record manifest and uploads it for review without requiring database credentials or running tests.
 
 ## Current blockers and pending implementation
 
