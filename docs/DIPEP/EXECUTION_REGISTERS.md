@@ -825,3 +825,43 @@ Observations:
 - DIPEP-P0-004: IN_PROGRESS — four responsive screenshot baselines were captured, but visual inspection, Lighthouse/CWV measurement and accessibility evidence remain outstanding.
 - DIPEP-P0-002: IN_PROGRESS — PR #40 secret/dependency checks passed on its candidate snapshot; its runtime smoke-test readiness failure remains confirmed and no candidate is approved for merge.
 - No application source, CSS, images, Vercel settings, PR state or production deployment was modified by this audit refinement.
+
+
+## 23. Owner-directed stage-gated testing update and Phase 0 closeout acceleration — 2026-12-19
+
+### 23.1 Methodology amendment
+- The owner clarified that testing must occur at meaningful completion boundaries: task guardrails, completed modules, completed DIPEP phases, cross-phase integration and final program acceptance.
+- This supersedes the prior interpretation that the dedicated comprehensive test cycle should be deferred until after all implementation work. The program-wide four axes and three implementation stages remain; testing is now stage-gated and risk-based.
+- `docs/DIPEP/EXECUTION_METHODOLOGY.md` was amended in Sections 4, 5 and 8 to define this cadence.
+- Methodology update commit: `7b62b93a36013eec6dfa2026c00158e30c0f2e00`.
+- No application source, production branch, PR, deployment configuration or production setting was changed.
+
+### 23.2 Live repository and deployment refresh
+- Production branch remains at the last verified baseline `1498ccb4a7bbfe13e59ef1becdbe2587064cca5a`.
+- Before the methodology amendment, work branch head was `064e46ee132ce003b1a10464369684098fc57c47`; it compared as 22 commits ahead / 0 behind production, with exactly six added DIPEP documentation files and no application source changes.
+- The latest Vercel preview for `064e46e` on primary project `arfat` was `READY`. This proves successful preview build/deployment only, not visual QA or application behavior changes (the commit was documentation-only).
+- The new methodology commit was created after that deployment lookup; its own deployment status has not yet been checked.
+- A GitHub Actions push-run lookup for `064e46e` returned no workflow runs. The production `portfolio-ci.yml` push triggers are restricted to three named legacy branches, while pull requests targeting `portfolio` trigger validation. No PR was created for this documentation branch, so no CI result can be inferred from the empty run list.
+- A repository-scoped open-PR search returned no results from the connector. This response is not treated as proof that no PRs exist; the historical #40/#39/#26/#24/#1 reconciliation remains the working inventory until individually revalidated.
+- No merge, PR close, deployment, or Vercel setting change was performed.
+
+### 23.3 Efficiently closed inventory items
+- Re-read current production `package.json`: Next.js 15.5.28, React/React DOM 19.1.2, TypeScript ^5.8.3, Tailwind ^3.4.17. Scripts remain dev/build/start/typecheck only.
+- Re-read current production `.github/workflows/portfolio-ci.yml`: Node.js 20, `npm install --no-audit --no-fund`, typecheck and production build; no lint, unit, E2E, accessibility or dependency-audit job is defined in this workflow.
+- Production lockfile absence remains a reproducibility risk; no package-manager/lockfile change was made during Phase 0.
+- Existing project/credential media mapping is complete for current records (QE-P0-032). The missing AEGIS optional filename is not a live broken-image defect (QE-P0-034).
+- Existing OAuth route 503, social metadata inheritance, missing `/llms.txt`, absent CSP and exposed `x-powered-by` remain recorded defects/configuration findings, not modified in Phase 0.
+
+### 23.4 Phase 0 exit assessment
+- DIPEP-P0-001: VERIFIED — baseline branch and commit were rechecked in this session.
+- DIPEP-P0-002: IN_PROGRESS — historical PR reconciliation and PR #40 smoke-test root cause are documented, but connector search did not provide a reliable current PR-state inventory; no PR mutation is authorized.
+- DIPEP-P0-003: IN_PROGRESS — source/config/dependency/media inventory is substantially complete. Remaining low-level CSS runtime-usage proof and deployment-variable scope confirmation are not necessary to block Phase 1 planning, but must remain tracked for their relevant engineering/security phases. Production dependency vulnerability audit is not reproducible without a lockfile.
+- DIPEP-P0-004: IN_PROGRESS — initial route smoke, metadata and screenshot captures exist; numerical Lighthouse/CWV measurements, pixel-level visual review and formal accessibility evidence are not available. Do not claim they passed.
+- DIPEP-P0-005: NOT_STARTED — formal Phase 0 closeout report and Gate B decision remain outstanding.
+- Recommendation: finish a bounded closeout pass focused on reliable current PR state and a minimal reproducible public-route quality baseline. Do not continue exhaustive CSS archaeology or wait for perfect metrics before preparing the Phase 0 report. Phase 1 planning may be prepared in parallel only if it does not constitute implementation or bypass Gate B.
+
+### 23.5 New evidence
+| Evidence ID | Task ID | Commit/PR | Quality track | Test/measurement | Environment | Result | Artifact/link | Date |
+|---|---|---|---|---|---|---|---|---|
+| QE-P0-037 | DIPEP-GOV-001 | work commit 7b62b93a | Governance / QA | Review and update methodology test cadence | GitHub source update | IMPLEMENTED — task/module/phase/integration/final stage-gated tests defined; not merged | EXECUTION_METHODOLOGY.md Sections 4, 5, 8 | 2026-12-19 |
+| QE-P0-038 | DIPEP-P0-001 / P0-003 | work 064e46e; production 1498ccb4 | Architecture / DevOps | Live GitHub compare, production package/CI file read, primary Vercel deployment lookup | GitHub + Vercel | CONFIRMED — 22 ahead / 0 behind at pre-amendment head; six docs-only files; preview READY; current package/CI facts refreshed | Sections 23.2–23.3 | 2026-12-19 |
