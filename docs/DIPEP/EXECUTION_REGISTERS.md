@@ -1106,3 +1106,14 @@ The document is a proposed operational standard. Track owner approval separately
 - Vercel environment metadata for the inspected portfolio project and similarly named historical projects returned no visible env variables; no production deployment/settings were changed.
 - Source tree inspection found no visible Prisma schema, migrations directory, database config or admin app directory in the production branch tree. Existing Google OAuth/session routes require compatibility review.
 - Database-backed implementation, migrations, auth provisioning and deployment remain BLOCKED until the correct Neon project is visible. No runtime tests were run.
+
+
+### 26.12 Neon database infrastructure provisioned — 2026-12-19
+
+- Owner explicitly authorized creation of a new Neon database after the previously expected project could not be discovered in the connected organization.
+- Created Neon project `arfat-digital-identity-platform` (project ID `wandering-poetry-36251011`) under `ArfatCode`, PostgreSQL 17, region `aws-eu-central-1` (Frankfurt).
+- Neon default branch `main` (`br-quiet-mode-bhixu6in`) and isolated `development` branch (`br-orange-cake-bhkl0lsz`) are ready.
+- Retrieved a development connection string securely in-tool (not recorded in repository or chat). Read-only query confirmed database `neondb`, role `neondb_owner`, PostgreSQL 17.12.
+- No application schema, migrations, content records, admin credentials or production data have been created/imported yet. This is deliberate pending P1-002 domain model and P1-003 contracts.
+- Cloudflare account workers.dev namespace `arfat-alkamly.workers.dev` remains reserved; intended hostname `arfat-admin.arfat-alkamly.workers.dev` is not deployed.
+- Explicit infrastructure provisioning is recorded as owner-authorized. Application/schema implementation still requires completion of Phase 1 design and the applicable Gate C; tests remain deferred by owner instruction.

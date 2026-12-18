@@ -2,13 +2,13 @@
 
 **Date:** 2026-12-19  
 **Scope:** Read-only discovery of connected Neon, Cloudflare and Vercel resources for the owner's independent administration application.  
-**Status:** BLOCKED — correct existing Neon project not visible through the connected Neon integration.
+**Status:** Neon project provisioned and development branch ready; application schema and Worker deployment remain pending governed design and implementation.
 
 ## 1. Owner intent
 
 The administration application is for the owner's personal Digital Identity Platform and must use the owner's actual project data. The M.GH.AL directive was treated as an architectural reference only; no M.GH.AL repository, account, domain or data is used.
 
-Owner states that an existing Neon PostgreSQL database is connected and is the intended authoritative database. No second production database is to be created while that resource remains unresolved.
+The owner clarified that a new Neon database should be created if the existing project cannot be located. The owner explicitly authorized provisioning a new project. A new isolated platform database has therefore been created; it is the initial authoritative database for the new administration platform.
 
 ## 2. Neon discovery
 
@@ -19,9 +19,18 @@ The connected Neon integration returned:
 
 This is an integration visibility/access finding only. It does **not** prove that the owner's Neon database does not exist. The database may be in another Neon organization/account or the current connector may be authorized against the wrong workspace.
 
-**Safety decision:** no new Neon production project, schema, role, password, migration or data write was created. Creating a second authoritative database would conflict with the owner's instruction to preserve and reuse the existing database.
+**Provisioned resource:**
+- Project: `arfat-digital-identity-platform`
+- Project ID: `wandering-poetry-36251011`
+- Organization: `ArfatCode` (`org-royal-flower-54651882`, Free plan)
+- PostgreSQL: 17.12
+- Region: `aws-eu-central-1` (Frankfurt)
+- Default branch: `main` (`br-quiet-mode-bhixu6in`)
+- Isolated development branch: `development` (`br-orange-cake-bhkl0lsz`)
+- Default database: `neondb`; owner role: `neondb_owner`
+- Connection retrieval succeeded and a read-only identity/version query returned PostgreSQL 17.12.
 
-Required unblock: reconnect the Neon integration to the organization that owns the existing project, or provide the non-secret Neon project ID so it can be located and inspected. Do not provide a connection string or password in chat.
+The development branch is ready. No schema, migrations, content records or admin credentials have been created yet; those require the approved domain model. Connection strings and passwords are intentionally excluded from repository documentation and chat.
 
 ## 3. Cloudflare discovery
 
@@ -63,18 +72,19 @@ No source code or production branch was changed during this access discovery.
 
 ## 6. Implementation decision
 
-Proceeding with database integration, schema migrations, auth/session provisioning or production deployment is blocked until the correct existing Neon project is visible and its schema can be inspected. Do not substitute a new database or fabricate a connection.
+Database infrastructure provisioning is complete. Database schema/migrations, application integration, auth/session provisioning and deployment remain pending until Phase 1 domain/API/security design is completed and the applicable Gate C scope is approved. The new database is empty and isolated from the public site's current static content.
 
 The Cloudflare workers.dev account namespace is ready for a future Worker upload. The admin hostname remains pending until a complete secured application is ready.
 
 ## 7. Next actions
 
-1. Restore visibility to the existing Neon project through the connected integration.
-2. Inspect the existing database tables, columns, constraints, migrations and data ownership read-only.
-3. Map the public site's current content modules to canonical persisted records and identify migration gaps.
-4. Finalize the separate admin application's repository/build/runtime strategy and provider ADRs.
-5. Implement against a non-production Neon branch or other approved isolated development target first.
-6. Configure secrets only after the application and target resource are verified.
-7. Run the deferred test campaign at the agreed phase gates before production deployment.
+1. Complete Phase 1 P1-002 domain entities, invariants, relationships and logical data model.
+2. Complete P1-003 module/API/auth/session/storage/cache contracts and provider ADRs.
+3. Reconcile existing public TypeScript content sources to canonical records and approve import rules.
+4. Submit the complete Phase 1 design package for owner Gate C implementation authorization.
+5. Implement schema/migrations against `development` first; preserve `main` until migration review and acceptance.
+6. Build the independent administration application and deploy only to the reserved Cloudflare workers.dev hostname after security and runtime verification.
+7. Configure secrets only through provider secret bindings; never commit or print them.
+8. Run the deferred test campaign at the agreed phase gates before production deployment.
 
 No production database writes, application deployment, destructive actions or test passes are claimed in this report.
