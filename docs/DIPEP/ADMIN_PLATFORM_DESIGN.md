@@ -1,0 +1,56 @@
+# DIPEP — Administration Platform Design
+
+**Date:** 2026-12-19 · **Status:** foundation design implemented; full CMS contracts remain in progress.
+
+## Application boundary
+
+The administration portal is an independently built and deployed application under `apps/admin`. It shares the DIPEP product and governed data model but does not share the public Next.js runtime or Vercel deployment.
+
+## Runtime decisions
+
+| Concern | Decision |
+|---|---|
+| UI | React SPA + Vite |
+| Edge/API | Cloudflare Worker + Workers Static Assets |
+| CLI/config | Cloudflare CLI `cf`, typed `cloudflare.config.ts` |
+| Database | Neon PostgreSQL 17, AWS EU Central (Frankfurt) |
+| Data branch | Neon `development` |
+| ORM/driver | Drizzle + Neon serverless HTTP driver |
+| Authentication | Neon Managed Better Auth |
+| JWT verification | EdDSA via JWKS, issuer/audience/expiry checked |
+| Authorization | Verified identity plus active owner allowlist row |
+| Media | Cloudflare R2 planned; bucket not yet provisioned |
+| Public site | Existing Next.js/Vercel production remains isolated |
+
+## Authentication boundary
+
+Neon Auth is provisioned on development. Email/password sign-in is enabled, public sign-up is disabled, email verification is required, OTP verification is configured, and sessions are revoked on password reset. The Worker verifies short-lived EdDSA tokens. A valid identity alone is not sufficient: every admin endpoint also requires an active matching `admin_accounts` row by Auth user ID and verified email. No owner account has yet been provisioned.
+
+Managed Neon Auth currently does not expose MFA in its supported plugin set. This is a development-stage limitation, not final production acceptance. A compensating control or stronger approved identity design is required before production acceptance.
+
+## Canonical data model
+
+The first schema contains:
+- `content_items`: stable identity, content type, slug, ownership basis, visibility, lifecycle and JSON payload version.
+- `content_translations`: Arabic/English title, summary, body and SEO fields.
+- `content_relations`: typed relationships among projects, skills, credentials, organizations and related content.
+- `taxonomy_terms` / `content_terms`: reusable categories, technologies, topics, issuers, skills and tags.
+- `media_assets` / `media_translations` / `content_media`: object metadata, visibility, localized alt text and content associations.
+- `content_revisions`: recoverable snapshots.
+- `admin_accounts`: owner authorization allowlist.
+- `audit_events`: administrative/security event history.
+- `site_settings`: governed settings.
+
+Type-specific payloads must be validated before persistence. Public projections may expose only PUBLIC + PUBLISHED content and must never serialize private or sensitive records.
+
+## Initial API
+
+- `GET /api/health`: non-sensitive runtime readiness.
+- `GET /api/admin/me`: owner-only identity.
+- `GET /api/admin/overview`: owner-only real content counts.
+
+CRUD, publication, revisions, media, import and public projection APIs remain implementation work.
+
+## Import safety
+
+Existing TypeScript content remains the factual source. Before import, inventory every source, map fields, preserve both locales and all verified links/media/dates, record ownership and visibility, exclude restricted AEGIS-TITAN details, produce a reconciliation report and obtain owner review. No content was imported in the initial schema migration.

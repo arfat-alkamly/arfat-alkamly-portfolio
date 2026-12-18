@@ -1,0 +1,101 @@
+import { useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
+import { Activity, BadgeCheck, BookOpen, FolderKanban, Globe2, LayoutDashboard, LockKeyhole, LogOut, ShieldCheck, UserRound } from "lucide-react";
+import { authClient, getAdminToken } from "./auth/client";
+
+type Locale = "ar" | "en";
+type Overview = { owner: { email: string; name: string | null }; contentCounts: { contentType: string; status: string; total: number }[] };
+const labels = {
+  ar: { brand:"ARFAT ALKAMALI", portal:"بوابة الإدارة", heading:"مرحبًا بعودتك", hint:"سجّل الدخول إلى مساحة إدارة هويتك الرقمية.", email:"البريد الإلكتروني", password:"كلمة المرور", login:"تسجيل الدخول", loading:"جارٍ تسجيل الدخول...", ownerOnly:"الدخول مخصص لمالك المنصة فقط. التسجيل العام مغلق.", denied:"تم التحقق من الهوية، لكن الحساب لم يُفعّل كمالك بعد.", error:"تعذر تسجيل الدخول. تحقق من البيانات وحاول مجددًا.", dashboard:"لوحة التحكم", welcome:"مرحبًا", overview:"نظرة عامة", total:"إجمالي السجلات", published:"منشور", drafts:"مسودات", archived:"مؤرشف", system:"حالة المنصة", auth:"المصادقة مهيأة", db:"قاعدة التطوير مهيأة", pending:"تفعيل حساب المالك مطلوب", empty:"لا توجد سجلات محتوى بعد.", logout:"تسجيل الخروج", language:"English", live:"بيانات فعلية من قاعدة البيانات", noFake:"لا نعرض أرقامًا تجريبية أو بيانات غير موجودة." },
+  en: { brand:"ARFAT ALKAMALI", portal:"Administration Portal", heading:"Welcome back", hint:"Sign in to manage your professional digital identity.", email:"Email address", password:"Password", login:"Sign in", loading:"Signing in...", ownerOnly:"Access is restricted to the platform owner. Public registration is disabled.", denied:"Identity verified, but this account is not enabled as the owner yet.", error:"Sign-in failed. Check your details and try again.", dashboard:"Dashboard", welcome:"Welcome", overview:"Overview", total:"Total records", published:"Published", drafts:"Drafts", archived:"Archived", system:"Platform status", auth:"Authentication configured", db:"Development database configured", pending:"Owner activation is pending", empty:"No content records yet.", logout:"Sign out", language:"العربية", live:"Live database data", noFake:"No sample figures or invented data are displayed." }
+} as const;
+
+export default function App() {
+  const [locale,setLocale] = useState<Locale>("ar");
+  const [email,setEmail] = useState("");
+  const [password,setPassword] = useState("");
+  const [busy,setBusy] = useState(true);
+  const [submitting,setSubmitting] = useState(false);
+  const [owner,setOwner] = useState<Overview["owner"] | null>(null);
+  const [overview,setOverview] = useState<Overview | null>(null);
+  const [error,setError] = useState("");
+  const t = labels[locale];
+  const totals = useMemo(() => {
+    const rows = overview?.contentCounts ?? [];
+    return {
+      all: rows.reduce((n,r)=>n+r.total,0),
+      published: rows.filter(r=>r.status==="published").reduce((n,r)=>n+r.total,0),
+      drafts: rows.filter(r=>r.status==="draft"||r.status==="review").reduce((n,r)=>n+r.total,0),
+      archived: rows.filter(r=>r.status==="archived").reduce((n,r)=>n+r.total,0)
+    };
+  },[overview]);
+
+  async function refreshOwner() {
+    const token = await getAdminToken();
+    if (!token) { setOwner(null); return; }
+    const headers = { Authorization: `Bearer ${token}` };
+    const [me,stats] = await Promise.all([
+      fetch("/api/admin/me",{headers}), fetch("/api/admin/overview",{headers})
+    ]);
+    if (me.status===403 || stats.status===403) { setError("OWNER_NOT_PROVISIONED"); setOwner(null); return; }
+    if (!me.ok || !stats.ok) throw new Error("ADMIN_API_UNAVAILABLE");
+    const current = await me.json() as {owner:Overview["owner"]};
+    setOwner(current.owner);
+    setOverview(await stats.json() as Overview);
+    setError("");
+  }
+
+  useEffect(() => {
+    let active = true;
+    authClient.getSession().then(async ({data}) => {
+      if (data?.session) await refreshOwner();
+    }).catch(()=>{ if(active) setError("AUTH_UNAVAILABLE"); })
+      .finally(()=>{ if(active) setBusy(false); });
+    return ()=>{ active=false; };
+  },[]);
+
+  async function signIn(event:FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setSubmitting(true); setError("");
+    try {
+      const result = await authClient.signIn.email({email,password});
+      if (result.error) throw new Error(result.error.message);
+      await refreshOwner();
+    } catch (reason) {
+      setError(reason instanceof Error && reason.message==="OWNER_NOT_PROVISIONED" ? "OWNER_NOT_PROVISIONED" : "SIGN_IN_FAILED");
+    } finally { setSubmitting(false); }
+  }
+
+  async function signOut() {
+    await authClient.signOut(); setOwner(null); setOverview(null); setPassword(""); setError("");
+  }
+
+  if (busy) return <main className="loading" dir={locale==="ar"?"rtl":"ltr"}><ShieldCheck size={30}/><span>{t.loading}</span></main>;
+
+  if (!owner) return <main className="login-page" dir={locale==="ar"?"rtl":"ltr"}>
+    <section className="login-card">
+      <div className="brand"><span className="brand-icon"><ShieldCheck/></span><div><strong>{t.brand}</strong><small>{t.portal}</small></div></div>
+      <div className="login-top"><span><LockKeyhole size={14}/> مساحة خاصة وآمنة</span><button onClick={()=>setLocale(locale==="ar"?"en":"ar")}><Globe2 size={15}/>{t.language}</button></div>
+      <h1>{t.heading}</h1><p className="muted">{t.hint}</p>
+      <form onSubmit={signIn}>
+        <label htmlFor="email">{t.email}</label><input id="email" type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)}/>
+        <label htmlFor="password">{t.password}</label><input id="password" type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)}/>
+        {error && <div className="error" role="alert">{error==="OWNER_NOT_PROVISIONED"?t.denied:t.error}</div>}
+        <button className="submit" disabled={submitting}>{submitting?t.loading:t.login}</button>
+      </form>
+      <div className="owner-note"><ShieldCheck size={16}/>{t.ownerOnly}</div>
+    </section>
+  </main>;
+
+  const cards = [{name:t.total,value:totals.all,icon:FolderKanban},{name:t.published,value:totals.published,icon:BadgeCheck},{name:t.drafts,value:totals.drafts,icon:BookOpen},{name:t.archived,value:totals.archived,icon:Activity}];
+  return <main className="dashboard" dir={locale==="ar"?"rtl":"ltr"}>
+    <aside className="sidebar"><div className="brand"><span className="brand-icon"><ShieldCheck/></span><div><strong>{t.brand}</strong><small>{t.portal}</small></div></div><div className="side-title">{t.dashboard}</div><div className="side-active"><LayoutDashboard size={18}/>{t.overview}</div><div className="side-bottom"><span><UserRound size={16}/>{owner.name||owner.email}</span><button onClick={signOut}><LogOut size={16}/>{t.logout}</button></div></aside>
+    <section className="main-area"><header><div><small>{t.dashboard}</small><strong>{t.overview}</strong></div><button onClick={()=>setLocale(locale==="ar"?"en":"ar")}><Globe2 size={16}/>{t.language}</button></header>
+      <div className="page"><div className="welcome"><span className="live"><Activity size={14}/>{t.live}</span><h1>{t.welcome}، {owner.name||owner.email}</h1><p>{t.noFake}</p></div>
+        <div className="cards">{cards.map(card=>{const Icon=card.icon;return <article key={card.name}><span><Icon size={19}/></span><small>{card.name}</small><strong>{card.value.toLocaleString(locale)}</strong></article>})}</div>
+        <section className="panel"><h2>{t.system}</h2><div className="status"><ShieldCheck size={18}/><span>{t.auth}</span><b>READY</b></div><div className="status"><Activity size={18}/><span>{t.db}</span><b>READY</b></div><div className="status"><UserRound size={18}/><span>{t.pending}</span><b>ACTIVE</b></div>
+          {overview?.contentCounts.length ? overview.contentCounts.map(row=><div className="status" key={row.contentType+row.status}><span>{row.contentType} · {row.status}</span><b>{row.total}</b></div>):<p className="empty">{t.empty}</p>}
+        </section>
+      </div>
+    </section>
+  </main>;
+}
