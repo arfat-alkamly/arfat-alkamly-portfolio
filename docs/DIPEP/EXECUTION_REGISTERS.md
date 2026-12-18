@@ -678,3 +678,38 @@ Observations:
 - `DIPEP-P0-003`: IN_PROGRESS — duplicate preview suppression verified operationally; full dependency graph, complete environment-name/scope map, selector-level CSS ownership and media mapping remain.
 - `DIPEP-P0-004`: IN_PROGRESS — responsive captures and PSI partial result exist; Lighthouse, desktop/mobile visual review and accessibility evidence remain.
 - `DIPEP-P0-005`: NOT_STARTED — no closeout and no Gate B request.
+
+
+## 20. CSS cascade and legacy-selector risk assessment — 2026-12-19
+
+### 20.1 Measured stylesheet complexity
+- `app/projects/projects.css`: 72,752 bytes; lightweight lexical scan found 610 CSS rule blocks and 419 distinct selector/prelude strings.
+- `app/globals.css`: 241,867 bytes; the same scan found 2,393 rule blocks and 1,387 distinct selector/prelude strings.
+- Repeated selector/prelude occurrences include:
+  - `app/projects/projects.css`: `.projects-page.portfolio-archive .project-directory-row` (6), `.project-directory-visual` (6), `.project-directory-content` (6), `.project-directory-photo` (6), in addition to repeated responsive and reduced-motion blocks.
+  - `app/globals.css`: `.projects-page.portfolio-archive .project-directory-row` (10), `.project-directory-content` (10), `.credential-directory-row` (7), `.credentials-page .credentials-hero` (7), and `.credentials-page .wallet-detail-row` (7).
+- Repeated selectors may be deliberate progressive overrides; counts alone do not prove dead or conflicting CSS. A selector-level cascade and computed-style review is required.
+
+### 20.2 Candidate legacy CSS with no current TSX usage found
+- Repository code search found the following identifiers only in CSS files and not in TSX source:
+  - `portfolio-project-card`
+  - `project-modal-backdrop`
+  - `portfolio-aegis-gallery`
+  - `portfolio-archive-metrics`
+  - `portfolio-archive-grid`
+- These are candidate legacy/dead styles, not yet authorized for deletion. Confirm runtime/dynamic usage and visual dependencies before removal.
+- Do not delete or consolidate these blocks during Phase 0. Establish the complete class usage graph, verify both locales and all route states, then remove only demonstrably unused rules in a bounded change.
+
+### 20.3 Credentials style ownership risk
+- `CredentialsCenter.tsx` and `CredentialsDirectory.tsx` do not import a dedicated credentials stylesheet; their styling is currently coupled to `app/globals.css`.
+- The global stylesheet contains multiple repeated credential selectors and responsive overrides. Any visual uplift should first establish the exact selector ownership and avoid regressions to credential detail pages, CV output, or unrelated global components.
+- A future scoped credentials stylesheet or CSS-module boundary may improve maintainability, but migration requires a controlled design and regression plan; it is not an automatic decision.
+
+### 20.4 New quality evidence
+| Evidence ID | Task ID | Commit/PR | Quality track | Test/measurement | Environment | Result | Artifact/link | Date |
+|---|---|---|---|---|---|---|---|---|
+| QE-P0-025 | DIPEP-P0-003 | production `1498ccb4` | Code Quality / CSS Architecture | Count stylesheet rule blocks/repeated selectors and search selected legacy selectors across repository source | GitHub source and code-search APIs | PARTIAL — high CSS cascade complexity and legacy-selector candidates identified; full selector graph/runtime usage review outstanding | `app/globals.css`, `app/projects/projects.css`, sections 18.4 and 20 | 2026-12-19 |
+
+### 20.5 Phase 0 status
+- `DIPEP-P0-003` remains IN_PROGRESS until the selector-level ownership graph, media-to-record map and complete environment scope inventory are completed.
+- No CSS was removed, consolidated or rewritten in this audit.
