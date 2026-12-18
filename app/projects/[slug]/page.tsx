@@ -97,7 +97,7 @@ async function ProjectPageArabic({params,locale}:{params:Promise<{slug:string}>;
    <section className="content-panel"><h2>13 / المخرجات والقيمة التطبيقية</h2><p>{d.role}</p></section>
    {brief&&<section className="content-panel"><h2>14 / التطوير المستقبلي</h2><div className="architecture-list">{brief.roadmap.map((x,i)=><div key={x}><b>{String(i+1).padStart(2,'0')}</b>{x}</div>)}</div></section>}
    {evidence[slug]&&<section className="content-panel"><h2>الأدلة والمراجع</h2><b>{evidence[slug].level}</b><p>{evidence[slug].description}</p>{evidence[slug].links.length>0&&<div className="case-actions">{evidence[slug].links.map(link=><a key={link.url} href={link.url} target="_blank" rel="noreferrer">{link.label} <ArrowUpRight size={16}/></a>)}</div>}</section>}
-   <div className="case-actions">{p.repository&&<a href={p.repository} target="_blank" rel="noreferrer">مستودع المشروع <ArrowUpRight size={16}/></a>}<Link href="/projects">العودة إلى جميع المشاريع <ArrowUpRight size={16}/></Link></div>
+   <div className="case-actions">{p.repository&&<a href={p.repository} target="_blank" rel="noreferrer">مستودع المشروع <ArrowUpRight size={16}/></a>}<Link href={`/${locale}/projects`}>العودة إلى جميع المشاريع <ArrowUpRight size={16}/></Link></div>
   </main>
  </>;
 }

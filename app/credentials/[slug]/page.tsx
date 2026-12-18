@@ -19,7 +19,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!credential) return { title: 'Credential not found' };
   const locale = (await cookies()).get('portfolio-locale')?.value === 'en' ? 'en' : 'ar';
   const en = locale === 'en';
-  const credentialsHref = `/${locale}/credentials`;
   const imageUrl = credential.image.split('/').map(encodeURIComponent).join('/');
   return {
     title: en ? credential.titleEn : credential.titleAr,
@@ -41,6 +40,7 @@ export default async function CredentialDetailPage({ params }: PageProps) {
 
   const locale = (await cookies()).get('portfolio-locale')?.value === 'en' ? 'en' : 'ar';
   const en = locale === 'en';
+  const credentialsHref = `/${locale}/credentials`;
   const index = allCredentials.findIndex((item) => item.slug === slug);
   const previous = index > 0 ? allCredentials[index - 1] : undefined;
   const next = index < allCredentials.length - 1 ? allCredentials[index + 1] : undefined;
@@ -164,7 +164,7 @@ export default async function CredentialDetailPage({ params }: PageProps) {
           </Link>
         ) : <span />}
       </nav>
-      <div className="credential-detail-back"><Link href="/credentials">{en ? 'Back to the credential center' : 'العودة إلى مركز الشهادات'}</Link></div>
+      <div className="credential-detail-back"><Link href={credentialsHref}>{en ? 'Back to the credential center' : 'العودة إلى مركز الشهادات'}</Link></div>
     </main>
   );
 }

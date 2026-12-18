@@ -1,9 +1,7 @@
 'use client';
 import Link from 'next/link';
-import {usePathname} from 'next/navigation';
 type Locale='ar'|'en';
 export default function SiteFooter({locale='ar'}:{locale?:Locale}){
- const pathname=usePathname()||'/';
  // Middleware rewrites locale-prefixed URLs, so pathname cannot reliably identify the locale.
  const activeLocale=locale;
  const en=activeLocale==='en';
