@@ -87,6 +87,8 @@ export default {
       return secure(json({ error: "NOT_FOUND" }, 404));
     }
     const response = await env.ASSETS.fetch(request);
-    return secure(response, response.headers.get("content-type")?.includes("text/html") ?? false);
+    const isHtml = response.headers.get("content-type")?.includes("text/html") ?? false;
+    const isLocal = url.hostname === "localhost" || url.hostname === "127.0.0.1";
+    return secure(response, isHtml && !isLocal);
   }
 } satisfies ExportedHandler<Env>;
