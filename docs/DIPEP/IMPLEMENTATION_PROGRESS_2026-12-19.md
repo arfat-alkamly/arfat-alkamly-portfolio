@@ -21,7 +21,7 @@ The active workstream is isolated on `feat/admin-platform-foundation` and Neon `
 11. Expanded the import preparation source inventory to 103 candidate records: 1 profile, 1 education, 1 leadership experience, 9 projects, 17 credentials, 44 skills, 17 labs and 13 research ideas.
 12. Added AEGIS-TITAN public disclosure restrictions to the profile publication path and public field projection.
 13. Retrieved all 9 professional credential PDFs and all 9 matching Credly pages on 2026-12-19; all returned HTTP 200. The manifest records these verification states internally.
-14. Added a manual-only Cloudflare staging deployment workflow using `cf deploy --secrets-file`; it never triggers on push or pull request and keeps the Neon connection string out of source and browser bundles.
+14. Added a tag-gated Cloudflare staging deployment workflow using `cf deploy --secrets-file`; it runs only on an explicit `admin-staging-*` tag after the `admin-staging` GitHub Environment approval and keeps the Neon connection string out of source and browser bundles.
 
 ## Current blockers and pending implementation
 

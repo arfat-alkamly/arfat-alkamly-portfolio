@@ -1216,8 +1216,8 @@ The document is a proposed operational standard. Track owner approval separately
 ### 26.22 Manual Cloudflare staging deployment path — 2026-12-19
 
 - Confirmed the current Cloudflare CLI supports `cf deploy`, Node.js 22.19+, and the standard `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` environment variables.
-- Added `.github/workflows/admin-deploy.yml`, a manual-only `workflow_dispatch` workflow for the isolated `apps/admin` Worker. It does not run on pushes or pull requests and does not invoke the test suite.
+- Added `.github/workflows/admin-deploy.yml`, a tag-gated workflow for the isolated `apps/admin` Worker. It runs only for an explicit `admin-staging-*` tag and is protected by the `admin-staging` GitHub Environment approval. It does not run on branch pushes or pull requests and does not invoke the test suite.
 - The workflow installs dependencies, invokes `npm run deploy -- --secrets-file`, and passes the runtime DB URL via a temporary ignored file that is removed after deployment. The DB URL is uploaded as Cloudflare secret `DATABASE_URL`, never embedded in the Vite bundle.
 - Pinned the Worker to its workers.dev staging hostname and disabled public version-preview URLs.
-- Deployment remains untriggered until the owner configures the two GitHub secrets and two repository variables and explicitly dispatches the workflow.
+- Deployment remains untriggered until the owner configures the two GitHub secrets, two repository variables, and required reviewer on the `admin-staging` environment, then explicitly pushes an `admin-staging-*` tag to the approved feature-branch commit.
 - No Worker deployment, tests, typechecks, build, merge or public-site change was performed.
