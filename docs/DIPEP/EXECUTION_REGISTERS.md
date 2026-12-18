@@ -1228,3 +1228,12 @@ The document is a proposed operational standard. Track owner approval separately
 - Created Neon branch `pre-content-import-snapshot` (`br-purple-queen-bhbgr442`) from the current `development` branch at LSN `0/1AD9568`.
 - The snapshot contains the applied schema and empty content tables, uses no compute endpoint, and is reserved as a recovery point before the first content import.
 - No content data was written and no tests/builds/deployment were run.
+
+
+### 26.24 Import idempotency and source provenance hardening — 2026-12-19
+
+- Split manifest provenance into the production baseline commit, canonical catalog branch, and runtime source revision so newly centralized profile data is not falsely attributed to the production baseline.
+- Updated manifest media metadata to record 8 verified project photo paths, 17 credential image paths, 9 reachable PDF documents, and 9 reachable Credly pages with title/recipient confirmation.
+- Added a preflight guard to the importer: if any previous content-import audit rows exist, a resumed import must use the identical source hash. A changed manifest is rejected for reconciliation or recovery from the pre-import snapshot rather than silently mixing data versions.
+- The import script remains explicitly gated by `--apply` and `DIPEP_IMPORT_APPROVED=YES`; it has not been run.
+- No tests, typechecks, builds, content writes, deployment or merge were performed.
