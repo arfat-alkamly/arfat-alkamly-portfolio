@@ -3,7 +3,7 @@ import { neon } from "@neondatabase/serverless";
 import { and, desc, eq, ilike, or, sql as drizzleSql } from "drizzle-orm";
 import { getDatabase } from "../db/client";
 import { adminAccounts, contentItems, contentTranslations } from "../db/schema";
-import { contentCreateSchema, validateContentPayload } from "../domain/content";
+import { archiveSchema, contentCreateSchema, contentUpdateSchema, validateContentPayload } from "../domain/content";
 
 type Owner = { id: string; authUserId: string; email: string; name: string | null };
 
@@ -150,6 +150,88 @@ async function createContent(request: Request, env: Env, owner: Owner): Promise<
   } catch (error) { return databaseError(error); }
 }
 
+async function updateContent(request: Request, env: Env, owner: Owner, id: string): Promise<Response> {
+  if (!sameOrigin(request)) return json({ error: "ORIGIN_DENIED" }, 403);
+  const parsed = contentUpdateSchema.safeParse(await readJson(request));
+  if (!parsed.success) return json({ error: "VALIDATION_FAILED", issues: parsed.error.issues }, 422);
+  const input = parsed.data;
+  const payloadCheck = validateContentPayload(input.contentType, input.payload);
+  if (!payloadCheck.success) return json({ error: "PAYLOAD_VALIDATION_FAILED", issues: payloadCheck.error.issues }, 422);
+
+  const operationId = crypto.randomUUID();
+  const nextVersion = input.expectedVersion + 1;
+  const snapshot = JSON.stringify({
+    id, contentType: input.contentType, slug: input.slug, ownershipBasis: input.ownershipBasis,
+    visibility: input.visibility, status: input.status, featured: input.featured,
+    sortOrder: input.sortOrder, payload: input.payload, version: nextVersion, translations: input.translations
+  });
+  const sql = neon(env.DATABASE_URL);
+  const queries = [
+    sql`UPDATE content_items SET content_type=${input.contentType},slug=${input.slug},
+      ownership_basis=${input.ownershipBasis},visibility=${input.visibility},status=${input.status},
+      featured=${input.featured},sort_order=${input.sortOrder},payload=${JSON.stringify(input.payload)}::jsonb,
+      payload_version=1,published_at=NULL,archived_at=NULL,updated_at=now(),version=version+1,last_operation_id=${operationId}
+      WHERE id=${id} AND version=${input.expectedVersion} RETURNING id`,
+    sql`DELETE FROM content_translations WHERE content_id=${id}
+      AND EXISTS (SELECT 1 FROM content_items WHERE id=${id} AND last_operation_id=${operationId})`,
+    ...input.translations.map(t => sql`INSERT INTO content_translations
+      (id,content_id,locale,title,summary,body,seo_title,seo_description,translation_status)
+      SELECT ${crypto.randomUUID()},${id},${t.locale},${t.title},${t.summary ?? null},
+      ${JSON.stringify(t.body)}::jsonb,${t.seoTitle ?? null},${t.seoDescription ?? null},${t.translationStatus}
+      WHERE EXISTS (SELECT 1 FROM content_items WHERE id=${id} AND last_operation_id=${operationId})`),
+    sql`INSERT INTO content_revisions (content_id,version,snapshot,changed_by_auth_user_id,change_summary)
+      SELECT ${id},${nextVersion},${snapshot}::jsonb,${owner.authUserId},${input.changeSummary ?? "Content updated"}
+      WHERE EXISTS (SELECT 1 FROM content_items WHERE id=${id} AND last_operation_id=${operationId})`,
+    sql`INSERT INTO audit_events (actor_auth_user_id,action,entity_type,entity_id,outcome,request_id,metadata)
+      SELECT ${owner.authUserId},'content.update','content',${id},'success',${request.headers.get("cf-ray") ?? operationId},
+      ${JSON.stringify({version:nextVersion})}::jsonb
+      WHERE EXISTS (SELECT 1 FROM content_items WHERE id=${id} AND last_operation_id=${operationId})`
+  ];
+  try {
+    const results = await sql.transaction(queries);
+    const changed = (results[0] as unknown[] | undefined)?.length ?? 0;
+    if (!changed) return json({ error: "VERSION_CONFLICT" }, 409);
+    return json({ id, version: nextVersion });
+  } catch (error) { return databaseError(error); }
+}
+
+async function archiveContent(request: Request, env: Env, owner: Owner, id: string): Promise<Response> {
+  if (!sameOrigin(request)) return json({ error: "ORIGIN_DENIED" }, 403);
+  const parsed = archiveSchema.safeParse(await readJson(request));
+  if (!parsed.success) return json({ error: "VALIDATION_FAILED", issues: parsed.error.issues }, 422);
+  const db = getDatabase(env.DATABASE_URL);
+  const [item] = await db.select().from(contentItems).where(eq(contentItems.id, id)).limit(1);
+  if (!item) return json({ error: "NOT_FOUND" }, 404);
+  if (item.version !== parsed.data.expectedVersion) return json({ error: "VERSION_CONFLICT" }, 409);
+  const translations = await db.select().from(contentTranslations).where(eq(contentTranslations.contentId, id));
+  const operationId = crypto.randomUUID();
+  const nextVersion = item.version + 1;
+  const archivedAt = new Date().toISOString();
+  const snapshot = JSON.stringify({
+    id, contentType: item.contentType, slug: item.slug, ownershipBasis: item.ownershipBasis,
+    visibility: item.visibility, status: "archived", featured: item.featured, sortOrder: item.sortOrder,
+    payload: item.payload, version: nextVersion, archivedAt, translations
+  });
+  const sql = neon(env.DATABASE_URL);
+  try {
+    const results = await sql.transaction([
+      sql`UPDATE content_items SET status='archived',archived_at=${archivedAt},updated_at=now(),
+        version=version+1,last_operation_id=${operationId}
+        WHERE id=${id} AND version=${parsed.data.expectedVersion} RETURNING id`,
+      sql`INSERT INTO content_revisions (content_id,version,snapshot,changed_by_auth_user_id,change_summary)
+        SELECT ${id},${nextVersion},${snapshot}::jsonb,${owner.authUserId},${parsed.data.changeSummary ?? "Content archived"}
+        WHERE EXISTS (SELECT 1 FROM content_items WHERE id=${id} AND last_operation_id=${operationId})`,
+      sql`INSERT INTO audit_events (actor_auth_user_id,action,entity_type,entity_id,outcome,request_id,metadata)
+        SELECT ${owner.authUserId},'content.archive','content',${id},'success',${request.headers.get("cf-ray") ?? operationId},
+        ${JSON.stringify({version:nextVersion})}::jsonb
+        WHERE EXISTS (SELECT 1 FROM content_items WHERE id=${id} AND last_operation_id=${operationId})`
+    ]);
+    const changed = (results[0] as unknown[] | undefined)?.length ?? 0;
+    if (!changed) return json({ error: "VERSION_CONFLICT" }, 409);
+    return json({ id, version: nextVersion, status: "archived" });
+  } catch (error) { return databaseError(error); }
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
@@ -183,8 +265,19 @@ export default {
         if (owner instanceof Response) return secure(owner);
         return secure(await createContent(request, env, owner));
       }
+      const archiveMatch = url.pathname.match(/^\/api\/admin\/content\/([0-9a-f-]{36})\/archive$/i);
+      if (archiveMatch && request.method === "POST") {
+        const owner = await requireOwner(request, env);
+        if (owner instanceof Response) return secure(owner);
+        return secure(await archiveContent(request, env, owner, archiveMatch[1]));
+      }
       const itemMatch = url.pathname.match(/^\/api\/admin\/content\/([0-9a-f-]{36})$/i);
       if (itemMatch && request.method === "GET") return secure(await getContent(request, env, itemMatch[1]));
+      if (itemMatch && request.method === "PATCH") {
+        const owner = await requireOwner(request, env);
+        if (owner instanceof Response) return secure(owner);
+        return secure(await updateContent(request, env, owner, itemMatch[1]));
+      }
       return secure(json({ error: "NOT_FOUND" }, 404));
     }
     const response = await env.ASSETS.fetch(request);
