@@ -50,12 +50,14 @@ Type-specific payloads must be validated before persistence. Public projections 
 - `GET /api/admin/overview`: owner-only real content counts.
 - `GET /api/admin/content` and `GET /api/admin/content/{id}`: owner-only search/list/detail.
 - `POST /api/admin/content`, `PATCH /api/admin/content/{id}` and `POST /api/admin/content/{id}/archive`: owner-only draft/review creation, versioned updates and soft archival with revision/audit records.
+- `POST /api/admin/content/{id}/publish`: owner-only publishing gate requiring public visibility, review state and complete ar/en translations.
+- `GET /api/admin/content/{id}/revisions` and `GET /api/admin/audit`: owner-only revision and audit history.
 
 CRUD, publication, revisions, media, import and public projection APIs remain implementation work.
 
 ## Import safety
 
-Existing TypeScript content remains the factual source. Before import, inventory every source, map fields, preserve both locales and all verified links/media/dates, record ownership and visibility, exclude restricted AEGIS-TITAN details, produce a reconciliation report and obtain owner review. No content was imported in the initial schema migration. The active public source inventory is captured in `CONTENT_SOURCE_INVENTORY.md`; duplicated/legacy sources must be reconciled before import.
+Existing TypeScript content remains the factual source. Before import, inventory every source, map fields, preserve both locales and all verified links/media/dates, record ownership and visibility, exclude restricted AEGIS-TITAN details, produce a reconciliation report and obtain owner review. The content import preparation pipeline targets 100 source records across projects, credentials, skills, labs and research. It generates stable UUIDs and a source-hash manifest. Import remains gated pending owner review; no content has been imported. The active public source inventory is captured in `CONTENT_SOURCE_INVENTORY.md`; duplicated/legacy sources must be reconciled before import.
 
 ## 9. Existing content source inventory
 

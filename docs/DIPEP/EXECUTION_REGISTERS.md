@@ -1146,3 +1146,16 @@ The document is a proposed operational standard. Track owner approval separately
 - No tests, typechecks, builds or deployment were run. All new source remains IMPLEMENTED, not VERIFIED.
 - R2 bucket provisioning was attempted through the account API but Cloudflare returned error 10042 requiring R2 enablement in the Dashboard. No subscription was enabled and no paid resource was created.
 - Current implementation branch head before this register update: `f12e1e038e72f0e840100fe15d0e8a779d665f15`.
+
+
+### 26.16 Bilingual source normalization and import preparation — 2026-12-19
+
+- Centralized the active 44-skill bilingual catalogue in `data/skills-catalog.ts`; both Arabic and English skill explorers now consume it.
+- Centralized the 13 bilingual research records in `data/research-catalog.ts`; both language pages now consume it.
+- Centralized 9 project English translations and 17 lab English title/category/summary translations in `data/project-translations.ts` and `data/lab-translations.ts`.
+- Created a deterministic manifest builder and a separately gated Neon importer. Expected source inventory: 9 projects, 17 credentials, 44 skills, 17 labs and 13 research records (100 total).
+- Pre-import source reconciliation found one legitimate cross-type slug collision (`project:network-defense` vs `credential:network-defense`). Migration 0003 changed uniqueness to `(content_type, slug)`; applied on Neon development.
+- All 17 credential preview image paths and 8 project photo paths were checked against the repository. Nine remote credential PDF URLs remain pending external availability verification.
+- No manifest was generated in the runtime, no content import was executed, and no content records were inserted.
+- R2 is still not enabled; no bucket, subscription or media upload service exists.
+- No tests, typechecks, builds, Worker deployments, PR merges or production changes were performed.
