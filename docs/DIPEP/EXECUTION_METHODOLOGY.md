@@ -186,3 +186,18 @@ A task or phase must not be declared complete merely because its documentation h
 ## 13. Engineering workflow and productivity controls
 
 The practical task lifecycle, work-package sizing, safe parallel execution, tool-selection strategy, recommended engineering toolchain, test-selection matrix, session-efficiency rules and ready/done definitions are specified in [ENGINEERING_WORKFLOW_AND_PRODUCTIVITY.md](./ENGINEERING_WORKFLOW_AND_PRODUCTIVITY.md). Apply it as an operational supplement. It does not override the master plan, reduce required tests, authorize unapproved tools/providers, or bypass Gate C, D or E.
+
+
+## 14. Owner-directed execution cadence and test timing
+
+The owner has explicitly selected a continuous implementation cadence to reduce delay and repeated setup cost. Apply this execution sequence while preserving the full DIPEP scope, standards, requirements and acceptance criteria:
+
+1. Planning is treated as completed for the current program baseline.
+2. Existing design artifacts are the approved starting baseline. Do not restart broad planning or redesign work; close only concrete design gaps that block safe implementation.
+3. Implement the program in coherent, bounded work packages and continue across related tasks without pausing for a test campaign after every small edit.
+4. **Do not run automated or manual tests during incremental implementation.** Defer the relevant test set until the corresponding complete part/workstream is implemented.
+5. At the end of each complete part, run its accumulated verification set. After the parts are complete, run integration/regression and final program acceptance.
+6. Until those checks are actually run, record work as IMPLEMENTED or IN_PROGRESS, never VERIFIED. Source review and status reporting must not be represented as a passing test.
+7. This cadence changes when tests are run, not what must eventually be tested. No required DIPEP test, security review, accessibility check, performance measurement, or acceptance criterion is removed.
+
+This owner-directed cadence takes precedence over any generic suggestion to run a full test set after each small change. It does not authorize merge, production deployment, or bypass of integration and production approval gates.

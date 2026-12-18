@@ -198,3 +198,10 @@ This method changes work organization and delivery cadence only. It does not rem
 - If a supporting document conflicts with `MASTER_PLAN.md`, preserve the master-plan requirement and stop the affected work until the conflict is resolved.
 - Phase 0 is accepted and closed for its stated baseline scope. Carryover findings belong to their assigned later phases; they do not automatically reopen Phase 0.
 - Gate B authorized Phase 1 planning/design only. Gate C is required before implementation; Gate D before integration; Gate E before production deployment.
+
+
+## Owner authorization — initial implementation scope (2026-12-19)
+
+The owner explicitly instructed that the remaining design gaps be closed against the existing baseline and implementation begin directly. This constitutes Gate C authorization for the initial independent administration foundation only: source creation under `apps/admin/`, Neon development-branch authentication/schema provisioning, and the dedicated implementation branch `feat/admin-platform-foundation`.
+
+This authorization does not grant Gate D integration/merge approval or Gate E production deployment approval. It does not authorize changes to the public `portfolio` branch, the public Vercel deployment, or Neon production/default branch. Tests are deferred until the corresponding complete implementation part is ready, as recorded in `EXECUTION_METHODOLOGY.md` Section 14.

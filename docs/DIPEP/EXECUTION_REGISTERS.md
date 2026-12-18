@@ -1117,3 +1117,19 @@ The document is a proposed operational standard. Track owner approval separately
 - No application schema, migrations, content records, admin credentials or production data have been created/imported yet. This is deliberate pending P1-002 domain model and P1-003 contracts.
 - Cloudflare account workers.dev namespace `arfat-alkamly.workers.dev` remains reserved; intended hostname `arfat-admin.arfat-alkamly.workers.dev` is not deployed.
 - Explicit infrastructure provisioning is recorded as owner-authorized. Application/schema implementation still requires completion of Phase 1 design and the applicable Gate C; tests remain deferred by owner instruction.
+
+
+### 26.13 Owner-directed implementation start and administration foundation — 2026-12-19
+
+- The owner explicitly directed the team to finish only design gaps that block safe implementation and start implementation directly, with tests deferred until each complete part/workstream is implemented. This supersedes the earlier assumption that all Phase 1 design must be re-opened for a separate prolonged review before any foundation implementation.
+- Created implementation branch `feat/admin-platform-foundation` from infrastructure commit `53ba95f8d04a3bbb26ff94b46a2fb37cf514acf7`.
+- Provisioned Neon Managed Better Auth on development; enabled email/password, disabled public sign-up, required email verification, selected OTP verification, and enabled session revocation after password reset.
+- Added the intended admin workers.dev origin to Neon Auth trusted origins and enabled localhost for development.
+- Created PostgreSQL runtime role `dipep_admin_runtime` with read/write access scoped to `public`.
+- Applied the initial relational content/admin schema to Neon development. Read-only table inventory confirms the ten application tables plus the Neon-managed `neon_auth` tables; no content records were imported.
+- Added the independent React/Vite + Cloudflare Worker source foundation, Drizzle schema, matching SQL migration, owner-only JWT/allowlist enforcement foundation, initial overview endpoints, design/model/API documents and ADRs.
+- Current implementation commit: `89031e2118c2f5019269edaaba46b66ffdc347a6`.
+- `apps/admin` source is IMPLEMENTED, not VERIFIED. Runtime database secret, owner account/allowlist row, R2 bucket, Worker deployment, content import and public integration remain pending.
+- Neon Managed Auth does not currently expose MFA in its supported plugin set. This is recorded as a production security gap; no production acceptance is claimed.
+- Tests remain DEFERRED by owner direction. No tests were run or claimed.
+- No merge, PR integration, public Vercel change or production deployment occurred.
