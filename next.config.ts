@@ -10,6 +10,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  images: { formats: ['image/avif', 'image/webp'] },
   // Keep static generation within constrained build environments instead of
   // spawning a worker per available CPU and failing with EAGAIN.
   experimental: {
