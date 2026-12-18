@@ -39,11 +39,17 @@ Implementation has three sequential stages:
 2. Complete coding of all tasks within the approved scope.
 3. Implementation closeout, integration review and test readiness.
 
-Then execute a consolidated comprehensive test pass, publish one traceable findings report, remediate defects in organized batches, and repeat comprehensive verification. Essential fast technical guardrails may run during implementation; they do not replace or fragment the dedicated acceptance cycle.
+Testing is stage-gated and risk-based: run focused checks at task/module completion, broader checks at phase completion, integration/regression checks when major phases connect, and a comprehensive final acceptance cycle. Record findings, remediate in organized batches and re-test. Do not run a full acceptance campaign after every small edit.
 
 This sequence applies across DIPEP Phases 0–12. The phases, deliverables, dependencies, quality criteria and approvals in `MASTER_PLAN.md` remain unchanged.
 
-## Current program status\n\n- Phase 0 baseline and repository reconciliation was accepted by the owner through Gate B on 2026-12-19; see Section 25 of `EXECUTION_REGISTERS.md`.\n- Phase 1 is now active for planning and design only. No application implementation, integration or production deployment is authorized by Gate B. Gate C is required before implementation.\n- The current work remains on `ee/security-ci-foundation`; production branch `portfolio` is protected.\n\n## Current verified starting point
+## Current program status
+
+- Phase 0 baseline and repository reconciliation was accepted by the owner through Gate B on 2026-12-19; see Section 25 of `EXECUTION_REGISTERS.md`.
+- Phase 1 is now active for planning and design only. No application implementation, integration or production deployment is authorized by Gate B. Gate C is required before implementation.
+- The current work remains on `ee/security-ci-foundation`; production branch `portfolio` is protected.
+
+## Current verified starting point
 
 - The production branch is `portfolio`; its audited baseline commit was `1498ccb4a7bbfe13e59ef1becdbe2587064cca5a`.
 - The independent branch `ee/security-ci-foundation` was created from that baseline and verified.
