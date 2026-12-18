@@ -7,7 +7,7 @@ The program has distinct permission gates:
 | Gate | Meaning | Current position |
 |---|---|---|
 | A — Strategic plan | Approve vision, scope and program | Approved |
-| B — Baseline audit | Inspect and document current state | Started; closeout pending |
+| B — Baseline audit | Inspect and document current state | ACCEPTED by owner on 2026-12-19; Phase 0 closed for its documented scope |
 | C — Implementation | Make a defined set of repository/code/config changes | Must be explicit for each coherent scope |
 | D — Integration | Merge a reviewed branch/PR into target | Separate approval required |
 | E — Production deployment | Deploy or change production infrastructure/settings | Separate approval required |
@@ -188,3 +188,13 @@ The testing axis is centralized:
 Fast technical guardrails and focused diagnostics may be used during implementation when needed to keep the system safe and executable. They do not replace or fragment the planned comprehensive acceptance cycle.
 
 This method changes work organization and delivery cadence only. It does not remove DIPEP phases, requirements, standards, quality weights, acceptance criteria, risk controls or approval gates. Do not return to repeated full acceptance testing after every small task, and do not skip necessary early safety checks or final comprehensive verification.
+
+
+## 11. Phase specification and evidence governance
+
+- `PHASE_EXECUTION_SPECIFICATIONS.md` is the phase-level elaboration of the master roadmap. Before a phase starts, create granular tasks with dependencies, impact map, deliverables, acceptance criteria and evidence requirements.
+- `SYSTEM_DESIGN_CONTRACTS.md` and `SECURITY_PRIVACY_THREAT_MODEL.md` are design/verification baselines. Candidate providers and designs remain unapproved until their ADR and required owner decision are recorded.
+- `QUALITY_VERIFICATION_FRAMEWORK.md` defines the evidence expected for quality claims. Never mark unmeasured criteria as passed.
+- If a supporting document conflicts with `MASTER_PLAN.md`, preserve the master-plan requirement and stop the affected work until the conflict is resolved.
+- Phase 0 is accepted and closed for its stated baseline scope. Carryover findings belong to their assigned later phases; they do not automatically reopen Phase 0.
+- Gate B authorized Phase 1 planning/design only. Gate C is required before implementation; Gate D before integration; Gate E before production deployment.
