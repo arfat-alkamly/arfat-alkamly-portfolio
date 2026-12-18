@@ -62,7 +62,7 @@ const ciscoCredentials: CredentialRecord[] = [
     badgeId: '23bda189-2470-4ce0-8065-ee904979ba21',
     verifyUrl: credlyBase + '23bda189-2470-4ce0-8065-ee904979ba21/public_url',
     documentUrl: pdfBase + 'CybersecurityDefenseAnalystCareerPathv120261103-20-1nonu3.pdf',
-    image: '/certificates/previews/Screenshot_%D9%A2%D9%A0%D9%A2%D9%A6%D9%A1%D9%A1%D9%A0%D9%A4-%D9%A0%D9%A2%D9%A4%D9%A6%D9%A5%D9%A3_(1).png',
+    image: '/certificates/previews/Screenshot_٢٠٢٦١١٠٤-٠٢٤٦٥٣_(1).png',
   },
   {
     slug: 'network-defense',
@@ -89,7 +89,7 @@ const ciscoCredentials: CredentialRecord[] = [
     badgeId: 'e16ca722-84d2-4da2-ad1f-46e972453890',
     verifyUrl: credlyBase + 'e16ca722-84d2-4da2-ad1f-46e972453890/public_url',
     documentUrl: pdfBase + 'NetworkDefenseUpdate20261103-20-xyacmt.pdf',
-    image: '/certificates/previews/Screenshot_%D9%A2%D9%A0%D9%A2%D9%A6%D9%A1%D9%A1%D9%A0%D9%A4-%D9%A0%D9%A2%D9%A4%D9%A4%D9%A3%D9%A2_(1).png',
+    image: '/certificates/previews/Screenshot_٢٠٢٦١١٠٤-٠٢٤٤٣٢_(1).png',
   },
   {
     slug: 'networking-basics',
@@ -116,7 +116,7 @@ const ciscoCredentials: CredentialRecord[] = [
     badgeId: '2f9902ec-e035-4b56-bf1b-42c66f05ed75',
     verifyUrl: credlyBase + '2f9902ec-e035-4b56-bf1b-42c66f05ed75/public_url',
     documentUrl: pdfBase + 'NetworkingBasicsUpdate20261103-20-u7bz38.pdf',
-    image: '/certificates/previews/Screenshot_%D9%A2%D9%A0%D9%A2%D9%A6%D9%A1%D9%A1%D9%A0%D9%A4-%D9%A0%D9%A2%D9%A4%D9%A7%D9%A4%D9%A6_(1).png',
+    image: '/certificates/previews/Screenshot_٢٠٢٦١١٠٤-٠٢٤٧٤٦_(1).png',
   },
   {
     slug: 'python-essentials-2',
@@ -143,7 +143,7 @@ const ciscoCredentials: CredentialRecord[] = [
     badgeId: 'de9c51d6-2eb6-4f7e-833a-31670170e278',
     verifyUrl: credlyBase + 'de9c51d6-2eb6-4f7e-833a-31670170e278/public_url',
     documentUrl: pdfBase + 'PythonEssentials2Update20261103-20-7rc84e.pdf',
-    image: '/certificates/previews/Screenshot_%D9%A2%D9%A0%D9%A2%D9%A6%D9%A1%D9%A1%D9%A0%D9%A4-%D9%A0%D9%A2%D9%A4%D9%A5%D9%A2%D9%A6_(1).png',
+    image: '/certificates/previews/Screenshot_٢٠٢٦١١٠٤-٠٢٤٥٢٦_(1).png',
   },
   {
     slug: 'python-essentials-1',
@@ -170,7 +170,7 @@ const ciscoCredentials: CredentialRecord[] = [
     badgeId: '43943e68-05c5-40ea-93d1-d2a26e07ced0',
     verifyUrl: credlyBase + '43943e68-05c5-40ea-93d1-d2a26e07ced0/public_url',
     documentUrl: pdfBase + 'PythonEssentials1Update20261103-20-qqgzmk.pdf',
-    image: '/certificates/previews/Screenshot_%D9%A2%D9%A0%D9%A2%D9%A6%D9%A1%D9%A1%D9%A0%D9%A4-%D9%A0%D9%A2%D9%A4%D9%A5%D9%A1%D9%A4_(1).png',
+    image: '/certificates/previews/Screenshot_٢٠٢٦١١٠٤-٠٢٤٥١٤_(1).png',
   },
   {
     slug: 'introduction-to-modern-ai',
@@ -197,7 +197,7 @@ const ciscoCredentials: CredentialRecord[] = [
     badgeId: '4e822fcc-656e-4891-bc51-666ca95cd6e8',
     verifyUrl: credlyBase + '4e822fcc-656e-4891-bc51-666ca95cd6e8/public_url',
     documentUrl: pdfBase + 'IntrotoModernAIUpdate20261103-20-kom6qi.pdf',
-    image: '/certificates/previews/Screenshot_%D9%A2%D9%A0%D9%A2%D9%A6%D9%A1%D9%A1%D9%A0%D9%A4-%D9%A0%D9%A2%D9%A4%D9%A7%D9%A2%D9%A7_(1).png',
+    image: '/certificates/previews/Screenshot_٢٠٢٦١١٠٤-٠٢٤٧٢٧_(1).png',
   },
   {
     slug: 'endpoint-security',
@@ -224,7 +224,7 @@ const ciscoCredentials: CredentialRecord[] = [
     badgeId: 'f0520c01-63aa-4440-9df4-69c7303d8762',
     verifyUrl: credlyBase + 'f0520c01-63aa-4440-9df4-69c7303d8762/public_url',
     documentUrl: pdfBase + 'EndpointSecurityUpdate20261103-20-6t8kl6.pdf',
-    image: '/certificates/previews/Screenshot_%D9%A2%D9%A0%D9%A2%D9%A6%D9%A1%D9%A1%D9%A0%D9%A4-%D9%A0%D9%A2%D9%A4%D9%A7%D9%A1%D9%A2_(1).png',
+    image: '/certificates/previews/Screenshot_٢٠٢٦١١٠٤-٠٢٤٧١٢_(1).png',
   },
   {
     slug: 'create-digital-content-communicate-collaborate-online',
@@ -251,7 +251,7 @@ const ciscoCredentials: CredentialRecord[] = [
     badgeId: 'a370a36f-7ce1-4531-b44b-b909e56ee52d',
     verifyUrl: credlyBase + 'a370a36f-7ce1-4531-b44b-b909e56ee52d/public_url',
     documentUrl: pdfBase + 'CreateDigitalContentUpdate20261103-20-jw76h8.pdf',
-    image: '/certificates/previews/Screenshot_%D9%A2%D9%A0%D9%A2%D9%A6%D9%A1%D9%A1%D9%A0%D9%A4-%D9%A0%D9%A2%D9%A4%D9%A6%D9%A3%D9%A1_(1).png',
+    image: '/certificates/previews/Screenshot_٢٠٢٦١١٠٤-٠٢٤٦٣١_(1).png',
   },
   {
     slug: 'introduction-to-cybersecurity',
@@ -278,7 +278,7 @@ const ciscoCredentials: CredentialRecord[] = [
     badgeId: 'dd68b74c-65f9-468f-9a51-3bb78adad239',
     verifyUrl: credlyBase + 'dd68b74c-65f9-468f-9a51-3bb78adad239/public_url',
     documentUrl: pdfBase + 'I2CSUpdate20261103-20-mm0e2z.pdf',
-    image: '/certificates/previews/Screenshot_%D9%A2%D9%A0%D9%A2%D9%A6%D9%A1%D9%A1%D9%A0%D9%A4-%D9%A0%D9%A2%D9%A4%D9%A9%D9%A0%D9%A9_(1).png',
+    image: '/certificates/previews/Screenshot_٢٠٢٦١١٠٤-٠٢٤٩٠٩_(1).png',
   },
 ];
 

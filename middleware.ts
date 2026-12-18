@@ -10,6 +10,14 @@ const localeCookieOptions={
  secure:process.env.NODE_ENV==='production',
 };
 
+function localeRequestHeaders(request:NextRequest,locale:Locale){
+ request.cookies.set('portfolio-locale',locale);
+ const headers=new Headers(request.headers);
+ headers.set('cookie',request.cookies.toString());
+ headers.set('x-portfolio-locale',locale);
+ return headers;
+}
+
 export function middleware(request:NextRequest){
  const {pathname}=request.nextUrl;
 
@@ -21,25 +29,24 @@ export function middleware(request:NextRequest){
  const first=segments[1];
 
  // Explicit locale URLs (/ar/... and /en/...) are internally rewritten
- // to the existing route tree while preserving the visitor's language.
+ // while forwarding the selected locale to the server-rendered layout.
  if(LOCALES.includes(first as Locale)){
   const locale=first as Locale;
   const rest='/'+segments.slice(2).filter(Boolean).join('/');
   const target=request.nextUrl.clone();
   target.pathname=rest==='/'?'/':rest;
-  request.cookies.set('portfolio-locale',locale);
-  const response=NextResponse.rewrite(target,{request});
+  const requestHeaders=localeRequestHeaders(request,locale);
+  const response=NextResponse.rewrite(target,{request:{headers:requestHeaders}});
   response.cookies.set('portfolio-locale',locale,localeCookieOptions);
   return response;
  }
 
- // Keep internal links on the same URL instead of issuing a redirect
- // to /ar/... or /en/... on every click. This avoids an extra navigation
- // round-trip while retaining the locale in the cookie.
+ // Keep internal links on the same URL instead of issuing a redirect to a
+ // locale-prefixed route, while preserving the selected locale on the request.
  const saved=request.cookies.get('portfolio-locale')?.value;
  const locale:Locale=saved==='en'?'en':'ar';
- request.cookies.set('portfolio-locale',locale);
- const response=NextResponse.rewrite(request.nextUrl,{request});
+ const requestHeaders=localeRequestHeaders(request,locale);
+ const response=NextResponse.next({request:{headers:requestHeaders}});
  response.cookies.set('portfolio-locale',locale,localeCookieOptions);
  return response;
 }

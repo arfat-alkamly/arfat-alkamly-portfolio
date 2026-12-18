@@ -1,6 +1,7 @@
 'use client';
 import {useMemo,useState} from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import {projectLifecycle,projectStageOrder} from '../../data/projects';
 import type {Project,ProjectFilter} from '../../data/projects';
 import {
@@ -15,7 +16,7 @@ const categoryMeta={
 };
 const artworkCells:Record<string,[number,number]>={'aegis-titan':[0,0],'cryptolab-pro':[1,0],'academic-os':[2,0],'crypto-master-enterprise':[3,0],'virtual-pentesting-lab':[2,1],'vulnerability-research-lab':[3,1],'network-security-projects':[0,2],'cybersecurity-portfolio':[1,2],'tourism-platform':[3,2]};
 const artworkStyle=(slug:string)=>{const cell=artworkCells[slug]||[0,0];return {backgroundImage:"url('/projects/project-artwork.svg')",backgroundSize:'400% 300%',backgroundPosition:(cell[0]*100/3)+'% '+(cell[1]*50)+'%',backgroundRepeat:'no-repeat'};};
-const projectPhotoStyle=(slug:string)=>({backgroundImage:`url('/projects/photos/${slug}.jpg')`,backgroundSize:'cover',backgroundPosition:'center'});
+const projectPhotoSrc=(slug:string)=>`/projects/photos/${slug}.jpg`;
 
 type ProjectsPageProps={projects:Project[];filters:ProjectFilter[];locale:'ar'|'en'};
 export default function ProjectsPage({projects,filters,locale}:ProjectsPageProps){
@@ -88,7 +89,7 @@ export default function ProjectsPage({projects,filters,locale}:ProjectsPageProps
         {visible.map((p,i)=>{
           const meta=categoryMeta[p.category];
           return <Link className="project-directory-row" key={p.slug} href={'/'+locale+'/projects/'+p.slug}>
-            <div className="project-directory-visual" aria-hidden="true"><span className="project-directory-photo" style={projectPhotoStyle(p.slug)}/><span className="project-directory-visual-index">{String(i+1).padStart(2,'0')}</span><small>{meta.label}</small></div>
+            <div className="project-directory-visual" aria-hidden="true"><span className="project-directory-photo"><Image src={projectPhotoSrc(p.slug)} alt="" fill sizes="(max-width:520px) 136px, (max-width:760px) 146px, 156px" /></span><span className="project-directory-visual-index">{String(i+1).padStart(2,'0')}</span><small>{meta.label}</small></div>
             <div className="project-directory-content">
               <div className="project-directory-topline"><span className="project-directory-category">{meta.name}</span><span className="project-directory-status"><i/>{projectLifecycle[p.slug]?.labelAr??p.status}</span></div>
               <h3>{p.name}</h3><b className="project-directory-label">{p.label}</b><p>{p.summary}</p>

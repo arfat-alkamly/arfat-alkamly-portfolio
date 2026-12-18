@@ -145,7 +145,7 @@
 .portfolio-aegis-gallery-heading>div>span,.portfolio-aegis-visual-card>div:last-child>span{color:#7fc9d7;font:700 8px ui-monospace,monospace;letter-spacing:.12em}
 .portfolio-aegis-gallery-heading h2{margin:7px 0;color:#eaf0ee;font-size:clamp(18px,2.5vw,25px)}
 .portfolio-aegis-gallery-heading p{max-width:660px;margin:0;color:#96a9ae;font-size:11px;line-height:1.9}
-.portfolio-aegis-gallery-index{flex-shrink:0;color:#78949e;font:8px ui-monospace,monospace;letter-spacing:.1em}
+.portfolio-aegis-gallery-index{flex-shrink:0;color:#b8d5de;font:800 8px ui-monospace,monospace;letter-spacing:.1em}
 .portfolio-aegis-gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .portfolio-aegis-visual-card{min-width:0;overflow:hidden;border:1px solid rgba(120,177,190,.17);border-radius:9px;background:rgba(4,14,22,.45)}
 .portfolio-aegis-visual-frame{position:relative;aspect-ratio:16/10;overflow:hidden;background:radial-gradient(ellipse at center,rgba(39,117,138,.2),rgba(4,13,21,.96))}
@@ -793,3 +793,31 @@
 .portfolio-featured-project--royal:after{position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(112deg,transparent 20%,rgba(255,255,255,.075) 48%,transparent 68%);transform:translateX(-110%);animation:featured-sheen 8s ease-in-out infinite;content:""}
 @keyframes featured-sheen{0%,68%,100%{transform:translateX(-110%)}82%{transform:translateX(110%)}}
 @media(prefers-reduced-motion:reduce){.projects-page.portfolio-archive .project-directory-photo,.portfolio-featured-project--royal:after{transition:none;animation:none}}
+
+.projects-page.portfolio-archive .project-directory-photo img{object-fit:cover;border-radius:50%}
+
+/* Robust image geometry in both RTL and LTR project archives. */
+.projects-page.portfolio-archive .project-directory-photo{
+  display:block;aspect-ratio:1/1;border-radius:50%!important;
+}
+.projects-page.portfolio-archive .project-directory-photo img{
+  display:block;width:100%!important;height:100%!important;
+  object-fit:cover!important;border-radius:50%!important;
+}
+/* Long technical labels must wrap instead of widening project detail pages. */
+.project-case{min-width:0;max-width:100%;}
+.project-case .content-panel,.project-case .architecture-list,
+.project-case .architecture-list>div,.project-case .content-panel p,
+.project-case .content-panel a{min-width:0;max-width:100%;overflow-wrap:anywhere;}
+.project-case .architecture-list>div>*{min-width:0;max-width:100%;overflow-wrap:anywhere;}
+.project-case img,.project-case figure{max-width:100%;}
+
+
+/* Final responsive and contrast corrections from Playwright/Axe regression. */
+@media(max-width:900px){
+ .at-profile.at-en .at-research-layout{grid-template-columns:minmax(0,1fr);}
+ .at-profile .at-research-index,.at-profile .at-research-sections{width:100%;min-width:0;}
+}
+.at-profile .at-research-index i,.at-profile .at-research-number{color:#075f82;}
+.project-case .architecture-list>div{color:#334155;}
+.project-case .architecture-list>div>b{color:#0b2e46;}

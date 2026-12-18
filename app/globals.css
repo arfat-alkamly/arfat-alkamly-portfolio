@@ -1511,6 +1511,9 @@ button.selected,.filter-tabs button.selected{
 }
 @media(prefers-reduced-motion:reduce){.ab-orcid-link,.ab-cv-button{transition:none}}
 
+/* Avoid layout shift from the global footer on the standalone CV document. */
+body:has(.cv-print-route) .site-footer{display:none}
+
 @media print{
   body:has(.cv-print-route) .site-header,
   body:has(.cv-print-route) .site-footer,
@@ -2926,3 +2929,30 @@ button.selected,.filter-tabs button.selected{
  .projects-page.portfolio-archive .project-directory-content>p{font-size:8.5px}
  .projects-page.portfolio-archive .project-directory-actions button,.projects-page.portfolio-archive .project-directory-actions a{font-size:7px}
 }
+
+
+/* Ensure original certificate scans always occupy real, intrinsic image space. */
+.credential-detail-page .credential-detail-image-link{
+  display:block!important;
+  min-height:0!important;
+  height:auto!important;
+}
+.credential-detail-page .credential-detail-image-link img{
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  max-height:none!important;
+  object-fit:contain!important;
+  opacity:1!important;
+  visibility:visible!important;
+}
+
+
+/* WCAG AA contrast corrections for credential detail labels and metadata. */
+.credential-detail-page .credential-detail-panel-kicker,
+.credential-detail-page .credential-detail-pagination a small{color:#006b9f;}
+.credential-detail-page .credential-detail-facts dt{color:#526b7b;}
+
+
+/* Keep the shared footer out of the loading-placeholder layout shift. */
+body:has(.route-loading) .site-footer{visibility:hidden;}

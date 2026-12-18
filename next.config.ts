@@ -10,6 +10,9 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  images: { formats: ['image/webp', 'image/avif'] },
+  // Keep dynamic locale metadata in the document head for all crawlers and audit tools.
+  htmlLimitedBots: /.*/,
   // Keep static generation within constrained build environments instead of
   // spawning a worker per available CPU and failing with EAGAIN.
   experimental: {

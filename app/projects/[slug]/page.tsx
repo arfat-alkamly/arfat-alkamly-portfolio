@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import '../projects.css';
+import Image from 'next/image';
 import {cookies} from 'next/headers';
 import ProjectDetailEnglish from './ProjectDetailEnglish';
 import {localizedAlternates} from '../../../lib/seo';
@@ -75,7 +77,7 @@ async function ProjectPageArabic({params}:{params:Promise<{slug:string}>}) {
    <h1>{p.name}</h1>
    <p className="lead">{p.summary}</p>
    <div className="case-meta"><span>{p.label}</span><span>{p.status}</span></div>
-   <figure className="project-detail-cover"><img src={"/projects/photos/"+(slug === "aegis-titan" ? "cybersecurity-portfolio" : slug)+".jpg"} alt={"صورة توضيحية لمجال "+p.name} /><figcaption>صورة فوتوغرافية توضيحية لطبيعة المجال، وليست لقطة شاشة من واجهة المشروع.</figcaption><span className="project-detail-cover-index">PROJECT VISUAL / {slug.toUpperCase()}</span></figure>
+   <figure className="project-detail-cover"><Image src={"/projects/photos/"+(slug === "aegis-titan" ? "cybersecurity-portfolio" : slug)+".jpg"} alt={"صورة توضيحية لمجال "+p.name} width={1600} height={1000} sizes="100vw" priority /><figcaption>صورة فوتوغرافية توضيحية لطبيعة المجال، وليست لقطة شاشة من واجهة المشروع.</figcaption><span className="project-detail-cover-index">PROJECT VISUAL / {slug.toUpperCase()}</span></figure>
    <ProjectVisualShowcase slug={slug} locale="ar"/>
    <section className="content-panel"><h2>01 / المقدمة</h2><p>{d.overview}</p></section>
    {brief&&<>

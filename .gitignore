@@ -6,3 +6,5 @@ out
 .env.local
 .vercel
 .env*
+*.tsbuildinfo
+next-env.d.ts
