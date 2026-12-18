@@ -2952,3 +2952,7 @@ body:has(.cv-print-route) .site-footer{display:none}
 .credential-detail-page .credential-detail-panel-kicker,
 .credential-detail-page .credential-detail-pagination a small{color:#006b9f;}
 .credential-detail-page .credential-detail-facts dt{color:#526b7b;}
+
+
+/* Keep the shared footer out of the loading-placeholder layout shift. */
+body:has(.route-loading) .site-footer{visibility:hidden;}
