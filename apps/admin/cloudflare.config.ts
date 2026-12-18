@@ -5,6 +5,8 @@ export default defineConfig({
   worker: {
     name: "arfat-admin",
     entrypoint: worker,
+    workersDev: true,
+    previewUrls: false,
     compatibilityDate: "2026-12-19",
     compatibilityFlags: ["nodejs_compat"],
     assets: {
