@@ -59,7 +59,7 @@ export default function ProjectDetailEnglish({slug}:{slug:string}) {
    <h1>{d.name||p.name}</h1>
    <p className="lead">{d.summary}</p>
    <div className="case-meta"><span>{d.label}</span><span>{d.status}</span></div>
-   <figure className="project-detail-cover"><Image src={"/projects/photos/"+slug+".jpg"} alt={"Illustrative photograph for "+p.name} width={1600} height={1000} sizes="100vw" priority /><figcaption>Editorial photograph illustrating the project domain; not a screenshot of the actual application.</figcaption><span className="project-detail-cover-index">PROJECT VISUAL / {slug.toUpperCase()}</span></figure>
+   <figure className="project-detail-cover"><Image src={"/projects/photos/"+(slug === "aegis-titan" ? "cybersecurity-portfolio" : slug)+".jpg"} alt={"Illustrative photograph for "+p.name} width={1600} height={1000} sizes="100vw" priority /><figcaption>Editorial photograph illustrating the project domain; not a screenshot of the actual application.</figcaption><span className="project-detail-cover-index">PROJECT VISUAL / {slug.toUpperCase()}</span></figure>
    <ProjectVisualShowcase slug={slug} locale="en"/>
    <section className="content-panel"><h2>01 / Introduction</h2><p>{d.overview}</p></section>
    {brief&&<>
