@@ -285,3 +285,63 @@ This refresh records newly recovered evidence from GitHub. It is a source/API in
 4. Inspect Vercel PR #1 against current production dependencies and the current deployment state.
 5. Establish reproducible responsive, performance and accessibility baselines.
 6. Publish the Phase 0 closeout report and request Gate B closeout / Phase 1 start approval.
+
+
+## 13. Production source inventory and legacy PR reconciliation — 2026-12-19
+
+This section records a bounded source/API inventory of the current `portfolio` branch. The verified production branch ref remained `1498ccb4a7bbfe13e59ef1becdbe2587064cca5a` at inspection time. The documentation work branch ref before this update was `a1919623ac3ed2eeb411f0cf9eff690d22f544fd`.
+
+### 13.1 Repository structure and application boundaries
+- Repository root contains `.github/`, `app/`, `components/`, `data/`, `docs/`, `lib/`, `public/`, `shiraa-upload/`, `package.json`, `middleware.ts`, `next.config.ts`, `postcss.config.js`, `tailwind.config.ts` and `tsconfig.json`.
+- App Router route groups present: home, about, AEGIS-TITAN legacy routes, API, contact, credentials, CV, labs, organizations/EduNivora, projects, research and skills.
+- API routes present: Google OAuth start/callback, contact-session GET/DELETE and contact form POST.
+- Shared components include contact form, credentials center/directory, language styles, site header/footer and AcademicOS showcase.
+- Data modules include credentials, labs directory, labs, projects and skills. Supporting libraries include Google/contact auth, SEO and structured data.
+- Public assets include profile/founder images, project imagery/artwork and certificate previews/documents. The `shiraa-upload/` folder contains source screenshots and a README; preserve it and do not assume those images are production-ready public assets.
+- The global stylesheet `app/globals.css` is approximately 242 KB in the GitHub contents listing; avoid broad CSS refactors during foundation work.
+
+### 13.2 Production framework, build and CI baseline
+- `package.json` blob `8a55684e5f165a6d296730e18a0fe596c1e5b7e2`: Next.js `15.5.28`, React/React DOM `19.1.2`, TypeScript `^5.8.3`, Tailwind `^3.4.17`, and lucide-react `^0.468.0`.
+- Scripts are `dev`, `build`, `start` and `typecheck`; no committed lint, unit-test, integration-test or E2E scripts are defined in this manifest.
+- No `package-lock.json` appears in the current production root listing. CI currently uses `npm install --no-audit --no-fund`, so dependency resolution is not locked by a committed npm lockfile.
+- `.github/workflows/portfolio-ci.yml` uses Node.js 20 and runs install, TypeScript validation and production build. `.github/workflows/build.yml` is also present and requires a separate workflow review.
+- `next.config.ts` blob `09cd8178cb06c2b292b39a18f15325555f5644f4` configures image formats, constrained build workers and baseline response headers: HSTS, nosniff, frame denial, referrer policy and permissions policy. No CSP is configured in this production snapshot.
+- `middleware.ts` blob `2c73ca5aea1ab3e8d7f6dee300f4a429cdffed2a` handles locale routing/cookies and explicitly bypasses API, Next static assets, dotted paths and well-known paths. Preserve this behavior when evaluating security middleware.
+
+### 13.3 Public metadata, indexing and private-route baseline
+- `app/robots.ts` blob `729d2f30d906587a3cb3c15a5f052daaeb0f5e21` currently allows `/` globally and advertises the sitemap. This is a crawler policy, not an authorization boundary.
+- `app/sitemap.ts` blob `a96ab1e5e099dd925aa4ceb50f548ecf07d4c9b7` builds Arabic/English URLs for static sections, projects and credentials. `/llms.txt` is not present in production.
+- `app/layout.tsx` blob `990fe96b660b9568114a820886e5d2c619c5360c` contains global Person JSON-LD and site metadata. Section-level social metadata remains a route-by-route audit item.
+- No admin route, CMS, database/ORM, object-storage adapter or administrative content CRUD is present in production.
+- The existing Google OAuth/contact session is for contact-form identity verification, not administration. It uses a signed `contact_session` cookie and supporting Redis rate-limit integration. Do not reuse or relabel it as an admin identity system without a separate threat model and design.
+- Current AEGIS legacy paths `/aegis-titan`, `/architecture`, `/modules`, `/operations` and `/roadmap` redirect to the approved project profile. The current project data describes AEGIS-TITAN at a high level and intentionally has no public stack details. Preserve this privacy boundary.
+
+### 13.4 PR reconciliation — current exact refs
+| PR | Head branch / SHA | Base SHA | Comparison to current production | Changed files | Current disposition |
+|---|---|---|---|---:|---|
+| #40 | `security/csp-nonce-clean-2026-12` / `7348304e9bead3bda8ae90d74b59e0e0d3eda27e` | `0c9ef242d219f75d875fed00c1060cd148fa3027` | 9 ahead / 2 behind; diverged | 7 | Do not merge directly; recover readiness race and rebase/port selectively |
+| #39 | `security/csp-dependency-secrets-tests-2026-12` / `b05c2d58e0f86c12df8394d61bae252f51da370b` | `0c9ef242d219f75d875fed00c1060cd148fa3027` | 24 ahead / 4 behind; diverged | 8 | Overlapping but not identical to #40; compare security/session changes semantically |
+| #26 | `technical-seo-opsec-2026-11` / `0aeed89646aa603d32f43823041de7d40b91d693` | `be6fd0655c854583e3ee9e889576fb11df375049` | 65 ahead / 96 behind; diverged | 30 | No wholesale merge; validate metadata, project ownership and content against current production |
+| #24 | `credentials-accessibility-mobile-2026-11` / `88099fabb4203b034c0cbf33f609cb218660d834` | `be6fd0655c854583e3ee9e889576fb11df375049` | 5 ahead / 96 behind; diverged | 5 | UI improvements may be candidates for selective port only after current design comparison |
+| #1 | `vercel/react-server-components-cve-vu-eb33c1` / `982db0d9b337ae4841722a17623bb552604996d4` | `536f390eaca9639c6254257c886906b3f7ac8944` | Historical base; not reconciled | 2 | Draft bot PR is stale relative to current production dependency versions; verify advisory/fixed versions before any action |
+
+### 13.5 Specific reconciliation observations
+- PR #39 and #40 both alter middleware/CSP and CI security checks, but they are not a clean linear stack: comparing their branch refs reports divergence (24 commits ahead and 11 behind from the #40 branch perspective). PR #39 additionally changes `app/api/auth/session/route.ts`; this must be reviewed separately from the nonce/CSP implementation.
+- PR #40's CSP changes must be reviewed against the existing locale rewrite behavior, Next.js script nonce propagation, Credly embeds, API/static bypass behavior and response headers. A green security workflow does not establish CSP compatibility or full authorization safety.
+- PR #26 adds `llms.txt`, structured-data/SEO helpers, a 17-record lab directory and a 13-proposal research dataset on its historical branch. It also changes identity metadata and project-detail rendering. Validate every public identity claim, role, URL, project count and data record against owner-approved source facts before selectively porting anything.
+- PR #26's `robots.ts` disallows `/api` and `/_next/`; this is crawler guidance only and must not be described as access control.
+- PR #24's unique changes include first-certificate eager loading, mobile active-navigation centering and credential contrast/description refinements. PR #26 also changes several credential files, so inspect the final production result before deciding whether any PR #24 change is still missing.
+- PR #1 proposes Next.js `15.5.9` and React `19.1.1`, while current production is Next.js `15.5.28` and React `19.1.2`. Do not merge its old dependency snapshot; verify the relevant advisory against current resolved dependencies and select a current patched version if needed.
+
+### 13.6 Revised Phase 0 state
+- `DIPEP-P0-002`: IN_PROGRESS — exact PR refs and branch comparisons refreshed; PR #39/#40 security overlap and PR #24/#26 content overlap are now bounded, but full semantic reconciliation remains.
+- `DIPEP-P0-003`: IN_PROGRESS — repository structure, route groups, major data/services, framework, middleware, metadata, robots/sitemap, auth/contact endpoints and workflow inventory partially recorded. Full per-route metadata/CSS/component ownership and dependency review remain.
+- `DIPEP-P0-004`: NOT_STARTED — reproducible mobile/desktop, Lighthouse/Core Web Vitals and accessibility baselines remain outstanding.
+- `DIPEP-P0-005`: NOT_STARTED — Phase 0 closeout still depends on P0-002 through P0-004.
+
+### 13.7 New quality evidence
+| Evidence ID | Task ID | Commit/PR | Quality track | Test/measurement | Environment | Result | Artifact/link | Date |
+|---|---|---|---|---|---|---|---|---|
+| QE-P0-007 | DIPEP-P0-003 | production `1498ccb4` | Architecture / Security / SEO / DevOps | Inventory repository root, App Router groups, APIs, data, components, libs, middleware, metadata, robots, sitemap, workflows and dependencies | GitHub API source inspection | PARTIAL — bounded inventory | File paths and blob SHAs in this section | 2026-12-19 |
+| QE-P0-008 | DIPEP-P0-002 | PRs #39/#40/#24/#26/#1 | Security / Content Integrity / DevOps | Compare exact branch refs, ancestry, changed-file sets and selected patches | GitHub API | PARTIAL — dispositions recorded; semantic review remains | PR links and SHA table in this section | 2026-12-19 |
+
