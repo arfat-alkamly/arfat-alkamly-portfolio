@@ -25,8 +25,8 @@ State distinctions are mandatory:
 
 | Phase | Name | Current status | Exit deliverable |
 |---|---|---|---|
-| 0 | Baseline & Repository Reconciliation | IN_PROGRESS | Baseline report, repository map, risk and integration registers |
-| 1 | Architecture & Product Specification | NOT_STARTED | Approved product, domain, architecture, threat and acceptance specifications |
+| 0 | Baseline & Repository Reconciliation | ACCEPTED | Owner-approved baseline closeout and evidence register |
+| 1 | Architecture & Product Specification | IN_PROGRESS | Approved product, domain, architecture, threat and acceptance specifications |
 | 2 | Engineering Foundation | NOT_STARTED | Deterministic toolchain, CI gates, test and security foundation |
 | 3 | Identity & Content Architecture | NOT_STARTED | Approved content model, localization and import plan |
 | 4 | Database & Storage Foundation | NOT_STARTED | Verified schema, migrations, repositories, storage and recovery |
@@ -68,11 +68,11 @@ Add one row per coherent task. Use stable IDs such as `DIPEP-P0-001`.
 | Task ID | Phase | Task | Status | Branch | Base SHA | Dependencies | Evidence | Notes |
 |---|---|---|---|---|---|---|---|---|
 | DIPEP-P0-001 | 0 | Confirm production branch and baseline SHA | VERIFIED | — | — | — | Audit record in project history; recheck before integration | Initial snapshot |
-| DIPEP-P0-002 | 0 | Reconcile existing PRs and merged work | IN_PROGRESS | — | — | P0-001 | PR states #38/#41/#42 and open PR review notes | Reinspect live state |
-| DIPEP-P0-003 | 0 | Complete source, route, config and dependency inventory | IN_PROGRESS | ee/security-ci-foundation | 1498ccb4 | P0-001 | To be added | No code changes yet |
-| DIPEP-P0-004 | 0 | Establish complete baseline quality measurements | IN_PROGRESS | — | — | P0-003 | QE-P0-017, QE-P0-021 | Initial mobile screenshot/metadata captures and PSI attempt; visual inspection, Lighthouse, CWV and accessibility evidence still outstanding |
-| DIPEP-P0-005 | 0 | Close baseline report and risk register | NOT_STARTED | — | — | P0-002..004 | — | Requires evidence |
-| DIPEP-P1-001 | 1 | Approve product requirements and user journeys | NOT_STARTED | — | — | P0-005 | — | |
+| DIPEP-P0-002 | 0 | Reconcile existing PRs and merged work | VERIFIED | — | — | P0-001 | Sections 24.2, QE-P0-040 | Five legacy PRs classified; retained open/unmerged by design |
+| DIPEP-P0-003 | 0 | Complete source, route, config and dependency inventory | VERIFIED | ee/security-ci-foundation | 1498ccb4 | P0-001 | Sections 13–24; QE-P0-007..040 | Verified for baseline inventory; deep CSS/runtime and provider details retained as risks |
+| DIPEP-P0-004 | 0 | Establish baseline quality observations and measurements where available | VERIFIED | — | 1498ccb4 | P0-003 | Sections 16, 18, 21, 22, 24; QE-P0-017, QE-P0-021, QE-P0-036, QE-P0-041 | Verified for baseline route/rendered-content/SEO observations; pixel QA, Lighthouse/CWV and formal accessibility remain explicitly unmeasured and routed to later phases |
+| DIPEP-P0-005 | 0 | Close baseline report and risk register | VERIFIED | ee/security-ci-foundation | 464ff21d | P0-002..004 | Section 24.4–24.5; owner Gate B approval Section 25 | Closeout report accepted by owner; no source changes, merge or deployment |
+| DIPEP-P1-001 | 1 | Define product requirements, personas/owner workflows and public/private user journeys | IN_PROGRESS | ee/security-ci-foundation | — | P0-005 | Phase 1 planning workstream | Planning/design only; no implementation until Gate C |
 | DIPEP-P1-002 | 1 | Approve domain model and ERD | NOT_STARTED | — | P1-001 | — | |
 | DIPEP-P1-003 | 1 | Approve module contracts and ADRs | NOT_STARTED | — | P1-001, P1-002 | — | |
 | DIPEP-P2-001 | 2 | Establish deterministic toolchain and CI | NOT_STARTED | ee/security-ci-foundation | 1498ccb4 | P1 decisions as applicable | — | Scope approval required before implementation |
@@ -925,3 +925,32 @@ Observations:
 | QE-P0-040 | DIPEP-P0-002 | PR #40/#39/#26/#24/#1 current heads | Integration / Governance | Direct fetch of five PRs and state/head/base metadata | GitHub API | CONFIRMED — all five OPEN, unmerged, mergeable=false; no mutation | Section 24.2 | 2026-12-19 |
 | QE-P0-041 | DIPEP-P0-004 | production 1498ccb4 | Localization / SEO / Content | Parallel live fetch of six Arabic/English home, projects and credentials routes | Production HTTP/rendered page fetch | PASS baseline availability/content; CONFIRMED route OG/Twitter inheritance on Projects/Credentials; no visual/CWV/WCAG claim | Section 24.3 | 2026-12-19 |
 
+
+
+## 25. Owner approval — Gate B accepted; Phase 1 planning authorized — 2026-12-19
+
+### 25.1 Approval record
+- Owner response: **"تم"**, received after the Phase 0 closeout and explicit request for Gate B review.
+- Interpretation: explicit owner acceptance of Gate B and authorization to transition from Phase 0 to Phase 1.
+- Phase 0 status: **ACCEPTED**. The baseline closeout is accepted for its stated scope and limitations.
+- Phase 1 status: **IN_PROGRESS — planning and design only**.
+- Authorized activities: product requirements, user journeys, domain/content taxonomy, architecture boundaries, data relationships, module/API contracts, threat model, provider evaluation criteria, deployment topology and acceptance specifications.
+- Not authorized by this approval: application-code implementation, database/storage provisioning, authentication/dashboard implementation, changes to production settings, PR merges, or production deployment. These remain subject to the applicable Gate C/D/E approvals and owner decisions.
+- The private administration dashboard and its authentication remain deferred for implementation to their planned phases; Phase 1 may document the eventual requirements and security boundaries without implementing them.
+
+### 25.2 Phase 1 execution order
+1. **Planning:** establish the complete requirements inventory, user journeys, scope boundaries, constraints, non-functional requirements and traceability to MASTER_PLAN.md.
+2. **Design:** produce the domain/content model, architecture/module boundaries, data relationship model, API contracts, threat model, provider decision criteria, deployment topology and test/acceptance strategy.
+3. **Review:** run a cross-impact and consistency review against the existing production site, bilingual routes, public content, current integrations, security/privacy boundaries and the owner-approved execution methodology.
+4. **Closeout:** publish specifications and ADRs, list unresolved decisions and risks, and request Gate C before any implementation begins.
+
+### 25.3 Initial Phase 1 task state
+- DIPEP-P1-001: IN_PROGRESS — product requirements and public/private user journeys.
+- DIPEP-P1-002: NOT_STARTED — domain model, content taxonomy and ERD; depends on P1-001.
+- DIPEP-P1-003: NOT_STARTED — module/API contracts and architecture ADRs; depends on P1-001 and P1-002.
+- Phase 1 remains unaccepted until its specifications are complete, reviewed and explicitly approved by the owner.
+
+### 25.4 Change boundary and evidence
+- This update changes DIPEP governance/status documentation only.
+- No application source, styles, assets, dependencies, workflows, Vercel settings, PR state, production branch or deployment was changed.
+- Next safe action: build the Phase 1 requirements and user-journey specification from the approved master plan and current production baseline, with impact mapping before any design decision that could affect existing routes or content.
