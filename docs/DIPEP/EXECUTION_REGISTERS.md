@@ -345,3 +345,69 @@ This section records a bounded source/API inventory of the current `portfolio` b
 | QE-P0-007 | DIPEP-P0-003 | production `1498ccb4` | Architecture / Security / SEO / DevOps | Inventory repository root, App Router groups, APIs, data, components, libs, middleware, metadata, robots, sitemap, workflows and dependencies | GitHub API source inspection | PARTIAL — bounded inventory | File paths and blob SHAs in this section | 2026-12-19 |
 | QE-P0-008 | DIPEP-P0-002 | PRs #39/#40/#24/#26/#1 | Security / Content Integrity / DevOps | Compare exact branch refs, ancestry, changed-file sets and selected patches | GitHub API | PARTIAL — dispositions recorded; semantic review remains | PR links and SHA table in this section | 2026-12-19 |
 
+
+
+## 14. Route-level metadata and content-ownership inventory — 2026-12-19
+
+### 14.1 Route metadata findings
+The following production route files were inspected at branch `portfolio`:
+- `app/page.tsx` blob `e9de09e19db4e93b1d21e38f887c620ce9f951dd`.
+- `app/about/page.tsx` blob `cf056f7b0f5913f9b0520bdfe8bf320365b89b65`.
+- `app/contact/page.tsx` blob `6112b992be0a377892942b358c63342f74e44ccf`.
+- `app/credentials/page.tsx` blob `d4016ebc1ba94405764fb0a1919bf2f91eac35d4`.
+- `app/cv/page.tsx` blob `55d331a8c2c95123fa8575d8096471af87b8168d`.
+- `app/labs/page.tsx` blob `6b97a7ca8d858bb5b7aa9e6cc112611fab778535`.
+- `app/organizations/edunivora/page.tsx` blob `5a489876ea12f6054339a63d2a70e34326093cbb`.
+- `app/projects/page.tsx` blob `6198f16b557dfc2c28d61d4402ed04fde0cf3cd8`.
+- `app/projects/[slug]/page.tsx` blob `97152ca2317ed0a4946c339b6d9a05d12908ab36`.
+- `app/research/page.tsx` blob `d4251beea4fb3eaac4ce4ceccb500fad7bf5289a`.
+- `app/skills/page.tsx` blob `e93f63cc51f12d62ab144121984c7812c40c8ccd`.
+
+Observations:
+- Most sections provide localized title, description and canonical/language alternates through `localizedAlternates`.
+- About and EduNivora have some route-specific Open Graph metadata; several other section routes do not define complete route-specific Open Graph/Twitter metadata in their page metadata.
+- This supports the existing audit finding that some social previews can inherit global/home metadata. Complete the route-by-route metadata matrix before changing SEO.
+- Metadata functions read the locale cookie. Verify that crawlers requesting explicit `/ar` and `/en` URLs receive deterministic language-appropriate metadata independent of stale browser cookies; the existing locale rewrite and cookie behavior must be tested together.
+- No metadata implementation changes were made.
+
+### 14.2 Content ownership and duplication findings
+- Projects are represented in `data/projects.ts`; project details and presentation logic also live in `app/projects/[slug]/page.tsx` and related route components.
+- Credentials are available through `data/credentials.ts`, but `app/cv/page.tsx` also contains its own credential list and identifiers. This is a potential source-of-truth duplication to resolve in Phase 1 without changing current public output.
+- Research proposal records are currently declared inline in `app/research/page.tsx`, rather than consumed from a dedicated normalized content module.
+- Labs use a dedicated `data/labs-directory.ts` module and page-specific Arabic/English explorer components.
+- Skills use a dedicated data module and separate localized explorer components.
+- The homepage and several section routes contain substantial presentation/data logic in route files. Phase 1 should define ownership boundaries and a controlled content model before any data migration.
+- No data extraction, refactor or public-content edit was performed.
+
+### 14.3 CSS and UI ownership map (initial)
+- Global styles: `app/globals.css` and `components/LanguageStyles.css`.
+- Home: `app/home.css`.
+- About: `app/about/about-theme.css`.
+- Contact: `app/contact/contact-theme.css` and `app/contact/contact.module.css`.
+- Projects: `app/projects/projects.css`.
+- Labs: `app/labs/labs-theme.css`.
+- Research: `app/research/research-theme.css`.
+- Skills: `app/skills/skills-theme.css`.
+- CV: CSS module under `app/cv/`.
+- EduNivora: stylesheet under `app/organizations/edunivora/`.
+- Certificates currently use shared/global styling in addition to their components; inspect exact selectors before any scoped change.
+- This is an initial ownership map, not a full CSS dependency graph. Preserve the approved Projects and Certificates presentation patterns and avoid broad styling changes.
+
+### 14.4 Identity and security boundary clarifications
+- The current `/api/auth/google`, callback and `/api/auth/session` endpoints support Google-based contact-form identity verification. The `contact_session` is a 30-minute signed cookie; it is not an administrator account or admin authorization mechanism.
+- Contact rate limiting uses an Upstash Redis REST adapter. Required environment-variable names are referenced in code; secret values were not read or copied.
+- Existing AEGIS-TITAN legacy subroutes redirect to the public project profile. The public project record has an intentionally abstract description and an empty public technology stack. Preserve this restriction.
+- The public website's existing security headers do not include CSP. CSP work remains isolated to the unresolved security PR reconciliation and must not be assumed active in production.
+
+### 14.5 Phase 0 status after route review
+- `DIPEP-P0-003` remains IN_PROGRESS. The route-level metadata and content-source inventory is materially improved, but the full dependency, CSS selector, media, route behavior and environment configuration inventory is not complete.
+- `DIPEP-P0-002` remains IN_PROGRESS. Exact ancestry and changed-file sets are known for the identified PRs, but security and content diffs still need full semantic reconciliation.
+- `DIPEP-P0-004` remains NOT_STARTED. No new Lighthouse, Core Web Vitals, mobile-device or formal accessibility measurement was run in this source-inspection pass.
+- `DIPEP-P0-005` remains NOT_STARTED. No Phase 0 closeout or Phase 1 start approval is claimed.
+
+### 14.6 New quality evidence
+| Evidence ID | Task ID | Commit/PR | Quality track | Test/measurement | Environment | Result | Artifact/link | Date |
+|---|---|---|---|---|---|---|---|---|
+| QE-P0-009 | DIPEP-P0-003 | production `1498ccb4` | SEO / Content Integrity | Inspect localized metadata implementations across 11 primary routes | GitHub API source inspection | PARTIAL — metadata gaps identified | Route/blob list in section 14.1 | 2026-12-19 |
+| QE-P0-010 | DIPEP-P0-003 | production `1498ccb4` | Architecture / Data Integrity | Trace projects, credentials, research, labs and skills content ownership | GitHub API source inspection | PARTIAL — duplication points identified | Source modules and route files in section 14.2 | 2026-12-19 |
+
