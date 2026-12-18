@@ -143,3 +143,24 @@ Mandatory safeguards:
 ## 10. Owner-directed Vercel preview-cost control
 
 The owner explicitly requested that the duplicate Vercel project stop generating preview work to avoid unnecessary quota consumption. The `ar-ab-al` project is retained, but its preview deployments are disabled. The primary `arfat` project remains the active work/production project. Do not delete the duplicate project, remove its domain, pause the primary project, or alter production deployment settings as part of this control. Re-enable previews only on explicit owner request.
+
+
+## 11. Mandatory change-impact analysis and regression protection
+
+No implementation change may be planned, coded, or accepted in isolation from the parts it can affect. Before changing a file, component, route, API, data contract, style, dependency, configuration, or infrastructure setting, perform and record a change-impact analysis.
+
+Minimum required sequence:
+
+1. **Identify the change boundary:** exact files, modules, routes, shared components, data models, APIs, dependencies, configuration and runtime surfaces involved.
+2. **Trace consumers and dependencies:** find direct and indirect imports, shared selectors/tokens, route consumers, localization variants, server/client boundaries, generated metadata, persistence and external integrations.
+3. **Assess cross-surface effects:** explicitly check Arabic/RTL and English/LTR, mobile and desktop, shared navigation/layout, projects and credentials, SEO metadata, accessibility, security headers, caching, performance, build/deployment and existing integrations as applicable.
+4. **Record risk and test plan:** list likely affected areas, severity/likelihood, compatibility constraints, rollback path and the focused regression tests required.
+5. **Implement in a bounded change set:** avoid unrelated refactors; preserve stable contracts and isolate risky changes where practical.
+6. **Verify affected surfaces before progression:** run the targeted checks for every materially affected consumer, not only the file directly edited. At phase boundaries, run the phase acceptance set.
+7. **Update evidence and dependencies:** record actual outcomes and any newly discovered impact in TASK_REGISTRY, ENGINEERING_DECISIONS, INTEGRATION_REGISTRY and QUALITY_EVIDENCE as applicable.
+
+For CSS and design work, inspect cascade order, specificity, shared tokens, global selectors, dynamic class names and every route/component that consumes the affected styles. For shared components, inspect all importing routes and both locales. For data/API changes, inspect every reader/writer and backward compatibility. For dependency/configuration changes, inspect build/runtime, CI, Vercel, security and deployment effects.
+
+**Stop rule:** if the impact surface is unclear, do not make the change yet. Expand the impact map or split the change into a safer bounded unit. Never assume that a change is local merely because it is made in one file.
+
+This rule is mandatory for all DIPEP work and exists specifically to prevent a fix in one area from silently breaking another.
