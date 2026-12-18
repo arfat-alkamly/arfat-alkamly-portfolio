@@ -61,7 +61,7 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
   }
   return {title:p.name,description:p.summary,alternates:localizedAlternates('/projects/'+slug,'ar'),openGraph:{title:p.name,description:p.summary,type:'article'}};
 }
-async function ProjectPageArabic({params}:{params:Promise<{slug:string}>}) {
+async function ProjectPageArabic({params,locale}:{params:Promise<{slug:string}>;locale:'ar'}) {
  const {slug}=await params;
  const p=projects.find(x=>x.slug===slug);
  if(!p) notFound();
@@ -72,7 +72,7 @@ async function ProjectPageArabic({params}:{params:Promise<{slug:string}>}) {
  return <>
   <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(projectData).replace(/</g,'\\u003c')}}/>
   <main className="content-page project-case">
-   <Link className="back-link" href="/projects"><ArrowLeft size={16}/> العودة إلى المشاريع</Link>
+   <Link className="back-link" href={`/${locale}/projects`}><ArrowLeft size={16}/> العودة إلى المشاريع</Link>
    <span className="eyebrow">PROJECT PROFILE / {p.category.toUpperCase()}</span>
    <h1>{p.name}</h1>
    <p className="lead">{p.summary}</p>
@@ -105,5 +105,5 @@ async function ProjectPageArabic({params}:{params:Promise<{slug:string}>}) {
 export default async function ProjectPage({params}:{params:Promise<{slug:string}>}){
  const [{slug},localeCookie]=await Promise.all([params,cookies()]);
  const en=localeCookie.get('portfolio-locale')?.value==='en';
- return en ? <ProjectDetailEnglish slug={slug}/> : <ProjectPageArabic params={Promise.resolve({slug})}/>;
+ return en ? <ProjectDetailEnglish slug={slug}/> : <ProjectPageArabic params={Promise.resolve({slug})} locale="ar"/>;
 }

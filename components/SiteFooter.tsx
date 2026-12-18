@@ -4,8 +4,8 @@ import {usePathname} from 'next/navigation';
 type Locale='ar'|'en';
 export default function SiteFooter({locale='ar'}:{locale?:Locale}){
  const pathname=usePathname()||'/';
- const pathLocale=pathname.match(/^\/(ar|en)(?=\/|$)/)?.[1] as Locale|undefined;
- const activeLocale=pathLocale??locale;
+ // Middleware rewrites locale-prefixed URLs, so pathname cannot reliably identify the locale.
+ const activeLocale=locale;
  const en=activeLocale==='en';
  const home=`/${activeLocale}`;
  return <footer className="site-footer site-shell" dir={en?'ltr':'rtl'}>
