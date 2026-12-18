@@ -2946,3 +2946,9 @@ body:has(.cv-print-route) .site-footer{display:none}
   opacity:1!important;
   visibility:visible!important;
 }
+
+
+/* WCAG AA contrast corrections for credential detail labels and metadata. */
+.credential-detail-page .credential-detail-panel-kicker,
+.credential-detail-page .credential-detail-pagination a small{color:#006b9f;}
+.credential-detail-page .credential-detail-facts dt{color:#526b7b;}
