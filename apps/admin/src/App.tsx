@@ -18,6 +18,8 @@ export default function App() {
   const [password,setPassword] = useState("");
   const [newPassword,setNewPassword] = useState("");
   const [confirmPassword,setConfirmPassword] = useState("");
+  const [verificationCode,setVerificationCode] = useState("");
+  const [verificationMode,setVerificationMode] = useState(false);
   const [resetMode,setResetMode] = useState(() => window.location.pathname === "/reset-password");
   const [busy,setBusy] = useState(true);
   const [submitting,setSubmitting] = useState(false);
@@ -59,6 +61,27 @@ export default function App() {
       .finally(()=>{ if(active) setBusy(false); });
     return ()=>{ active=false; };
   },[]);
+
+  async function sendVerificationCode() {
+    setError("");
+    if (!email.trim()) { setError("EMAIL_REQUIRED"); return; }
+    try {
+      await authClient.emailOtp.sendVerificationOtp({ email: email.trim(), type: "email-verification" });
+      setVerificationMode(true);
+      setError("VERIFICATION_SENT");
+    } catch { setError("VERIFICATION_FAILED"); }
+  }
+
+  async function verifyOwnerEmail(event:FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    try {
+      await authClient.emailOtp.verifyEmail({ email: email.trim(), otp: verificationCode.trim() });
+      setVerificationMode(false);
+      setVerificationCode("");
+      setError("EMAIL_VERIFIED");
+    } catch { setError("VERIFICATION_FAILED"); }
+  }
 
   async function requestPasswordReset() {
     setError("");
@@ -132,9 +155,15 @@ export default function App() {
       <form onSubmit={signIn}>
         <label htmlFor="email">{t.email}</label><input id="email" type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)}/>
         <label htmlFor="password">{t.password}</label><input id="password" type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)}/>
-        {error && <div className="error" role="status">{error==="OWNER_NOT_PROVISIONED"?t.denied:error==="RESET_SENT"?t.resetSent:error==="RESET_SUCCESS"?t.resetSuccess:error==="EMAIL_REQUIRED"?(locale==="ar"?"أدخل البريد الإلكتروني أولًا.":"Enter your email address first."):t.error}</div>}
+        {error && <div className="error" role="status">{error==="OWNER_NOT_PROVISIONED"?t.denied:error==="RESET_SENT"?t.resetSent:error==="RESET_SUCCESS"||error==="EMAIL_VERIFIED"?t.resetSuccess:error==="VERIFICATION_SENT"?t.verificationSent:error==="VERIFICATION_FAILED"?t.verificationError:error==="EMAIL_REQUIRED"?(locale==="ar"?"أدخل البريد الإلكتروني أولًا.":"Enter your email address first."):t.error}</div>}
         <button className="submit" disabled={submitting}>{submitting?t.loading:t.login}</button>
+        <button type="button" className="forgot-password" onClick={()=>void sendVerificationCode()}>{t.sendVerification}</button>
         <button type="button" className="forgot-password" onClick={()=>void requestPasswordReset()}>{t.forgot}</button>
+        {verificationMode&&<form onSubmit={verifyOwnerEmail} className="verification-form">
+          <label htmlFor="verification-code">{t.verifyCode}</label>
+          <input id="verification-code" inputMode="numeric" autoComplete="one-time-code" maxLength={8} required value={verificationCode} onChange={e=>setVerificationCode(e.target.value)}/>
+          <button className="submit" type="submit">{t.verifyEmail}</button>
+        </form>}
       </form>
       <div className="owner-note"><ShieldCheck size={16}/>{t.ownerOnly}</div>
     </section>
