@@ -17,11 +17,26 @@ if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required and mus
 if (manifest.sourceBranch !== "portfolio" || manifest.reviewRequired !== true) throw new Error("Unexpected or unreviewed manifest.");
 
 const sql = neon(process.env.DATABASE_URL);
-const [existing] = await sql`SELECT count(*)::int AS total FROM content_items`;
-if (existing.total !== 0) throw new Error("Target content_items is not empty. Reconcile existing rows before importing; this importer will not merge or overwrite.");
+const existingRows = await sql`SELECT id,content_type,slug,source_reference FROM content_items`;
+const manifestById = new Map(manifest.records.map(item => [item.id,item]));
+const existingIds = new Set();
+const existingSlugs = new Set();
+for (const row of existingRows) {
+  const source = manifestById.get(row.id);
+  if (!source || source.sourceReference !== row.source_reference ||
+      source.contentType !== row.content_type || source.slug !== row.slug) {
+    throw new Error("Target contains unrelated or mismatched content. Reconcile before importing; this importer never overwrites owner-created records.");
+  }
+  existingIds.add(row.id);
+  existingSlugs.add(row.content_type + ":" + row.slug);
+}
 
 let inserted = 0;
+let skipped = 0;
 for (const item of manifest.records) {
+  if (existingIds.has(item.id)) { skipped++; continue; }
+  const scopedSlug = item.contentType + ":" + item.slug;
+  if (existingSlugs.has(scopedSlug)) throw new Error("Slug already belongs to a different record: "+scopedSlug);
   const snapshot = JSON.stringify({
     id:item.id,contentType:item.contentType,slug:item.slug,ownershipBasis:item.ownershipBasis,
     visibility:item.visibility,status:item.status,featured:item.featured,sortOrder:item.sortOrder,
