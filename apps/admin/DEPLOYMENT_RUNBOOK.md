@@ -17,6 +17,17 @@ The independent administration application and Worker API exist in source. Neon 
 4. **Install the runtime database secret.** Obtain a connection string for role `dipep_admin_runtime` on Neon `development`, then add it to the Cloudflare Worker as secret `DATABASE_URL`. Never put it in Git, a Vite variable, a browser bundle or documentation.
 5. **Set the public build-time Auth URL.** The Vite build needs `VITE_NEON_AUTH_URL` set to the Neon Auth development URL from `.env.example`. It is a public endpoint, not a secret.
 
+## Automated staging deployment
+
+A manual-only GitHub Actions workflow is available at `.github/workflows/admin-deploy.yml`. It deploys only the isolated `apps/admin` application to the reserved workers.dev staging hostname and never touches the public Vercel site.
+
+Required repository configuration:
+- Secret `CLOUDFLARE_API_TOKEN` with permission to build/deploy Workers.
+- Variable `CLOUDFLARE_ACCOUNT_ID` set to the Cloudflare account ID.
+- Variable `VITE_NEON_AUTH_URL` set to the Neon Auth development base URL.
+
+The workflow is not triggered by pushes or pull requests. It must be manually dispatched after the owner approves the staging deployment. Add the `DATABASE_URL` runtime secret separately in the Cloudflare Worker settings after the script exists.
+
 ## Build configuration
 
 - Git branch: `feat/admin-platform-foundation`
