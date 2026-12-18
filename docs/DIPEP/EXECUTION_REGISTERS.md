@@ -85,7 +85,8 @@ Add one row per coherent task. Use stable IDs such as `DIPEP-P0-001`.
 | DIPEP-P9-001 | 9 | Complete security/performance/reliability hardening | NOT_STARTED | — | — | P2..P8 | — | |
 | DIPEP-P10-001 | 10 | Complete integration/regression suite | NOT_STARTED | — | — | P9 | — | |
 | DIPEP-P11-001 | 11 | Production readiness and release approval | NOT_STARTED | — | — | P10 | — | Deployment approval separate |
-| DIPEP-P12-001 | 12 | Establish continuous improvement cadence | NOT_STARTED | — | — | P11 | — | |\n| DIPEP-GOV-001 | Cross-program | Adopt and publish owner-created four-axis execution methodology | IMPLEMENTED | ee/security-ci-foundation | d29aebb6 | Owner direction | Documentation commits a70d7f6a, 256a6124, d29aebb6 | Documentation-only; branch not merged |
+| DIPEP-P12-001 | 12 | Establish continuous improvement cadence | NOT_STARTED | — | — | P11 | — | |
+| DIPEP-GOV-001 | Cross-program | Adopt and publish owner-created four-axis execution methodology | IMPLEMENTED | ee/security-ci-foundation | d29aebb6 | Owner direction | Documentation commits a70d7f6a, 256a6124, d29aebb6 | Documentation-only; branch not merged |
 
 This is the initial register, not an exhaustive breakdown of every subtask. Add granular tasks before implementation, with acceptance criteria and owners.
 
@@ -96,7 +97,8 @@ Record decisions in this format:
 | ADR ID | Date | Decision | Status | Context/options | Rationale | Consequences |
 |---|---|---|---|---|---|---|
 | ADR-0001 | 2026-12-18 | Adopt Modular Monolith as target architecture | APPROVED | Modular Monolith vs microservices | Lean, cohesive deployment with explicit internal boundaries | Must enforce module contracts and avoid coupling |
-| ADR-0002 | 2026-12-18 | Treat this directory as durable DIPEP source of truth | APPROVED | Chat-only notes vs repository docs | Durable across sessions and contributors | Keep registers and handoffs current |\n| ADR-0007 | 2026-12-18 | Adopt owner-created four-axis execution method for DIPEP delivery | APPROVED | Repeated full acceptance cycles after every small task vs consolidated delivery/testing cycles | Improve delivery speed and reduce repeated acceptance overhead without reducing requirements or quality | Mandatory method in EXECUTION_METHODOLOGY.md; master plan scope, standards, phase gates and acceptance remain authoritative |
+| ADR-0002 | 2026-12-18 | Treat this directory as durable DIPEP source of truth | APPROVED | Chat-only notes vs repository docs | Durable across sessions and contributors | Keep registers and handoffs current |
+| ADR-0007 | 2026-12-18 | Adopt owner-created four-axis execution method for DIPEP delivery | APPROVED | Repeated full acceptance cycles after every small task vs consolidated delivery/testing cycles | Improve delivery speed and reduce repeated acceptance overhead without reducing requirements or quality | Mandatory method in EXECUTION_METHODOLOGY.md; master plan scope, standards, phase gates and acceptance remain authoritative |
 | ADR-0003 | Pending | Database provider and region | NOT_DECIDED | Evaluate PostgreSQL providers | Cost, security, backups, region and compatibility | No provisioning until approved |
 | ADR-0004 | Pending | ORM and migration strategy | NOT_DECIDED | Compare supported candidates | Type safety, migration quality and portability | No ORM commitment until approved |
 | ADR-0005 | Pending | Object storage provider | NOT_DECIDED | Compare cost, access controls and delivery | Secure media lifecycle | No production bucket until approved |
@@ -230,3 +232,56 @@ Essential early technical guardrails and focused diagnostics remain permitted wh
 - Existing approval gates for implementation, integration and production deployment remain unchanged.
 - No application source code, runtime configuration, production branch, merge or deployment was changed by this documentation adoption.
 - Current adoption state: documentation implemented and remotely re-read; not merged into production.
+
+
+## 12. Live verification refresh — 2026-12-19
+
+This refresh records newly recovered evidence from GitHub. It is a source/API inspection and workflow-log review; it is not a local execution or a merge.
+
+### 12.1 Current branch comparison
+- Comparing `portfolio` with `ee/security-ci-foundation` reports the work branch as 10 commits ahead and 0 behind, with merge base `1498ccb4a7bbfe13e59ef1becdbe2587064cca5a`.
+- The comparison reports six added files, all under `docs/DIPEP/`: `ARCHITECTURE_BLUEPRINT.md`, `CHANGE_CONTROL_AND_HANDOFF.md`, `EXECUTION_METHODOLOGY.md`, `EXECUTION_REGISTERS.md`, `MASTER_PLAN.md` and `README.md`. No application source/configuration files appear in this comparison.
+- The known methodology-adoption commit `ef40c0b434d224a0895fe513899145cd5eb34cb7` exists and changes the registers only. Do not treat this as a freshly verified branch HEAD unless the branch ref is queried directly.
+- The production branch remains the baseline SHA returned by the current compare: `1498ccb4a7bbfe13e59ef1becdbe2587064cca5a`.
+- No merge, deployment, branch deletion or production-setting change was performed.
+
+### 12.2 Open PR inventory refresh
+- PR #40 remains open: [Add CSP nonce security and automated runtime checks](https://github.com/arfat-alkamly/arfat-alkamly-portfolio/pull/40).
+- PR #39 remains open and overlaps the older security implementation; do not combine it wholesale with #40.
+- PR #26 and PR #24 remain open and require file/feature-level reconciliation and content-ownership checks; do not merge either wholesale.
+- A separate automated draft PR #1 from Vercel is also open and must be assessed independently against the currently deployed dependency state.
+- PR #38, #41 and #42 remain recorded as merged work to preserve; do not duplicate their changes.
+
+### 12.3 PR #40 — recovered runtime smoke-test failure
+- Inspected workflow run `50143662315` (Portfolio CI run 85) for head commit `7348304e9bead3bda8ae90d74b59e0e0d3eda27e`.
+- TypeScript validation and the production build completed successfully. The Security checks workflow run `50143662447` completed successfully.
+- The failing step was the local runtime security smoke-test readiness gate, before `scripts/security-smoke.mjs` could run.
+- The workflow starts `next start`, then performs up to 30 readiness attempts using curl with a 3-second maximum and a 2-second sleep. The job log shows repeated connection/time-out responses; the Next.js server reported `Ready` at approximately 19:57:51Z, immediately after the final failed readiness attempt at approximately 19:57:49Z. The shell then exited with code 1.
+- Classification: CI startup/readiness timeout race on a constrained runner. This log does **not** establish that the security assertions themselves failed, because the smoke-test script was not reached. It also does not prove that the CSP/runtime behavior is correct.
+- The latest known PR head commit already extended the readiness window, but the recorded run still failed at the readiness gate. A future correction should use a bounded deadline with adequate measured headroom, quiet polling, explicit process-health diagnostics and cleanup. Do not make the polling unbounded.
+- PR #40 remains diverged from production: comparing current `portfolio` with commit `7348304e9bead3bda8ae90d74b59e0e0d3eda27e` reports 9 commits ahead, 2 behind, merge base `0c9ef242d219f75d875fed00c1060cd148fa3027`, and seven changed files. It is not safe to merge directly.
+- Required next action: reconcile the security changes onto a current production-based branch, correct the CI readiness gate, then run the required checks and verify CSP compatibility (including Credly) on an accessible preview. No merge approval exists.
+
+### 12.4 Scope sequencing clarification
+- Owner direction in the current session: defer implementation of the private administration dashboard and its authentication system until their planned phases. This does not remove those requirements from DIPEP Master Plan sections 2, 6, 7 or phases 5–6; it means they are not an active implementation scope during Phase 0.
+- Continue Phase 0 baseline/reconciliation work. Do not provision a database, storage provider, authentication service or admin UI during this audit.
+
+### 12.5 Revised Phase 0 task state
+- `DIPEP-P0-002`: IN_PROGRESS — live PR inventory refreshed; PR #40 failure classified; PR #39/#24/#26 and Vercel PR #1 still require reconciliation.
+- `DIPEP-P0-003`: IN_PROGRESS — documentation/work branch comparison and PR #40 file scope inspected; full production source/route/config/dependency inventory remains incomplete.
+- `DIPEP-P0-004`: NOT_STARTED — reproducible mobile/desktop, Lighthouse/Core Web Vitals and accessibility baselines remain outstanding.
+- `DIPEP-P0-005`: NOT_STARTED — Phase 0 closeout depends on P0-002 through P0-004.
+
+### 12.6 New quality evidence
+| Evidence ID | Task ID | Commit/PR | Quality track | Test/measurement | Environment | Result | Artifact/link | Date |
+|---|---|---|---|---|---|---|---|---|
+| QE-P0-005 | DIPEP-P0-002 | PR #40 head 7348304e / run 50143662315 | Testing / DevOps | Inspect failed runtime smoke-test job steps and full job log | GitHub Actions | ROOT CAUSE IDENTIFIED — readiness race | PR #40; commit 7348304e; workflow run 50143662315 | 2026-12-19 |
+| QE-P0-006 | DIPEP-P0-002 | portfolio vs ee/security-ci-foundation | Architecture / DevOps | Compare branch ancestry and changed-file inventory | GitHub API | PASS WITH SCOPE LIMITATION | Six added DIPEP documents; 10 commits ahead, 0 behind | 2026-12-19 |
+
+### 12.7 Remaining Phase 0 actions
+1. Complete production file-level inventory: route groups, shared components, data modules, API/auth/session/contact handlers, metadata, robots/sitemap, CSS/design ownership, dependencies and workflows.
+2. Compare PR #39 and #40 file-by-file and identify unique safe changes; do not merge either directly.
+3. Compare PR #24 and #26 against production and each other, validating every project/content ownership claim.
+4. Inspect Vercel PR #1 against current production dependencies and the current deployment state.
+5. Establish reproducible responsive, performance and accessibility baselines.
+6. Publish the Phase 0 closeout report and request Gate B closeout / Phase 1 start approval.
