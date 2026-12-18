@@ -462,3 +462,75 @@ Observations:
 | QE-P0-012 | DIPEP-P0-002 | PR #24 vs production | UX / Regression | Compare current credentials center/header against legacy PR implementation | GitHub API source inspection | PARTIAL — stale replacement risk identified | PR #24 patches and production component files | 2026-12-19 |
 | QE-P0-013 | DIPEP-P0-002 | PR #39/#40 vs production | Security / Architecture | Compare session route, middleware, CSP, nonce propagation and workflow assertions | GitHub API source inspection | PARTIAL — already-integrated and porting risks identified | PR #39/#40 patches and production files | 2026-12-19 |
 
+
+
+## 16. Live production, delivery pipeline and security baseline refresh — 2026-12-19
+
+### 16.1 Production deployment and hosting evidence
+- Vercel team context confirms the Hobby team has two separate Next.js projects linked to the same repository:
+  - `arfat` — project ID `prj_sSHfnVWqj2d71JgAjNJt424DJ3fw`; production domain `arfat-phi.vercel.app`.
+  - `ar-ab-al` — project ID `prj_DSf19TAI1GmXl5ikauNd7A3xYX3H`; production domain `ar-ab-al.vercel.app`.
+- Both projects report Node.js `26.x`, SSO protection enabled for non-custom deployment URLs, and Web Analytics not enabled.
+- The production deployment records for both projects point to the same production commit `1498ccb4a7bbfe13e59ef1becdbe2587064cca5a` on `portfolio`; the primary domain `arfat-phi.vercel.app` is verified and attached to `arfat`.
+- The two projects independently generate preview deployments for commits pushed to `ee/security-ci-foundation`. In the current branch deployment history query, 14 deployment records were returned for each project (28 records total), including READY, CANCELED, QUEUED and BUILDING states. The latest observed work-branch deployment for `arfat` was BUILDING and the corresponding `ar-ab-al` deployment was QUEUED at the time checked. These are preview deployments (`target: null`), not production releases.
+- This establishes duplicated preview-build activity for each documentation commit. It does not establish the exact billed usage or prove that this activity caused a quota restriction. No project, domain, deployment, branch, or team setting was changed; no deployment was canceled.
+- Do not disable, delete, detach, or retarget either project without a separate owner decision. Before further documentation-only commits, batch related register updates to reduce unnecessary preview-build churn.
+
+### 16.2 CI workflow and dependency baseline
+- Production `package.json` pins Next.js `15.5.28`, React and React DOM `19.1.2`, TypeScript `^5.8.3`, and Tailwind CSS `^3.4.17`. Scripts remain `dev`, `build`, `start`, and `typecheck`; no lint or automated test script is defined.
+- No package lockfile is present at the production repository root. The existing workflows install with `npm install`, so dependency resolution is not locked to a committed npm lockfile.
+- `.github/workflows/build.yml` runs on pushes to `portfolio` and pull requests targeting `portfolio`; it installs with `npm install` and runs only `npm run build`.
+- `.github/workflows/portfolio-ci.yml` runs on pushes to three named feature branches, pull requests targeting `portfolio`, and manual dispatch; it installs with `npm install --no-audit --no-fund`, then runs `typecheck` and `build`.
+- A pull request targeting `portfolio` therefore matches both workflows and can run two overlapping build jobs. This is a confirmed workflow-trigger overlap, not a measured cost estimate. Workflow consolidation and a deterministic lockfile belong in a separately designed implementation task; no workflow was edited.
+
+### 16.3 Live public route and metadata verification
+- Live production pages were fetched for Arabic and English home, projects, research, credentials, and other principal routes. The explicit localized paths return their expected Arabic/English page language and route-specific canonical URLs in the inspected samples.
+- A current metadata sample confirms a defect: `/ar/projects`, `/en/research`, and `/ar/credentials` expose the global homepage title/description in Open Graph and Twitter metadata; their Open Graph URL also points to the localized homepage rather than the section route. Their page-level title/description content and canonical URL are route-specific. `/en/about` has route-specific Open Graph image metadata, but its Twitter title/description still inherit the global site metadata.
+- The implementation explains the risk: root metadata is generated from the locale cookie, while route metadata is separately generated; many section routes define title/description and canonical alternates but omit complete Open Graph/Twitter objects. A route-by-route metadata design must preserve explicit locale determinism and should not rely on a stale cookie.
+- Production `robots.txt` currently allows all paths. `sitemap.xml` returns 72 localized URLs, including project detail pages, credential detail pages and EduNivora. There is no public admin route in the inspected production route tree; admin work remains deferred as explicitly directed.
+- Live fetch/extraction latency is not a Lighthouse or Core Web Vitals measurement and must not be reported as a performance score.
+
+### 16.4 PageSpeed and field-data evidence
+- Google PageSpeed Insights generated a mobile report for `https://arfat-phi.vercel.app/ar` on 2026-12-18 at 16:14:14 (America/New_York): [PageSpeed Insights report](https://pagespeed.web.dev/analysis/https-arfat-phi-vercel-app-ar/4golkfhvxbx7vnltsdphtt?form_factor=mobile).
+- The report explicitly states that CrUX does not have sufficient real-world speed data for this URL. Record this as **URL-level field data unavailable**, not as zero or a failed Core Web Vital.
+- The report extraction exposed the field-data result but its Lighthouse lab section remained in a loading state; no reliable Lighthouse score, LCP, CLS, TBT or INP value was captured. The required three-run controlled mobile Lighthouse baseline remains outstanding.
+- No phone-device inspection, axe/WCAG scan, or repeatable viewport matrix was executed in this refresh. `DIPEP-P0-004` therefore remains IN_PROGRESS/NOT YET EVIDENCED as defined by its task acceptance criteria; do not mark it verified.
+
+### 16.5 Source-level security review (not runtime penetration testing)
+- Production `next.config.ts` sets HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, and `Permissions-Policy`; no Content-Security-Policy is configured in this file.
+- Contact identity flow source inspection confirms OAuth state, nonce and PKCE S256 challenge setup; callback checks state and nonce, validates the Google ID token signature/claims, and creates a signed 30-minute `contact_session` cookie with HttpOnly, production Secure and SameSite=Lax attributes.
+- Contact POST and session DELETE use same-origin checks; contact submission requires a valid contact session, validates field lengths and applies Upstash-backed account/IP/global rate limits. Session GET/DELETE responses use no-store headers.
+- This is source-level evidence only. No live OAuth flow, rate-limit exercise, abuse test, CSRF test, session-tampering test or full security test suite was executed. The contact session remains strictly separate from any future owner-admin authentication.
+- Environment variable names observed in source (values intentionally not accessed): `AUTH_SESSION_SECRET`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, and optional `FORMSPREE_FORM_ID`. Do not retrieve or record secret values.
+
+### 16.6 Content, media and presentation inventory refresh
+- Production project data currently defines 9 project slugs. Eight project-photo JPEGs are present under `public/projects/photos`; no separate photo file for the featured AEGIS-TITAN project was listed in that directory. The existing artwork SVG is separate. Do not infer that a missing photo means a broken UI without visual inspection.
+- Certificate assets include 9 preview PNG files and 8 Shiraa 2026 workshop PNG files in their respective public directories. The data module remains the source of credential records; the CV page contains a separate credential list, so duplication remains a Phase 1 source-of-truth concern.
+- Research proposals remain inline in `app/research/page.tsx`; labs and skills have dedicated data modules. Projects and credentials retain their existing approved public presentation; no UI or content changes were made.
+- `app/globals.css` remains approximately 242 KB and is a global ownership risk. The current CSS inventory is only a file-level map, not a selector/import dependency graph. Do not undertake broad CSS refactoring before completing the ownership map and protecting the approved Projects and Certificates layouts.
+
+### 16.7 Open pull request state refresh
+| PR | Current state checked | Current disposition |
+|---|---|---|
+| #40 | OPEN, not merged; base `portfolio`; head `7348304e9bead3bda8ae90d74b59e0e0d3eda27e` | Not approved; selective CSP candidate review only |
+| #39 | OPEN, not merged; base `portfolio`; head `b05c2d58e0f86c12df8394d61bae252f51da370b` | Not approved; overlapping/diverged |
+| #26 | OPEN, not merged; base `portfolio`; head `0aeed89646aa603d32f43823041de7d40b91d693` | Not approved; stale and contains regression risks |
+| #24 | OPEN, not merged; base `portfolio`; head `88099fabb4203b034c0cbf33f609cb218660d834` | Not approved; stale UI implementation |
+| #1 | OPEN, draft, not merged; base `portfolio`; head `982db0d9b337ae4841722a17623bb552604996d4` | Not approved; stale dependency snapshot |
+- No PR was merged, closed, rebased, retargeted or modified in this refresh.
+
+### 16.8 Updated Phase 0 task state
+- `DIPEP-P0-002`: IN_PROGRESS — PR states and no-merge dispositions refreshed; selective security candidate reconciliation and current CI/preview verification remain.
+- `DIPEP-P0-003`: IN_PROGRESS — dependency/workflow, route metadata, security-source, Vercel project, content and partial media inventories expanded; full dependency graph, environment configuration audit, media-to-record mapping and complete CSS ownership map remain.
+- `DIPEP-P0-004`: IN_PROGRESS — one PSI mobile report confirms URL-level CrUX unavailability, but Lighthouse lab metrics, controlled repeated runs, mobile/desktop visual matrix and accessibility evidence remain outstanding.
+- `DIPEP-P0-005`: NOT_STARTED — no Phase 0 closeout and no Gate B request is made.
+
+### 16.9 New quality evidence
+| Evidence ID | Task ID | Commit/PR | Quality track | Test/measurement | Environment | Result | Artifact/link | Date |
+|---|---|---|---|---|---|---|---|---|
+| QE-P0-014 | DIPEP-P0-003 | production `1498ccb4` | DevOps / Cost Awareness | Inspect linked Vercel projects, production aliases and work-branch preview history | Vercel read-only project/deployment APIs | CONFIRMED — two linked projects create duplicate previews; billed impact not measured | Vercel project/deployment records; section 16.1 | 2026-12-19 |
+| QE-P0-015 | DIPEP-P0-003 | production `1498ccb4` | DevOps / CI | Compare workflow triggers, install commands and scripts | GitHub source inspection | CONFIRMED — overlapping PR build workflows; no committed lockfile | `.github/workflows/build.yml`, `.github/workflows/portfolio-ci.yml`, `package.json` | 2026-12-19 |
+| QE-P0-016 | DIPEP-P0-003 | production `1498ccb4` | SEO / Discoverability | Inspect live localized page metadata, robots and sitemap | Live production fetch | CONFIRMED — route-level social metadata inheritance defect; sitemap contains 72 URLs | [Live production](https://arfat-phi.vercel.app); section 16.3 | 2026-12-19 |
+| QE-P0-017 | DIPEP-P0-004 | production `1498ccb4` | Performance / Field Data | Generate Google PSI mobile report for Arabic homepage | Google PageSpeed Insights | PARTIAL — CrUX URL data unavailable; Lighthouse lab section not captured | [PSI mobile report](https://pagespeed.web.dev/analysis/https-arfat-phi-vercel-app-ar/4golkfhvxbx7vnltsdphtt?form_factor=mobile) | 2026-12-19 |
+| QE-P0-018 | DIPEP-P0-003 | production `1498ccb4` | Security / Identity | Inspect OAuth/contact-session and API controls in source | GitHub source inspection | PARTIAL — security controls confirmed in source; runtime tests not performed | `lib/google-auth.ts`, `app/api/auth/*`, `app/api/contact/route.ts` | 2026-12-19 |
+
