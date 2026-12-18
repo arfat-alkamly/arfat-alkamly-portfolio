@@ -3,63 +3,79 @@
 **Program:** ARFAT ALKAMALI — DIGITAL IDENTITY PLATFORM ENGINEERING PROGRAM  
 **Repository:** `arfat-alkamly/arfat-alkamly-portfolio`  
 **Production branch:** `portfolio`  
-**Current documentation/work branch:** `ee/security-ci-foundation`  
-**Status:** Phase 0 accepted by owner (Gate B); Phase 1 architecture and product specification in progress (planning/design only).
+**Documentation/work branch:** `ee/security-ci-foundation`  
+**Status:** Phase 0 ACCEPTED and CLOSED through Gate B; Phase 1 IN_PROGRESS for planning/design only.  
+**Documentation baseline:** expanded specification set; no application implementation authorized.
 
-This directory is the durable, repository-backed source of truth for the engineering program. Future sessions and contributors must read these documents before planning or changing project code.
+This directory is the durable engineering source of truth. Read the governing documents before planning or changing project code. The repository registers, not chat narration, determine actual task state and evidence.
 
 ## Document map
 
-| Document | Purpose |
+| Document | Authority / purpose |
 |---|---|
-| [MASTER_PLAN.md](./MASTER_PLAN.md) | Governing program, scope, standards, phases, acceptance and governance |
-| [EXECUTION_METHODOLOGY.md](./EXECUTION_METHODOLOGY.md) | Owner-created mandatory operating method: Planning → Design → three-stage Implementation → comprehensive Testing |
-| [ARCHITECTURE_BLUEPRINT.md](./ARCHITECTURE_BLUEPRINT.md) | Target architecture, modular boundaries, data, security, APIs and parallel-branch model |
-| [EXECUTION_REGISTERS.md](./EXECUTION_REGISTERS.md) | Roadmap, task registry, decisions, integrations and quality evidence |
-| [CHANGE_CONTROL_AND_HANDOFF.md](./CHANGE_CONTROL_AND_HANDOFF.md) | Approval gates, branch rules, session continuity and handoff protocol |
+| [MASTER_PLAN.md](./MASTER_PLAN.md) | Governing vision, scope, principles, standards, quality weights, phases and gates |
+| [PHASE_EXECUTION_SPECIFICATIONS.md](./PHASE_EXECUTION_SPECIFICATIONS.md) | Phase-by-phase objectives, work packages, dependencies, deliverables and exit criteria (Phases 0–12) |
+| [SYSTEM_DESIGN_CONTRACTS.md](./SYSTEM_DESIGN_CONTRACTS.md) | System layers, candidate bounded contexts, data/API/media/localization contracts and required diagrams |
+| [ARCHITECTURE_BLUEPRINT.md](./ARCHITECTURE_BLUEPRINT.md) | Target architecture, modular boundaries, data, security, deployment and parallel-branch model |
+| [SECURITY_PRIVACY_THREAT_MODEL.md](./SECURITY_PRIVACY_THREAT_MODEL.md) | Assets, trust boundaries, threat scenarios, data classification and security design requirements |
+| [QUALITY_VERIFICATION_FRAMEWORK.md](./QUALITY_VERIFICATION_FRAMEWORK.md) | Quality scorecard, test levels, acceptance matrices, accessibility/security/performance evidence |
+| [EXECUTION_METHODOLOGY.md](./EXECUTION_METHODOLOGY.md) | Owner-created mandatory method: Planning → Design → three-stage Implementation → stage-gated Testing |
+| [EXECUTION_REGISTERS.md](./EXECUTION_REGISTERS.md) | Roadmap, tasks, decisions, integrations, risks and quality evidence |
+| [CHANGE_CONTROL_AND_HANDOFF.md](./CHANGE_CONTROL_AND_HANDOFF.md) | Permission gates, branch/PR rules, release control and session continuity |
 
 ## Authority and precedence
 
-1. The approved `MASTER_PLAN.md` governs scope, objectives, requirements, standards, quality and acceptance.
-2. `EXECUTION_METHODOLOGY.md` governs the mandatory sequence and batching of work; it does not replace or reduce the master plan.
-3. `ARCHITECTURE_BLUEPRINT.md` defines the target design; implementation details may be refined only through recorded decisions.
-4. `EXECUTION_REGISTERS.md` is the operational record of actual progress and evidence.
-5. `CHANGE_CONTROL_AND_HANDOFF.md` governs permissions, integration and continuity.
+1. `MASTER_PLAN.md` is authoritative for approved vision, scope, requirements, standards, quality weights, phases and program acceptance.
+2. `PHASE_EXECUTION_SPECIFICATIONS.md` elaborates phase execution; it may not silently change master-plan requirements or gates.
+3. `EXECUTION_METHODOLOGY.md` governs work organization and cadence; it does not reduce quality or scope.
+4. Approved ADRs and `SYSTEM_DESIGN_CONTRACTS.md` govern accepted technical decisions and design contracts. A candidate design is not an approved implementation decision.
+5. `SECURITY_PRIVACY_THREAT_MODEL.md` and `QUALITY_VERIFICATION_FRAMEWORK.md` define verification expectations; neither constitutes proof that controls have been implemented or standards certified.
+6. `ARCHITECTURE_BLUEPRINT.md` describes the target architecture, subject to approved ADRs and repository constraints.
+7. `EXECUTION_REGISTERS.md` is the operational source of truth for task status, evidence, risks and integration facts.
+8. `CHANGE_CONTROL_AND_HANDOFF.md` governs permissions, integration, deployment and continuity.
 
-A code change does not become approved merely because it appears in a plan or a branch. A task is not complete without evidence. Implemented, verified, integrated, deployed and accepted are distinct states.
+If documents conflict, stop the affected work, preserve the stricter safety/approval boundary, record the conflict and resolve it through a documented change/decision. Never infer implementation permission from a design document.
 
 ## Mandatory operating sequence
 
-All DIPEP work must follow the owner-created methodology:
-
 **Planning → Design → Implementation → Experimentation & Testing.**
 
-Implementation has three sequential stages:
-1. Engineering structure, environment and required foundations.
-2. Complete coding of all tasks within the approved scope.
-3. Implementation closeout, integration review and test readiness.
+Implementation has three stages:
+1. Engineering structure, environment and approved foundations.
+2. Complete coding for the authorized scope.
+3. Implementation closeout, integration completeness review and test readiness.
 
-Testing is stage-gated and risk-based: run focused checks at task/module completion, broader checks at phase completion, integration/regression checks when major phases connect, and a comprehensive final acceptance cycle. Record findings, remediate in organized batches and re-test. Do not run a full acceptance campaign after every small edit.
+Verification is stage-gated and risk-based: task guardrails, module tests, phase acceptance, cross-phase integration/regression, and final program acceptance. Findings are consolidated, remediated in coherent batches and re-tested. Do not run a full acceptance campaign after every small edit; do not defer necessary safety checks.
 
-This sequence applies across DIPEP Phases 0–12. The phases, deliverables, dependencies, quality criteria and approvals in `MASTER_PLAN.md` remain unchanged.
+## Current program status and permission boundary
 
-## Current program status
+- Phase 0 was accepted by the owner through Gate B on 2026-12-19 and is CLOSED for its documented baseline scope. Its limitations and discovered issues remain tracked for later phases; this does not reopen Phase 0.
+- Phase 1 is active for planning/design only. Gate B did not authorize application implementation, database/storage provisioning, authentication/CMS implementation, production settings changes, PR merges or deployment.
+- Phase 1 must complete its specifications and owner review before Gate C can authorize a defined implementation scope.
+- Gate D is separately required for integration/merge. Gate E is separately required for production deployment.
+- The Projects and Certificates improvement authority remains bounded by the owner-approved improve-without-diminishing rule and applicable phase/gates.
+- AEGIS-TITAN's public privacy boundary remains mandatory.
 
-- Phase 0 baseline and repository reconciliation was accepted by the owner through Gate B on 2026-12-19; see Section 25 of `EXECUTION_REGISTERS.md`.
-- Phase 1 is now active for planning and design only. No application implementation, integration or production deployment is authorized by Gate B. Gate C is required before implementation.
-- The current work remains on `ee/security-ci-foundation`; production branch `portfolio` is protected.
+## Baseline and branch controls
 
-## Current verified starting point
+- Audited production baseline snapshot: `1498ccb4a7bbfe13e59ef1becdbe2587064cca5a`.
+- Current documentation/work lane: `ee/security-ci-foundation`.
+- Production branch: `portfolio`; do not modify or merge into it without the required approval.
+- Preserve already merged work PR #41, #42 and #38. Reinspect open/legacy PRs before any reuse or integration.
+- Recheck branch heads, PR states, files and deployment state at the time of action; dated audit facts are not timeless.
+- The duplicate Vercel project's preview-disable instruction remains in force; do not re-enable or alter Vercel settings without explicit approval.
 
-- The production branch is `portfolio`; its audited baseline commit was `1498ccb4a7bbfe13e59ef1becdbe2587064cca5a`.
-- The independent branch `ee/security-ci-foundation` was created from that baseline and verified.
-- The branch currently exists as the work lane for documentation and the first engineering foundation work.
-- Existing merged work must be preserved: PR #41 (performance/images), PR #42 (multilingual navigation), and PR #38 (baseline security improvements).
-- Open/legacy PRs #40, #39, #26 and #24 require individual reconciliation; they are not automatically approved for merging.
-- No new application-code implementation, production merge or deployment is implied by this documentation commit.
+## Required reading before every session
 
-The baseline above is a dated audit snapshot, not a claim that the live repository can never change. Re-check branch heads and PR states before every integration.
+Read, in this order:
+1. `README.md`
+2. `MASTER_PLAN.md`
+3. `PHASE_EXECUTION_SPECIFICATIONS.md`
+4. `EXECUTION_METHODOLOGY.md`
+5. `SYSTEM_DESIGN_CONTRACTS.md` and `ARCHITECTURE_BLUEPRINT.md`
+6. `SECURITY_PRIVACY_THREAT_MODEL.md`
+7. `QUALITY_VERIFICATION_FRAMEWORK.md`
+8. `EXECUTION_REGISTERS.md`
+9. `CHANGE_CONTROL_AND_HANDOFF.md`
 
-## Working rule
-
-Before starting any task: read the master plan, execution methodology, architecture, relevant registers and latest handoff; inspect the current branch and affected files; check for already-merged work; obtain the required approval; implement in an isolated branch; follow the three implementation stages; complete the consolidated test/remediation/re-test cycle; record evidence; then request integration approval.
+Then inspect the current repository branch/HEAD, task evidence, affected files and open PRs before acting. Do not repeat completed work or infer success from prior chat claims.
