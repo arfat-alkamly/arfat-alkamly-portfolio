@@ -60,5 +60,9 @@ for (const item of manifest.records) {
   ];
   await sql.transaction(queries);
   inserted++;
+  existingIds.add(item.id);
+  existingSlugs.add(scopedSlug);
 }
-process.stdout.write(JSON.stringify({mode:"applied",importBatchId:manifest.importBatchId,inserted},null,2)+"\n");
+const [finalCount] = await sql`SELECT count(*)::int AS total FROM content_items`;
+if (finalCount.total !== manifest.totalRecords) throw new Error("Import completed with an unexpected record count.");
+process.stdout.write(JSON.stringify({mode:"applied",importBatchId:manifest.importBatchId,inserted,skipped,total:finalCount.total},null,2)+"\n");
