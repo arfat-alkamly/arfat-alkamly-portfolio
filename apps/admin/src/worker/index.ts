@@ -346,16 +346,22 @@ function publicResponse(data: unknown, request: Request, status=200): Response {
   headers.set("Access-Control-Allow-Headers","Content-Type");
   return new Response(JSON.stringify(data),{status,headers});
 }
+function publicPreflight(request: Request): Response {
+  const origin=request.headers.get("Origin");
+  if(origin && !publicOrigins.has(origin)) return json({error:"ORIGIN_DENIED"},403);
+  const headers=new Headers({
+    "Cache-Control":"no-store",
+    "Access-Control-Allow-Methods":"GET, OPTIONS",
+    "Access-Control-Allow-Headers":"Content-Type",
+    "Vary":"Origin"
+  });
+  if(origin) headers.set("Access-Control-Allow-Origin",origin);
+  return new Response(null,{status:204,headers});
+}
 async function publicContent(request: Request, env: Env): Promise<Response> {
   const url=new URL(request.url);
   const locale=url.searchParams.get("locale")==="en"?"en":"ar";
   const limit=Math.min(100,Math.max(1,Number(url.searchParams.get("limit"))||50));
-  const conditions=[
-    eq(contentItems.status,"published"),
-    eq(contentItems.visibility,"public"),
-    eq(contentTranslations.locale,locale),
-    eq(contentTranslations.translationStatus,"complete")
-  ];
   const type=url.searchParams.get("type");
   const slug=url.searchParams.get("slug");
   if(type) conditions.push(eq(contentItems.contentType,type));
@@ -390,12 +396,8 @@ async function publicContent(request: Request, env: Env): Promise<Response> {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
-    if (url.pathname === "/api/public/content" && request.method === "OPTIONS") return publicResponse({},request,204);
-    if (url.pathname === "/api/public/content" && request.method === "GET") return publicResponse(await (async()=>{
-      const response=await publicContent(request,env);
-      if(response.status!==200) return {error:"PUBLIC_CONTENT_UNAVAILABLE"};
-      return await response.json();
-    })(),request);
+    if (url.pathname === "/api/public/content" && request.method === "OPTIONS") return publicPreflight(request);
+    if (url.pathname === "/api/public/content" && request.method === "GET") return publicContent(request,env);
     if (url.pathname.startsWith("/api/")) {
       if (url.pathname === "/api/health" && request.method === "GET") {
         const ready = Boolean(env.DATABASE_URL && env.NEON_AUTH_BASE_URL && env.NEON_AUTH_JWKS_URL);
