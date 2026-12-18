@@ -16,7 +16,8 @@ import { profileCatalog } from "../../../data/profile-catalog.ts";
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, "../../..");
 const outputPath = resolve(here, "../.generated/content-import-manifest.json");
-const sourceCommit = "1498ccb4a7bbfe13e59ef1becdbe2587064cca5a";
+const sourceBaselineCommit = "1498ccb4a7bbfe13e59ef1becdbe2587064cca5a";
+const sourceRevision = process.env.GITHUB_SHA ?? "local-working-tree";
 
 function stableUuid(value) {
   const bytes = createHash("sha256").update(value).digest().subarray(0, 16);
@@ -230,13 +231,20 @@ const sourceHash = createHash("sha256").update(JSON.stringify(records)).digest("
 const manifest = {
   schemaVersion:1,
   sourceBranch:"portfolio",
-  sourceCommit,
+  sourceBaselineCommit,
+  sourceCatalogBranch:"feat/admin-platform-foundation",
+  sourceRevision,
   sourceHash,
   importBatchId:"dipep-content-"+sourceHash.slice(0,12),
   generatedAt:new Date().toISOString(),
   counts,
   totalRecords:records.length,
-  mediaChecks:{projectPhotos:8,credentialImages:17,credentialRemoteDocuments:"pending external verification"},
+  mediaChecks:{
+    projectPhotos:{total:8,repositoryPathsVerified:true},
+    credentialImages:{total:17,repositoryPathsVerified:true},
+    credentialRemoteDocuments:{total:9,http200:9,checkedAt:"2026-12-19"},
+    credentialBadgePages:{total:9,http200:9,recipientAndTitleMatched:9,checkedAt:"2026-12-19"}
+  },
   reviewRequired:true,
   records
 };

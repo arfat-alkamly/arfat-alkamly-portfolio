@@ -17,6 +17,12 @@ if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required and mus
 if (manifest.sourceBranch !== "portfolio" || manifest.reviewRequired !== true) throw new Error("Unexpected or unreviewed manifest.");
 
 const sql = neon(process.env.DATABASE_URL);
+const priorImportHashes = await sql`SELECT DISTINCT metadata->>'sourceHash' AS source_hash
+  FROM audit_events WHERE action='content.import' AND entity_type='content' AND outcome='success'`;
+const importedHashes = new Set(priorImportHashes.map(row => row.source_hash).filter(Boolean));
+if (importedHashes.size > 1 || (importedHashes.size === 1 && !importedHashes.has(manifest.sourceHash))) {
+  throw new Error("A different source manifest has already been partially or fully imported. Reconcile or restore the pre-import snapshot before applying a changed manifest.");
+}
 const existingRows = await sql`SELECT id,content_type,slug,source_reference FROM content_items`;
 const manifestById = new Map(manifest.records.map(item => [item.id,item]));
 const existingIds = new Set();
