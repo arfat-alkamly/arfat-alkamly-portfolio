@@ -39,7 +39,7 @@ Do not broaden the scope silently after approval. If material scope changes, sto
 3. Create one isolated branch per coherent scope.
 4. Record branch/task contract in the task registry.
 5. Implement only approved scope.
-6. Run tests and record evidence.
+6. Follow the mandatory DIPEP execution methodology: structure/environment, complete coding, implementation closeout, then comprehensive testing/remediation/re-test.
 7. Review diff for secrets, generated files, unrelated edits and regressions.
 8. Push and open PR only when authorized by the approved workflow.
 9. Reconcile against latest target branch.
@@ -153,6 +153,7 @@ When a new conversation is required, prepare a complete copyable handoff prompt 
 - Approval boundaries.
 - Exact next action.
 - Explicit instruction not to repeat completed work or infer success from prior chat claims.
+- The mandatory execution sequence from `EXECUTION_METHODOLOGY.md`, including the three implementation stages and consolidated test/remediation/re-test cycle.
 
 The next session must inspect the repository's current state before taking action. Chat history is supplementary; repository registers are authoritative.
 
@@ -168,3 +169,22 @@ A task is done only when:
 - Remaining limitations are explicit.
 
 A task may be IMPLEMENTED but not VERIFIED. Do not promote it to VERIFIED without evidence. Do not promote to INTEGRATED without a confirmed merge. Do not promote to DEPLOYED without confirming the deployed commit. Final ACCEPTED status requires owner acceptance.
+
+## 10. Mandatory execution methodology
+
+The owner-created method is documented in [`EXECUTION_METHODOLOGY.md`](./EXECUTION_METHODOLOGY.md) and is mandatory for every DIPEP workstream and future session.
+
+The program-wide sequence is:
+**Planning → Design → Implementation → Experimentation & Testing.**
+
+Implementation must be delivered in three stages:
+1. Prepare the engineering structure, environment and approved foundations.
+2. Complete the planned coding tasks for the approved scope.
+3. Close out implementation, verify integration completeness and prepare the candidate for comprehensive testing.
+
+The testing axis is centralized:
+**Comprehensive test pass → consolidated findings report → batch remediation → comprehensive re-test → evidence-based phase decision.**
+
+Fast technical guardrails and focused diagnostics may be used during implementation when needed to keep the system safe and executable. They do not replace or fragment the planned comprehensive acceptance cycle.
+
+This method changes work organization and delivery cadence only. It does not remove DIPEP phases, requirements, standards, quality weights, acceptance criteria, risk controls or approval gates. Do not return to repeated full acceptance testing after every small task, and do not skip necessary early safety checks or final comprehensive verification.
