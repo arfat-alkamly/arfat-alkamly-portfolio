@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import Script from 'next/script';
 import { allCredentials, getCredential } from '../../../data/credentials';
 import { localizedAlternates } from '../../../lib/seo';
@@ -79,7 +80,7 @@ export default async function CredentialDetailPage({ params }: PageProps) {
             <span>{en ? 'FULL RESOLUTION' : 'جودة الصورة الأصلية'}</span>
           </div>
           <a className="credential-detail-image-link" href={credential.image} target="_blank" rel="noopener noreferrer" aria-label={en ? 'Open full-size certificate image in a new tab' : 'فتح صورة الشهادة بالحجم الكامل في نافذة جديدة'}>
-            <img src={credential.image} alt={en ? `Full certificate image for ${title}` : `صورة الشهادة الكاملة: ${title}`} />
+            <Image src={credential.image} alt={en ? `Full certificate image for ${title}` : `صورة الشهادة الكاملة: ${title}`} width={1080} height={credential.slug.startsWith('shiraa-') ? 760 : 828} sizes="(max-width:760px) 100vw, 62vw" priority />
             <span>{en ? 'Open full-size image ↗' : 'فتح الصورة بالحجم الكامل ↗'}</span>
           </a>
           <div className="credential-detail-document-actions">
