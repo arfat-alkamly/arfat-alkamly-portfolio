@@ -11,6 +11,8 @@ This is a separate React/Vite SPA and Cloudflare Worker API. It is not part of t
 - Initial database migrations 0001 and 0002 are applied; no content records have been imported.
 - Owner-only content list/detail/create/update/archive/publish/revision/audit endpoints and a bilingual registry UI are implemented; revision/audit writes are part of the same Neon HTTP transaction batch.
 - A public read API is implemented with allowlisted projections, but the public website is not connected.
+- The profile/About, education and leadership source data is centralized and included in the 103-record import preparation workflow.
+- The CV consumes canonical project, credential, skill, education and leadership sources.
 - Content manifest and explicitly gated import scripts are present; the manifest/import have not been run.
 - Runtime DB role: `dipep_admin_runtime`, scoped to read/write on `public`.
 - Owner allowlist row is not yet provisioned.

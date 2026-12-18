@@ -28,6 +28,8 @@
 - Project English copy is now centralized in `data/project-translations.ts` and consumed by the English explorer.
 - Lab English title/category/summary copy is now centralized in `data/lab-translations.ts`; detailed procedure translations are not yet complete.
 - Research records are now centralized in `data/research-catalog.ts` and consumed by both language components.
+- The active import inventory now covers 103 candidate records: 1 profile, 1 education, 1 leadership experience, 9 projects, 17 credentials, 44 skills, 17 labs and 13 research records.
+- The CV now derives projects, project contributions, professional credentials, all skill groups, education and leadership from canonical data modules; its selected-project set and executive-summary copy remain CV presentation configuration.
 - The current CMS import preparation scripts are `apps/admin/scripts/build-content-manifest.mjs` and `apps/admin/scripts/import-content-manifest.mjs`. The import script is dry-run by default and requires both `--apply` and `DIPEP_IMPORT_APPROVED=YES` to write.
 
 ## Media inventory
@@ -35,7 +37,7 @@
 - Project photos: 8 real editorial Unsplash photographs exist for the 8 non-AEGIS project slugs. They are illustrative photographs, not project screenshots or proof of implementation. The source note is `public/projects/photos/SOURCES.md`.
 - AEGIS-TITAN has no project photo in the current photo directory. Do not invent one or use a misleading substitute.
 - Credential records reference 17 preview images: 9 Cisco/Credly previews and 8 Shira'a workshop images. All 17 referenced image paths were checked and exist in the production repository.
-- The source reconciliation covers 100 candidate records: 9 projects, 17 credentials, 44 skills, 17 labs and 13 research ideas. No content records have been inserted into Neon.
+- The source reconciliation covers 103 candidate records: 1 profile, 1 education, 1 leadership experience, 9 projects, 17 credentials, 44 skills, 17 labs and 13 research ideas. No content records have been inserted into Neon.
 - Nine professional credential records have Credly verification URLs and remote PDF document URLs under the separate `public-certificates-upload` branch. Verify each remote URL's availability and ownership before import; do not assume those PDFs are stored in the current production branch.
 - Never use an image as evidence of a feature or interface unless it is an actual, attributable screenshot.
 

@@ -1170,3 +1170,14 @@ The document is a proposed operational standard. Track owner approval separately
 - Added CORS allowlist for the two known Vercel origins and local Next.js development; public responses are cacheable for short bounded periods.
 - The public website has not been connected to this API. No public content has been imported or published.
 - No tests, typechecks, builds, deployment, merge or production changes were performed.
+
+
+### 26.18 Profile, education and CV source normalization — 2026-12-19
+
+- Added `data/profile-catalog.ts` as the canonical bilingual source for profile narrative, academic journey, focus areas, project highlights, leadership, principles and long-term direction.
+- Added profile, education and scientific-committee experience records to the import manifest (3 additional records; 103 total candidates).
+- Refactored Arabic and English About tabs to consume the canonical profile catalogue.
+- Refactored the CV to derive project contributions/status, professional credentials, skill groups, education and leadership from canonical data modules. The CV's selected-project list and executive summary remain presentation-specific.
+- Added public projection allowlists for profile, education and experience. AEGIS-TITAN's appearance inside the profile is also restricted to its approved public summary.
+- No manifest generation or content import has been run; no database content rows have been inserted.
+- No tests, typechecks, builds, deployment, merge or production changes were performed.
