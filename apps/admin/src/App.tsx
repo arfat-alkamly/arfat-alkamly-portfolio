@@ -72,8 +72,7 @@ export default function App() {
     } catch { setError("VERIFICATION_FAILED"); }
   }
 
-  async function verifyOwnerEmail(event:FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function verifyOwnerEmail() {
     setError("");
     try {
       await authClient.emailOtp.verifyEmail({ email: email.trim(), otp: verificationCode.trim() });
@@ -155,15 +154,15 @@ export default function App() {
       <form onSubmit={signIn}>
         <label htmlFor="email">{t.email}</label><input id="email" type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)}/>
         <label htmlFor="password">{t.password}</label><input id="password" type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)}/>
-        {error && <div className="error" role="status">{error==="OWNER_NOT_PROVISIONED"?t.denied:error==="RESET_SENT"?t.resetSent:error==="RESET_SUCCESS"||error==="EMAIL_VERIFIED"?t.resetSuccess:error==="VERIFICATION_SENT"?t.verificationSent:error==="VERIFICATION_FAILED"?t.verificationError:error==="EMAIL_REQUIRED"?(locale==="ar"?"أدخل البريد الإلكتروني أولًا.":"Enter your email address first."):t.error}</div>}
+        {error && <div className="error" role="status">{error==="OWNER_NOT_PROVISIONED"?t.denied:error==="RESET_SENT"?t.resetSent:error==="RESET_SUCCESS"?t.resetSuccess:error==="EMAIL_VERIFIED"?t.emailVerified:error==="VERIFICATION_SENT"?t.verificationSent:error==="VERIFICATION_FAILED"?t.verificationError:error==="EMAIL_REQUIRED"?(locale==="ar"?"أدخل البريد الإلكتروني أولًا.":"Enter your email address first."):t.error}</div>}
         <button className="submit" disabled={submitting}>{submitting?t.loading:t.login}</button>
         <button type="button" className="forgot-password" onClick={()=>void sendVerificationCode()}>{t.sendVerification}</button>
         <button type="button" className="forgot-password" onClick={()=>void requestPasswordReset()}>{t.forgot}</button>
-        {verificationMode&&<form onSubmit={verifyOwnerEmail} className="verification-form">
+        {verificationMode&&<div className="verification-form">
           <label htmlFor="verification-code">{t.verifyCode}</label>
           <input id="verification-code" inputMode="numeric" autoComplete="one-time-code" maxLength={8} required value={verificationCode} onChange={e=>setVerificationCode(e.target.value)}/>
-          <button className="submit" type="submit">{t.verifyEmail}</button>
-        </form>}
+          <button className="submit" type="button" onClick={()=>void verifyOwnerEmail()}>{t.verifyEmail}</button>
+        </div>}
       </form>
       <div className="owner-note"><ShieldCheck size={16}/>{t.ownerOnly}</div>
     </section>
