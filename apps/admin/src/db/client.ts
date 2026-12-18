@@ -4,3 +4,6 @@ import * as schema from "./schema";
 export function getDatabase(connectionString: string) {
   return drizzle(neon(connectionString), { schema });
 }
+export function getSql(connectionString: string) {
+  return neon(connectionString);
+}

@@ -18,7 +18,8 @@ export const contentItems = pgTable("content_items", {
   createdAt: createdAt(), updatedAt: updatedAt(),
   publishedAt: timestamp("published_at", { withTimezone: true, mode: "date" }),
   archivedAt: timestamp("archived_at", { withTimezone: true, mode: "date" }),
-  version: integer("version").notNull().default(1)
+  version: integer("version").notNull().default(1),
+  lastOperationId: uuid("last_operation_id")
 }, (t) => ({
   typeStatusOrder: index("content_items_type_status_order_idx").on(t.contentType, t.status, t.sortOrder, t.updatedAt),
   publication: index("content_items_publication_idx").on(t.visibility, t.status, t.publishedAt)

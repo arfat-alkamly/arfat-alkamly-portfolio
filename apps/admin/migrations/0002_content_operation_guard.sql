@@ -1,0 +1,1 @@
+-- Add optimistic-concurrency operation marker for atomic content mutations.\nALTER TABLE content_items ADD COLUMN last_operation_id uuid;

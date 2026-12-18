@@ -8,7 +8,7 @@ This is a separate React/Vite SPA and Cloudflare Worker API. It is not part of t
 - Neon PostgreSQL 17 project: `arfat-digital-identity-platform`, Frankfurt.
 - Implementation writes target the Neon `development` branch.
 - Neon Managed Better Auth is provisioned; public sign-up is disabled and email verification is required.
-- Initial database migration is applied; no content records have been imported.
+- Initial database migrations 0001 and 0002 are applied; no content records have been imported.
 - Runtime DB role: `dipep_admin_runtime`, scoped to read/write on `public`.
 - Owner allowlist row is not yet provisioned.
 - R2 bucket and Worker deployment are pending.
