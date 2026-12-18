@@ -21,6 +21,7 @@ This directory is the durable engineering source of truth. Read the governing do
 | [QUALITY_VERIFICATION_FRAMEWORK.md](./QUALITY_VERIFICATION_FRAMEWORK.md) | Quality scorecard, test levels, acceptance matrices, accessibility/security/performance evidence |
 | [EXECUTION_METHODOLOGY.md](./EXECUTION_METHODOLOGY.md) | Owner-created mandatory method: Planning → Design → three-stage Implementation → stage-gated Testing |
 | [ENGINEERING_WORKFLOW_AND_PRODUCTIVITY.md](./ENGINEERING_WORKFLOW_AND_PRODUCTIVITY.md) | Task lifecycle, tool selection, batching, parallel execution, test selection and productivity controls |
+| [PRODUCT_VISION_AUDIENCES_AND_SCOPE.md](./PRODUCT_VISION_AUDIENCES_AND_SCOPE.md) | Phase 1 product vision, audiences, intended outcomes, product surfaces and scope boundaries |
 | [EXECUTION_REGISTERS.md](./EXECUTION_REGISTERS.md) | Roadmap, tasks, decisions, integrations, risks and quality evidence |
 | [CHANGE_CONTROL_AND_HANDOFF.md](./CHANGE_CONTROL_AND_HANDOFF.md) | Permission gates, branch/PR rules, release control and session continuity |
 
