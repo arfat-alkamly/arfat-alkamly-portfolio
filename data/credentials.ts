@@ -62,7 +62,7 @@ const ciscoCredentials: CredentialRecord[] = [
     badgeId: '23bda189-2470-4ce0-8065-ee904979ba21',
     verifyUrl: credlyBase + '23bda189-2470-4ce0-8065-ee904979ba21/public_url',
     documentUrl: pdfBase + 'CybersecurityDefenseAnalystCareerPathv120261103-20-1nonu3.pdf',
-    image: '/certificates/previews/Screenshot_%D9%A2%D9%A0%D9%A2%D9%A6%D9%A1%D9%A1%D9%A0%D9%A4-%D9%A0%D9%A2%D9%A4%D9%A6%D9%A5%D9%A3_(1).png',
+    image: '/certificates/previews/Screenshot_٢٠٢٦١١٠٤-٠٢٤٦٥٣_(1).png',
   },
   {
     slug: 'network-defense',
