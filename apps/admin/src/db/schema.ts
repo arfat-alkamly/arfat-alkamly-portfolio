@@ -9,7 +9,7 @@ const updatedAt = () => timestamp("updated_at", { withTimezone: true, mode: "dat
 
 export const contentItems = pgTable("content_items", {
   id: uuid("id").defaultRandom().primaryKey(),
-  contentType: text("content_type").notNull(), slug: text("slug").notNull().unique(),
+  contentType: text("content_type").notNull(), slug: text("slug").notNull(),
   ownershipBasis: text("ownership_basis").notNull(), visibility: text("visibility").notNull().default("owner_private"),
   status: text("status").notNull().default("draft"), featured: boolean("featured").notNull().default(false),
   sortOrder: integer("sort_order").notNull().default(0),
@@ -21,6 +21,7 @@ export const contentItems = pgTable("content_items", {
   version: integer("version").notNull().default(1),
   lastOperationId: uuid("last_operation_id")
 }, (t) => ({
+  typeSlug: unique("content_items_type_slug_unique").on(t.contentType, t.slug),
   typeStatusOrder: index("content_items_type_status_order_idx").on(t.contentType, t.status, t.sortOrder, t.updatedAt),
   publication: index("content_items_publication_idx").on(t.visibility, t.status, t.publishedAt)
 }));

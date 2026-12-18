@@ -141,8 +141,9 @@ researchCatalog.forEach((research,index)=>{
 
 const slugs = new Set();
 for (const item of records) {
-  if (slugs.has(item.slug)) throw new Error("Duplicate content slug: "+item.slug);
-  slugs.add(item.slug);
+  const scopedSlug = item.contentType + ":" + item.slug;
+  if (slugs.has(scopedSlug)) throw new Error("Duplicate slug within content type: "+scopedSlug);
+  slugs.add(scopedSlug);
   const locales = item.translations.map((t)=>t.locale);
   if (new Set(locales).size !== locales.length) throw new Error("Duplicate locale in "+item.slug);
   if (!item.translations.some((t)=>t.locale==="ar")) throw new Error("Missing Arabic translation: "+item.slug);
