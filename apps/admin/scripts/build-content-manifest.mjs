@@ -11,6 +11,7 @@ import { labs } from "../../../data/labs-directory.ts";
 import { labTranslations } from "../../../data/lab-translations.ts";
 import { skillDomains } from "../../../data/skills-catalog.ts";
 import { researchCatalog } from "../../../data/research-catalog.ts";
+import { profileCatalog } from "../../../data/profile-catalog.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, "../../..");
@@ -43,6 +44,81 @@ function record({type,slug,sourceReference,ownershipBasis="owner_owned",visibili
 
 const records = [];
 const ownershipOverrides = { "network-security-projects":"owner_contribution" };
+
+const identity=profileCatalog.identity;
+const overviewAr={
+  headline:profileCatalog.overview.headlineAr,summary:profileCatalog.overview.summaryAr,
+  identityTitle:profileCatalog.overview.identityTitleAr,identityText:profileCatalog.overview.identityTextAr,
+  identityTags:profileCatalog.overview.identityTags,directionTitle:profileCatalog.overview.directionTitleAr,
+  directionText:profileCatalog.overview.directionTextAr,evidenceTitle:profileCatalog.overview.evidenceTitleAr,
+  evidenceText:profileCatalog.overview.evidenceTextAr
+};
+const overviewEn={
+  headline:profileCatalog.overview.headlineEn,summary:profileCatalog.overview.summaryEn,
+  identityTitle:profileCatalog.overview.identityTitleEn,identityText:profileCatalog.overview.identityTextEn,
+  identityTags:profileCatalog.overview.identityTags,directionTitle:profileCatalog.overview.directionTitleEn,
+  directionText:profileCatalog.overview.directionTextEn,evidenceTitle:profileCatalog.overview.evidenceTitleEn,
+  evidenceText:profileCatalog.overview.evidenceTextEn
+};
+const profileBodyAr={
+  overview:overviewAr,
+  journey:profileCatalog.journey.map(x=>({period:x.period,title:x.titleAr,description:x.descriptionAr,note:x.noteAr})),
+  focusAreas:profileCatalog.focusAreas.map(x=>({title:x.titleAr,description:x.descriptionAr})),
+  workHighlights:profileCatalog.workHighlights.map(x=>({kind:x.kind,title:x.titleAr,description:x.descriptionAr,tags:x.tags,href:x.href})),
+  leadership:{title:profileCatalog.leadership.titleAr,group:profileCatalog.leadership.groupAr,description:profileCatalog.leadership.descriptionAr,additional:profileCatalog.leadership.additionalAr,link:profileCatalog.leadership.link},
+  principles:profileCatalog.principles.map(x=>({title:x.titleAr,description:x.descriptionAr})),
+  longTermDirection:{title:profileCatalog.longTermDirection.titleAr,description:profileCatalog.longTermDirection.descriptionAr}
+};
+const profileBodyEn={
+  overview:overviewEn,
+  journey:profileCatalog.journey.map(x=>({period:x.period,title:x.titleEn,description:x.descriptionEn,note:x.noteEn})),
+  focusAreas:profileCatalog.focusAreas.map(x=>({title:x.titleEn,description:x.descriptionEn})),
+  workHighlights:profileCatalog.workHighlights.map(x=>({kind:x.kind,title:x.titleEn,description:x.descriptionEn,tags:x.tags,href:x.href})),
+  leadership:{title:profileCatalog.leadership.titleEn,group:profileCatalog.leadership.groupEn,description:profileCatalog.leadership.descriptionEn,additional:profileCatalog.leadership.additionalEn,link:profileCatalog.leadership.link},
+  principles:profileCatalog.principles.map(x=>({title:x.titleEn,description:x.descriptionEn})),
+  longTermDirection:{title:profileCatalog.longTermDirection.titleEn,description:profileCatalog.longTermDirection.descriptionEn}
+};
+records.push(record({
+  type:"profile",slug:"arfat-alkamli",sourceReference:"data/profile-catalog.ts#identity",
+  payload:{
+    roleAr:identity.roleAr,roleEn:identity.roleEn,locationAr:identity.locationAr,locationEn:identity.locationEn,
+    programAr:identity.programAr,programEn:identity.programEn,academicLevel:identity.academicLevel,
+    programStartYear:identity.programStartYear,programEndYear:identity.programEndYear,orcid:identity.orcid,tagline:identity.tagline
+  },
+  translations:[
+    {locale:"ar",title:identity.nameAr,summary:profileCatalog.overview.summaryAr.join("\\n\\n"),body:profileBodyAr},
+    {locale:"en",title:identity.nameEn,summary:profileCatalog.overview.summaryEn.join("\\n\\n"),body:profileBodyEn}
+  ]
+}));
+records.push(record({
+  type:"education",slug:"al-manar-cybersecurity-networks-bachelor",
+  sourceReference:"data/profile-catalog.ts#education",
+  payload:{
+    institutionAr:profileCatalog.education.institutionAr,institutionEn:profileCatalog.education.institutionEn,
+    degreeAr:profileCatalog.education.degreeAr,degreeEn:profileCatalog.education.degreeEn,
+    programAr:profileCatalog.education.programAr,programEn:profileCatalog.education.programEn,
+    startYear:profileCatalog.education.startYear,endYear:profileCatalog.education.endYear,
+    currentLevel:profileCatalog.education.currentLevel,status:profileCatalog.education.status
+  },
+  translations:[
+    {locale:"ar",title:profileCatalog.identity.programAr,summary:profileCatalog.education.descriptionAr,body:{description:profileCatalog.education.descriptionAr,foundation:profileCatalog.education.foundationAr,current:profileCatalog.education.currentAr}},
+    {locale:"en",title:profileCatalog.identity.programEn,summary:profileCatalog.education.descriptionEn,body:{description:profileCatalog.education.descriptionEn,foundation:profileCatalog.education.foundationEn,current:profileCatalog.education.currentEn}}
+  ]
+}));
+records.push(record({
+  type:"experience",slug:"scientific-committee-coordinator",
+  sourceReference:"data/profile-catalog.ts#experience",ownershipBasis:"owner_contribution",
+  payload:{
+    organizationAr:profileCatalog.experience.organizationAr,organizationEn:profileCatalog.experience.organizationEn,
+    roleAr:profileCatalog.experience.roleAr,roleEn:profileCatalog.experience.roleEn,
+    groupAr:profileCatalog.experience.groupAr,groupEn:profileCatalog.experience.groupEn,
+    link:profileCatalog.experience.link
+  },
+  translations:[
+    {locale:"ar",title:profileCatalog.experience.roleAr,summary:profileCatalog.experience.descriptionAr,body:{description:profileCatalog.experience.descriptionAr,additional:profileCatalog.leadership.additionalAr}},
+    {locale:"en",title:profileCatalog.experience.roleEn,summary:profileCatalog.experience.descriptionEn,body:{description:profileCatalog.experience.descriptionEn,additional:profileCatalog.leadership.additionalEn}}
+  ]
+}));
 
 projects.forEach((project,index)=>{
   const en = projectTranslations[project.slug];
