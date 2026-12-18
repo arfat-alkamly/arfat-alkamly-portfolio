@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import Image from 'next/image';
 import Script from 'next/script';
 import { allCredentials, getCredential } from '../../../data/credentials';
 import { localizedAlternates } from '../../../lib/seo';
@@ -79,8 +78,8 @@ export default async function CredentialDetailPage({ params }: PageProps) {
             <div><span>{en ? 'ORIGINAL DOCUMENT' : 'الوثيقة الأصلية'}</span><h2 id="credential-document-title">{en ? 'Certificate preview' : 'معاينة الشهادة'}</h2></div>
             <span>{en ? 'FULL RESOLUTION' : 'جودة الصورة الأصلية'}</span>
           </div>
-          <a className="credential-detail-image-link" href={credential.image} target="_blank" rel="noopener noreferrer" aria-label={en ? 'Open full-size certificate image in a new tab' : 'فتح صورة الشهادة بالحجم الكامل في نافذة جديدة'}>
-            <Image src={credential.image} alt={en ? `Full certificate image for ${title}` : `صورة الشهادة الكاملة: ${title}`} width={1080} height={credential.slug.startsWith('shiraa-') ? 760 : 828} sizes="(max-width:760px) 100vw, 62vw" priority />
+          <a className="credential-detail-image-link" href={credential.image.split('/').map(encodeURIComponent).join('/')} target="_blank" rel="noopener noreferrer" aria-label={en ? 'Open full-size certificate image in a new tab' : 'فتح صورة الشهادة بالحجم الكامل في نافذة جديدة'}>
+            <img src={credential.image.split('/').map(encodeURIComponent).join('/')} alt={en ? `Full certificate image for ${title}` : `صورة الشهادة الكاملة: ${title}`} width={1080} height={credential.slug.startsWith('shiraa-') ? 760 : 828} loading="eager" decoding="async" fetchPriority="high" />
             <span>{en ? 'Open full-size image ↗' : 'فتح الصورة بالحجم الكامل ↗'}</span>
           </a>
           <div className="credential-detail-document-actions">
