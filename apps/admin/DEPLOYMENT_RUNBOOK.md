@@ -19,7 +19,7 @@ The independent administration application and Worker API exist in source. Neon 
 
 ## Automated staging deployment
 
-A manual-only GitHub Actions workflow is available at `.github/workflows/admin-deploy.yml`. It deploys only the isolated `apps/admin` application to the reserved workers.dev staging hostname and never touches the public Vercel site.
+A tag-gated GitHub Actions workflow is available at `.github/workflows/admin-deploy.yml`. It deploys only the isolated `apps/admin` application to the reserved workers.dev staging hostname and never touches the public Vercel site.
 
 Required repository configuration:
 - Secret `CLOUDFLARE_API_TOKEN` with Workers Scripts:Edit and Account Settings:Read permissions.
@@ -27,7 +27,7 @@ Required repository configuration:
 - Variable `CLOUDFLARE_ACCOUNT_ID` set to the Cloudflare account ID.
 - Variable `VITE_NEON_AUTH_URL` set to the Neon Auth development base URL.
 
-The workflow is not triggered by pushes or pull requests. It must be manually dispatched after the owner approves the staging deployment. It writes the database connection string to a temporary ignored file and passes it to `cf deploy --secrets-file`; the file is removed when the job exits and the secret is stored as a Cloudflare Worker secret, not bundled into the browser assets.
+The workflow does not run on branch pushes or pull requests. It runs only when an explicit `admin-staging-*` tag is pushed to the selected feature-branch commit. Create the `admin-staging` GitHub Environment with a required reviewer before creating the tag; the reviewer gate is the final manual approval. It writes the database connection string to a temporary ignored file and passes it to `cf deploy --secrets-file`; the file is removed when the job exits and the secret is stored as a Cloudflare Worker secret, not bundled into the browser assets.
 
 ## Build configuration
 
@@ -38,7 +38,7 @@ The workflow is not triggered by pushes or pull requests. It must be manually di
 - Deploy: `npm run deploy`
 - Node.js: `22.19+`
 
-The repository's Cloudflare Git integration must be connected before configuring Workers Builds. Do not deploy an empty placeholder Worker merely to make the URL resolve.
+The repository's Cloudflare Git integration is not connected, but the GitHub Actions tag-gated workflow bypasses native Workers Builds. Do not deploy an empty placeholder Worker merely to make the URL resolve.
 
 ## Data import
 

@@ -1,22 +1,17 @@
 name: Deploy DIPEP Admin to Cloudflare Workers
 
 on:
-  workflow_dispatch:
-    inputs:
-      target:
-        description: Deployment target
-        required: true
-        type: choice
-        options:
-          - workers-dev-staging
+  push:
+    tags:
+      - "admin-staging-*"
 
 permissions:
   contents: read
 
 jobs:
   deploy-admin:
-    if: inputs.target == 'workers-dev-staging'
     runs-on: ubuntu-latest
+    environment: admin-staging
     defaults:
       run:
         working-directory: apps/admin
@@ -33,6 +28,8 @@ jobs:
       - name: Check deployment configuration
         shell: bash
         run: |
+          test "${GITHUB_REF_TYPE}" = "tag" || { echo "Deployment requires an explicit admin-staging tag"; exit 1; }
+          case "${GITHUB_REF_NAME}" in admin-staging-*) ;; *) echo "Unexpected deployment tag"; exit 1;; esac
           test -n "$CLOUDFLARE_API_TOKEN" || { echo "Missing repository secret CLOUDFLARE_API_TOKEN"; exit 1; }
           test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "Missing repository variable CLOUDFLARE_ACCOUNT_ID"; exit 1; }
           test -n "$VITE_NEON_AUTH_URL" || { echo "Missing repository variable VITE_NEON_AUTH_URL"; exit 1; }
