@@ -3,7 +3,7 @@ import { neon } from "@neondatabase/serverless";
 import { and, asc, desc, eq, ilike, or, sql as drizzleSql } from "drizzle-orm";
 import { getDatabase } from "../db/client";
 import { adminAccounts, auditEvents, contentItems, contentRevisions, contentTranslations } from "../db/schema";
-import { archiveSchema, contentCreateSchema, contentUpdateSchema, validateContentPayload } from "../domain/content";
+import { archiveSchema, contentCreateSchema, contentTypes, contentUpdateSchema, validateContentPayload } from "../domain/content";
 
 type Owner = { id: string; authUserId: string; email: string; name: string | null };
 
@@ -405,8 +405,9 @@ async function publicContent(request: Request, env: Env): Promise<Response> {
   const limit=Math.min(100,Math.max(1,Number(url.searchParams.get("limit"))||50));
   const type=url.searchParams.get("type");
   const slug=url.searchParams.get("slug");
-  if(type) conditions.push(eq(contentItems.contentType,type));
-  if(slug) conditions.push(eq(contentItems.slug,slug));
+  if(type && !contentTypes.includes(type as typeof contentTypes[number])) return publicResponse({error:"INVALID_CONTENT_TYPE"},request,400);
+  if(slug && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return publicResponse({error:"INVALID_SLUG"},request,400);
+  if(!env.DATABASE_URL) return publicResponse({error:"PUBLIC_CONTENT_UNAVAILABLE"},request,503);
   const db=getDatabase(env.DATABASE_URL);
   const rows=await db.select({
     id:contentItems.id,contentType:contentItems.contentType,slug:contentItems.slug,
@@ -438,7 +439,10 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === "/api/public/content" && request.method === "OPTIONS") return publicPreflight(request);
-    if (url.pathname === "/api/public/content" && request.method === "GET") return publicContent(request,env);
+    if (url.pathname === "/api/public/content" && request.method === "GET") {
+      try { return await publicContent(request,env); }
+      catch { return publicResponse({error:"PUBLIC_CONTENT_UNAVAILABLE"},request,503); }
+    }
     if (url.pathname.startsWith("/api/")) {
       if (url.pathname === "/api/health" && request.method === "GET") {
         const ready = Boolean(env.DATABASE_URL && env.NEON_AUTH_BASE_URL && env.NEON_AUTH_JWKS_URL);
