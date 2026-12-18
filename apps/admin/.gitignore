@@ -6,3 +6,5 @@ dist/
 .cloudflare/
 .cf/
 .vite/
+
+.generated/

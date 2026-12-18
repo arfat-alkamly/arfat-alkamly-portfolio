@@ -10,7 +10,9 @@
     "dev": "cf dev",
     "build": "cf build",
     "deploy": "cf deploy",
-    "typecheck": "cf workers types && tsc --noEmit"
+    "typecheck": "cf workers types && tsc --noEmit",
+    "content:manifest": "node --experimental-strip-types scripts/build-content-manifest.mjs",
+    "content:import": "node --experimental-strip-types scripts/import-content-manifest.mjs"
   },
   "dependencies": {
     "@neon/auth": "0.9.0",
