@@ -983,7 +983,7 @@ Parent tasks remain authoritative; child tasks make their scope executable. Stat
 | DIPEP-P1-001-A | P1-001 | Confirm product vision, audiences, outcomes and scope boundaries | VERIFIED | Gate B + explicit owner review (2026-12-19) | PRODUCT_VISION_AUDIENCES_AND_SCOPE.md; owner response “جاهز” | Owner-approved design baseline; no runtime tests applicable/executed |
 | DIPEP-P1-001-B | P1-001 | Define public visitor and owner journeys | IMPLEMENTED | P1-001-A VERIFIED | PUBLIC_VISITOR_AND_OWNER_JOURNEYS.md; commit d79b3195 | Journey baseline written; owner workflow priorities and policy decisions remain open; no runtime tests executed |
 | DIPEP-P1-001-C | P1-001 | Define content taxonomy, ownership and visibility classification | IMPLEMENTED | P1-001-A VERIFIED; P1-001-B IMPLEMENTED (working input, owner review pending) | CONTENT_TAXONOMY_OWNERSHIP_AND_VISIBILITY.md; source inventory at production 1498ccb4 |
-| DIPEP-P1-001-D | P1-001 | Define functional and non-functional requirements with stable IDs | NOT_STARTED | P1-001-A, B, C | Requirements specification |
+| DIPEP-P1-001-D | P1-001 | Define functional and non-functional requirements with stable IDs | IMPLEMENTED | P1-001-A VERIFIED; P1-001-B/C IMPLEMENTED (owner review pending) | FUNCTIONAL_AND_NON_FUNCTIONAL_REQUIREMENTS.md; stable FR/NFR/DEC-REQ IDs |
 | DIPEP-P1-001-E | P1-001 | Build requirement-to-phase/test traceability and open-question log | NOT_STARTED | P1-001-D | Traceability matrix and decision backlog |
 | DIPEP-P1-002-A | P1-002 | Identify candidate entities, invariants and lifecycle states | NOT_STARTED | P1-001-A..E | Domain glossary and entity catalog |
 | DIPEP-P1-002-B | P1-002 | Define attributes, constraints, relationships and cardinalities | NOT_STARTED | P1-002-A | Logical domain model |
@@ -1070,3 +1070,17 @@ The document is a proposed operational standard. Track owner approval separately
 - `DIPEP-P1-001-B` remains IMPLEMENTED and owner-review pending; it was used as a working input without claiming owner approval.
 - No runtime or application tests were run, per the owner's instruction to defer the test campaign. Static GitHub source inspection only; no test pass is claimed.
 - Next: P1-001-D functional/non-functional requirements with stable IDs, followed by P1-001-E traceability. Phase 1 remains IN_PROGRESS and Gate C is not granted.
+
+
+### 26.9 DIPEP-P1-001-D requirements baseline — 2026-12-19
+
+- Created `FUNCTIONAL_AND_NON_FUNCTIONAL_REQUIREMENTS.md` with stable functional, non-functional and decision identifiers.
+- Defined actors and initial single-owner authorization boundary; no public registration.
+- Specified identity, independent administration, authentication/session, dashboard truthfulness, content lifecycle, domain CRUD, localization, media, SEO, analytics, contact, audit and infrastructure requirements.
+- Mapped requirements to DIPEP phases and cross-surface verification obligations.
+- Recorded unresolved provider, runtime, database, storage, authentication, analytics, migration, localization, contact-retention and operational objectives as explicit decisions.
+- Kept Cloudflare Workers as the owner's intended administration hosting direction without claiming runtime compatibility or provisioning. No existing Neon/Prisma resource is assumed.
+- `DIPEP-P1-001-D`: IMPLEMENTED — owner review pending. P1-001-B and P1-001-C remain IMPLEMENTED and owner-review pending; no owner approval is inferred.
+- No application source, dependency, database, storage, authentication, provider, production setting, PR, merge or deployment was changed.
+- No runtime/application tests were executed, per the owner's instruction to defer the test campaign. Static source inspection and specification authoring only; no test pass is claimed.
+- Next: P1-001-E requirement-to-phase/test traceability and consolidated decision log. Phase 1 remains IN_PROGRESS; Gate C is not granted.

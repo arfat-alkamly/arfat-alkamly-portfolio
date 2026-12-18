@@ -38,6 +38,7 @@ Core project documentation is maintained under `docs/DIPEP/`:
 - `PRODUCT_VISION_AUDIENCES_AND_SCOPE.md` — product vision and scope.
 - `PUBLIC_VISITOR_AND_OWNER_JOURNEYS.md` — public and future owner journeys.
 - `CONTENT_TAXONOMY_OWNERSHIP_AND_VISIBILITY.md` — content taxonomy, ownership and visibility rules.
+- `FUNCTIONAL_AND_NON_FUNCTIONAL_REQUIREMENTS.md` — stable functional/non-functional requirements and unresolved decisions.
 
 ## Independent administration platform
 
