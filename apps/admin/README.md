@@ -9,6 +9,7 @@ This is a separate React/Vite SPA and Cloudflare Worker API. It is not part of t
 - Implementation writes target the Neon `development` branch.
 - Neon Managed Better Auth is provisioned; public sign-up is disabled and email verification is required.
 - Initial database migrations 0001 and 0002 are applied; no content records have been imported.
+- Owner-only content list/detail/create/update/archive endpoints and a bilingual registry UI are implemented; revision/audit writes are part of the same Neon HTTP transaction batch.
 - Runtime DB role: `dipep_admin_runtime`, scoped to read/write on `public`.
 - Owner allowlist row is not yet provisioned.
 - R2 bucket and Worker deployment are pending.

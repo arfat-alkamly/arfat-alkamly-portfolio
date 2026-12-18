@@ -28,4 +28,4 @@ The owner directed that the remaining design work be closed using the existing a
 
 ## State
 
-Infrastructure and development schema: provisioned/applied. Admin source: IMPLEMENTED, not VERIFIED. Runtime auth/database integration: foundation code only; owner account and secret pending. Deployment: NOT_STARTED.
+Infrastructure and development schema: provisioned/applied. Admin source foundation and content registry flows: IMPLEMENTED, not VERIFIED. Runtime auth/database integration: foundation code only; owner account and secret pending. Deployment: NOT_STARTED.

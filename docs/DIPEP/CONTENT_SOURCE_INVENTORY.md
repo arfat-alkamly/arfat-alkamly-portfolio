@@ -30,8 +30,8 @@
 
 - Project photos: 8 real editorial Unsplash photographs exist for the 8 non-AEGIS project slugs. They are illustrative photographs, not project screenshots or proof of implementation. The source note is `public/projects/photos/SOURCES.md`.
 - AEGIS-TITAN has no project photo in the current photo directory. Do not invent one or use a misleading substitute.
-- Credential records contain 17 preview image paths; the directory inventory shows 10 preview files, so every path must be checked against the repository before import.
-- Nine professional credential records have document URLs; workshop images must not be misrepresented as independently verifiable PDFs.
+- Credential records reference 17 preview images: 9 Cisco/Credly previews and 8 Shira'a workshop images. All 17 referenced image paths were checked and exist in the production repository.
+- Nine professional credential records have Credly verification URLs and remote PDF document URLs under the separate `public-certificates-upload` branch. Verify each remote URL's availability and ownership before import; do not assume those PDFs are stored in the current production branch.
 - Never use an image as evidence of a feature or interface unless it is an actual, attributable screenshot.
 
 ## Ownership, visibility and lifecycle rules

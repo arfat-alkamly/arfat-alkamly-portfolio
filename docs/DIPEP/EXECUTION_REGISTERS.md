@@ -1133,3 +1133,16 @@ The document is a proposed operational standard. Track owner approval separately
 - Neon Managed Auth does not currently expose MFA in its supported plugin set. This is recorded as a production security gap; no production acceptance is claimed.
 - Tests remain DEFERRED by owner direction. No tests were run or claimed.
 - No merge, PR integration, public Vercel change or production deployment occurred.
+
+
+### 26.15 Admin content registry foundation — 2026-12-19
+
+- Added migration 0002 with `content_items.last_operation_id` as an optimistic-concurrency guard; applied to Neon development.
+- Added Zod request schemas and payload validation for project, credential, skill, lab and research record types.
+- Added owner-only content list/search/detail/create/update/archive endpoints.
+- Create/update/archive operations use Neon HTTP transaction batches; update/archive use a unique operation marker and expected version to prevent stale writes.
+- Successful mutations write a content revision and audit event in the same transaction.
+- Added bilingual content registry UI with Arabic/English translations, create/edit form and archive action.
+- No tests, typechecks, builds or deployment were run. All new source remains IMPLEMENTED, not VERIFIED.
+- R2 bucket provisioning was attempted through the account API but Cloudflare returned error 10042 requiring R2 enablement in the Dashboard. No subscription was enabled and no paid resource was created.
+- Current implementation branch head before this register update: `f12e1e038e72f0e840100fe15d0e8a779d665f15`.
