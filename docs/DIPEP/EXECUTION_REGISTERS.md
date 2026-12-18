@@ -411,3 +411,54 @@ Observations:
 | QE-P0-009 | DIPEP-P0-003 | production `1498ccb4` | SEO / Content Integrity | Inspect localized metadata implementations across 11 primary routes | GitHub API source inspection | PARTIAL — metadata gaps identified | Route/blob list in section 14.1 | 2026-12-19 |
 | QE-P0-010 | DIPEP-P0-003 | production `1498ccb4` | Architecture / Data Integrity | Trace projects, credentials, research, labs and skills content ownership | GitHub API source inspection | PARTIAL — duplication points identified | Source modules and route files in section 14.2 | 2026-12-19 |
 
+
+
+## 15. Detailed legacy PR semantic reconciliation — 2026-12-19
+
+### 15.1 PR #26 — verified overlap and regressions
+- `data/labs-directory.ts` on PR #26 has the exact same blob SHA as production (`6c0f7eee09ac93a130b35208b134aeb800f20003)). The 17-lab directory is already present in production; do not re-import or recreate it.
+- PR #26's `data/research-proposals.ts` contains 13 proposal titles matching the 13 records currently embedded in `app/research/page.tsx`. The extraction into a dedicated data module may be a future Phase 1/3 refactor, but the records must be compared field-by-field before porting; no new research records should be added merely because the old PR contains the extracted file.
+- PR #26's `app/llms.txt/route.ts` does not exist in production. Its draft includes identity/name and professional-role metadata that must be checked against owner-approved public identity facts before publication. Do not expose or infer additional personal data.
+- PR #26's `app/sitemap.ts` is not a safe replacement: its patch removes the current credential-detail entries and the EduNivora organization route from the sitemap. Current production includes both. Any future sitemap refactor must preserve every approved localized URL and alternate.
+- PR #26's credential page is based on the older `CredentialsPageEnglish`/direct-preview structure. Production now uses `CredentialsCenter` and `CredentialsDirectory`; wholesale replacement would discard the current data-driven center architecture and the user's approved current presentation.
+- PR #26's `SiteHeader.tsx` predates the current navigation and omits the EduNivora organization link that exists in production. Do not replace the current header with the PR version.
+- PR #26 therefore remains a source of selectively reusable ideas, not an integration candidate. The exact lab dataset is already integrated; research extraction, SEO/JSON-LD and `llms.txt` require separate scoped decisions and current-branch design.
+
+### 15.2 PR #24 — stale UI implementation
+- PR #24's credential-page changes target the older direct-rendered credential implementation. Current production routes through `CredentialsCenter` and `CredentialsDirectory`.
+- PR #24's proposed header uses an older link set that omits the current EduNivora organization route. Its header patch must not replace the current navigation.
+- Its first-certificate eager-loading and mobile active-link centering ideas may be evaluated independently against the current implementation, but no change is required or authorized merely because it exists in the old PR.
+- Preserve the current Certificates presentation. Do not merge or cherry-pick the old page/CSS wholesale.
+
+### 15.3 PR #39 versus production and PR #40
+- PR #39 modifies `app/api/auth/session/route.ts` to add same-origin validation on DELETE and strengthen no-store headers. Production already imports `sameOrigin` and rejects invalid DELETE requests with HTTP 403; this part is already present and must not be duplicated.
+- PR #39 and #40 share CSP/middleware/CI/package areas but have diverged histories. Treat each patch as a source of candidate changes only; reconcile against current production rather than merging either historical branch.
+- PR #40's nonce propagation into the root JSON-LD script and `poweredByHeader: false` are candidate security changes. The middleware port must preserve production's `localeRequestHeaders` behavior, including the updated locale cookie and `x-portfolio-locale` forwarding. The PR's original base is two commits behind production, so a mechanical port can regress locale-aware rendering.
+- PR #40's runtime smoke assertions include session no-store, anonymous session state, same-origin rejection for logout and contact. These are focused checks, not a complete authorization, CSRF, CSP compatibility or security acceptance suite.
+- The #40 workflow's dependency audit and Gitleaks checks passed in the inspected run, but the local runtime smoke job never reached the assertion script because readiness polling expired.
+
+### 15.4 Vercel PR #1
+- The draft PR changes only `package.json` and adds a lockfile based on Next.js `15.5.9` and React `19.1.1`; production currently pins Next.js `15.5.28` and React `19.1.2`.
+- The draft is not an acceptable direct dependency update. Verify the advisory and current patched release against the current production dependency graph, then create a current lockfile/toolchain plan as a separate approved task.
+
+### 15.5 Integration disposition
+- PR #39: NOT APPROVED — overlapping, diverged and partly duplicate with production.
+- PR #40: NOT APPROVED — useful security candidates, but diverged and CI runtime smoke gate currently fails before assertions.
+- PR #26: NOT APPROVED — very stale, content/metadata identity needs validation, and its sitemap/header/credential changes would regress current production.
+- PR #24: NOT APPROVED — stale credential/header implementation; only isolated ideas may be reconsidered.
+- PR #1: NOT APPROVED — historical dependency versions; no direct merge.
+- No PR was merged, closed, rebased, retargeted or modified during this reconciliation.
+
+### 15.6 Updated Phase 0 task state
+- `DIPEP-P0-002`: IN_PROGRESS — semantic review has established concrete no-merge dispositions and identified already-integrated PR content; remaining work is exact security candidate reconciliation and current CI/preview verification.
+- `DIPEP-P0-003`: IN_PROGRESS — production structure, metadata, content ownership and legacy route interactions are partially mapped; media inventory, full dependency analysis and configuration/environment map remain.
+- `DIPEP-P0-004`: NOT_STARTED — no new live browser, mobile, performance or accessibility measurement was run.
+- `DIPEP-P0-005`: NOT_STARTED — Phase 0 cannot close until P0-002, P0-003 and P0-004 have evidence-backed outcomes.
+
+### 15.7 New quality evidence
+| Evidence ID | Task ID | Commit/PR | Quality track | Test/measurement | Environment | Result | Artifact/link | Date |
+|---|---|---|---|---|---|---|---|---|
+| QE-P0-011 | DIPEP-P0-002 | PR #26 vs production | Content Integrity / SEO / UX | Compare labs data blob, research proposal titles, sitemap routes, credential architecture and navigation | GitHub API source inspection | PARTIAL — exact duplicates and regressions identified | PR #26 patches and production blob/path comparisons | 2026-12-19 |
+| QE-P0-012 | DIPEP-P0-002 | PR #24 vs production | UX / Regression | Compare current credentials center/header against legacy PR implementation | GitHub API source inspection | PARTIAL — stale replacement risk identified | PR #24 patches and production component files | 2026-12-19 |
+| QE-P0-013 | DIPEP-P0-002 | PR #39/#40 vs production | Security / Architecture | Compare session route, middleware, CSP, nonce propagation and workflow assertions | GitHub API source inspection | PARTIAL — already-integrated and porting risks identified | PR #39/#40 patches and production files | 2026-12-19 |
+
