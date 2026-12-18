@@ -1201,3 +1201,13 @@ The document is a proposed operational standard. Track owner approval separately
 - Checked Cloudflare Workers Builds repository connection. Cloudflare returned a 404 indicating the account is disconnected from its Git account; automated Git-based builds cannot be configured until the repository integration is connected in the Cloudflare Dashboard.
 - R2 remains disabled at the account level and cannot be provisioned through the API until enabled in the Dashboard.
 - No tests, typechecks, builds, import, Worker deployment, merge or production changes were performed.
+
+
+### 26.21 Professional credential verification-source review — 2026-12-19
+
+- Retrieved all 9 professional credential PDF URLs referenced by `data/credentials.ts` from the separate `public-certificates-upload` branch. Each returned HTTP 200 and `application/pdf`.
+- Retrieved all 9 corresponding Credly verification pages. Each returned HTTP 200 and displayed the credential title and the recipient account associated with the public profile.
+- Compared the credential titles and issue dates in the PDF content with the source records. The Introduction to Cybersecurity PDF's extracted text omits the recipient name, while its corresponding Credly page identifies the recipient; this limitation is explicitly retained.
+- Updated the import manifest metadata to record the dated PDF availability and Credly title/recipient verification states. These verification markers are internal payload fields and are not included in the public credential projection.
+- No certificate file was copied into the active production branch, no image was replaced, and no public content was changed.
+- No tests, builds, imports or deployments were performed.

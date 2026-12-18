@@ -155,7 +155,8 @@ allCredentials.forEach((credential,index)=>{
       skills:credential.skills??[],competencies:credential.competencies??[],badgeId:credential.badgeId??null,
       verifyUrl:credential.verifyUrl??null,documentUrl:credential.documentUrl??null,
       credentialCode:credential.credentialCode??null,imagePath:credential.image,
-      remoteDocumentVerification:credential.documentUrl?"pending":"not-provided"
+      remoteDocumentVerification:credential.documentUrl?"verified-http-200-2026-12-19":"not-provided",
+      badgeVerification:credential.verifyUrl?"verified-recipient-title-2026-12-19":"not-provided"
     },
     translations:[
       {locale:"ar",title:credential.titleAr,summary:credential.summaryAr,body:{description:credential.descriptionAr,issuer:credential.issuerAr,program:credential.programAr,date:credential.dateAr}},

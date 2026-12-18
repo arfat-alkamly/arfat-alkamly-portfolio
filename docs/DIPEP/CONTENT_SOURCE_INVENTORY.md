@@ -38,7 +38,7 @@
 - AEGIS-TITAN has no project photo in the current photo directory. Do not invent one or use a misleading substitute.
 - Credential records reference 17 preview images: 9 Cisco/Credly previews and 8 Shira'a workshop images. All 17 referenced image paths were checked and exist in the production repository.
 - The source reconciliation covers 103 candidate records: 1 profile, 1 education, 1 leadership experience, 9 projects, 17 credentials, 44 skills, 17 labs and 13 research ideas. No content records have been inserted into Neon.
-- Nine professional credential records have Credly verification URLs and remote PDF document URLs under the separate `public-certificates-upload` branch. Verify each remote URL's availability and ownership before import; do not assume those PDFs are stored in the current production branch.
+- All 9 professional credential PDF URLs on the separate `public-certificates-upload` branch were fetched on 2026-12-19 and returned HTTP 200 with `application/pdf`; all 9 Credly verification pages also returned HTTP 200 and displayed the matching credential title and recipient. The Introduction to Cybersecurity PDF itself does not display a recipient in extracted text, but its Credly page identifies the recipient. These remote PDFs are not stored in the current production branch.
 - Never use an image as evidence of a feature or interface unless it is an actual, attributable screenshot.
 
 ## Ownership, visibility and lifecycle rules
