@@ -534,3 +534,48 @@ Observations:
 | QE-P0-017 | DIPEP-P0-004 | production `1498ccb4` | Performance / Field Data | Generate Google PSI mobile report for Arabic homepage | Google PageSpeed Insights | PARTIAL — CrUX URL data unavailable; Lighthouse lab section not captured | [PSI mobile report](https://pagespeed.web.dev/analysis/https-arfat-phi-vercel-app-ar/4golkfhvxbx7vnltsdphtt?form_factor=mobile) | 2026-12-19 |
 | QE-P0-018 | DIPEP-P0-003 | production `1498ccb4` | Security / Identity | Inspect OAuth/contact-session and API controls in source | GitHub source inspection | PARTIAL — security controls confirmed in source; runtime tests not performed | `lib/google-auth.ts`, `app/api/auth/*`, `app/api/contact/route.ts` | 2026-12-19 |
 
+
+
+## 17. Owner direction update and operational cost control — 2026-12-19
+
+### 17.1 Explicit owner authorization: Projects and Certificates improvement
+- The owner clarified that Projects and Certificates are not frozen and explicitly authorized value-adding improvements to their visual presentation, frames/cards, imagery, page composition, detail pages, responsive behavior, accessibility and interactions.
+- The governing rule is **improve without diminishing**: preserve verified project/credential facts, evidence, meaningful content, ownership boundaries and useful functionality. Do not invent screenshots, technologies, outcomes, metrics, testimonials or credentials.
+- Existing approved layouts are a quality baseline, not a prohibition on refinement. Any proposed redesign must identify the current issue, expected gain, trade-offs and acceptance criteria.
+- This authority applies within the DIPEP phase sequence. It does not authorize skipping Phase 0 closeout/Gate B, merging PRs or deploying to production.
+- The design uplift is registered for the UX/UI and content-presentation work in the appropriate later implementation phase. Phase 0 continues to collect baseline evidence and identify concrete improvements.
+
+### 17.2 Vercel duplicate preview project disabled
+- Owner instruction: stop work/build activity on the duplicate project to conserve quota, while retaining the project and its existing production deployment/domain.
+- Target: Vercel project `ar-ab-al` (`prj_DSf19TAI1GmXl5ikauNd7A3xYX3H`).
+- Action performed: set project setting `previewDeploymentsDisabled=true` using the Vercel project update operation.
+- The operation returned successfully. The project was not deleted or paused; domain `ar-ab-al.vercel.app` remained attached, and the latest checked production deployment remained `READY` on commit `1498ccb4a7bbfe13e59ef1becdbe2587064cca5a`.
+- No active QUEUED/BUILDING deployment was present in the duplicate project's work-branch history at the time of the change, so there was nothing to cancel.
+- Primary project `arfat` and its preview workflow were not changed.
+- Do not re-enable duplicate previews without explicit owner request. This action prevents future preview deployments; it does not prove a historical billed-credit saving amount.
+
+### 17.3 Defect and improvement backlog routing
+| Finding | Priority | Required treatment | Phase / status |
+|---|---|---|---|
+| Duplicate Vercel preview builds | High cost control | Prevent duplicate preview generation; retain existing project/domain | Immediate operational control applied |
+| Overlapping GitHub build workflows | High | Design a single non-duplicative CI workflow while preserving required checks | Phase 2/Engineering Foundation — planned |
+| Missing committed npm lockfile | High reproducibility | Select package-manager policy, generate and review lockfile, verify clean install | Phase 2 — planned |
+| Route-level Open Graph/Twitter inheritance | Medium-high | Build route/locale metadata matrix and correct per-route social metadata | SEO implementation phase — planned |
+| Lighthouse and CrUX evidence gap | High evidence gap | Capture controlled mobile/desktop Lighthouse runs and distinguish lab from field data | Phase 0 — IN_PROGRESS |
+| CSS ownership/dependency map incomplete | High regression risk | Map global imports, component selectors, route CSS and shared tokens before refactor | Phase 0 — IN_PROGRESS |
+| Credential duplication between data module and CV page | Medium data-integrity risk | Establish one source of truth and test localized CV output | Content architecture phase — planned |
+| Research proposals inline in route | Medium maintainability | Move to validated content data model after field comparison and preserve all records | Content architecture phase — planned |
+| Project and certificate visual uplift | High product-quality opportunity | Conduct baseline critique, propose improvements, then implement with responsive/accessibility checks | UX/UI phase — owner-authorized |
+| Media-to-record mapping incomplete | Medium content integrity | Verify every project/certificate asset against its record and fallback behavior | Phase 0 — IN_PROGRESS |
+| Admin dashboard/authentication | Deferred by owner | No design or implementation work now; revisit only when owner explicitly reopens | DEFERRED |
+
+### 17.4 New evidence
+| Evidence ID | Task ID | Commit/PR | Quality track | Test/measurement | Environment | Result | Artifact/link | Date |
+|---|---|---|---|---|---|---|---|---|
+| QE-P0-019 | DIPEP-P0-003 | Vercel project `ar-ab-al` | DevOps / Cost Awareness | Disable preview deployments on duplicate project and inspect production domain/deployments | Vercel project settings + deployment APIs | UPDATE SUCCEEDED; duplicate retained; production domain and READY deployments retained; no active work-branch build at change time | Project `prj_DSf19TAI1GmXl5ikauNd7A3xYX3H`; section 17.2 | 2026-12-19 |
+
+### 17.5 Phase 0 status clarification
+- P0-002 remains IN_PROGRESS until all candidate PR/CI reconciliation and required verification evidence are complete.
+- P0-003 remains IN_PROGRESS; the duplicate preview setting has been updated, but complete dependency, environment-name, media and CSS ownership inventories remain.
+- P0-004 remains IN_PROGRESS; no Lighthouse lab scores, controlled repeated runs, complete mobile/desktop matrix or accessibility scan have been captured.
+- P0-005 remains NOT_STARTED. No Phase 0 closeout or Gate B request is implied by this update.

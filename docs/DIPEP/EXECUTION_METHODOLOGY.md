@@ -119,3 +119,27 @@ Before continuing DIPEP work, read this document together with MASTER_PLAN.md, A
 **Mandatory operating sequence:** Planning → Design → Implementation (Structure/Environment → Complete Coding → Implementation Closeout) → Comprehensive Testing → Consolidated Report → Batch Remediation → Comprehensive Re-test → Evidence-based phase decision.
 
 Do not revert to a task-by-task pattern of repeatedly running the full acceptance suite after every small implementation item. Do not skip necessary technical guardrails, comprehensive verification, remediation or approval gates.
+
+
+## 9. Owner-authorized design improvement scope
+
+The owner has explicitly expanded the improvement authority for the existing Projects and Certificates sections. Their current presentation is not frozen. The engineering team may propose and implement changes that demonstrably improve professional value, visual quality, clarity, accessibility, responsive behavior, content presentation and perceived product maturity.
+
+Permitted improvement areas include:
+- Refined section composition, cards, borders, frames, visual hierarchy, spacing, typography, motion and interaction.
+- Better project-specific imagery and certificate artwork presentation, with accurate asset-to-record mapping and no fabricated evidence.
+- Stronger project and certificate detail pages, including clearer summaries, outcomes, technologies and evidence where verified source material exists.
+- Responsive behavior, loading states, image optimization, accessibility and keyboard/touch interaction.
+- More coherent visual distinction for flagship work without making other projects appear low quality or diminishing their content.
+
+Mandatory safeguards:
+- Improve rather than diminish: do not remove meaningful content, verified credentials, project evidence or useful navigation merely to simplify the interface.
+- Preserve factual accuracy, ownership boundaries and privacy restrictions; do not invent screenshots, metrics, endorsements, users, outcomes or technologies.
+- A redesign proposal must state the observed problem, intended improvement, trade-offs and verification criteria.
+- Review both Arabic/RTL and English/LTR, mobile and desktop; assess the whole section, not a single screenshot.
+- Existing visual patterns are a baseline and source of strengths, not a prohibition on thoughtful evolution.
+- Implement under the approved DIPEP phase and its change/integration gates; this expanded design authority is not permission to merge or deploy.
+
+## 10. Owner-directed Vercel preview-cost control
+
+The owner explicitly requested that the duplicate Vercel project stop generating preview work to avoid unnecessary quota consumption. The `ar-ab-al` project is retained, but its preview deployments are disabled. The primary `arfat` project remains the active work/production project. Do not delete the duplicate project, remove its domain, pause the primary project, or alter production deployment settings as part of this control. Re-enable previews only on explicit owner request.

@@ -336,10 +336,13 @@ Detailed branch lanes and concurrency rules are in [ARCHITECTURE_BLUEPRINT.md](.
 - Preserve existing identity facts, accurate content and owner-approved project descriptions.
 - Preserve merged PR #41 performance/image work, PR #42 multilingual navigation and PR #38 security foundations unless a verified defect requires a reviewed change.
 - Do not re-run already completed performance work simply because its old branch appears divergent.
-- Preserve the approved Certificates and Projects presentation patterns. Changes to these sections must respect the user's explicit design constraints; do not redesign them as a side effect of infrastructure work.
+- Treat the current Certificates and Projects presentation as a strong baseline, not a frozen design. The owner explicitly authorizes value-adding visual, structural, responsive, accessibility and content-presentation improvements in these sections. Changes must improve rather than diminish verified content, professional value, clarity or usability.
 - Do not import uncertain projects from legacy PRs or other organizations without ownership verification.
 - Do not expose internal AEGIS-TITAN technical details.
 - Avoid broad refactors during foundational tasks.
+- For Projects and Certificates, evaluate improvement opportunities deliberately: imagery, framing, card hierarchy, detail-page depth, responsive composition, accessibility and interaction. Record rationale and acceptance evidence; never fabricate content or remove verified value.
+- Do not let design freedom bypass phase sequencing, task planning, implementation stages, comprehensive testing or merge/deployment approval gates.
+- Owner-admin dashboard and owner-admin authentication remain explicitly deferred; do not start or scope their implementation until the owner reopens that topic.
 
 ## 18. Master Documentation and Continuity System
 
