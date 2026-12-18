@@ -4,7 +4,7 @@
 **Repository:** `arfat-alkamly/arfat-alkamly-portfolio`  
 **Production branch:** `portfolio`  
 **Current documentation/work branch:** `ee/security-ci-foundation`  
-**Status:** Program approved; Phase 0 baseline/reconciliation in progress.
+**Status:** Phase 0 accepted by owner (Gate B); Phase 1 architecture and product specification in progress (planning/design only).
 
 This directory is the durable, repository-backed source of truth for the engineering program. Future sessions and contributors must read these documents before planning or changing project code.
 
@@ -43,7 +43,7 @@ Then execute a consolidated comprehensive test pass, publish one traceable findi
 
 This sequence applies across DIPEP Phases 0–12. The phases, deliverables, dependencies, quality criteria and approvals in `MASTER_PLAN.md` remain unchanged.
 
-## Current verified starting point
+## Current program status\n\n- Phase 0 baseline and repository reconciliation was accepted by the owner through Gate B on 2026-12-19; see Section 25 of `EXECUTION_REGISTERS.md`.\n- Phase 1 is now active for planning and design only. No application implementation, integration or production deployment is authorized by Gate B. Gate C is required before implementation.\n- The current work remains on `ee/security-ci-foundation`; production branch `portfolio` is protected.\n\n## Current verified starting point
 
 - The production branch is `portfolio`; its audited baseline commit was `1498ccb4a7bbfe13e59ef1becdbe2587064cca5a`.
 - The independent branch `ee/security-ci-foundation` was created from that baseline and verified.
