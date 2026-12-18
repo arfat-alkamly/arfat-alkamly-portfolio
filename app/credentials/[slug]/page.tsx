@@ -18,6 +18,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!credential) return { title: 'Credential not found' };
   const locale = (await cookies()).get('portfolio-locale')?.value === 'en' ? 'en' : 'ar';
   const en = locale === 'en';
+  const imageUrl = credential.image.split('/').map(encodeURIComponent).join('/');
   return {
     title: en ? credential.titleEn : credential.titleAr,
     description: en ? credential.summaryEn : credential.summaryAr,
@@ -26,7 +27,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       type: 'article',
       title: en ? credential.titleEn : credential.titleAr,
       description: en ? credential.summaryEn : credential.summaryAr,
-      images: [{ url: credential.image, alt: en ? credential.titleEn : credential.titleAr }],
+      images: [{ url: imageUrl, alt: en ? credential.titleEn : credential.titleAr }],
     },
   };
 }
@@ -46,6 +47,7 @@ export default async function CredentialDetailPage({ params }: PageProps) {
   const date = en ? credential.dateEn : credential.dateAr;
   const program = en ? credential.programEn : credential.programAr;
   const description = en ? credential.descriptionEn : credential.descriptionAr;
+  const credentialImageUrl = credential.image.split('/').map(encodeURIComponent).join('/');
 
   return (
     <main className="content-page credential-detail-page" dir={en ? 'ltr' : 'rtl'}>
@@ -78,8 +80,8 @@ export default async function CredentialDetailPage({ params }: PageProps) {
             <div><span>{en ? 'ORIGINAL DOCUMENT' : 'الوثيقة الأصلية'}</span><h2 id="credential-document-title">{en ? 'Certificate preview' : 'معاينة الشهادة'}</h2></div>
             <span>{en ? 'FULL RESOLUTION' : 'جودة الصورة الأصلية'}</span>
           </div>
-          <a className="credential-detail-image-link" href={credential.image.split('/').map(encodeURIComponent).join('/')} target="_blank" rel="noopener noreferrer" aria-label={en ? 'Open full-size certificate image in a new tab' : 'فتح صورة الشهادة بالحجم الكامل في نافذة جديدة'}>
-            <img src={credential.image.split('/').map(encodeURIComponent).join('/')} alt={en ? `Full certificate image for ${title}` : `صورة الشهادة الكاملة: ${title}`} width={1080} height={credential.slug.startsWith('shiraa-') ? 760 : 828} loading="eager" decoding="async" fetchPriority="high" />
+          <a className="credential-detail-image-link" href={credentialImageUrl} target="_blank" rel="noopener noreferrer" aria-label={en ? 'Open full-size certificate image in a new tab' : 'فتح صورة الشهادة بالحجم الكامل في نافذة جديدة'}>
+            <img src={credentialImageUrl} alt={en ? `Full certificate image for ${title}` : `صورة الشهادة الكاملة: ${title}`} width={1080} height={credential.slug.startsWith('shiraa-') ? 760 : 828} loading="eager" decoding="async" fetchPriority="high" />
             <span>{en ? 'Open full-size image ↗' : 'فتح الصورة بالحجم الكامل ↗'}</span>
           </a>
           <div className="credential-detail-document-actions">
@@ -140,7 +142,7 @@ export default async function CredentialDetailPage({ params }: PageProps) {
               <span className="credential-detail-panel-kicker">{en ? 'CERTIFICATE IDENTIFIER' : 'معرّف الشهادة'}</span>
               <h2 id="workshop-verification-title">{en ? 'Certificate details' : 'بيانات الشهادة'}</h2>
               <p>{en ? 'The original certificate image contains the issuing details and QR code. Open the full-size image to inspect and scan it.' : 'تتضمن صورة الشهادة الأصلية بيانات الإصدار ورمز QR. افتح الصورة بالحجم الكامل لمشاهدة الرمز ومسحه.'}</p>
-              <a className="credential-detail-primary-action" href={credential.image} target="_blank" rel="noopener noreferrer">{en ? 'View QR code on original certificate ↗' : 'عرض رمز QR في الشهادة الأصلية ↗'}</a>
+              <a className="credential-detail-primary-action" href={credentialImageUrl} target="_blank" rel="noopener noreferrer">{en ? 'View QR code on original certificate ↗' : 'عرض رمز QR في الشهادة الأصلية ↗'}</a>
             </section>
           )}
         </aside>
