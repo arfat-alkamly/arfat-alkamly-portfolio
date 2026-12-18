@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import '../projects.css';
 import Image from 'next/image';
 import {cookies} from 'next/headers';
 import ProjectDetailEnglish from './ProjectDetailEnglish';
