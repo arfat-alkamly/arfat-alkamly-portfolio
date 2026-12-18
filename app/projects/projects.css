@@ -793,3 +793,5 @@
 .portfolio-featured-project--royal:after{position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(112deg,transparent 20%,rgba(255,255,255,.075) 48%,transparent 68%);transform:translateX(-110%);animation:featured-sheen 8s ease-in-out infinite;content:""}
 @keyframes featured-sheen{0%,68%,100%{transform:translateX(-110%)}82%{transform:translateX(110%)}}
 @media(prefers-reduced-motion:reduce){.projects-page.portfolio-archive .project-directory-photo,.portfolio-featured-project--royal:after{transition:none;animation:none}}
+
+.projects-page.portfolio-archive .project-directory-photo img{object-fit:cover;border-radius:50%}
