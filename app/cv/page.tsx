@@ -133,7 +133,7 @@ export default async function CVPage(){
     </div>
     <div className={styles.academicFocus}>
      <h3>{t.academicFocus}</h3>
-     <ul>{(isArabic?profileCatalog.education.currentAr:profileCatalog.education.currentEn).split(/[،,]\\s*/).filter(Boolean).map(item=><li key={item}>{item}</li>)}</ul>
+     <ul>{(isArabic?profileCatalog.education.currentAr:profileCatalog.education.currentEn).split(/[،,]\s*/).filter(Boolean).map(item=><li key={item}>{item}</li>)}</ul>
     </div>
    </section>
    <footer className={styles.documentFooter}>
