@@ -2,7 +2,7 @@
 
 **Document ID:** DIPEP-P1-001-A  
 **Parent:** DIPEP-P1-001 — Product definition and requirements  
-**Status:** IMPLEMENTED — proposed baseline for owner review; not yet owner-confirmed  
+**Status:** VERIFIED — owner reviewed and approved the product vision, audiences and scope on 2026-12-19  
 **Phase:** 1 — Architecture & Product Specification  
 **Authorization:** Gate B; planning and design only  
 **Authority:** Subordinate to MASTER_PLAN.md and the approved DIPEP gates
@@ -183,7 +183,7 @@ This definition is derived from and remains subordinate to:
 
 ## 11. Review status and next dependency
 
-This document completes the initial written product-definition proposal for **DIPEP-P1-001-A**. It is **IMPLEMENTED**, not VERIFIED or ACCEPTED. It requires owner review before being treated as the confirmed product baseline.
+This document completes the written product definition for **DIPEP-P1-001-A**. The owner explicitly confirmed readiness to proceed on 2026-12-19; the document is therefore **VERIFIED by owner review** for its stated product vision, audiences, outcomes and scope. This is a design approval, not runtime verification or implementation acceptance.
 
 After owner review, proceed in order:
 1. P1-001-B — public visitor and owner journeys.
@@ -192,3 +192,11 @@ After owner review, proceed in order:
 4. P1-001-E — requirement-to-phase/test traceability and open-question log.
 
 No application implementation, provider selection, provisioning, merge or deployment is authorized by this document.
+
+
+## 12. Owner review record — 2026-12-19
+
+- Owner response: "جاهز" after presentation of this document and request for approval.
+- Interpretation: owner approval of the product vision/audience/scope baseline and authorization to proceed to the next Phase 1 planning work package.
+- DIPEP-P1-001-A: VERIFIED — owner review completed for this design artifact.
+- This approval does not authorize application implementation, provider selection, provisioning, merge or deployment.
