@@ -46,7 +46,7 @@ export function middleware(request:NextRequest){
  const saved=request.cookies.get('portfolio-locale')?.value;
  const locale:Locale=saved==='en'?'en':'ar';
  const requestHeaders=localeRequestHeaders(request,locale);
- const response=NextResponse.rewrite(request.nextUrl,{request:{headers:requestHeaders}});
+ const response=NextResponse.next({request:{headers:requestHeaders}});
  response.cookies.set('portfolio-locale',locale,localeCookieOptions);
  return response;
 }
