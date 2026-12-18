@@ -17,14 +17,16 @@ The active workstream is isolated on `feat/admin-platform-foundation` and Neon `
 7. Updated Neon Auth client integration to use credentialed cross-origin session requests and the documented `getSession().session.token` JWT retrieval path.
 8. Centralized bilingual identity/profile, academic journey, focus areas, project highlights, leadership and principles in `data/profile-catalog.ts`; Arabic and English About tabs consume this source.
 9. Refactored the CV to consume canonical project, credential, skill, education and leadership data.
-10. Expanded the import preparation source inventory to 103 candidate records: 1 profile, 1 education, 1 leadership experience, 9 projects, 17 credentials, 44 skills, 17 labs and 13 research ideas.
-11. Added AEGIS-TITAN public disclosure restrictions to the profile publication path and public field projection.
+10. Added a bilingual owner password-reset request and token-reset flow, using Neon Managed Better Auth's documented methods.
+11. Expanded the import preparation source inventory to 103 candidate records: 1 profile, 1 education, 1 leadership experience, 9 projects, 17 credentials, 44 skills, 17 labs and 13 research ideas.
+12. Added AEGIS-TITAN public disclosure restrictions to the profile publication path and public field projection.
 
 ## Current blockers and pending implementation
 
 - The owner Auth identity and matching `admin_accounts` allowlist row are not provisioned. This requires the owner's intended sign-in email.
 - The Cloudflare Worker runtime secret `DATABASE_URL` has not been installed.
 - Cloudflare R2 is not enabled for this account. The Cloudflare API explicitly requires enabling R2 in the Dashboard before a bucket can be created; no subscription or charge was initiated. Media upload work remains blocked on that provider prerequisite.
+- Cloudflare Workers Builds cannot yet connect to the GitHub repository: the Cloudflare API reports that this account's project is disconnected from its Git account. The Git integration must be connected in the Cloudflare Dashboard before automated builds can be configured.
 - The Worker has not been built, uploaded or deployed. The intended hostname is reserved but not live.
 - The content manifest has not yet been generated in a build/runtime environment; no content rows have been imported.
 - Nine credential PDF URLs still need external availability/ownership verification.

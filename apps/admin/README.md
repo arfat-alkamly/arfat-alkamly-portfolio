@@ -15,10 +15,12 @@ This is a separate React/Vite SPA and Cloudflare Worker API. It is not part of t
 - The CV consumes canonical project, credential, skill, education and leadership sources.
 - Content manifest and explicitly gated import scripts are present; the manifest/import have not been run.
 - Runtime DB role: `dipep_admin_runtime`; privileges are narrowed to content CRUD, owner lookup, and append-only revision/audit writes. It cannot delete records or mutate owner allowlist/audit history.
-- Owner allowlist row is not yet provisioned.
+- Owner allowlist row is not yet provisioned; the login UI now includes the password-reset request and token-reset flow needed after the owner account is created.
 - R2 is not enabled on the Cloudflare account; bucket provisioning and upload API are blocked until R2 is enabled in the Cloudflare Dashboard. No paid subscription was initiated.
 - Worker build and deployment are pending; `workers.dev` hostname is reserved but not live.
 - Tests are deferred by owner direction.
+
+See [DEPLOYMENT_RUNBOOK.md](./DEPLOYMENT_RUNBOOK.md) for the remaining account-level prerequisites and safe deployment sequence.
 
 ## Local setup
 

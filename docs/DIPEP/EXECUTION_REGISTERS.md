@@ -1192,3 +1192,12 @@ The document is a proposed operational standard. Track owner approval separately
 - Corrected the Neon Auth client to use cross-origin credential inclusion and the documented JWT retrieval method `getSession().session.token`.
 - Confirmed Neon Auth's documented JWT issuer/audience are the auth URL origin, matching the Worker verification configuration.
 - No test, typecheck, build, import, deployment, merge or public-site change was performed.
+
+
+### 26.20 Owner password recovery and deployment prerequisite discovery — 2026-12-19
+
+- Added an owner password-reset request and reset-token page to the bilingual administration login, based on Neon Managed Better Auth's documented `requestPasswordReset` flow and the Better Auth reset-token flow.
+- Added accessible styling for the password recovery action and corrected the dashboard owner-status label.
+- Checked Cloudflare Workers Builds repository connection. Cloudflare returned a 404 indicating the account is disconnected from its Git account; automated Git-based builds cannot be configured until the repository integration is connected in the Cloudflare Dashboard.
+- R2 remains disabled at the account level and cannot be provisioned through the API until enabled in the Dashboard.
+- No tests, typechecks, builds, import, Worker deployment, merge or production changes were performed.
