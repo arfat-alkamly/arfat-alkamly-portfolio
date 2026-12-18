@@ -1,4 +1,5 @@
 export type ProjectTranslation = {
+  name?: string;
   label: string;
   summary: string;
   status: string;

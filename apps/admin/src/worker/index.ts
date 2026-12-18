@@ -244,6 +244,18 @@ async function publishContent(request: Request, env: Env, owner: Owner, id: stri
     return json({ error: "PUBLISH_REQUIRES_PUBLIC_REVIEW_STATE" }, 422);
   }
   const translations = await db.select().from(contentTranslations).where(eq(contentTranslations.contentId, id));
+  if (item.slug === "aegis-titan") {
+    const allowedPayloadKeys = new Set([
+      "category","stack","statusAr","statusEn","contribution","contributionEn","labelAr","labelEn",
+      "repository","stage","lifecycleLabelAr","lifecycleLabelEn","updatedAt","imagePath","disclosureScope"
+    ]);
+    const allowedBodyKeys = new Set(["label","status","contribution"]);
+    const payloadKeys = Object.keys((item.payload ?? {}) as Record<string,unknown>);
+    const bodyKeys = translations.flatMap(t => Object.keys((t.body ?? {}) as Record<string,unknown>));
+    if (payloadKeys.some(key => !allowedPayloadKeys.has(key)) || bodyKeys.some(key => !allowedBodyKeys.has(key))) {
+      return json({ error: "AEGIS_PUBLIC_DISCLOSURE_POLICY_DENIED" }, 422);
+    }
+  }
   const completeLocales = new Set(translations.filter(t => t.translationStatus === "complete").map(t => t.locale));
   if (!completeLocales.has("ar") || !completeLocales.has("en")) {
     return json({ error: "PUBLISH_REQUIRES_COMPLETE_AR_EN_TRANSLATIONS" }, 422);
