@@ -16,6 +16,9 @@ export default function App() {
   const [locale,setLocale] = useState<Locale>("ar");
   const [email,setEmail] = useState("");
   const [password,setPassword] = useState("");
+  const [newPassword,setNewPassword] = useState("");
+  const [confirmPassword,setConfirmPassword] = useState("");
+  const [resetMode,setResetMode] = useState(() => window.location.pathname === "/reset-password");
   const [busy,setBusy] = useState(true);
   const [submitting,setSubmitting] = useState(false);
   const [owner,setOwner] = useState<Overview["owner"] | null>(null);
@@ -57,6 +60,39 @@ export default function App() {
     return ()=>{ active=false; };
   },[]);
 
+  async function requestPasswordReset() {
+    setError("");
+    if (!email.trim()) { setError("EMAIL_REQUIRED"); return; }
+    try {
+      await authClient.requestPasswordReset({
+        email: email.trim(),
+        redirectTo: window.location.origin + "/reset-password"
+      });
+      setError("RESET_SENT");
+    } catch { setError("RESET_FAILED"); }
+  }
+
+  async function updatePassword(event:FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    const token = new URLSearchParams(window.location.search).get("token");
+    if (!token || newPassword.length < 12 || newPassword !== confirmPassword) {
+      setError(newPassword !== confirmPassword ? "RESET_MISMATCH" : "RESET_FAILED");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await authClient.resetPassword({ newPassword, token });
+      window.history.replaceState({}, "", "/");
+      setResetMode(false);
+      setPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      setError("RESET_SUCCESS");
+    } catch { setError("RESET_FAILED"); }
+    finally { setSubmitting(false); }
+  }
+
   async function signIn(event:FormEvent<HTMLFormElement>) {
     event.preventDefault(); setSubmitting(true); setError("");
     try {
@@ -74,6 +110,20 @@ export default function App() {
 
   if (busy) return <main className="loading" dir={locale==="ar"?"rtl":"ltr"}><ShieldCheck size={30}/><span>{t.loading}</span></main>;
 
+  if (!owner && resetMode) return <main className="login-page" dir={locale==="ar"?"rtl":"ltr"}>
+    <section className="login-card">
+      <div className="brand"><span className="brand-icon"><ShieldCheck/></span><div><strong>{t.brand}</strong><small>{t.portal}</small></div></div>
+      <div className="login-top"><span><LockKeyhole size={14}/>{t.resetTitle}</span><button onClick={()=>setLocale(locale==="ar"?"en":"ar")}><Globe2 size={15}/>{t.language}</button></div>
+      <h1>{t.resetTitle}</h1>
+      <form onSubmit={updatePassword}>
+        <label htmlFor="new-password">{t.newPassword}</label><input id="new-password" type="password" autoComplete="new-password" minLength={12} required value={newPassword} onChange={e=>setNewPassword(e.target.value)}/>
+        <label htmlFor="confirm-password">{t.confirmPassword}</label><input id="confirm-password" type="password" autoComplete="new-password" minLength={12} required value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)}/>
+        {error && <div className="error" role="alert">{error==="RESET_MISMATCH"?t.resetMismatch:error==="RESET_SUCCESS"?t.resetSuccess:t.resetError}</div>}
+        <button className="submit" disabled={submitting}>{submitting?t.loading:t.reset}</button>
+      </form>
+    </section>
+  </main>;
+
   if (!owner) return <main className="login-page" dir={locale==="ar"?"rtl":"ltr"}>
     <section className="login-card">
       <div className="brand"><span className="brand-icon"><ShieldCheck/></span><div><strong>{t.brand}</strong><small>{t.portal}</small></div></div>
@@ -82,8 +132,9 @@ export default function App() {
       <form onSubmit={signIn}>
         <label htmlFor="email">{t.email}</label><input id="email" type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)}/>
         <label htmlFor="password">{t.password}</label><input id="password" type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)}/>
-        {error && <div className="error" role="alert">{error==="OWNER_NOT_PROVISIONED"?t.denied:t.error}</div>}
+        {error && <div className="error" role="status">{error==="OWNER_NOT_PROVISIONED"?t.denied:error==="RESET_SENT"?t.resetSent:error==="RESET_SUCCESS"?t.resetSuccess:error==="EMAIL_REQUIRED"?(locale==="ar"?"أدخل البريد الإلكتروني أولًا.":"Enter your email address first."):t.error}</div>}
         <button className="submit" disabled={submitting}>{submitting?t.loading:t.login}</button>
+        <button type="button" className="forgot-password" onClick={()=>void requestPasswordReset()}>{t.forgot}</button>
       </form>
       <div className="owner-note"><ShieldCheck size={16}/>{t.ownerOnly}</div>
     </section>
@@ -95,7 +146,7 @@ export default function App() {
     <section className="main-area"><header><div><small>{t.dashboard}</small><strong>{section==="overview"?t.overview:section==="content"?(locale==="ar"?"إدارة المحتوى":"Content management"):(locale==="ar"?"سجل النشاط":"Activity log")}</strong></div><div className="header-actions"><button className={section==="overview"?"active":""} onClick={()=>setSection("overview")}>{locale==="ar"?"نظرة عامة":"Overview"}</button><button className={section==="content"?"active":""} onClick={()=>setSection("content")}>{locale==="ar"?"المحتوى":"Content"}</button><button className={section==="activity"?"active":""} onClick={()=>setSection("activity")}>{locale==="ar"?"النشاط":"Activity"}</button><button onClick={()=>setLocale(locale==="ar"?"en":"ar")}><Globe2 size={16}/>{t.language}</button></div></header>
       {section==="content"?<ContentManager locale={locale}/>:section==="activity"?<AuditLog locale={locale}/>:<div className="page"><div className="welcome"><span className="live"><Activity size={14}/>{t.live}</span><h1>{t.welcome}، {owner.name||owner.email}</h1><p>{t.noFake}</p></div>
         <div className="cards">{cards.map(card=>{const Icon=card.icon;return <article key={card.name}><span><Icon size={19}/></span><small>{card.name}</small><strong>{card.value.toLocaleString(locale)}</strong></article>})}</div>
-        <section className="panel"><h2>{t.system}</h2><div className="status"><ShieldCheck size={18}/><span>{t.auth}</span><b>READY</b></div><div className="status"><Activity size={18}/><span>{t.db}</span><b>READY</b></div><div className="status"><UserRound size={18}/><span>{t.pending}</span><b>ACTIVE</b></div>
+        <section className="panel"><h2>{t.system}</h2><div className="status"><ShieldCheck size={18}/><span>{t.auth}</span><b>READY</b></div><div className="status"><Activity size={18}/><span>{t.db}</span><b>READY</b></div><div className="status"><UserRound size={18}/><span>{t.ownerActive}</span><b>ACTIVE</b></div>
           {overview?.contentCounts.length ? overview.contentCounts.map(row=><div className="status" key={row.contentType+row.status}><span>{row.contentType} · {row.status}</span><b>{row.total}</b></div>):<p className="empty">{t.empty}</p>}
         </section>
       </div>}
