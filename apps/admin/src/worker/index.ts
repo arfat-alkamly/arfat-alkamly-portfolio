@@ -1,6 +1,6 @@
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { neon } from "@neondatabase/serverless";
-import { and, desc, eq, ilike, or, sql as drizzleSql } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, or, sql as drizzleSql } from "drizzle-orm";
 import { getDatabase } from "../db/client";
 import { adminAccounts, auditEvents, contentItems, contentRevisions, contentTranslations } from "../db/schema";
 import { archiveSchema, contentCreateSchema, contentUpdateSchema, validateContentPayload } from "../domain/content";
@@ -308,9 +308,94 @@ async function listAudit(request: Request, env: Env): Promise<Response> {
   return json({ events: rows });
 }
 
+const publicOrigins = new Set([
+  "https://arfat-phi.vercel.app",
+  "https://arfat-alkamly.vercel.app",
+  "http://localhost:3000"
+]);
+const publicPayloadKeys: Record<string,string[]> = {
+  project:["category","stack","statusAr","statusEn","contribution","contributionEn","labelAr","labelEn","repository","stage","lifecycleLabelAr","lifecycleLabelEn","updatedAt","imagePath","disclosureScope"],
+  credential:["kind","category","issuerAr","issuerEn","programAr","programEn","dateAr","dateEn","skills","competencies","badgeId","verifyUrl","imagePath"],
+  skill:["domainId","domainTitleAr","domainTitleEn","level","levelAr","levelEn","domainOrder","skillOrder"],
+  lab:["category","categoryEn","status","environment","tools","objectives","workflow","safety","outputs","icon"],
+  research:["categoryAr","categoryEn","status","statusAr","statusEn","tone","tags"]
+};
+const publicBodyKeys: Record<string,string[]> = {
+  project:["label","status","contribution"],
+  credential:["description","issuer","program","date"],
+  skill:["level","domain"],
+  lab:["goal","environment","tools","objectives","workflow","safety","outputs","category"],
+  research:["category","question","method","outcome","tags"]
+};
+function pickKeys(value: unknown, keys: string[]): Record<string,unknown> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  const source=value as Record<string,unknown>;
+  return Object.fromEntries(keys.filter(key=>Object.prototype.hasOwnProperty.call(source,key)).map(key=>[key,source[key]]));
+}
+function publicResponse(data: unknown, request: Request, status=200): Response {
+  const origin=request.headers.get("Origin");
+  if (origin && !publicOrigins.has(origin)) return json({error:"ORIGIN_DENIED"},403);
+  const headers=new Headers({
+    "Content-Type":"application/json; charset=utf-8",
+    "Cache-Control":"public, max-age=60, s-maxage=300, stale-while-revalidate=600",
+    "Vary":"Origin",
+    "X-Content-Type-Options":"nosniff"
+  });
+  if(origin) headers.set("Access-Control-Allow-Origin",origin);
+  headers.set("Access-Control-Allow-Methods","GET, OPTIONS");
+  headers.set("Access-Control-Allow-Headers","Content-Type");
+  return new Response(JSON.stringify(data),{status,headers});
+}
+async function publicContent(request: Request, env: Env): Promise<Response> {
+  const url=new URL(request.url);
+  const locale=url.searchParams.get("locale")==="en"?"en":"ar";
+  const limit=Math.min(100,Math.max(1,Number(url.searchParams.get("limit"))||50));
+  const conditions=[
+    eq(contentItems.status,"published"),
+    eq(contentItems.visibility,"public"),
+    eq(contentTranslations.locale,locale),
+    eq(contentTranslations.translationStatus,"complete")
+  ];
+  const type=url.searchParams.get("type");
+  const slug=url.searchParams.get("slug");
+  if(type) conditions.push(eq(contentItems.contentType,type));
+  if(slug) conditions.push(eq(contentItems.slug,slug));
+  const db=getDatabase(env.DATABASE_URL);
+  const rows=await db.select({
+    id:contentItems.id,contentType:contentItems.contentType,slug:contentItems.slug,
+    featured:contentItems.featured,sortOrder:contentItems.sortOrder,payload:contentItems.payload,
+    updatedAt:contentItems.updatedAt,publishedAt:contentItems.publishedAt,
+    title:contentTranslations.title,summary:contentTranslations.summary,body:contentTranslations.body
+  }).from(contentItems).innerJoin(contentTranslations,and(
+    eq(contentTranslations.contentId,contentItems.id),
+    eq(contentTranslations.locale,locale),
+    eq(contentTranslations.translationStatus,"complete")
+  )).where(and(eq(contentItems.status,"published"),eq(contentItems.visibility,"public"),
+    ...(type?[eq(contentItems.contentType,type)]:[]),...(slug?[eq(contentItems.slug,slug)]:[])))
+    .orderBy(desc(contentItems.featured),asc(contentItems.sortOrder),desc(contentItems.updatedAt)).limit(limit);
+  const records=rows.map(row=>{
+    const payload=pickKeys(row.payload,publicPayloadKeys[row.contentType]??[]);
+    const bodyKeys=row.contentType==="project"&&row.slug==="aegis-titan"
+      ? ["label","status","contribution"]
+      : publicBodyKeys[row.contentType]??[];
+    return {
+      id:row.id,type:row.contentType,slug:row.slug,title:row.title,summary:row.summary,
+      body:pickKeys(row.body,bodyKeys),payload,featured:row.featured,sortOrder:row.sortOrder,
+      updatedAt:row.updatedAt,publishedAt:row.publishedAt
+    };
+  });
+  return publicResponse({locale,records,count:records.length},request);
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+    if (url.pathname === "/api/public/content" && request.method === "OPTIONS") return publicResponse({},request,204);
+    if (url.pathname === "/api/public/content" && request.method === "GET") return publicResponse(await (async()=>{
+      const response=await publicContent(request,env);
+      if(response.status!==200) return {error:"PUBLIC_CONTENT_UNAVAILABLE"};
+      return await response.json();
+    })(),request);
     if (url.pathname.startsWith("/api/")) {
       if (url.pathname === "/api/health" && request.method === "GET") {
         const ready = Boolean(env.DATABASE_URL && env.NEON_AUTH_BASE_URL && env.NEON_AUTH_JWKS_URL);
