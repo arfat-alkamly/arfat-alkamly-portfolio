@@ -20,6 +20,7 @@ The active workstream is isolated on `feat/admin-platform-foundation` and Neon `
 10. Added a bilingual owner password-reset request and token-reset flow, using Neon Managed Better Auth's documented methods.
 11. Expanded the import preparation source inventory to 103 candidate records: 1 profile, 1 education, 1 leadership experience, 9 projects, 17 credentials, 44 skills, 17 labs and 13 research ideas.
 12. Added AEGIS-TITAN public disclosure restrictions to the profile publication path and public field projection.
+13. Retrieved all 9 professional credential PDFs and all 9 matching Credly pages on 2026-12-19; all returned HTTP 200. The manifest records these verification states internally.
 
 ## Current blockers and pending implementation
 
@@ -29,7 +30,7 @@ The active workstream is isolated on `feat/admin-platform-foundation` and Neon `
 - Cloudflare Workers Builds cannot yet connect to the GitHub repository: the Cloudflare API reports that this account's project is disconnected from its Git account. The Git integration must be connected in the Cloudflare Dashboard before automated builds can be configured.
 - The Worker has not been built, uploaded or deployed. The intended hostname is reserved but not live.
 - The content manifest has not yet been generated in a build/runtime environment; no content rows have been imported.
-- Nine credential PDF URLs still need external availability/ownership verification.
+- Credential source availability has been checked: all 9 PDFs and 9 Credly pages are reachable. The Introduction to Cybersecurity PDF's extracted text omits the recipient name, while its Credly page identifies the recipient.
 - The public website is not connected to the new API; no production content source or Vercel deployment has been changed.
 - The independent admin UI and API have not been run or verified. Tests, typechecks and builds remain deferred by owner instruction.
 
