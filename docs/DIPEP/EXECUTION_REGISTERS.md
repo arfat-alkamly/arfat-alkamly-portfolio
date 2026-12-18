@@ -984,7 +984,7 @@ Parent tasks remain authoritative; child tasks make their scope executable. Stat
 | DIPEP-P1-001-B | P1-001 | Define public visitor and owner journeys | IMPLEMENTED | P1-001-A VERIFIED | PUBLIC_VISITOR_AND_OWNER_JOURNEYS.md; commit d79b3195 | Journey baseline written; owner workflow priorities and policy decisions remain open; no runtime tests executed |
 | DIPEP-P1-001-C | P1-001 | Define content taxonomy, ownership and visibility classification | IMPLEMENTED | P1-001-A VERIFIED; P1-001-B IMPLEMENTED (working input, owner review pending) | CONTENT_TAXONOMY_OWNERSHIP_AND_VISIBILITY.md; source inventory at production 1498ccb4 |
 | DIPEP-P1-001-D | P1-001 | Define functional and non-functional requirements with stable IDs | IMPLEMENTED | P1-001-A VERIFIED; P1-001-B/C IMPLEMENTED (owner review pending) | FUNCTIONAL_AND_NON_FUNCTIONAL_REQUIREMENTS.md; stable FR/NFR/DEC-REQ IDs |
-| DIPEP-P1-001-E | P1-001 | Build requirement-to-phase/test traceability and open-question log | NOT_STARTED | P1-001-D | Traceability matrix and decision backlog |
+| DIPEP-P1-001-E | P1-001 | Build requirement-to-phase/test traceability and open-question log | IMPLEMENTED | P1-001-D IMPLEMENTED (owner review pending) | REQUIREMENTS_TRACEABILITY_AND_VERIFICATION_MATRIX.md; FR/NFR to TC mapping |
 | DIPEP-P1-002-A | P1-002 | Identify candidate entities, invariants and lifecycle states | NOT_STARTED | P1-001-A..E | Domain glossary and entity catalog |
 | DIPEP-P1-002-B | P1-002 | Define attributes, constraints, relationships and cardinalities | NOT_STARTED | P1-002-A | Logical domain model |
 | DIPEP-P1-002-C | P1-002 | Define localization, publication, media and audit data needs | NOT_STARTED | P1-002-A, B | Lifecycle and data-policy specifications |
@@ -1084,3 +1084,14 @@ The document is a proposed operational standard. Track owner approval separately
 - No application source, dependency, database, storage, authentication, provider, production setting, PR, merge or deployment was changed.
 - No runtime/application tests were executed, per the owner's instruction to defer the test campaign. Static source inspection and specification authoring only; no test pass is claimed.
 - Next: P1-001-E requirement-to-phase/test traceability and consolidated decision log. Phase 1 remains IN_PROGRESS; Gate C is not granted.
+
+
+### 26.10 DIPEP-P1-001-E traceability and verification planning — 2026-12-19
+
+- Created `REQUIREMENTS_TRACEABILITY_AND_VERIFICATION_MATRIX.md` with stable verification case IDs, requirement coverage, phase/verification-level allocation, decision/risk links and an evidence-register template.
+- Mapped identity, administration, content lifecycle, domain modules, localization, media, SEO, analytics, contact, security, operations, accessibility, responsiveness, performance, reliability, portability and testability requirements to planned verification cases.
+- Defined V0 specification review through V5 production/operational verification and evidence fields required for a genuine pass.
+- Explicitly recorded that the current test campaign remains deferred per owner direction. No test case in the matrix is claimed as executed or passed.
+- `DIPEP-P1-001-E`: IMPLEMENTED — owner review pending. P1-001-B/C/D/E remain owner-review pending except P1-001-A, which is VERIFIED for design review.
+- No application source, dependencies, database/storage, authentication, provider configuration, production setting, PR, merge or deployment was changed.
+- Next: consolidate Phase 1 review and complete P1-002/P1-003 specifications before submitting the full package for Gate C. Phase 1 remains IN_PROGRESS; Gate C is not granted.
