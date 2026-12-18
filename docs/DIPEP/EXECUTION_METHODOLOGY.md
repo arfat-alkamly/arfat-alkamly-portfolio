@@ -64,30 +64,30 @@ Before entering the dedicated comprehensive test cycle:
 
 **Exit output:** an integrated implementation candidate and an explicit test-readiness record. This is not yet a VERIFIED or ACCEPTED state.
 
-## 4. Comprehensive test and remediation cycle
+## 4. Stage-gated testing and remediation cycle
 
-The dedicated test axis follows this sequence:
+Testing is performed at meaningful completion boundaries, not postponed until the entire program ends and not repeated as a full acceptance campaign after every small task.
 
-1. **Comprehensive test pass:** execute the planned test matrix across the complete in-scope integrated system, including applicable functional, integration, regression, security, performance, responsive, accessibility, SEO, data-integrity, build and operational checks.
-2. **Consolidated findings report:** produce one traceable report with severity, affected module/route, reproduction evidence, root-cause hypothesis or confirmed cause, impact, owner and linked task.
-3. **Batch remediation:** group related defects and resolve them in controlled batches, respecting module ownership and dependency order. Avoid fixes that silently destabilize another module.
-4. **Comprehensive re-test:** rerun the complete applicable suite on the corrected integrated candidate, not merely the individual changed components. Add focused checks where needed to diagnose a failure, but do not treat a focused check as a substitute for required system-wide regression.
-5. **Final verification report:** record pass/fail/blocked/deferred outcomes, residual risks, evidence links and whether the phase acceptance criteria are met.
+1. **Task-level guardrails:** run fast checks appropriate to each change (typecheck, lint when available, targeted unit checks, schema validation, build diagnostics or security checks where risk requires).
+2. **Unit/module completion:** when a coherent module or feature is complete, run its focused functional, contract and integration tests before dependent work builds on it.
+3. **Phase completion:** at the end of each DIPEP phase, run that phase's acceptance matrix across the affected scope, including relevant regression checks. Record a concise findings report.
+4. **Batch remediation:** fix related defects before advancing across dependent boundaries. Keep severity, reproduction, root cause, impact and evidence traceable.
+5. **Cross-phase integration:** when multiple phases are connected, run integration/regression tests covering their contracts and data flows.
+6. **Program final acceptance:** after all required phases, execute the complete end-to-end system acceptance matrix, then remediate and repeat the failed/affected suites plus required regression coverage.
 
-A defect that remains after re-test returns to remediation with its traceability intact. Do not hide, downgrade or delete failed results.
+Do not run expensive, broad test suites repeatedly when a focused test is sufficient. Do not defer a test that is necessary to prove a module safe for dependent work. A phase cannot be marked VERIFIED until its required phase-level evidence exists.
 
-## 5. Practical test boundary
+## 5. Practical test selection and efficiency
 
-This method avoids repeated full acceptance cycles after every small task; it does **not** prohibit essential early technical checks.
+Choose test scope by change risk and completion boundary:
+- Every meaningful code change receives a fast, relevant guardrail before it is accepted into the working branch.
+- A completed module receives focused module tests before dependent modules are implemented or connected.
+- A completed phase receives its defined acceptance tests once, with failures fixed before progression.
+- Shared contracts, authentication, data migrations, privacy boundaries and security-sensitive changes receive immediate targeted tests because waiting would amplify risk.
+- Full end-to-end and broad regression runs are reserved for integration milestones and final acceptance.
+- Reuse existing passing evidence only when it matches the exact code, environment and test scope; never carry forward stale results as current proof.
 
-Permitted during implementation:
-- Build/typecheck or equivalent fast feedback needed to ensure the environment and code remain executable.
-- Migration syntax/consistency checks before data changes.
-- Basic service connectivity and configuration validation.
-- Focused diagnostics required to safely develop a component or identify a defect.
-- Security checks that must run before exposing a secret, deploying a service or handling real data.
-
-These checks are guardrails, not repeated full phase-acceptance campaigns. The comprehensive acceptance cycle remains centralized after implementation closeout.
+This is staged verification, not reduced quality. A skipped test must be explicitly marked not applicable, deferred with rationale, or blocked; it must never be silently treated as passed.
 
 ## 6. Mapping to the existing DIPEP phases
 
@@ -116,9 +116,9 @@ Cross-phase dependencies remain binding. A later phase must not begin merely bec
 
 Before continuing DIPEP work, read this document together with MASTER_PLAN.md, ARCHITECTURE_BLUEPRINT.md, EXECUTION_REGISTERS.md and CHANGE_CONTROL_AND_HANDOFF.md.
 
-**Mandatory operating sequence:** Planning → Design → Implementation (Structure/Environment → Complete Coding → Implementation Closeout) → Comprehensive Testing → Consolidated Report → Batch Remediation → Comprehensive Re-test → Evidence-based phase decision.
+**Mandatory operating sequence:** Planning → Design → Implementation (Structure/Environment → Complete Coding → Implementation Closeout) → Stage-gated Testing (task guardrails → module tests → phase acceptance) → Consolidated findings → Batch Remediation → Relevant regression/re-test → Evidence-based phase decision. Cross-phase integration and final program acceptance still require broader end-to-end testing.
 
-Do not revert to a task-by-task pattern of repeatedly running the full acceptance suite after every small implementation item. Do not skip necessary technical guardrails, comprehensive verification, remediation or approval gates.
+Do not postpone all tests until the end of the program. Do not run full acceptance suites after every tiny task. Test each coherent module and phase at its completion boundary, fix blocking defects before dependent work, and reserve full-system testing for integration milestones and final acceptance.
 
 
 ## 9. Owner-authorized design improvement scope
