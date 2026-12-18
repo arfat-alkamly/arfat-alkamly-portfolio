@@ -8,15 +8,16 @@ This is a separate React/Vite SPA and Cloudflare Worker API. It is not part of t
 - Neon PostgreSQL 17 project: `arfat-digital-identity-platform`, Frankfurt.
 - Implementation writes target the Neon `development` branch.
 - Neon Managed Better Auth is provisioned; public sign-up is disabled and email verification is required.
-- Initial database migrations 0001 and 0002 are applied; no content records have been imported.
+- Initial database migrations 0001–0003 are applied; no content records have been imported.
 - Owner-only content list/detail/create/update/archive/publish/revision/audit endpoints and a bilingual registry UI are implemented; revision/audit writes are part of the same Neon HTTP transaction batch.
 - A public read API is implemented with allowlisted projections, but the public website is not connected.
 - The profile/About, education and leadership source data is centralized and included in the 103-record import preparation workflow.
 - The CV consumes canonical project, credential, skill, education and leadership sources.
 - Content manifest and explicitly gated import scripts are present; the manifest/import have not been run.
-- Runtime DB role: `dipep_admin_runtime`, scoped to read/write on `public`.
+- Runtime DB role: `dipep_admin_runtime`; privileges are narrowed to content CRUD, owner lookup, and append-only revision/audit writes. It cannot delete records or mutate owner allowlist/audit history.
 - Owner allowlist row is not yet provisioned.
-- R2 bucket and Worker deployment are pending.
+- R2 is not enabled on the Cloudflare account; bucket provisioning and upload API are blocked until R2 is enabled in the Cloudflare Dashboard. No paid subscription was initiated.
+- Worker build and deployment are pending; `workers.dev` hostname is reserved but not live.
 - Tests are deferred by owner direction.
 
 ## Local setup
@@ -33,7 +34,7 @@ Install the runtime database URL only as a Cloudflare Worker secret named `DATAB
 
 ## Architecture
 
-- Browser: React + Vite + Neon Auth client.
+- Browser: React + Vite + Neon Auth client; cross-origin requests include credentials and retrieve JWTs from the documented `getSession().session.token` API.
 - API: Cloudflare Worker with server-side EdDSA JWT verification through Neon Auth JWKS.
 - Data: Neon PostgreSQL through the Neon serverless HTTP driver and Drizzle.
 - Authorization: valid verified Auth identity plus active matching `admin_accounts` row. Deny by default.

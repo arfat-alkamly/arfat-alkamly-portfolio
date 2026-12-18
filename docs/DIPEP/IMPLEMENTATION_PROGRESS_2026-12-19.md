@@ -2,30 +2,43 @@
 
 ## Owner execution direction
 
-The owner directed that the remaining design work be closed using the existing approved design baseline and implementation begin directly. Comprehensive tests are deferred until the agreed completion boundary. This authorizes the initial independent admin foundation on `feat/admin-platform-foundation` and Neon `development`; it does not authorize merge, production deployment or public-site changes.
+The owner clarified the delivery method: retain the DIPEP master plan and all requirements, close remaining design decisions efficiently, execute the implementation in coordinated workstreams, and defer the consolidated test campaign until the implementation scope is complete. No tests, typechecks, builds or deployment checks are to be run during this execution window. This does not waive testing or final acceptance; it changes when the checks are performed.
 
-## Completed
+The active workstream is isolated on `feat/admin-platform-foundation` and Neon `development`. The public website production branch, Vercel deployment and live content remain untouched. Merge, public-site integration and production deployment remain separate approval actions.
 
-1. Created `feat/admin-platform-foundation` from the infrastructure documentation commit.
-2. Provisioned Neon Managed Better Auth on the development branch.
-3. Enabled email/password, disabled public sign-up, required email verification, selected OTP verification and enabled session revocation on password reset.
-4. Added the intended admin workers.dev origin to the Auth trusted-domain list; enabled localhost for development.
-5. Created `dipep_admin_runtime` with read/write access scoped to `public`.
-6. Applied the initial relational content/admin schema to Neon development.
-7. Added an independent React/Vite + Cloudflare Worker source foundation and matching SQL/Drizzle schema.
-8. Added platform design, domain model, initial API contracts and ADR records.
+## Completed implementation work
 
-## Not completed
+1. Provisioned the Neon PostgreSQL 17 project and development branch; Neon Auth Managed Better Auth is enabled on development.
+2. Configured email/password sign-in, disabled public sign-up, required email verification, selected OTP verification, enabled session revocation on password reset, and allowlisted the intended admin origin.
+3. Applied schema migrations `0001_initial.sql`, `0002_content_operation_guard.sql`, and `0003_content_type_scoped_slugs.sql` to Neon development.
+4. Created the `dipep_admin_runtime` database role and narrowed its grants: no table deletes, no owner-allowlist writes, and append-only revision/audit access.
+5. Implemented the independent React/Vite administration SPA and Cloudflare Worker API foundation, including owner-only content CRUD, versioned revisions, audit history, publication gating, and public read projections.
+6. Corrected the public-content query path so it no longer references an undefined filter collection; added content-type/slug validation and controlled database-unavailable responses.
+7. Updated Neon Auth client integration to use credentialed cross-origin session requests and the documented `getSession().session.token` JWT retrieval path.
+8. Centralized bilingual identity/profile, academic journey, focus areas, project highlights, leadership and principles in `data/profile-catalog.ts`; Arabic and English About tabs consume this source.
+9. Refactored the CV to consume canonical project, credential, skill, education and leadership data.
+10. Expanded the import preparation source inventory to 103 candidate records: 1 profile, 1 education, 1 leadership experience, 9 projects, 17 credentials, 44 skills, 17 labs and 13 research ideas.
+11. Added AEGIS-TITAN public disclosure restrictions to the profile publication path and public field projection.
 
-- Owner identity and allowlist row.
-- Worker runtime secret installation (`DATABASE_URL`).
-- R2 bucket and upload pipeline.
-- Worker build, upload or deployment; hostname is not live.
-- Existing content inventory/import.
-- Public website API/data integration.
-- Automated/manual tests (deferred by owner direction).
-- Merge, PR integration or production deployment.
+## Current blockers and pending implementation
 
-## State
+- The owner Auth identity and matching `admin_accounts` allowlist row are not provisioned. This requires the owner's intended sign-in email.
+- The Cloudflare Worker runtime secret `DATABASE_URL` has not been installed.
+- Cloudflare R2 is not enabled for this account. The Cloudflare API explicitly requires enabling R2 in the Dashboard before a bucket can be created; no subscription or charge was initiated. Media upload work remains blocked on that provider prerequisite.
+- The Worker has not been built, uploaded or deployed. The intended hostname is reserved but not live.
+- The content manifest has not yet been generated in a build/runtime environment; no content rows have been imported.
+- Nine credential PDF URLs still need external availability/ownership verification.
+- The public website is not connected to the new API; no production content source or Vercel deployment has been changed.
+- The independent admin UI and API have not been run or verified. Tests, typechecks and builds remain deferred by owner instruction.
 
-Infrastructure and development schema: provisioned/applied. Admin source foundation and content registry flows: IMPLEMENTED, not VERIFIED. Runtime auth/database integration: foundation code only; owner account and secret pending. Deployment: NOT_STARTED.
+## Status
+
+- Neon project, development branch, Auth configuration and schema: **PROVISIONED / APPLIED**.
+- Runtime database privileges: **RESTRICTED**.
+- Admin application/API and content-source refactors: **IMPLEMENTED IN SOURCE — NOT VERIFIED**.
+- Owner onboarding and runtime secret: **BLOCKED ON OWNER EMAIL / SECRET INSTALLATION**.
+- Media provider: **BLOCKED ON R2 ACCOUNT ACTIVATION**.
+- Content import: **NOT STARTED**.
+- Worker build/deployment: **NOT STARTED**.
+- Public-site integration, merge and production deployment: **NOT STARTED**.
+- Tests/typechecks/build verification: **DEFERRED UNTIL IMPLEMENTATION COMPLETION**.

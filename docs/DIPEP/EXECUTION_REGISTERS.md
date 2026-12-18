@@ -1181,3 +1181,14 @@ The document is a proposed operational standard. Track owner approval separately
 - Added public projection allowlists for profile, education and experience. AEGIS-TITAN's appearance inside the profile is also restricted to its approved public summary.
 - No manifest generation or content import has been run; no database content rows have been inserted.
 - No tests, typechecks, builds, deployment, merge or production changes were performed.
+
+
+### 26.19 Runtime privilege hardening and API/auth integration correction — 2026-12-19
+
+- Verified the Neon development schema and confirmed the three applied migrations, including type-scoped slug uniqueness.
+- Restricted `dipep_admin_runtime`: revoked all table DELETE privileges; revoked UPDATE/DELETE on append-only audit and revision records; revoked all writes to `admin_accounts`; revoked writes to media, taxonomy, relations and site settings until those APIs are implemented.
+- Retained only the permissions needed for owner lookup, content CRUD, and append-only revision/audit creation.
+- Corrected the public content route's undefined `conditions` reference, validated content type and slug query parameters, and added controlled unavailable responses when the database is not configured or a read fails.
+- Corrected the Neon Auth client to use cross-origin credential inclusion and the documented JWT retrieval method `getSession().session.token`.
+- Confirmed Neon Auth's documented JWT issuer/audience are the auth URL origin, matching the Worker verification configuration.
+- No test, typecheck, build, import, deployment, merge or public-site change was performed.

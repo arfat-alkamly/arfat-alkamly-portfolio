@@ -19,7 +19,7 @@ The administration portal is an independently built and deployed application und
 | Authentication | Neon Managed Better Auth |
 | JWT verification | EdDSA via JWKS, issuer/audience/expiry checked |
 | Authorization | Verified identity plus active owner allowlist row |
-| Media | Cloudflare R2 planned; bucket not yet provisioned |
+| Media | Cloudflare R2 selected; account activation required before bucket provisioning and upload implementation |
 | Public site | Existing Next.js/Vercel production remains isolated |
 
 ## Authentication boundary
@@ -54,11 +54,11 @@ Type-specific payloads must be validated before persistence. Public projections 
 - `GET /api/admin/content/{id}/revisions` and `GET /api/admin/audit`: owner-only revision and audit history.
 - `GET /api/public/content`: unauthenticated, cacheable read model for published/public records only, with locale completion, CORS origin allowlist and per-content-type field projection.
 
-CRUD, publication, revisions, media, import and public projection APIs remain implementation work.
+Owner-only content CRUD, publication, revisions, audit, and public projection endpoints have been implemented in source. Media upload, taxonomy/relation management, import execution, and public website integration remain implementation work.
 
 ## Import safety
 
-Existing TypeScript content remains the factual source. Before import, inventory every source, map fields, preserve both locales and all verified links/media/dates, record ownership and visibility, exclude restricted AEGIS-TITAN details, produce a reconciliation report and obtain owner review. The content import preparation pipeline targets 103 source records across profile, education, leadership experience, projects, credentials, skills, labs and research. It generates stable UUIDs and a source-hash manifest. Import remains gated pending owner review; no content has been imported. The active public source inventory is captured in `CONTENT_SOURCE_INVENTORY.md`; duplicated/legacy sources must be reconciled before import.
+Existing TypeScript content remains the factual source. Before import, inventory every source, map fields, preserve both locales and all verified links/media/dates, record ownership and visibility, exclude restricted AEGIS-TITAN details, produce a reconciliation report and obtain owner review. The content import preparation pipeline targets 103 source records across profile, education, leadership experience, projects, credentials, skills, labs and research. The profile catalogue is now consumed by both About locales and the CV. It generates stable UUIDs and a source-hash manifest. Import remains gated pending owner review; no content has been imported. The active public source inventory is captured in `CONTENT_SOURCE_INVENTORY.md`; duplicated/legacy sources must be reconciled before import.
 
 ## 9. Existing content source inventory
 

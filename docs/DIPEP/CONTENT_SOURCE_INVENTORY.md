@@ -53,12 +53,12 @@
 ## Import sequence
 
 1. Extract the active source objects without modifying public presentation.
-2. Build one bilingual canonical manifest for projects, credentials, skills, labs, research, profile/education and organization.
+2. Build one bilingual canonical manifest for profile, education, leadership experience, projects, credentials, skills, labs and research. Organization/founder relationships remain separately governed and are not included in this 103-record batch.
 3. Compare duplicated CV, English and legacy sources; record field conflicts and missing media.
 4. Validate every referenced image, PDF, badge URL and repository URL.
 5. Apply ownership, visibility and lifecycle classifications item by item.
 6. Produce a dry-run report with source path, source key, target UUID/slug, locale completeness, media resolution and conflicts.
-7. Obtain owner review before any content insert/update.
+7. Generate the dry-run report and obtain owner review before any content insert/update.
 8. Import only into Neon development; retain source references and import batch IDs for reversibility.
 9. Do not connect the public website to the new database until the public read model and integration acceptance are complete.
 
