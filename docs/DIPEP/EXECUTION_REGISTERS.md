@@ -713,3 +713,64 @@ Observations:
 ### 20.5 Phase 0 status
 - `DIPEP-P0-003` remains IN_PROGRESS until the selector-level ownership graph, media-to-record map and complete environment scope inventory are completed.
 - No CSS was removed, consolidated or rewritten in this audit.
+
+## 21. Phase 0 live refresh — repository, CI, runtime configuration and route metadata — 2026-12-19
+
+### 21.1 Repository and branch reconciliation
+- Live Git references were re-read. Production portfolio remains at 1498ccb4a7bbfe13e59ef1becdbe2587064cca5a; work branch ee/security-ci-foundation remains at ea415602c8ff993976e5420580b64e8f23297db8.
+- GitHub compare confirms the work branch is 19 commits ahead and 0 behind, with exactly six added files, all under docs/DIPEP/. No application source file is changed by this branch.
+- The six documents were re-read from the live branch. Their governing precedence and owner-created execution method remain consistent; no plan or scope change was introduced by this refresh.
+
+### 21.2 Current Vercel delivery state
+- Primary project arfat latest deployment: dpl_Cha6xp4EUpewfQneZp5S1AYDhmCU, state READY, branch ee/security-ci-foundation, commit ea415602c8ff993976e5420580b64e8f23297db8.
+- This is a documentation-only preview build. READY confirms deployment build completion, not visual inspection or phase acceptance.
+- Duplicate project ar-ab-al latest deployment remains dpl_AJG9YPmfPVeG8YsX6vkziCUguKKx, READY at older commit 638c27dc18b7f8d534e328f893c8acfabec73e35. No deployment for current work head ea415602... was found in its recent deployment history; the primary project remains the only current preview path.
+- Preserve the owner decision to keep the duplicate project and its domain while suppressing its preview work. No project, domain or deployment setting was changed during this refresh.
+
+### 21.3 GitHub Actions and PR #40 failure root cause
+- No GitHub Actions workflow run was returned for work commit ea415602... on either push or pull-request event. The current workflow definitions explain this: portfolio-ci.yml only triggers pushes on three named legacy branches and PRs targeting portfolio; build.yml triggers pushes to portfolio and PRs targeting portfolio. The documentation branch is not a configured push target and has no PR.
+- PR #40 remains OPEN at head 7348304e9bead3bda8ae90d74b59e0e0d3eda27e; GitHub reported Vercel success for both projects on that PR head, but its Portfolio CI validation job failed while the Security checks workflow succeeded.
+- The failed job log was inspected (run 50143662315, job 154622400289). Checkout, dependency install, TypeScript validation and production build all passed. The runtime smoke-test step did not execute: the readiness loop exhausted its 30 attempts while next start was still starting; the server reported READY only after the polling loop had ended, and the job exited before invoking scripts/security-smoke.mjs.
+- This confirms a readiness-timeout/race defect in the PR's smoke-test harness, rather than a TypeScript or production-build failure. Remediation belongs in a separately planned and approved security-candidate work item; no PR was modified or merged.
+- PR #39, #26, #24 and draft PR #1 remain OPEN and unreconciled for integration. No merge or close action was taken.
+
+### 21.4 Runtime configuration and environment-variable inventory
+- A non-decrypting Vercel environment inventory query returned no visible environment-variable records for either arfat or ar-ab-al; both responses reported hiddenProductionEnvCount: 0. No secret values were requested or read.
+- Source search on the production branch found these environment references and their roles:
+  - NODE_ENV — runtime mode used for secure-cookie behavior.
+  - AUTH_SESSION_SECRET — signing secret for the existing contact-session mechanism.
+  - UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN — Redis REST connection used by contact rate limiting.
+  - GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and GOOGLE_REDIRECT_URI — existing Google OAuth contact-session flow.
+  - FORMSPREE_FORM_ID — contact-form destination identifier; source contains a fallback if it is not configured.
+- Live request to GET /api/auth/google returned HTTP 503. The source route returns 503 when the client ID or redirect URI is unavailable. Combined with the empty Vercel environment inventory, this is a strong indication that the existing OAuth flow is not configured in the primary project; the precise deployment-variable scope and intended operational status still require owner/provider confirmation.
+- Vercel runtime error aggregation reported no runtime error clusters in the selected seven-day window. This does not negate the direct 503 response or prove that all contact functionality works.
+- No admin authentication or dashboard work was introduced; this inventory concerns only existing production contact/OAuth functionality.
+
+### 21.5 Live SEO and route metadata verification
+- Live fetches of /ar/projects, /en/projects, /ar/credentials and /en/credentials confirmed:
+  - Page titles and descriptions remain generic homepage identity metadata rather than section-specific metadata.
+  - Canonical URLs correctly identify each localized section route.
+  - Open Graph og:url incorrectly points to the locale homepage (/ar or /en) instead of the section route.
+  - Twitter title/description likewise repeat the generic homepage metadata.
+- This independently reconfirms the route-level social metadata defect already tracked as DIPEP-P7-002; it remains scheduled for its proper phase and has not been changed.
+- Live sitemap still advertises 72 URLs. The current robots response allows /. Crawler policy is not access control. No visual, Lighthouse, Core Web Vitals or WCAG acceptance claim is made from these content fetches.
+
+### 21.6 CSS legacy-candidate recheck
+- Exact repository searches for portfolio-project-card, project-modal-backdrop, portfolio-aegis-gallery, portfolio-archive-metrics and portfolio-archive-grid returned stylesheet definitions in app/globals.css and/or app/projects/projects.css, with no TSX usage in the returned production-branch code-search results.
+- These remain candidates for legacy/dead CSS, not proven dead code. Dynamic class construction, indirect markup and runtime states still need to be ruled out before removal. No CSS was changed.
+
+### 21.7 New quality evidence
+| Evidence ID | Task ID | Commit/PR | Quality track | Test/measurement | Environment | Result | Artifact/link | Date |
+|---|---|---|---|---|---|---|---|---|
+| QE-P0-026 | DIPEP-P0-002 / DIPEP-P0-003 | work ea415602, production 1498ccb4 | Architecture / DevOps | Live refs, GitHub compare and latest deployment records | GitHub + Vercel APIs | CONFIRMED — 19 ahead / 0 behind; six docs-only files; primary preview READY; duplicate history remains behind work head | Sections 21.1–21.2 | 2026-12-19 |
+| QE-P0-027 | DIPEP-P0-002 | PR #40 head 7348304e | Security / CI | Failed GitHub job logs and workflow step timeline | GitHub Actions | CONFIRMED — readiness polling expired before Next server became ready; security smoke script never ran | Run 50143662315, job 154622400289 | 2026-12-19 |
+| QE-P0-028 | DIPEP-P0-003 | production 1498ccb4 | Security / Runtime Configuration | Environment-name search, non-decrypting Vercel env inventory, live OAuth route request and runtime error aggregation | GitHub + Vercel + live endpoint | PARTIAL — eight unique env references mapped; no Vercel env entries returned; OAuth route returns 503; no seven-day runtime error clusters | Section 21.4 | 2026-12-19 |
+| QE-P0-029 | DIPEP-P0-004 / DIPEP-P7-002 | production 1498ccb4 | SEO / Discoverability | Live metadata fetch for four localized Projects/Credentials routes | Production HTTP fetch | CONFIRMED DEFECT — canonical routes correct; OG URL and Open Graph/Twitter titles/descriptions still inherit locale-home metadata | Section 21.5 | 2026-12-19 |
+| QE-P0-030 | DIPEP-P0-003 | production 1498ccb4 | Code Quality / CSS Architecture | Exact repository searches for five candidate legacy selectors | GitHub code search | PARTIAL — stylesheet-only hits reconfirmed; dynamic/runtime usage not ruled out | Section 21.6 | 2026-12-19 |
+
+### 21.8 Updated Phase 0 task state
+- DIPEP-P0-002: IN_PROGRESS — PR inventory and CI evidence refreshed; PR #40 readiness failure root cause is now confirmed, but candidate remediation/reconciliation and final workflow evidence remain.
+- DIPEP-P0-003: IN_PROGRESS — environment references and runtime configuration evidence expanded; complete provider-variable scope confirmation, dependency/security audit with reproducible resolution, full media mapping and selector/runtime ownership graph remain.
+- DIPEP-P0-004: IN_PROGRESS — route metadata defects reconfirmed; desktop/mobile visual inspection, repeated Lighthouse/CWV measurements and accessibility evidence remain outstanding.
+- DIPEP-P0-005: NOT_STARTED — Phase 0 is not closed and Gate B is not requested.
+- No application source, styles, assets, Vercel project settings, PRs or production deployments were modified by this audit update.
