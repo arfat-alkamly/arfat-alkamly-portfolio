@@ -70,7 +70,7 @@ Add one row per coherent task. Use stable IDs such as `DIPEP-P0-001`.
 | DIPEP-P0-001 | 0 | Confirm production branch and baseline SHA | VERIFIED | — | — | — | Audit record in project history; recheck before integration | Initial snapshot |
 | DIPEP-P0-002 | 0 | Reconcile existing PRs and merged work | IN_PROGRESS | — | — | P0-001 | PR states #38/#41/#42 and open PR review notes | Reinspect live state |
 | DIPEP-P0-003 | 0 | Complete source, route, config and dependency inventory | IN_PROGRESS | ee/security-ci-foundation | 1498ccb4 | P0-001 | To be added | No code changes yet |
-| DIPEP-P0-004 | 0 | Establish complete baseline quality measurements | NOT_STARTED | — | — | P0-003 | — | Mobile, Lighthouse, CWV, accessibility |
+| DIPEP-P0-004 | 0 | Establish complete baseline quality measurements | IN_PROGRESS | — | — | P0-003 | QE-P0-017, QE-P0-021 | Initial mobile screenshot/metadata captures and PSI attempt; visual inspection, Lighthouse, CWV and accessibility evidence still outstanding |
 | DIPEP-P0-005 | 0 | Close baseline report and risk register | NOT_STARTED | — | — | P0-002..004 | — | Requires evidence |
 | DIPEP-P1-001 | 1 | Approve product requirements and user journeys | NOT_STARTED | — | — | P0-005 | — | |
 | DIPEP-P1-002 | 1 | Approve domain model and ERD | NOT_STARTED | — | P1-001 | — | |
@@ -81,6 +81,8 @@ Add one row per coherent task. Use stable IDs such as `DIPEP-P0-001`.
 | DIPEP-P5-001 | 5 | Implement owner-only authentication and authorization | NOT_STARTED | — | — | P2, P4 | — | |
 | DIPEP-P6-001 | 6 | Implement CMS managers and media library | NOT_STARTED | — | — | P5, P4 | — | |
 | DIPEP-P7-001 | 7 | Integrate public pages with governed content | NOT_STARTED | — | — | P6, P3 | — | Preserve existing content/design |
+| DIPEP-P7-002 | 7 | Correct route-specific Open Graph/Twitter metadata and public project-media references | NOT_STARTED | — | — | P0-005, P1-001 | QE-P0-016, QE-P0-020 | Keep AEGIS-TITAN public privacy boundary intact |
+| DIPEP-P8-002 | 8 | Deliver owner-authorized Projects and Certificates visual/experience uplift | NOT_STARTED | — | — | P0-005, P1-001 | QE-P0-021 | Improve without diminishing verified content; Arabic/English, mobile/desktop, accessibility |
 | DIPEP-P8-001 | 8 | Complete UX/accessibility verification | NOT_STARTED | — | — | P6, P7 | — | |
 | DIPEP-P9-001 | 9 | Complete security/performance/reliability hardening | NOT_STARTED | — | — | P2..P8 | — | |
 | DIPEP-P10-001 | 10 | Complete integration/regression suite | NOT_STARTED | — | — | P9 | — | |
@@ -579,3 +581,65 @@ Observations:
 - P0-003 remains IN_PROGRESS; the duplicate preview setting has been updated, but complete dependency, environment-name, media and CSS ownership inventories remain.
 - P0-004 remains IN_PROGRESS; no Lighthouse lab scores, controlled repeated runs, complete mobile/desktop matrix or accessibility scan have been captured.
 - P0-005 remains NOT_STARTED. No Phase 0 closeout or Gate B request is implied by this update.
+
+
+## 18. Asset integrity, responsive capture and CSS ownership refresh — 2026-12-19
+
+### 18.1 Confirmed Projects image defect
+- Production project listing code in `app/projects/ProjectsPageArabic.tsx` and `app/projects/ProjectsExplorerEnglish.tsx` constructs every listing image as `/projects/photos/{slug}.jpg`.
+- The production asset tree contains eight project photos for the eight non-featured slugs, but no `public/projects/photos/aegis-titan.jpg`.
+- A live request to `https://arfat-phi.vercel.app/projects/photos/aegis-titan.jpg` returned HTTP 404 / page_not_found.
+- The featured AEGIS-TITAN listing therefore references a missing image. Its detail page currently uses `cybersecurity-portfolio.jpg` as a generic illustrative fallback, with a caption stating that it is illustrative rather than a product screenshot.
+- This is a confirmed defect, not a subjective design opinion. It must be fixed by an intentional, privacy-safe asset decision: either provide a dedicated approved non-sensitive visual for AEGIS-TITAN or implement a deliberate existing-artwork fallback in both Arabic and English listing components. Do not fabricate a product screenshot or expose architecture/modules.
+- Remediation task: `DIPEP-P7-002`; no production code changed during this audit.
+
+### 18.2 Projects and Certificates public content/asset inventory
+- Project data defines nine records: AEGIS-TITAN plus eight other project records. Eight corresponding photo assets exist under `public/projects/photos`; AEGIS-TITAN is the unmatched record.
+- Certificate data maps nine credential preview PNGs and eight Shiraa workshop PNGs: 17 total records. Live Arabic credentials page structured data exposed an ItemList with 17 entries. The original certificate images and their QR codes remain available through credential detail pages.
+- The Projects listing currently loads a slug-derived photo path rather than storing/validating an explicit image asset reference in each project record. This implicit convention caused the AEGIS-TITAN mismatch and should be replaced with a validated asset mapping or a safe fallback contract during the relevant content/public integration work.
+- The certificate center component uses the shared global stylesheet rather than a dedicated credentials stylesheet. Any future visual uplift must first map the relevant global selectors to avoid collateral changes to other routes.
+
+### 18.3 Mobile capture and SEO metadata evidence
+- Mobile viewport screenshot captures were requested for `/ar/projects` and `/ar/credentials` using a device-width viewport. Capture IDs: `01a28b0d-5a07-763c-ad46-1655a97304c0` and `01a28b0d-5a02-748e-9985-1709d5928e31`.
+- The captures confirmed route-specific visible page titles/descriptions and localized canonical/alternate URLs, but the metadata extractor still reports the homepage Open Graph title/description/URL on both sections. This corroborates the route-level social metadata defect already recorded in section 16.3.
+- The captures were not independently visually reviewed at pixel level. Do not treat them as a completed visual QA or responsive acceptance pass.
+- Credential structured data reports 17 credential items, consistent with the nine professional credentials and eight workshop records in the public asset inventory.
+
+### 18.4 CSS and route ownership map (file-level)
+| Route/component | Stylesheet ownership | Observation |
+|---|---|---|
+| Root application | `app/globals.css` (~241.9 KB) + `components/LanguageStyles.css` | Global styles loaded for all routes; highest shared regression surface |
+| Home | `app/home.css` (~27.8 KB) | Route-specific stylesheet |
+| About | `app/about/about-theme.css` (~7.5 KB) | Route-specific stylesheet |
+| Projects list and detail | `app/projects/projects.css` (~72.8 KB) | Shared project section styling; preserve intentional common behavior |
+| Credentials list/detail | Primarily `app/globals.css` | No dedicated credentials stylesheet imported by the center/directory components |
+| Research | `app/research/research-theme.css` (~13.4 KB) | Route-specific stylesheet |
+| Labs | `app/labs/labs-theme.css` (~14.5 KB) | Route-specific stylesheet |
+| Skills | `app/skills/skills-theme.css` (~9.8 KB) | Route-specific stylesheet |
+| Contact | `app/contact/contact-theme.css` (~19.9 KB) + `contact.module.css` (~11.4 KB) | Theme and scoped module coexist |
+| CV | `app/cv/cv.module.css` (~4.8 KB) | Scoped module |
+| EduNivora | `app/organizations/edunivora/edunivora.css` (~18.3 KB) | Route-specific stylesheet |
+- This is a verified import/file ownership map, not a complete selector-level dependency graph. A selector/token/import graph and duplicate-style analysis remain required before broad CSS refactoring.
+- Shared components `SiteHeader` and `SiteFooter` do not import their own CSS files in the inspected source; their styles are supplied through shared/global styling.
+
+### 18.5 Dependency and CI inventory detail
+- Runtime dependencies: Next.js `15.5.28`, React `19.1.2`, React DOM `19.1.2`, and lucide-react `^0.468.0`.
+- Development dependencies: Node/React type packages, TypeScript `^5.8.3`, Tailwind `^3.4.17`, PostCSS `^8.5.6`, and Autoprefixer `^10.4.20`.
+- Scripts remain limited to `dev`, `build`, `start`, and `typecheck`; no dedicated lint, unit, integration, E2E or accessibility test scripts are present in `package.json`.
+- Both GitHub workflows use Node 20 while Vercel projects use Node 26.x. This is a toolchain consistency risk requiring an approved Node-version policy, not an automatic instruction to change the production runtime.
+- No `package-lock.json`, `pnpm-lock.yaml` or `yarn.lock` exists at the root in the inspected production tree. `.gitignore` excludes `.env*`; no committed environment file was found in the tree.
+- The code search for `process.env` returned six source files. Previously identified variable names remain documented without reading or exposing secret values. A full environment-variable lifecycle and deployment-scope review remains outstanding.
+
+### 18.6 New quality evidence and tasks
+| Evidence ID | Task ID | Commit/PR | Quality track | Test/measurement | Environment | Result | Artifact/link | Date |
+|---|---|---|---|---|---|---|---|---|
+| QE-P0-020 | DIPEP-P0-003 | production `1498ccb4` | Projects / Media Integrity | Compare project slug-derived image paths with tracked assets and request featured image live | GitHub tree + production HTTP fetch | CONFIRMED DEFECT — AEGIS-TITAN listing image path returns 404 | `ProjectsPageArabic.tsx`, `ProjectsExplorerEnglish.tsx`, `public/projects/photos` | 2026-12-19 |
+| QE-P0-021 | DIPEP-P0-004 | production `1498ccb4` | Responsive / UX Baseline | Capture mobile viewport metadata/screenshots for Projects and Credentials | Live production capture | PARTIAL — captures and metadata obtained; no pixel-level review or acceptance matrix completed | Capture IDs in section 18.3 | 2026-12-19 |
+| QE-P0-022 | DIPEP-P0-003 | production `1498ccb4` | Architecture / CSS Ownership | Map stylesheet imports, route ownership and file sizes | GitHub source/tree inspection | PARTIAL — route/file ownership mapped; selector-level dependency graph outstanding | Section 18.4 | 2026-12-19 |
+
+### 18.7 Current task state
+- `DIPEP-P0-002`: IN_PROGRESS — PR and workflow reconciliation remains.
+- `DIPEP-P0-003`: IN_PROGRESS — asset mismatch, CSS file ownership and dependency inventory are now better evidenced; full environment configuration review, complete selector graph and all media mappings remain.
+- `DIPEP-P0-004`: IN_PROGRESS — mobile captures and one PSI report exist, but visual inspection, repeated Lighthouse runs, desktop matrix and accessibility evidence remain outstanding.
+- `DIPEP-P0-005`: NOT_STARTED — Phase 0 closeout remains blocked on P0-002 through P0-004.
+- `DIPEP-P7-002` and `DIPEP-P8-002` are planned only; they must not start before the phase dependencies and approvals are satisfied.
