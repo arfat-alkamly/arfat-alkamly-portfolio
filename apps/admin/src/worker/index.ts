@@ -2,7 +2,7 @@ import { createRemoteJWKSet, jwtVerify } from "jose";
 import { neon } from "@neondatabase/serverless";
 import { and, desc, eq, ilike, or, sql as drizzleSql } from "drizzle-orm";
 import { getDatabase } from "../db/client";
-import { adminAccounts, contentItems, contentTranslations } from "../db/schema";
+import { adminAccounts, auditEvents, contentItems, contentRevisions, contentTranslations } from "../db/schema";
 import { archiveSchema, contentCreateSchema, contentUpdateSchema, validateContentPayload } from "../domain/content";
 
 type Owner = { id: string; authUserId: string; email: string; name: string | null };
@@ -232,6 +232,70 @@ async function archiveContent(request: Request, env: Env, owner: Owner, id: stri
   } catch (error) { return databaseError(error); }
 }
 
+async function publishContent(request: Request, env: Env, owner: Owner, id: string): Promise<Response> {
+  if (!sameOrigin(request)) return json({ error: "ORIGIN_DENIED" }, 403);
+  const parsed = publishSchema.safeParse(await readJson(request));
+  if (!parsed.success) return json({ error: "VALIDATION_FAILED", issues: parsed.error.issues }, 422);
+  const db = getDatabase(env.DATABASE_URL);
+  const [item] = await db.select().from(contentItems).where(eq(contentItems.id, id)).limit(1);
+  if (!item) return json({ error: "NOT_FOUND" }, 404);
+  if (item.version !== parsed.data.expectedVersion) return json({ error: "VERSION_CONFLICT" }, 409);
+  if (item.status !== "review" || item.visibility !== "public") {
+    return json({ error: "PUBLISH_REQUIRES_PUBLIC_REVIEW_STATE" }, 422);
+  }
+  const translations = await db.select().from(contentTranslations).where(eq(contentTranslations.contentId, id));
+  const completeLocales = new Set(translations.filter(t => t.translationStatus === "complete").map(t => t.locale));
+  if (!completeLocales.has("ar") || !completeLocales.has("en")) {
+    return json({ error: "PUBLISH_REQUIRES_COMPLETE_AR_EN_TRANSLATIONS" }, 422);
+  }
+  const operationId = crypto.randomUUID();
+  const nextVersion = item.version + 1;
+  const publishedAt = new Date().toISOString();
+  const snapshot = JSON.stringify({
+    id,contentType:item.contentType,slug:item.slug,ownershipBasis:item.ownershipBasis,
+    visibility:item.visibility,status:"published",featured:item.featured,sortOrder:item.sortOrder,
+    payload:item.payload,version:nextVersion,publishedAt,translations
+  });
+  const sql = neon(env.DATABASE_URL);
+  try {
+    const results = await sql.transaction([
+      sql`UPDATE content_items SET status='published',published_at=${publishedAt},updated_at=now(),
+        version=version+1,last_operation_id=${operationId}
+        WHERE id=${id} AND version=${parsed.data.expectedVersion} AND status='review' AND visibility='public'
+        RETURNING id`,
+      sql`INSERT INTO content_revisions (content_id,version,snapshot,changed_by_auth_user_id,change_summary)
+        SELECT ${id},${nextVersion},${snapshot}::jsonb,${owner.authUserId},${parsed.data.changeSummary ?? "Content published"}
+        WHERE EXISTS (SELECT 1 FROM content_items WHERE id=${id} AND last_operation_id=${operationId})`,
+      sql`INSERT INTO audit_events (actor_auth_user_id,action,entity_type,entity_id,outcome,request_id,metadata)
+        SELECT ${owner.authUserId},'content.publish','content',${id},'success',${request.headers.get("cf-ray") ?? operationId},
+        ${JSON.stringify({version:nextVersion})}::jsonb
+        WHERE EXISTS (SELECT 1 FROM content_items WHERE id=${id} AND last_operation_id=${operationId})`
+    ]);
+    const changed = (results[0] as unknown[] | undefined)?.length ?? 0;
+    if (!changed) return json({ error: "VERSION_CONFLICT" }, 409);
+    return json({ id,version:nextVersion,status:"published",publishedAt });
+  } catch (error) { return databaseError(error); }
+}
+
+async function listRevisions(request: Request, env: Env, id: string): Promise<Response> {
+  const owner = await requireOwner(request, env);
+  if (owner instanceof Response) return owner;
+  const db = getDatabase(env.DATABASE_URL);
+  const rows = await db.select().from(contentRevisions)
+    .where(eq(contentRevisions.contentId,id)).orderBy(desc(contentRevisions.createdAt)).limit(50);
+  return json({ revisions: rows });
+}
+
+async function listAudit(request: Request, env: Env): Promise<Response> {
+  const owner = await requireOwner(request, env);
+  if (owner instanceof Response) return owner;
+  const url = new URL(request.url);
+  const limit = Math.min(100,Math.max(1,Number(url.searchParams.get("limit"))||50));
+  const db = getDatabase(env.DATABASE_URL);
+  const rows = await db.select().from(auditEvents).orderBy(desc(auditEvents.createdAt)).limit(limit);
+  return json({ events: rows });
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
@@ -264,6 +328,15 @@ export default {
         const owner = await requireOwner(request, env);
         if (owner instanceof Response) return secure(owner);
         return secure(await createContent(request, env, owner));
+      }
+      if (url.pathname === "/api/admin/audit" && request.method === "GET") return secure(await listAudit(request, env));
+      const revisionsMatch = url.pathname.match(/^\/api\/admin\/content\/([0-9a-f-]{36})\/revisions$/i);
+      if (revisionsMatch && request.method === "GET") return secure(await listRevisions(request, env, revisionsMatch[1]));
+      const publishMatch = url.pathname.match(/^\/api\/admin\/content\/([0-9a-f-]{36})\/publish$/i);
+      if (publishMatch && request.method === "POST") {
+        const owner = await requireOwner(request, env);
+        if (owner instanceof Response) return secure(owner);
+        return secure(await publishContent(request, env, owner, publishMatch[1]));
       }
       const archiveMatch = url.pathname.match(/^\/api\/admin\/content\/([0-9a-f-]{36})\/archive$/i);
       if (archiveMatch && request.method === "POST") {

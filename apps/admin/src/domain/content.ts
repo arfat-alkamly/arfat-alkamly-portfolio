@@ -79,3 +79,8 @@ export const archiveSchema = z.object({
 export function validateContentPayload(type: ContentType, payload: Record<string, unknown>) {
   return (payloadValidators[type] ?? z.record(z.string(), z.unknown())).safeParse(payload);
 }
+
+export const publishSchema = z.object({
+  expectedVersion: z.number().int().positive(),
+  changeSummary: z.string().trim().max(500).optional()
+}).strict();
