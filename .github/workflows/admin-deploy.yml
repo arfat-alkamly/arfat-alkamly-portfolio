@@ -24,6 +24,7 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       VITE_NEON_AUTH_URL: ${{ vars.VITE_NEON_AUTH_URL }}
+      DIPEP_NEON_DATABASE_URL: ${{ secrets.DIPEP_NEON_DATABASE_URL }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -35,7 +36,12 @@ jobs:
           test -n "$CLOUDFLARE_API_TOKEN" || { echo "Missing repository secret CLOUDFLARE_API_TOKEN"; exit 1; }
           test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "Missing repository variable CLOUDFLARE_ACCOUNT_ID"; exit 1; }
           test -n "$VITE_NEON_AUTH_URL" || { echo "Missing repository variable VITE_NEON_AUTH_URL"; exit 1; }
+          test -n "$DIPEP_NEON_DATABASE_URL" || { echo "Missing repository secret DIPEP_NEON_DATABASE_URL"; exit 1; }
       - name: Install admin application dependencies
-        run: npm install
+        run: npm install --no-audit --no-fund
       - name: Build and deploy isolated admin Worker
-        run: npm run deploy
+        shell: bash
+        run: |
+          trap 'rm -f .secrets.env' EXIT
+          printf 'DATABASE_URL=%s\n' "$DIPEP_NEON_DATABASE_URL" > .secrets.env
+          npm run deploy -- --secrets-file .secrets.env
