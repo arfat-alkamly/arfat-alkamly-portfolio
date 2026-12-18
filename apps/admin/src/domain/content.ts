@@ -16,7 +16,7 @@ const translationSchema = z.object({
   translationStatus: z.enum(["draft","review","complete"]).default("draft")
 });
 
-const baseWriteSchema = z.object({
+const baseWriteObject = z.object({
   contentType: z.enum(contentTypes),
   slug: z.string().trim().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(160),
   ownershipBasis: z.enum(["owner_owned","owner_contribution","external_organization","third_party_reference","platform_operational"]),
@@ -27,7 +27,10 @@ const baseWriteSchema = z.object({
   payload: z.record(z.string(), z.unknown()).default({}),
   translations: z.array(translationSchema).min(1).max(2),
   changeSummary: z.string().trim().max(500).optional()
-}).strict().superRefine((value, context) => {
+}).strict();
+
+function withWriteRefinements<T extends z.ZodTypeAny>(schema: T) {
+  return schema.superRefine((value, context) => {
   const locales = value.translations.map((item) => item.locale);
   if (new Set(locales).size !== locales.length) {
     context.addIssue({ code: "custom", path: ["translations"], message: "Each locale may appear only once." });
@@ -35,7 +38,8 @@ const baseWriteSchema = z.object({
   if (JSON.stringify(value.payload).length > 100000) {
     context.addIssue({ code: "custom", path: ["payload"], message: "Payload exceeds the 100 KB limit." });
   }
-});
+  });
+}
 
 const payloadValidators: Partial<Record<ContentType, z.ZodType>> = {
   project: z.object({
@@ -63,10 +67,10 @@ const payloadValidators: Partial<Record<ContentType, z.ZodType>> = {
   }).passthrough()
 };
 
-export const contentCreateSchema = baseWriteSchema;
-export const contentUpdateSchema = baseWriteSchema.extend({
+export const contentCreateSchema = withWriteRefinements(baseWriteObject);
+export const contentUpdateSchema = withWriteRefinements(baseWriteObject.extend({
   expectedVersion: z.number().int().positive()
-});
+}));
 export const archiveSchema = z.object({
   expectedVersion: z.number().int().positive(),
   changeSummary: z.string().trim().max(500).optional()

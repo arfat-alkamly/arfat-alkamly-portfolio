@@ -43,17 +43,26 @@ async function requireOwner(request: Request, env: Env): Promise<Owner | Respons
   }
   const authorization = request.headers.get("Authorization");
   if (!authorization?.toLowerCase().startsWith("bearer ")) return json({ error: "UNAUTHENTICATED" }, 401);
+
+  let payload;
   try {
     const issuer = new URL(env.NEON_AUTH_BASE_URL).origin;
     const jwks = createRemoteJWKSet(new URL(env.NEON_AUTH_JWKS_URL));
-    const { payload } = await jwtVerify(authorization.slice(7).trim(), jwks, {
+    const verified = await jwtVerify(authorization.slice(7).trim(), jwks, {
       algorithms: ["EdDSA"], issuer, audience: issuer
     });
-    const userId = typeof payload.sub === "string" ? payload.sub : "";
-    const email = typeof payload.email === "string" ? payload.email.toLowerCase() : "";
-    if (!userId || !email || payload.emailVerified !== true || payload.banned === true) {
-      return json({ error: "FORBIDDEN" }, 403);
-    }
+    payload = verified.payload;
+  } catch {
+    return json({ error: "INVALID_SESSION" }, 401);
+  }
+
+  const userId = typeof payload.sub === "string" ? payload.sub : "";
+  const email = typeof payload.email === "string" ? payload.email.toLowerCase() : "";
+  if (!userId || !email || payload.emailVerified !== true || payload.banned === true) {
+    return json({ error: "FORBIDDEN" }, 403);
+  }
+
+  try {
     const db = getDatabase(env.DATABASE_URL);
     const [row] = await db.select({
       id: adminAccounts.id, authUserId: adminAccounts.authUserId, email: adminAccounts.email
@@ -63,7 +72,7 @@ async function requireOwner(request: Request, env: Env): Promise<Owner | Respons
     if (!row || row.email.toLowerCase() !== email) return json({ error: "OWNER_NOT_PROVISIONED" }, 403);
     return { id: row.id, authUserId: row.authUserId, email: row.email, name: typeof payload.name === "string" ? payload.name : null };
   } catch {
-    return json({ error: "INVALID_SESSION" }, 401);
+    return json({ error: "AUTHORIZATION_STORE_UNAVAILABLE" }, 503);
   }
 }
 
