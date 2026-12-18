@@ -1019,3 +1019,12 @@ Phase 0 remains ACCEPTED and CLOSED for the documented baseline scope under owne
 - Gate E: separate explicit production deployment approval.
 
 No source code, database/storage resource, authentication implementation, dashboard feature, production setting, PR merge or deployment is authorized by this documentation update.
+
+
+## 27. Workflow and productivity standard
+
+| Record | Status | Reference | Scope / permission |
+|---|---|---|---|
+| DIPEP-GOV-002 | IMPLEMENTED (documentation) / OWNER REVIEW PENDING | [ENGINEERING_WORKFLOW_AND_PRODUCTIVITY.md](./ENGINEERING_WORKFLOW_AND_PRODUCTIVITY.md) | Defines task lifecycle, bounded batching, safe parallel work, tool selection, recommended toolchain, test selection, session efficiency and ready/done criteria. Does not authorize implementation, provider/tool adoption, merge or deployment. |
+
+The document is a proposed operational standard. Track owner approval separately; until then it supplements existing mandatory controls without changing their authority. No application source, CI configuration, dependencies, Vercel settings, PR state or deployment was changed by this documentation update.
