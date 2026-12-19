@@ -33,6 +33,115 @@ function sameOrigin(request: Request): boolean {
 async function readJson(request: Request): Promise<unknown> {
   try { return await request.json(); } catch { return null; }
 }
+
+async function digestAttemptKey(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function authProxy(request: Request, env: Env): Promise<Response> {
+  if (!env.NEON_AUTH_BASE_URL || !env.DATABASE_URL) {
+    return secure(json({ code: "AUTH_PROXY_NOT_CONFIGURED" }, 503));
+  }
+  if (!sameOrigin(request)) return secure(json({ code: "ORIGIN_DENIED" }, 403));
+
+  const url = new URL(request.url);
+  const authPath = url.pathname.slice("/api/auth".length) || "/";
+  const isPasswordSignIn = request.method === "POST" && authPath === "/sign-in/email";
+  let attemptKey: string | null = null;
+
+  if (isPasswordSignIn) {
+    const body = await request.clone().json().catch(() => null) as { email?: unknown } | null;
+    const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+    if (email) {
+      const ip = request.headers.get("cf-connecting-ip")
+        ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
+        ?? "unknown";
+      attemptKey = await digestAttemptKey(ip + "|" + email);
+      try {
+        const db = neon(env.DATABASE_URL);
+        const [lock] = await db`SELECT locked_until FROM admin_login_attempts
+          WHERE attempt_key = ${attemptKey} AND locked_until > now() LIMIT 1`;
+        if (lock?.locked_until) {
+          const retrySeconds = Math.max(1, Math.ceil((new Date(String(lock.locked_until)).getTime() - Date.now()) / 1000));
+          return new Response(JSON.stringify({
+            code: "LOGIN_LOCKED",
+            message: "Too many failed sign-in attempts. Try again later.",
+            retryAfterSeconds: retrySeconds
+          }), {
+            status: 429,
+            headers: {
+              "Content-Type": "application/json; charset=utf-8",
+              "Cache-Control": "no-store, max-age=0",
+              "Retry-After": String(retrySeconds)
+            }
+          });
+        }
+      } catch {
+        return secure(json({ code: "LOGIN_GUARD_UNAVAILABLE" }, 503));
+      }
+    }
+  }
+
+  const target = new URL(env.NEON_AUTH_BASE_URL);
+  target.pathname = target.pathname.replace(/\/$/, "") + authPath;
+  target.search = url.search;
+  const headers = new Headers(request.headers);
+  headers.delete("host");
+  headers.delete("content-length");
+  headers.set("Origin", url.origin);
+  const ip = request.headers.get("cf-connecting-ip");
+  if (ip) headers.set("x-forwarded-for", ip);
+
+  let upstream: Response;
+  try {
+    upstream = await fetch(new Request(target.toString(), {
+      method: request.method,
+      headers,
+      body: ["GET", "HEAD"].includes(request.method) ? undefined : request.body,
+      redirect: "manual"
+    }));
+  } catch {
+    return secure(json({ code: "AUTH_PROVIDER_UNAVAILABLE" }, 503));
+  }
+
+  if (attemptKey) {
+    try {
+      const db = neon(env.DATABASE_URL);
+      if (upstream.status === 401) {
+        await db`INSERT INTO admin_login_attempts
+          (attempt_key, failed_attempts, window_started_at, locked_until, updated_at)
+          VALUES (${attemptKey}, 1, now(), NULL, now())
+          ON CONFLICT (attempt_key) DO UPDATE SET
+            failed_attempts = CASE
+              WHEN admin_login_attempts.window_started_at < now() - interval '15 minutes'
+                OR admin_login_attempts.locked_until <= now()
+              THEN 1 ELSE admin_login_attempts.failed_attempts + 1 END,
+            window_started_at = CASE
+              WHEN admin_login_attempts.window_started_at < now() - interval '15 minutes'
+                OR admin_login_attempts.locked_until <= now()
+              THEN now() ELSE admin_login_attempts.window_started_at END,
+            locked_until = CASE
+              WHEN (CASE
+                WHEN admin_login_attempts.window_started_at < now() - interval '15 minutes'
+                  OR admin_login_attempts.locked_until <= now()
+                THEN 1 ELSE admin_login_attempts.failed_attempts + 1 END) >= 5
+              THEN now() + interval '15 minutes' ELSE NULL END,
+            updated_at = now()`;
+      } else if (upstream.ok) {
+        await db`DELETE FROM admin_login_attempts WHERE attempt_key = ${attemptKey}`;
+      }
+    } catch {
+      // Do not replace the identity provider's response with a secondary telemetry failure.
+    }
+  }
+
+  return secure(new Response(upstream.body, {
+    status: upstream.status,
+    statusText: upstream.statusText,
+    headers: upstream.headers
+  }));
+}
 function databaseError(error: unknown): Response {
   const code = typeof error === "object" && error !== null && "code" in error ? String(error.code) : "";
   if (["23505","23514","23503","22P02"].includes(code)) return json({ error: "CONTENT_CONFLICT_OR_CONSTRAINT" }, 409);
@@ -444,6 +553,9 @@ export default {
     try {
     const url = new URL(request.url);
     if (url.pathname === "/api/public/content" && request.method === "OPTIONS") return publicPreflight(request);
+    if (url.pathname.startsWith("/api/auth/")) {
+      return await authProxy(request, env);
+    }
     if (url.pathname === "/api/public/content" && request.method === "GET") {
       try { return await publicContent(request,env); }
       catch { return publicResponse({error:"PUBLIC_CONTENT_UNAVAILABLE"},request,503); }
