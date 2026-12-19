@@ -12,7 +12,7 @@
 - Neon development schema and Managed Better Auth are provisioned.
 - One active owner allowlist row and matching Neon Auth user exist. Managed Neon Auth is configured to require email verification, send a verification OTP on unverified sign-in, disable public sign-up, and auto-sign-in after successful verification. The owner currently has `emailVerified=false`; complete the emailed OTP flow. Never manually set the verification flag.
 - Login traffic is routed through the same-origin Worker proxy. Five consecutive invalid-password responses for the same client/email pair trigger a 15-minute lockout stored in `public.admin_login_attempts`; successful sign-in clears the counter. Migration `0004_admin_login_lockout.sql` is applied and runtime-role table privileges have been verified.
-- The twelve application tables exist. Content tables are currently empty; no source content has been imported.
+- The thirteen application tables in the `public` schema exist; Neon Auth maintains nine additional tables in the `neon_auth` schema. Content tables are currently empty; no source content has been imported.
 - Cloudflare currently returns an empty Worker Scripts list for this account. The `arfat-admin` Worker is not deployed and the workers.dev hostname is not live.
 - Cloudflare's R2 API returns error 10042: R2 must be enabled through the Cloudflare Dashboard. No bucket is currently verifiable in this account. Do not create a paid subscription automatically.
 - Tests, build verification, deployment and runtime acceptance checks are still pending.
