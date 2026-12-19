@@ -7,11 +7,12 @@ import AuditLog from "./AuditLog";
 
 type Locale = "ar" | "en";
 type Overview = { owner: { email: string; name: string | null }; contentCounts: { contentType: string; status: string; total: number }[] };
+const OWNER_EMAIL = "alkamlyrfat@gmail.com";
 const labels = {
   ar: {
     brand:"ARFAT ALKAMALI", portal:"بوابة الإدارة", heading:"مرحبًا بعودتك",
-    hint:"سجّل الدخول إلى مساحة إدارة هويتك الرقمية.", email:"البريد الإلكتروني",
-    password:"كلمة المرور", login:"تسجيل الدخول", loading:"جارٍ تسجيل الدخول...",
+    hint:"أدخل بريد المالك لاستلام رمز دخول لمرة واحدة.", email:"البريد الإلكتروني",
+    password:"كلمة المرور", login:"إرسال رمز الدخول", loading:"جارٍ إرسال الرمز...",
     ownerOnly:"الدخول مخصص لمالك المنصة فقط. التسجيل العام مغلق.",
     denied:"تعذر اعتماد حساب المالك. أكمل توثيق البريد الإلكتروني وتأكد من تطابق حساب الدخول مع صلاحية المالك.",
     error:"تعذر تسجيل الدخول. تحقق من البيانات وحاول مجددًا.", dashboard:"لوحة التحكم",
@@ -26,7 +27,7 @@ const labels = {
     resetError:"تعذر إعادة تعيين كلمة المرور. اطلب رابطًا جديدًا وحاول مجددًا.",
     resetSent:"أرسلنا تعليمات إعادة تعيين كلمة المرور إلى بريدك إذا كان مسجلًا.",
     forgot:"نسيت كلمة المرور؟", sendVerification:"إرسال رمز تحقق إلى البريد",
-    verifyCode:"رمز التحقق المرسل إلى بريدك", verifyEmail:"تأكيد البريد الإلكتروني",
+    verifyCode:"رمز الدخول المرسل إلى بريد المالك", verifyEmail:"دخول إلى لوحة الإدارة",
     verificationSent:"تم إرسال رمز التحقق. افحص صندوق الوارد والرسائل غير المرغوب فيها.",
     verificationError:"تعذر إرسال الرمز أو التحقق منه. اطلب رمزًا جديدًا.",
     emailVerified:"تم توثيق البريد الإلكتروني. جارٍ فتح حساب المالك...",
@@ -36,8 +37,8 @@ const labels = {
   },
   en: {
     brand:"ARFAT ALKAMALI", portal:"Administration Portal", heading:"Welcome back",
-    hint:"Sign in to manage your professional digital identity.", email:"Email address",
-    password:"Password", login:"Sign in", loading:"Signing in...",
+    hint:"Enter the owner email to receive a one-time sign-in code.", email:"Email address",
+    password:"Password", login:"Send sign-in code", loading:"Sending code...",
     ownerOnly:"Access is restricted to the platform owner. Public registration is disabled.",
     denied:"The owner session could not be authorized. Verify your email and ensure the signed-in account matches the active owner record.",
     error:"Sign-in failed. Check your details and try again.", dashboard:"Dashboard",
@@ -53,7 +54,7 @@ const labels = {
     resetError:"Password reset failed. Request a new link and try again.",
     resetSent:"If the address is registered, password reset instructions have been sent.",
     forgot:"Forgot password?", sendVerification:"Send email verification code",
-    verifyCode:"Verification code from your email", verifyEmail:"Verify email",
+    verifyCode:"Sign-in code sent to the owner email", verifyEmail:"Enter administration",
     verificationSent:"A verification code was sent. Check your inbox and spam folder.",
     verificationError:"Could not send or verify the code. Request a new one.",
     emailVerified:"Email verified. Opening your owner account...",
@@ -115,9 +116,10 @@ export default function App() {
 
   async function sendVerificationCode() {
     setError("");
-    if (!email.trim()) { setError("EMAIL_REQUIRED"); return; }
+    if (email.trim().toLowerCase() !== OWNER_EMAIL) { setError("SIGN_IN_FAILED"); return; }
     try {
-      await (authClient as any).emailOtp.sendVerificationOtp({ email: email.trim(), type: "email-verification" });
+      const { error } = await (authClient as any).emailOtp.sendVerificationOtp({ email: OWNER_EMAIL, type: "sign-in" });
+      if (error) throw error;
       setVerificationMode(true);
       setError("VERIFICATION_SENT");
     } catch { setError("VERIFICATION_FAILED"); }
@@ -125,14 +127,16 @@ export default function App() {
 
   async function verifyOwnerEmail() {
     setError("");
-    if (!email.trim() || !verificationCode.trim()) { setError("VERIFICATION_FAILED"); return; }
+    if (email.trim().toLowerCase() !== OWNER_EMAIL || !verificationCode.trim()) { setError("VERIFICATION_FAILED"); return; }
+    setSubmitting(true);
     try {
-      await (authClient as any).emailOtp.verifyEmail({ email: email.trim(), otp: verificationCode.trim() });
+      const { data, error } = await (authClient as any).signIn.emailOtp({ email: OWNER_EMAIL, otp: verificationCode.trim() });
+      if (error || !data) throw error || new Error("OTP_SIGN_IN_FAILED");
       setVerificationMode(false);
       setVerificationCode("");
       await refreshOwner();
-      setError("EMAIL_VERIFIED");
     } catch { setError("VERIFICATION_FAILED"); }
+    finally { setSubmitting(false); }
   }
 
   async function requestPasswordReset() {
@@ -216,17 +220,16 @@ export default function App() {
       <div className="brand"><span className="brand-icon"><ShieldCheck/></span><div><strong>{t.brand}</strong><small>{t.portal}</small></div></div>
       <div className="login-top"><span><LockKeyhole size={14}/> مساحة خاصة وآمنة</span><button onClick={()=>setLocale(locale==="ar"?"en":"ar")}><Globe2 size={15}/>{t.language}</button></div>
       <h1>{t.heading}</h1><p className="muted">{t.hint}</p>
-      <form onSubmit={signIn}>
+      <form onSubmit={event=>{event.preventDefault();void sendVerificationCode();}}>
         <label htmlFor="email">{t.email}</label><input id="email" type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)}/>
-        <label htmlFor="password">{t.password}</label><input id="password" type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)}/>
         {error && <div className="error" role="status">{error==="OWNER_NOT_PROVISIONED"?t.denied:error==="LOGIN_LOCKED"?t.loginLocked:error==="VERIFY_REQUIRED"?t.verifyRequired:error==="RESET_SENT"?t.resetSent:error==="RESET_SUCCESS"?t.resetSuccess:error==="EMAIL_VERIFIED"?t.emailVerified:error==="VERIFICATION_SENT"?t.verificationSent:error==="VERIFICATION_FAILED"?t.verificationError:error==="EMAIL_REQUIRED"?(locale==="ar"?"أدخل البريد الإلكتروني أولًا.":"Enter your email address first."):t.error}</div>}
         <button className="submit" disabled={submitting}>{submitting?t.loading:t.login}</button>
-        <button type="button" className="forgot-password" onClick={()=>void sendVerificationCode()}>{t.sendVerification}</button>
-        <button type="button" className="forgot-password" onClick={()=>void requestPasswordReset()}>{t.forgot}</button>
+
         {verificationMode&&<div className="verification-form">
           <label htmlFor="verification-code">{t.verifyCode}</label>
           <input id="verification-code" inputMode="numeric" autoComplete="one-time-code" maxLength={8} required value={verificationCode} onChange={e=>setVerificationCode(e.target.value)}/>
-          <button className="submit" type="button" onClick={()=>void verifyOwnerEmail()}>{t.verifyEmail}</button>
+          <button className="submit" type="button" disabled={submitting} onClick={()=>void verifyOwnerEmail()}>{submitting?t.loading:t.verifyEmail}</button>
+          <button type="button" className="forgot-password" onClick={()=>void sendVerificationCode()}>{t.sendVerification}</button>
         </div>}
       </form>
       <div className="owner-note"><ShieldCheck size={16}/>{t.ownerOnly}</div>
