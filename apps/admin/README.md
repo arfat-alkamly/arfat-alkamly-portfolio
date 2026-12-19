@@ -7,7 +7,7 @@ This is a separate React/Vite SPA and Cloudflare Worker API. It is not part of t
 - Worker target: `arfat-admin`; intended hostname: `https://arfat-admin.arfat-alkamly.workers.dev`.
 - Source branch: `feat/admin-platform-foundation`; application root: `apps/admin`.
 - Neon PostgreSQL project: `wandering-poetry-36251011`; target branch: `development` (`br-orange-cake-bhkl0lsz`); database: `neondb`.
-- Initial database migrations 0001–0003 are applied.
+- Initial database migrations 0001–0003 and the additive login-lockout migration 0004 are applied.
 - The active owner allowlist row is provisioned in `public.admin_accounts`, and the matching Neon Auth user exists. The Auth user is currently **not email-verified**; complete the email OTP verification flow before first successful owner sign-in. The Worker requires a valid, verified session whose subject and email match the allowlist row.
 - The twelve application tables exist. At the latest read-only verification, `admin_accounts` contained the owner row and the content, revision, media, settings, taxonomy and audit tables contained zero rows.
 - The canonical bilingual content manifest builder and guarded importer are present. The manifest has not been generated/reviewed and no content records have been imported.
@@ -34,8 +34,8 @@ Install the runtime database URL only as a Cloudflare Worker secret named `DATAB
 
 ## Architecture
 
-- Browser: React + Vite + Neon Auth client; cross-origin requests include credentials and retrieve JWTs from the documented `getSession().session.token` API.
-- API: Cloudflare Worker with server-side EdDSA JWT verification through Neon Auth JWKS.
+- Browser: React + Vite + Neon Auth client; auth traffic uses the same-origin `/api/auth` Worker proxy and retrieves JWTs from `getSession().session.token`.
+- API: Cloudflare Worker proxies managed Neon Auth requests, applies persistent failed-password lockout, and verifies admin API sessions server-side through Neon Auth JWKS.
 - Data: Neon PostgreSQL through the Neon serverless HTTP driver and Drizzle.
 - Authorization: valid verified Auth identity plus active matching `admin_accounts` row. Deny by default.
 - Media: Cloudflare R2 is the intended provider; enablement, private bucket provisioning and upload pipeline are pending.
