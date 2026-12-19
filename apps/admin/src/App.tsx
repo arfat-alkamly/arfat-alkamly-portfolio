@@ -117,7 +117,7 @@ export default function App() {
     setError("");
     if (!email.trim()) { setError("EMAIL_REQUIRED"); return; }
     try {
-      await authClient.emailOtp.sendVerificationOtp({ email: email.trim(), type: "email-verification" });
+      await (authClient as any).emailOtp.sendVerificationOtp({ email: email.trim(), type: "email-verification" });
       setVerificationMode(true);
       setError("VERIFICATION_SENT");
     } catch { setError("VERIFICATION_FAILED"); }
@@ -127,7 +127,7 @@ export default function App() {
     setError("");
     if (!email.trim() || !verificationCode.trim()) { setError("VERIFICATION_FAILED"); return; }
     try {
-      await authClient.emailOtp.verifyEmail({ email: email.trim(), otp: verificationCode.trim() });
+      await (authClient as any).emailOtp.verifyEmail({ email: email.trim(), otp: verificationCode.trim() });
       setVerificationMode(false);
       setVerificationCode("");
       await refreshOwner();
