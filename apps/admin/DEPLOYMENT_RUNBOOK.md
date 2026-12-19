@@ -10,7 +10,8 @@
 
 - The independent administration application and Worker API exist in source.
 - Neon development schema and Managed Better Auth are provisioned.
-- One active owner allowlist row exists in `public.admin_accounts`, and the matching Neon Auth user exists. The Auth user currently has `emailVerified=false`; complete email OTP verification before the first successful owner sign-in. Do not bypass or manually set the verification flag.
+- One active owner allowlist row and matching Neon Auth user exist. Managed Neon Auth is configured to require email verification, send a verification OTP on unverified sign-in, disable public sign-up, and auto-sign-in after successful verification. The owner currently has `emailVerified=false`; complete the emailed OTP flow. Never manually set the verification flag.
+- Login traffic is routed through the same-origin Worker proxy. Five consecutive invalid-password responses for the same client/email pair trigger a 15-minute lockout stored in `public.admin_login_attempts`; successful sign-in clears the counter. Migration `0004_admin_login_lockout.sql` is applied and runtime-role table privileges have been verified.
 - The twelve application tables exist. Content tables are currently empty; no source content has been imported.
 - Cloudflare currently returns an empty Worker Scripts list for this account. The `arfat-admin` Worker is not deployed and the workers.dev hostname is not live.
 - Cloudflare's R2 API returns error 10042: R2 must be enabled through the Cloudflare Dashboard. No bucket is currently verifiable in this account. Do not create a paid subscription automatically.
@@ -20,12 +21,11 @@
 
 1. **R2 (only if media upload is in this release).** Enable R2 in the Cloudflare Dashboard, review any pricing/terms, then create a dedicated private bucket and configure the binding and upload API. Do not make sensitive objects public. If R2 is not enabled, keep upload functionality clearly unavailable rather than simulating success.
 2. **Runtime database secret.** Obtain a connection string for role `dipep_admin_runtime` on Neon development. Store it only as the Cloudflare Worker secret `DATABASE_URL` (or as the encrypted GitHub secret `DIPEP_NEON_DATABASE_URL` used by the deployment workflow). Never use the database owner connection for runtime.
-3. **Build-time Auth URL.** Set `VITE_NEON_AUTH_URL` to the Neon Auth development URL from `.env.example`. This is a public endpoint, not a secret.
+3. **Auth proxy.** Keep `NEON_AUTH_BASE_URL` and `NEON_AUTH_JWKS_URL` aligned with the Neon development branch in `cloudflare.config.ts`. The browser client must continue using same-origin `/api/auth`; do not restore direct browser-to-Neon Auth requests, which would bypass the Worker's lockout guard.
 4. **GitHub Actions configuration.** The tag-gated workflow requires:
    - Secret `CLOUDFLARE_API_TOKEN` with Workers Scripts:Edit and Account Settings:Read.
    - Secret `DIPEP_NEON_DATABASE_URL` containing the `dipep_admin_runtime` development connection string.
    - Variable `CLOUDFLARE_ACCOUNT_ID`.
-   - Variable `VITE_NEON_AUTH_URL`.
    - GitHub Environment `admin-staging` with a required reviewer.
    The presence and values of repository secrets cannot be verified through the available GitHub read interface; do not assume they are configured.
 
