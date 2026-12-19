@@ -1,4 +1,11 @@
 import { createRemoteJWKSet, jwtVerify } from "jose";
+
+type Env = {
+  DATABASE_URL?: string;
+  NEON_AUTH_BASE_URL?: string;
+  NEON_AUTH_JWKS_URL?: string;
+  ASSETS: { fetch(request: Request): Promise<Response> };
+};
 import { neon } from "@neondatabase/serverless";
 import { and, asc, desc, eq, ilike, or, sql as drizzleSql } from "drizzle-orm";
 import { getDatabase } from "../db/client";
@@ -637,4 +644,4 @@ export default {
       return secure(databaseError(error));
     }
   }
-} satisfies ExportedHandler<Env>;
+} satisfies { fetch(request: Request, env: Env): Promise<Response> };
