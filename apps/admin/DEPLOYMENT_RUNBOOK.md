@@ -40,6 +40,8 @@ The tag-gated workflow at `.github/workflows/admin-deploy.yml` deploys only `app
 - Build: `npm run build`
 - Deploy: `npm run deploy`
 
+The deployment workflow runs the TypeScript check before invoking the Cloudflare build/deploy command. The browser auth client uses the same-origin `/api/auth` proxy; `VITE_NEON_AUTH_URL` is not a required deployment variable.
+
 The workflow does not run on branch pushes or pull requests. It runs only for an explicit `admin-staging-*` tag on the selected feature-branch commit, subject to the required GitHub Environment reviewer. Do not create the release tag until the prerequisites and code checks have passed. Do not deploy an empty placeholder Worker.
 
 ## Data import
