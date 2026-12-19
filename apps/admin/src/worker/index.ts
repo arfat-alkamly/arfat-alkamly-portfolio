@@ -109,7 +109,7 @@ async function authProxy(request: Request, env: Env): Promise<Response> {
     try {
       const db = neon(env.DATABASE_URL);
       if (upstream.status === 401) {
-        await db`INSERT INTO admin_login_attempts
+        const [attempt] = await db`INSERT INTO admin_login_attempts
           (attempt_key, failed_attempts, window_started_at, locked_until, updated_at)
           VALUES (${attemptKey}, 1, now(), NULL, now())
           ON CONFLICT (attempt_key) DO UPDATE SET
@@ -127,12 +127,27 @@ async function authProxy(request: Request, env: Env): Promise<Response> {
                   OR admin_login_attempts.locked_until <= now()
                 THEN 1 ELSE admin_login_attempts.failed_attempts + 1 END) >= 5
               THEN now() + interval '15 minutes' ELSE NULL END,
-            updated_at = now()`;
+            updated_at = now()
+          RETURNING failed_attempts, locked_until`;
+        if (attempt?.locked_until) {
+          return new Response(JSON.stringify({
+            code: "LOGIN_LOCKED",
+            message: "Five failed sign-in attempts. Try again in 15 minutes.",
+            retryAfterSeconds: 900
+          }), {
+            status: 429,
+            headers: {
+              "Content-Type": "application/json; charset=utf-8",
+              "Cache-Control": "no-store, max-age=0",
+              "Retry-After": "900"
+            }
+          });
+        }
       } else if (upstream.ok) {
         await db`DELETE FROM admin_login_attempts WHERE attempt_key = ${attemptKey}`;
       }
     } catch {
-      // Do not replace the identity provider's response with a secondary telemetry failure.
+      return secure(json({ code: "LOGIN_GUARD_UNAVAILABLE" }, 503));
     }
   }
 
