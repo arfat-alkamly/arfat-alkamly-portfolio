@@ -141,14 +141,16 @@ export default function App() {
 
   async function requestPasswordReset() {
     setError("");
-    if (!email.trim()) { setError("EMAIL_REQUIRED"); return; }
+    if (email.trim().toLowerCase() !== OWNER_EMAIL) { setError("SIGN_IN_FAILED"); return; }
+    setSubmitting(true);
     try {
       await authClient.requestPasswordReset({
-        email: email.trim(),
+        email: OWNER_EMAIL,
         redirectTo: window.location.origin + "/reset-password"
       });
       setError("RESET_SENT");
     } catch { setError("RESET_FAILED"); }
+    finally { setSubmitting(false); }
   }
 
   async function updatePassword(event:FormEvent<HTMLFormElement>) {
@@ -220,17 +222,12 @@ export default function App() {
       <div className="brand"><span className="brand-icon"><ShieldCheck/></span><div><strong>{t.brand}</strong><small>{t.portal}</small></div></div>
       <div className="login-top"><span><LockKeyhole size={14}/> مساحة خاصة وآمنة</span><button onClick={()=>setLocale(locale==="ar"?"en":"ar")}><Globe2 size={15}/>{t.language}</button></div>
       <h1>{t.heading}</h1><p className="muted">{t.hint}</p>
-      <form onSubmit={event=>{event.preventDefault();void sendVerificationCode();}}>
+      <form onSubmit={signIn}>
         <label htmlFor="email">{t.email}</label><input id="email" type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)}/>
-        {error && <div className="error" role="status">{error==="OWNER_NOT_PROVISIONED"?t.denied:error==="LOGIN_LOCKED"?t.loginLocked:error==="VERIFY_REQUIRED"?t.verifyRequired:error==="RESET_SENT"?t.resetSent:error==="RESET_SUCCESS"?t.resetSuccess:error==="EMAIL_VERIFIED"?t.emailVerified:error==="VERIFICATION_SENT"?t.verificationSent:error==="VERIFICATION_FAILED"?t.verificationError:error==="EMAIL_REQUIRED"?(locale==="ar"?"أدخل البريد الإلكتروني أولًا.":"Enter your email address first."):t.error}</div>}
+        <label htmlFor="password">{t.password}</label><input id="password" type="password" autoComplete="current-password" required minLength={12} value={password} onChange={e=>setPassword(e.target.value)}/>
+        {error && <div className="error" role="status">{error==="OWNER_NOT_PROVISIONED"?t.denied:error==="LOGIN_LOCKED"?t.loginLocked:error==="VERIFY_REQUIRED"?t.verifyRequired:error==="RESET_SENT"?t.resetSent:error==="RESET_SUCCESS"?t.resetSuccess:t.error}</div>}
         <button className="submit" disabled={submitting}>{submitting?t.loading:t.login}</button>
-
-        {verificationMode&&<div className="verification-form">
-          <label htmlFor="verification-code">{t.verifyCode}</label>
-          <input id="verification-code" inputMode="numeric" autoComplete="one-time-code" maxLength={8} required value={verificationCode} onChange={e=>setVerificationCode(e.target.value)}/>
-          <button className="submit" type="button" disabled={submitting} onClick={()=>void verifyOwnerEmail()}>{submitting?t.loading:t.verifyEmail}</button>
-          <button type="button" className="forgot-password" onClick={()=>void sendVerificationCode()}>{t.sendVerification}</button>
-        </div>}
+        <button type="button" className="forgot-password" disabled={submitting} onClick={()=>void requestPasswordReset()}>{t.forgot}</button>
       </form>
       <div className="owner-note"><ShieldCheck size={16}/>{t.ownerOnly}</div>
     </section>
