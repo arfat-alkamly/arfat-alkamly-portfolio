@@ -1,44 +1,36 @@
-name: Deploy DIPEP Admin to Cloudflare Workers
+name: Validate DIPEP Admin for Vercel
 
 on:
   push:
-    tags:
-      - "admin-staging-*"
+    branches:
+      - "feat/admin-vercel-runtime"
+    paths:
+      - "apps/admin/**"
+      - ".github/workflows/admin-deploy.yml"
+  pull_request:
+    paths:
+      - "apps/admin/**"
+      - ".github/workflows/admin-deploy.yml"
 
 permissions:
   contents: read
 
 jobs:
-  deploy-admin:
+  validate-admin:
     runs-on: ubuntu-latest
-    environment: admin-staging
     defaults:
       run:
         working-directory: apps/admin
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-      DIPEP_NEON_DATABASE_URL: ${{ secrets.DIPEP_NEON_DATABASE_URL }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22.19.0"
-      - name: Check deployment configuration
-        shell: bash
-        run: |
-          test "${GITHUB_REF_TYPE}" = "tag" || { echo "Deployment requires an explicit admin-staging tag"; exit 1; }
-          case "${GITHUB_REF_NAME}" in admin-staging-*) ;; *) echo "Unexpected deployment tag"; exit 1;; esac
-          test -n "$CLOUDFLARE_API_TOKEN" || { echo "Missing repository secret CLOUDFLARE_API_TOKEN"; exit 1; }
-          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "Missing repository variable CLOUDFLARE_ACCOUNT_ID"; exit 1; }
-          test -n "$DIPEP_NEON_DATABASE_URL" || { echo "Missing repository secret DIPEP_NEON_DATABASE_URL"; exit 1; }
-      - name: Install admin application dependencies
+          cache: npm
+          cache-dependency-path: apps/admin/package-lock.json
+      - name: Install dependencies
         run: npm install --no-audit --no-fund
-      - name: Typecheck admin application
+      - name: Build Vercel SPA
+        run: npm run build
+      - name: Typecheck
         run: npm run typecheck
-      - name: Build and deploy isolated admin Worker
-        shell: bash
-        run: |
-          trap 'rm -f .secrets.env' EXIT
-          printf 'DATABASE_URL=%s\n' "$DIPEP_NEON_DATABASE_URL" > .secrets.env
-          npm run deploy -- --secrets-file .secrets.env
