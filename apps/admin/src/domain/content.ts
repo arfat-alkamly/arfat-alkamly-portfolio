@@ -30,7 +30,8 @@ const baseWriteObject = z.object({
 }).strict();
 
 function withWriteRefinements<T extends z.ZodTypeAny>(schema: T) {
-  return schema.superRefine((value, context) => {
+  return schema.superRefine((rawValue, context) => {
+  const value = rawValue as z.output<typeof baseWriteObject>;
   const locales = value.translations.map((item) => item.locale);
   if (new Set(locales).size !== locales.length) {
     context.addIssue({ code: "custom", path: ["translations"], message: "Each locale may appear only once." });
