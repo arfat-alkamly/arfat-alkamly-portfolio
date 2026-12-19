@@ -66,7 +66,7 @@ async function authProxy(request: Request, env: Env): Promise<Response> {
         ?? "unknown";
       attemptKey = await digestAttemptKey(ip + "|" + email);
       try {
-        const db = neon(env.DATABASE_URL);
+        const db = neon(requireDatabaseUrl(env));
         const [lock] = await db`SELECT locked_until FROM admin_login_attempts
           WHERE attempt_key = ${attemptKey} AND locked_until > now() LIMIT 1`;
         if (lock?.locked_until) {
@@ -114,7 +114,7 @@ async function authProxy(request: Request, env: Env): Promise<Response> {
 
   if (attemptKey) {
     try {
-      const db = neon(env.DATABASE_URL);
+      const db = neon(requireDatabaseUrl(env));
       if (upstream.status === 401) {
         const [attempt] = await db`INSERT INTO admin_login_attempts
           (attempt_key, failed_attempts, window_started_at, locked_until, updated_at)
@@ -164,7 +164,7 @@ async function authProxy(request: Request, env: Env): Promise<Response> {
     headers: upstream.headers
   }));
 }
-function databaseError(error: unknown): Response {
+function requireDatabaseUrl(env: Env): string {\n  if (!env.DATABASE_URL) throw new Error("DATABASE_NOT_CONFIGURED");\n  return env.DATABASE_URL;\n}\n\nfunction databaseError(error: unknown): Response {
   const code = typeof error === "object" && error !== null && "code" in error ? String(error.code) : "";
   if (["23505","23514","23503","22P02"].includes(code)) return json({ error: "CONTENT_CONFLICT_OR_CONSTRAINT" }, 409);
   return json({ error: "INTERNAL_ERROR" }, 500);
@@ -198,7 +198,7 @@ async function requireOwner(request: Request, env: Env): Promise<Owner | Respons
   }
 
   try {
-    const db = getDatabase(env.DATABASE_URL);
+    const db = getDatabase(requireDatabaseUrl(env));
     const [row] = await db.select({
       id: adminAccounts.id, authUserId: adminAccounts.authUserId, email: adminAccounts.email
     }).from(adminAccounts).where(and(
@@ -225,7 +225,7 @@ async function listContent(request: Request, env: Env): Promise<Response> {
   if (type) conditions.push(eq(contentItems.contentType, type));
   if (status) conditions.push(eq(contentItems.status, status));
   if (search) conditions.push(or(ilike(contentItems.slug, "%" + search + "%"), ilike(contentTranslations.title, "%" + search + "%"))!);
-  const db = getDatabase(env.DATABASE_URL);
+  const db = getDatabase(requireDatabaseUrl(env));
   const rows = await db.select({
     id: contentItems.id, contentType: contentItems.contentType, slug: contentItems.slug,
     ownershipBasis: contentItems.ownershipBasis, visibility: contentItems.visibility,
@@ -242,7 +242,7 @@ async function listContent(request: Request, env: Env): Promise<Response> {
 async function getContent(request: Request, env: Env, id: string): Promise<Response> {
   const owner = await requireOwner(request, env);
   if (owner instanceof Response) return owner;
-  const db = getDatabase(env.DATABASE_URL);
+  const db = getDatabase(requireDatabaseUrl(env));
   const [item] = await db.select().from(contentItems).where(eq(contentItems.id, id)).limit(1);
   if (!item) return json({ error: "NOT_FOUND" }, 404);
   const translations = await db.select().from(contentTranslations).where(eq(contentTranslations.contentId, id));
@@ -263,7 +263,7 @@ async function createContent(request: Request, env: Env, owner: Owner): Promise<
     visibility: input.visibility, status: input.status, featured: input.featured,
     sortOrder: input.sortOrder, payload: input.payload, version: 1, translations: input.translations
   });
-  const sql = neon(env.DATABASE_URL);
+  const sql = neon(requireDatabaseUrl(env));
   const queries = [
     sql`INSERT INTO content_items
       (id,content_type,slug,ownership_basis,visibility,status,featured,sort_order,payload,payload_version,version,last_operation_id)
@@ -300,7 +300,7 @@ async function updateContent(request: Request, env: Env, owner: Owner, id: strin
     visibility: input.visibility, status: input.status, featured: input.featured,
     sortOrder: input.sortOrder, payload: input.payload, version: nextVersion, translations: input.translations
   });
-  const sql = neon(env.DATABASE_URL);
+  const sql = neon(requireDatabaseUrl(env));
   const queries = [
     sql`UPDATE content_items SET content_type=${input.contentType},slug=${input.slug},
       ownership_basis=${input.ownershipBasis},visibility=${input.visibility},status=${input.status},
@@ -334,7 +334,7 @@ async function archiveContent(request: Request, env: Env, owner: Owner, id: stri
   if (!sameOrigin(request)) return json({ error: "ORIGIN_DENIED" }, 403);
   const parsed = archiveSchema.safeParse(await readJson(request));
   if (!parsed.success) return json({ error: "VALIDATION_FAILED", issues: parsed.error.issues }, 422);
-  const db = getDatabase(env.DATABASE_URL);
+  const db = getDatabase(requireDatabaseUrl(env));
   const [item] = await db.select().from(contentItems).where(eq(contentItems.id, id)).limit(1);
   if (!item) return json({ error: "NOT_FOUND" }, 404);
   if (item.version !== parsed.data.expectedVersion) return json({ error: "VERSION_CONFLICT" }, 409);
@@ -347,7 +347,7 @@ async function archiveContent(request: Request, env: Env, owner: Owner, id: stri
     visibility: item.visibility, status: "archived", featured: item.featured, sortOrder: item.sortOrder,
     payload: item.payload, version: nextVersion, archivedAt, translations
   });
-  const sql = neon(env.DATABASE_URL);
+  const sql = neon(requireDatabaseUrl(env));
   try {
     const results = await sql.transaction([
       sql`UPDATE content_items SET status='archived',archived_at=${archivedAt},updated_at=now(),
@@ -371,7 +371,7 @@ async function publishContent(request: Request, env: Env, owner: Owner, id: stri
   if (!sameOrigin(request)) return json({ error: "ORIGIN_DENIED" }, 403);
   const parsed = publishSchema.safeParse(await readJson(request));
   if (!parsed.success) return json({ error: "VALIDATION_FAILED", issues: parsed.error.issues }, 422);
-  const db = getDatabase(env.DATABASE_URL);
+  const db = getDatabase(requireDatabaseUrl(env));
   const [item] = await db.select().from(contentItems).where(eq(contentItems.id, id)).limit(1);
   if (!item) return json({ error: "NOT_FOUND" }, 404);
   if (item.version !== parsed.data.expectedVersion) return json({ error: "VERSION_CONFLICT" }, 409);
@@ -438,7 +438,7 @@ async function publishContent(request: Request, env: Env, owner: Owner, id: stri
     visibility:item.visibility,status:"published",featured:item.featured,sortOrder:item.sortOrder,
     payload:item.payload,version:nextVersion,publishedAt,translations
   });
-  const sql = neon(env.DATABASE_URL);
+  const sql = neon(requireDatabaseUrl(env));
   try {
     const results = await sql.transaction([
       sql`UPDATE content_items SET status='published',published_at=${publishedAt},updated_at=now(),
@@ -462,7 +462,7 @@ async function publishContent(request: Request, env: Env, owner: Owner, id: stri
 async function listRevisions(request: Request, env: Env, id: string): Promise<Response> {
   const owner = await requireOwner(request, env);
   if (owner instanceof Response) return owner;
-  const db = getDatabase(env.DATABASE_URL);
+  const db = getDatabase(requireDatabaseUrl(env));
   const rows = await db.select().from(contentRevisions)
     .where(eq(contentRevisions.contentId,id)).orderBy(desc(contentRevisions.createdAt)).limit(50);
   return json({ revisions: rows });
@@ -473,7 +473,7 @@ async function listAudit(request: Request, env: Env): Promise<Response> {
   if (owner instanceof Response) return owner;
   const url = new URL(request.url);
   const limit = Math.min(100,Math.max(1,Number(url.searchParams.get("limit"))||50));
-  const db = getDatabase(env.DATABASE_URL);
+  const db = getDatabase(requireDatabaseUrl(env));
   const rows = await db.select().from(auditEvents).orderBy(desc(auditEvents.createdAt)).limit(limit);
   return json({ events: rows });
 }
@@ -543,7 +543,7 @@ async function publicContent(request: Request, env: Env): Promise<Response> {
   if(type && !contentTypes.includes(type as typeof contentTypes[number])) return publicResponse({error:"INVALID_CONTENT_TYPE"},request,400);
   if(slug && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return publicResponse({error:"INVALID_SLUG"},request,400);
   if(!env.DATABASE_URL) return publicResponse({error:"PUBLIC_CONTENT_UNAVAILABLE"},request,503);
-  const db=getDatabase(env.DATABASE_URL);
+  const db=getDatabase(requireDatabaseUrl(env));
   const rows=await db.select({
     id:contentItems.id,contentType:contentItems.contentType,slug:contentItems.slug,
     featured:contentItems.featured,sortOrder:contentItems.sortOrder,payload:contentItems.payload,
@@ -599,7 +599,7 @@ export default {
       if (url.pathname === "/api/admin/overview" && request.method === "GET") {
         const owner = await requireOwner(request, env);
         if (owner instanceof Response) return secure(owner);
-        const db = getDatabase(env.DATABASE_URL);
+        const db = getDatabase(requireDatabaseUrl(env));
         const contentCounts = await db.select({
           contentType: contentItems.contentType, status: contentItems.status,
           total: drizzleSql<number>`count(*)::int`
