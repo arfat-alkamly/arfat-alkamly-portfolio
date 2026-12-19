@@ -14,7 +14,7 @@ const labels = {
     hint:"أدخل بريد المالك وكلمة المرور للدخول إلى لوحة الإدارة.", email:"البريد الإلكتروني",
     password:"كلمة المرور", login:"تسجيل الدخول", loading:"جارٍ تسجيل الدخول...",
     ownerOnly:"الدخول مخصص لمالك المنصة فقط. التسجيل العام مغلق.",
-    denied:"تعذر اعتماد حساب المالك. أكمل توثيق البريد الإلكتروني وتأكد من تطابق حساب الدخول مع صلاحية المالك.",
+    denied:"هذا الحساب غير مخوّل لإدارة المنصة. تأكد من استخدام حساب المالك.",
     error:"تعذر تسجيل الدخول. تحقق من البيانات وحاول مجددًا.", dashboard:"لوحة التحكم",
     welcome:"مرحبًا", overview:"نظرة عامة", total:"إجمالي السجلات", published:"منشور",
     drafts:"مسودات", archived:"مؤرشف", system:"حالة المنصة", auth:"المصادقة مهيأة",
@@ -40,7 +40,7 @@ const labels = {
     hint:"Enter the owner email and password to access the administration portal.", email:"Email address",
     password:"Password", login:"Sign in", loading:"Signing in...",
     ownerOnly:"Access is restricted to the platform owner. Public registration is disabled.",
-    denied:"The owner session could not be authorized. Verify your email and ensure the signed-in account matches the active owner record.",
+    denied:"This account is not authorized to administer the platform. Use the owner account.",
     error:"Sign-in failed. Check your details and try again.", dashboard:"Dashboard",
     welcome:"Welcome", overview:"Overview", total:"Total records", published:"Published",
     drafts:"Drafts", archived:"Archived", system:"Platform status",
@@ -70,8 +70,6 @@ export default function App() {
   const [password,setPassword] = useState("");
   const [newPassword,setNewPassword] = useState("");
   const [confirmPassword,setConfirmPassword] = useState("");
-  const [verificationCode,setVerificationCode] = useState("");
-  const [verificationMode,setVerificationMode] = useState(false);
   const [resetMode,setResetMode] = useState(() => window.location.pathname === "/reset-password");
   const [busy,setBusy] = useState(true);
   const [submitting,setSubmitting] = useState(false);
@@ -113,33 +111,6 @@ export default function App() {
       .finally(()=>{ if(active) setBusy(false); });
     return ()=>{ active=false; };
   },[]);
-
-  async function sendVerificationCode() {
-    setError("");
-    if (email.trim().toLowerCase() !== OWNER_EMAIL) { setError("SIGN_IN_FAILED"); return; }
-    try {
-      const { error } = await (authClient as any).emailOtp.sendVerificationOtp({ email: OWNER_EMAIL, type: "email-verification" });
-      if (error) throw error;
-      setVerificationMode(true);
-      setError("VERIFICATION_SENT");
-    } catch { setError("VERIFICATION_FAILED"); }
-  }
-
-  async function verifyOwnerEmail() {
-    setError("");
-    if (email.trim().toLowerCase() !== OWNER_EMAIL || !verificationCode.trim()) { setError("VERIFICATION_FAILED"); return; }
-    setSubmitting(true);
-    try {
-      const { error } = await (authClient as any).emailOtp.verifyEmail({ email: OWNER_EMAIL, otp: verificationCode.trim() });
-      if (error) throw error;
-      const login = await authClient.signIn.email({ email: OWNER_EMAIL, password });
-      if (login.error) throw login.error;
-      setVerificationMode(false);
-      setVerificationCode("");
-      await refreshOwner();
-    } catch { setError("VERIFICATION_FAILED"); }
-    finally { setSubmitting(false); }
-  }
 
   async function requestPasswordReset() {
     setError("");
@@ -186,11 +157,6 @@ export default function App() {
           setError("LOGIN_LOCKED");
           return;
         }
-        if (authError.status === 403) {
-          setVerificationMode(true);
-          setError("VERIFY_REQUIRED");
-          return;
-        }
         throw new Error(authError.message || "SIGN_IN_FAILED");
       }
       await refreshOwner();
@@ -227,15 +193,10 @@ export default function App() {
       <form onSubmit={signIn}>
         <label htmlFor="email">{t.email}</label><input id="email" type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)}/>
         <label htmlFor="password">{t.password}</label><input id="password" type="password" autoComplete="current-password" required minLength={12} value={password} onChange={e=>setPassword(e.target.value)}/>
-        {error && <div className="error" role="status">{error==="OWNER_NOT_PROVISIONED"?t.denied:error==="LOGIN_LOCKED"?t.loginLocked:error==="VERIFY_REQUIRED"?t.verifyRequired:error==="RESET_SENT"?t.resetSent:error==="RESET_SUCCESS"?t.resetSuccess:t.error}</div>}
+        {error && <div className="error" role="status">{error==="OWNER_NOT_PROVISIONED"?t.denied:error==="LOGIN_LOCKED"?t.loginLocked:error==="RESET_SENT"?t.resetSent:error==="RESET_SUCCESS"?t.resetSuccess:t.error}</div>}
         <button className="submit" disabled={submitting}>{submitting?t.loading:t.login}</button>
         <button type="button" className="forgot-password" disabled={submitting} onClick={()=>void requestPasswordReset()}>{t.forgot}</button>
-        {verificationMode&&<div className="verification-form">
-          <button type="button" className="forgot-password" disabled={submitting} onClick={()=>void sendVerificationCode()}>{t.sendVerification}</button>
-          <label htmlFor="verification-code">{t.verifyCode}</label>
-          <input id="verification-code" inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={verificationCode} onChange={e=>setVerificationCode(e.target.value)}/>
-          <button className="submit" type="button" disabled={submitting} onClick={()=>void verifyOwnerEmail()}>{submitting?t.loading:t.verifyEmail}</button>
-        </div>}
+
       </form>
       <div className="owner-note"><ShieldCheck size={16}/>{t.ownerOnly}</div>
     </section>
