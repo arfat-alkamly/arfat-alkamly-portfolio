@@ -202,7 +202,12 @@ async function authProxy(request: Request, env: Env): Promise<Response> {
     headers: upstream.headers
   }));
 }
-function requireDatabaseUrl(env: Env): string {\n  if (!env.DATABASE_URL) throw new Error("DATABASE_NOT_CONFIGURED");\n  return env.DATABASE_URL;\n}\n\nfunction databaseError(error: unknown): Response {
+function requireDatabaseUrl(env: Env): string {
+  if (!env.DATABASE_URL) throw new Error("DATABASE_NOT_CONFIGURED");
+  return env.DATABASE_URL;
+}
+
+function databaseError(error: unknown): Response {
   const code = typeof error === "object" && error !== null && "code" in error ? String(error.code) : "";
   if (["23505","23514","23503","22P02"].includes(code)) return json({ error: "CONTENT_CONFLICT_OR_CONSTRAINT" }, 409);
   return json({ error: "INTERNAL_ERROR" }, 500);
