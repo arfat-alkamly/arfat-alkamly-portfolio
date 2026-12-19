@@ -8,7 +8,7 @@ This is a separate React/Vite SPA and Cloudflare Worker API. It is not part of t
 - Source branch: `feat/admin-platform-foundation`; application root: `apps/admin`.
 - Neon PostgreSQL project: `wandering-poetry-36251011`; target branch: `development` (`br-orange-cake-bhkl0lsz`); database: `neondb`.
 - Initial database migrations 0001–0003 are applied.
-- The active owner allowlist row is provisioned in `public.admin_accounts`. The Worker still requires a valid, verified Neon Auth session whose subject and email match that row.
+- The active owner allowlist row is provisioned in `public.admin_accounts`, and the matching Neon Auth user exists. The Auth user is currently **not email-verified**; complete the email OTP verification flow before first successful owner sign-in. The Worker requires a valid, verified session whose subject and email match the allowlist row.
 - The twelve application tables exist. At the latest read-only verification, `admin_accounts` contained the owner row and the content, revision, media, settings, taxonomy and audit tables contained zero rows.
 - The canonical bilingual content manifest builder and guarded importer are present. The manifest has not been generated/reviewed and no content records have been imported.
 - Owner-only content CRUD, revision, archive/publish and audit APIs plus the bilingual registry UI are implemented in source. Runtime behavior has not yet been verified by a deployed Worker.
