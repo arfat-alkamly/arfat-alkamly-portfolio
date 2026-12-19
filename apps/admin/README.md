@@ -1,10 +1,10 @@
 # Independent DIPEP Administration Application
 
-This is a separate React/Vite SPA and Cloudflare Worker API. It is not part of the public Next.js runtime or Vercel deployment.
+This is a separate React/Vite SPA with a Vercel Node.js Functions API. It is deployed as its own Vercel project and is not part of the public Next.js site.
 
 ## Verified infrastructure state (2026-12-19)
 
-- Worker target: `arfat-admin`; intended hostname: `https://arfat-admin.arfat-alkamly.workers.dev`.
+- Vercel project: `dipep-admin`; project ID: `prj_HiOSbbhtoScZcNhbE0X0f1hx5bqy`.
 - Source branch: `feat/admin-platform-foundation`; application root: `apps/admin`.
 - Neon PostgreSQL project: `wandering-poetry-36251011`; target branch: `development` (`br-orange-cake-bhkl0lsz`); database: `neondb`.
 - Initial database migrations 0001–0003 and the additive login-lockout migration 0004 are applied.
@@ -14,7 +14,7 @@ This is a separate React/Vite SPA and Cloudflare Worker API. It is not part of t
 - Owner-only content CRUD, revision, archive/publish and audit APIs plus the bilingual registry UI are implemented in source. Runtime behavior has not yet been verified by a deployed Worker.
 - A public read API exists, but the public website is not connected.
 - Runtime DB role: `dipep_admin_runtime`; use only this least-privilege role for the Worker.
-- Cloudflare currently lists no deployed Worker scripts for this account. The `arfat-admin` Worker is not deployed and its workers.dev hostname is not yet live.
+- Vercel project `dipep-admin` is created and linked to this repository with root directory `apps/admin`. The Vercel preview deployment is being validated.
 - Cloudflare R2 API reports that R2 must first be enabled in the Cloudflare Dashboard. No R2 bucket is currently verifiable in this account; uploads remain unavailable. No paid subscription has been initiated.
 - Tests and deployment remain pending. Do not claim production readiness.
 
@@ -35,7 +35,7 @@ Install the runtime database URL only as a Cloudflare Worker secret named `DATAB
 ## Architecture
 
 - Browser: React + Vite + Neon Auth client; auth traffic uses the same-origin `/api/auth` Worker proxy and retrieves JWTs from `getSession().session.token`.
-- API: Cloudflare Worker proxies managed Neon Auth requests, applies persistent failed-password lockout, and verifies admin API sessions server-side through Neon Auth JWKS.
+- API: Vercel Node.js Function proxies managed Neon Auth requests, applies persistent failed-password lockout, and verifies admin API sessions server-side through Neon Auth JWKS.
 - Data: Neon PostgreSQL through the Neon serverless HTTP driver and Drizzle.
 - Authorization: valid verified Auth identity plus active matching `admin_accounts` row. Deny by default.
 - Media: Cloudflare R2 is the intended provider; enablement, private bucket provisioning and upload pipeline are pending.
