@@ -1,8 +1,9 @@
 import { createAuthClient } from "@neon/auth";
 import { BetterAuthReactAdapter } from "@neon/auth/react/adapters";
 
-const authUrl = import.meta.env.VITE_NEON_AUTH_URL;
-if (!authUrl) throw new Error("VITE_NEON_AUTH_URL is required.");
+// Route all browser auth traffic through the same-origin Worker so its
+// server-side failed-login lockout cannot be bypassed by the admin UI.
+const authUrl = `${window.location.origin}/api/auth`;
 
 export const authClient = createAuthClient(authUrl, {
   adapter: BetterAuthReactAdapter({
