@@ -12,5 +12,11 @@
       "source": "/(.*)",
       "destination": "/index.html"
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "portfolio": false,
+      "feat/admin-vercel-runtime": true
+    }
+  }
 }
