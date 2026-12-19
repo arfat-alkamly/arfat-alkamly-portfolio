@@ -26,14 +26,9 @@ const labels = {
     resetMismatch:"كلمتا المرور غير متطابقتين.", resetSuccess:"تم تحديث كلمة المرور بنجاح.",
     resetError:"تعذر إعادة تعيين كلمة المرور. اطلب رابطًا جديدًا وحاول مجددًا.",
     resetSent:"أرسلنا تعليمات إعادة تعيين كلمة المرور إلى بريدك إذا كان مسجلًا.",
-    forgot:"نسيت كلمة المرور؟", sendVerification:"إرسال رمز تحقق إلى البريد",
-    verifyCode:"رمز الدخول المرسل إلى بريد المالك", verifyEmail:"دخول إلى لوحة الإدارة",
-    verificationSent:"تم إرسال رمز التحقق. افحص صندوق الوارد والرسائل غير المرغوب فيها.",
-    verificationError:"تعذر إرسال الرمز أو التحقق منه. اطلب رمزًا جديدًا.",
-    emailVerified:"تم توثيق البريد الإلكتروني. جارٍ فتح حساب المالك...",
-    verifyRequired:"يجب توثيق البريد الإلكتروني أولًا. أرسلنا رمز التحقق إلى بريدك.",
-    loginLocked:"تم إيقاف محاولات الدخول مؤقتًا بعد خمس محاولات فاشلة. حاول بعد 15 دقيقة.",
-    resetTitleLabel:"إعادة تعيين كلمة المرور"
+    resetRateLimited:"طلبات إعادة التعيين كثيرة. انتظر 15 دقيقة ثم حاول مجددًا.",
+    forgot:"نسيت كلمة المرور؟",
+    loginLocked:"تم إيقاف محاولات الدخول مؤقتًا بعد خمس محاولات فاشلة. حاول بعد 15 دقيقة."
   },
   en: {
     brand:"ARFAT ALKAMALI", portal:"Administration Portal", heading:"Welcome back",
@@ -53,14 +48,9 @@ const labels = {
     resetMismatch:"The passwords do not match.", resetSuccess:"Your password was updated.",
     resetError:"Password reset failed. Request a new link and try again.",
     resetSent:"If the address is registered, password reset instructions have been sent.",
-    forgot:"Forgot password?", sendVerification:"Send email verification code",
-    verifyCode:"Sign-in code sent to the owner email", verifyEmail:"Enter administration",
-    verificationSent:"A verification code was sent. Check your inbox and spam folder.",
-    verificationError:"Could not send or verify the code. Request a new one.",
-    emailVerified:"Email verified. Opening your owner account...",
-    verifyRequired:"Verify your email before signing in. A verification code has been sent.",
-    loginLocked:"Sign-in is temporarily locked after five failed attempts. Try again in 15 minutes.",
-    resetTitleLabel:"Reset password"
+    resetRateLimited:"Too many reset requests. Wait 15 minutes and try again.",
+    forgot:"Forgot password?",
+    loginLocked:"Sign-in is temporarily locked after five failed attempts. Try again in 15 minutes."
   }
 } as const;
 
@@ -122,7 +112,11 @@ export default function App() {
         redirectTo: window.location.origin + "/reset-password"
       });
       setError("RESET_SENT");
-    } catch { setError("RESET_FAILED"); }
+    } catch (reason) {
+      const status = typeof reason === "object" && reason !== null && "status" in reason
+        ? Number((reason as {status?:unknown}).status) : 0;
+      setError(status === 429 ? "RESET_RATE_LIMITED" : "RESET_FAILED");
+    }
     finally { setSubmitting(false); }
   }
 
@@ -177,8 +171,8 @@ export default function App() {
       <div className="login-top"><span><LockKeyhole size={14}/>{t.resetTitle}</span><button onClick={()=>setLocale(locale==="ar"?"en":"ar")}><Globe2 size={15}/>{t.language}</button></div>
       <h1>{t.resetTitle}</h1>
       <form onSubmit={updatePassword}>
-        <label htmlFor="new-password">{t.newPassword}</label><input id="new-password" type="password" autoComplete="new-password" minLength={12} required value={newPassword} onChange={e=>setNewPassword(e.target.value)}/>
-        <label htmlFor="confirm-password">{t.confirmPassword}</label><input id="confirm-password" type="password" autoComplete="new-password" minLength={12} required value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)}/>
+        <label htmlFor="new-password">{t.newPassword}</label><input id="new-password" type="password" autoComplete="new-password" minLength={12} maxLength={128} required value={newPassword} onChange={e=>setNewPassword(e.target.value)}/>
+        <label htmlFor="confirm-password">{t.confirmPassword}</label><input id="confirm-password" type="password" autoComplete="new-password" minLength={12} maxLength={128} required value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)}/>
         {error && <div className="error" role="alert">{error==="RESET_MISMATCH"?t.resetMismatch:error==="RESET_SUCCESS"?t.resetSuccess:t.resetError}</div>}
         <button className="submit" disabled={submitting}>{submitting?t.loading:t.reset}</button>
       </form>
@@ -193,7 +187,7 @@ export default function App() {
       <form onSubmit={signIn}>
         <label htmlFor="email">{t.email}</label><input id="email" type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)}/>
         <label htmlFor="password">{t.password}</label><input id="password" type="password" autoComplete="current-password" required minLength={12} value={password} onChange={e=>setPassword(e.target.value)}/>
-        {error && <div className="error" role="status">{error==="OWNER_NOT_PROVISIONED"?t.denied:error==="LOGIN_LOCKED"?t.loginLocked:error==="RESET_SENT"?t.resetSent:error==="RESET_SUCCESS"?t.resetSuccess:t.error}</div>}
+        {error && <div className="error" role="status">{error==="OWNER_NOT_PROVISIONED"?t.denied:error==="LOGIN_LOCKED"?t.loginLocked:error==="RESET_SENT"?t.resetSent:error==="RESET_RATE_LIMITED"?t.resetRateLimited:error==="RESET_SUCCESS"?t.resetSuccess:t.error}</div>}
         <button className="submit" disabled={submitting}>{submitting?t.loading:t.login}</button>
         <button type="button" className="forgot-password" disabled={submitting} onClick={()=>void requestPasswordReset()}>{t.forgot}</button>
 
