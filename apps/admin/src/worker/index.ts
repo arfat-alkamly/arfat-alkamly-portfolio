@@ -66,6 +66,18 @@ async function authProxy(request: Request, env: Env): Promise<Response> {
     const body = await request.clone().json().catch(() => null) as { email?: unknown } | null;
     const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
     if (email) {
+      if (isPasswordReset) {
+        try {
+          const db = neon(requireDatabaseUrl(env));
+          const [owner] = await db`SELECT email FROM admin_accounts
+            WHERE role = 'owner' AND status = 'active' LIMIT 1`;
+          if (!owner || String(owner.email).toLowerCase() !== email) {
+            return secure(json({ status: true }));
+          }
+        } catch {
+          return secure(json({ code: "PASSWORD_RESET_UNAVAILABLE" }, 503));
+        }
+      }
       const ip = request.headers.get("cf-connecting-ip")
         ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
         ?? "unknown";
