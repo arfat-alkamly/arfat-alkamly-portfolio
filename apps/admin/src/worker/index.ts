@@ -202,7 +202,7 @@ async function requireOwner(request: Request, env: Env): Promise<Owner | Respons
     const [row] = await db.select({
       id: adminAccounts.id, authUserId: adminAccounts.authUserId, email: adminAccounts.email
     }).from(adminAccounts).where(and(
-      eq(adminAccounts.authUserId, userId), eq(adminAccounts.status, "active")
+      eq(adminAccounts.authUserId, userId), eq(adminAccounts.role, "owner"), eq(adminAccounts.status, "active")
     )).limit(1);
     if (!row || row.email.toLowerCase() !== email) return json({ error: "OWNER_NOT_PROVISIONED" }, 403);
     return { id: row.id, authUserId: row.authUserId, email: row.email, name: typeof payload.name === "string" ? payload.name : null };
