@@ -10,7 +10,7 @@
 
 - The independent administration application and Worker API exist in source.
 - Neon development schema and Managed Better Auth are provisioned.
-- One active owner allowlist row exists in `public.admin_accounts`. Sign-in still requires the corresponding Neon Auth user to authenticate with a verified email matching that row.
+- One active owner allowlist row exists in `public.admin_accounts`, and the matching Neon Auth user exists. The Auth user currently has `emailVerified=false`; complete email OTP verification before the first successful owner sign-in. Do not bypass or manually set the verification flag.
 - The twelve application tables exist. Content tables are currently empty; no source content has been imported.
 - Cloudflare currently returns an empty Worker Scripts list for this account. The `arfat-admin` Worker is not deployed and the workers.dev hostname is not live.
 - Cloudflare's R2 API returns error 10042: R2 must be enabled through the Cloudflare Dashboard. No bucket is currently verifiable in this account. Do not create a paid subscription automatically.
