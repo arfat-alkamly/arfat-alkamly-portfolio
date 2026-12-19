@@ -8,8 +8,59 @@ import AuditLog from "./AuditLog";
 type Locale = "ar" | "en";
 type Overview = { owner: { email: string; name: string | null }; contentCounts: { contentType: string; status: string; total: number }[] };
 const labels = {
-  ar: { brand:"ARFAT ALKAMALI", portal:"بوابة الإدارة", heading:"مرحبًا بعودتك", hint:"سجّل الدخول إلى مساحة إدارة هويتك الرقمية.", email:"البريد الإلكتروني", password:"كلمة المرور", login:"تسجيل الدخول", loading:"جارٍ تسجيل الدخول...", ownerOnly:"الدخول مخصص لمالك المنصة فقط. التسجيل العام مغلق.", denied:"تعذر اعتماد حساب المالك. أكمل توثيق البريد الإلكتروني وتأكد من تطابق حساب الدخول مع صلاحية المالك.", error:"تعذر تسجيل الدخول. تحقق من البيانات وحاول مجددًا.", dashboard:"لوحة التحكم", welcome:"مرحبًا", overview:"نظرة عامة", total:"إجمالي السجلات", published:"منشور", drafts:"مسودات", archived:"مؤرشف", system:"حالة المنصة", auth:"المصادقة مهيأة", db:"قاعدة التطوير مهيأة", pending:"تفعيل حساب المالك مطلوب", empty:"لا توجد سجلات محتوى بعد.", logout:"تسجيل الخروج", language:"English", live:"بيانات فعلية من قاعدة البيانات", noFake:"لا نعرض أرقامًا تجريبية أو بيانات غير موجودة." },
-  en: { brand:"ARFAT ALKAMALI", portal:"Administration Portal", heading:"Welcome back", hint:"Sign in to manage your professional digital identity.", email:"Email address", password:"Password", login:"Sign in", loading:"Signing in...", ownerOnly:"Access is restricted to the platform owner. Public registration is disabled.", denied:"The owner session could not be authorized. Verify your email and ensure the signed-in account matches the active owner record.", error:"Sign-in failed. Check your details and try again.", dashboard:"Dashboard", welcome:"Welcome", overview:"Overview", total:"Total records", published:"Published", drafts:"Drafts", archived:"Archived", system:"Platform status", auth:"Authentication configured", db:"Development database configured", pending:"Owner activation is pending", empty:"No content records yet.", logout:"Sign out", language:"العربية", live:"Live database data", noFake:"No sample figures or invented data are displayed." }
+  ar: {
+    brand:"ARFAT ALKAMALI", portal:"بوابة الإدارة", heading:"مرحبًا بعودتك",
+    hint:"سجّل الدخول إلى مساحة إدارة هويتك الرقمية.", email:"البريد الإلكتروني",
+    password:"كلمة المرور", login:"تسجيل الدخول", loading:"جارٍ تسجيل الدخول...",
+    ownerOnly:"الدخول مخصص لمالك المنصة فقط. التسجيل العام مغلق.",
+    denied:"تعذر اعتماد حساب المالك. أكمل توثيق البريد الإلكتروني وتأكد من تطابق حساب الدخول مع صلاحية المالك.",
+    error:"تعذر تسجيل الدخول. تحقق من البيانات وحاول مجددًا.", dashboard:"لوحة التحكم",
+    welcome:"مرحبًا", overview:"نظرة عامة", total:"إجمالي السجلات", published:"منشور",
+    drafts:"مسودات", archived:"مؤرشف", system:"حالة المنصة", auth:"المصادقة مهيأة",
+    db:"قاعدة التطوير مهيأة", pending:"تفعيل حساب المالك مطلوب", empty:"لا توجد سجلات محتوى بعد.",
+    logout:"تسجيل الخروج", language:"English", live:"بيانات فعلية من قاعدة البيانات",
+    noFake:"لا نعرض أرقامًا تجريبية أو بيانات غير موجودة.", ownerActive:"حساب المالك نشط",
+    resetTitle:"إعادة تعيين كلمة المرور", newPassword:"كلمة المرور الجديدة",
+    confirmPassword:"تأكيد كلمة المرور", reset:"حفظ كلمة المرور",
+    resetMismatch:"كلمتا المرور غير متطابقتين.", resetSuccess:"تم تحديث كلمة المرور بنجاح.",
+    resetError:"تعذر إعادة تعيين كلمة المرور. اطلب رابطًا جديدًا وحاول مجددًا.",
+    resetSent:"أرسلنا تعليمات إعادة تعيين كلمة المرور إلى بريدك إذا كان مسجلًا.",
+    forgot:"نسيت كلمة المرور؟", sendVerification:"إرسال رمز تحقق إلى البريد",
+    verifyCode:"رمز التحقق المرسل إلى بريدك", verifyEmail:"تأكيد البريد الإلكتروني",
+    verificationSent:"تم إرسال رمز التحقق. افحص صندوق الوارد والرسائل غير المرغوب فيها.",
+    verificationError:"تعذر إرسال الرمز أو التحقق منه. اطلب رمزًا جديدًا.",
+    emailVerified:"تم توثيق البريد الإلكتروني. جارٍ فتح حساب المالك...",
+    verifyRequired:"يجب توثيق البريد الإلكتروني أولًا. أرسلنا رمز التحقق إلى بريدك.",
+    loginLocked:"تم إيقاف محاولات الدخول مؤقتًا بعد خمس محاولات فاشلة. حاول بعد 15 دقيقة.",
+    resetTitleLabel:"إعادة تعيين كلمة المرور"
+  },
+  en: {
+    brand:"ARFAT ALKAMALI", portal:"Administration Portal", heading:"Welcome back",
+    hint:"Sign in to manage your professional digital identity.", email:"Email address",
+    password:"Password", login:"Sign in", loading:"Signing in...",
+    ownerOnly:"Access is restricted to the platform owner. Public registration is disabled.",
+    denied:"The owner session could not be authorized. Verify your email and ensure the signed-in account matches the active owner record.",
+    error:"Sign-in failed. Check your details and try again.", dashboard:"Dashboard",
+    welcome:"Welcome", overview:"Overview", total:"Total records", published:"Published",
+    drafts:"Drafts", archived:"Archived", system:"Platform status",
+    auth:"Authentication configured", db:"Development database configured",
+    pending:"Owner activation is pending", empty:"No content records yet.",
+    logout:"Sign out", language:"العربية", live:"Live database data",
+    noFake:"No sample figures or invented data are displayed.", ownerActive:"Owner account active",
+    resetTitle:"Reset password", newPassword:"New password",
+    confirmPassword:"Confirm password", reset:"Save password",
+    resetMismatch:"The passwords do not match.", resetSuccess:"Your password was updated.",
+    resetError:"Password reset failed. Request a new link and try again.",
+    resetSent:"If the address is registered, password reset instructions have been sent.",
+    forgot:"Forgot password?", sendVerification:"Send email verification code",
+    verifyCode:"Verification code from your email", verifyEmail:"Verify email",
+    verificationSent:"A verification code was sent. Check your inbox and spam folder.",
+    verificationError:"Could not send or verify the code. Request a new one.",
+    emailVerified:"Email verified. Opening your owner account...",
+    verifyRequired:"Verify your email before signing in. A verification code has been sent.",
+    loginLocked:"Sign-in is temporarily locked after five failed attempts. Try again in 15 minutes.",
+    resetTitleLabel:"Reset password"
+  }
 } as const;
 
 export default function App() {
@@ -79,6 +130,7 @@ export default function App() {
       await authClient.emailOtp.verifyEmail({ email: email.trim(), otp: verificationCode.trim() });
       setVerificationMode(false);
       setVerificationCode("");
+      await refreshOwner();
       setError("EMAIL_VERIFIED");
     } catch { setError("VERIFICATION_FAILED"); }
   }
@@ -120,7 +172,19 @@ export default function App() {
     event.preventDefault(); setSubmitting(true); setError("");
     try {
       const result = await authClient.signIn.email({email,password});
-      if (result.error) throw new Error(result.error.message);
+      if (result.error) {
+        const authError = result.error as { status?: number; code?: string; message?: string };
+        if (authError.status === 429 || authError.code === "LOGIN_LOCKED") {
+          setError("LOGIN_LOCKED");
+          return;
+        }
+        if (authError.status === 403) {
+          setVerificationMode(true);
+          setError("VERIFY_REQUIRED");
+          return;
+        }
+        throw new Error(authError.message || "SIGN_IN_FAILED");
+      }
       await refreshOwner();
     } catch (reason) {
       setError(reason instanceof Error && reason.message==="OWNER_NOT_PROVISIONED" ? "OWNER_NOT_PROVISIONED" : "SIGN_IN_FAILED");
@@ -155,7 +219,7 @@ export default function App() {
       <form onSubmit={signIn}>
         <label htmlFor="email">{t.email}</label><input id="email" type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)}/>
         <label htmlFor="password">{t.password}</label><input id="password" type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)}/>
-        {error && <div className="error" role="status">{error==="OWNER_NOT_PROVISIONED"?t.denied:error==="RESET_SENT"?t.resetSent:error==="RESET_SUCCESS"?t.resetSuccess:error==="EMAIL_VERIFIED"?t.emailVerified:error==="VERIFICATION_SENT"?t.verificationSent:error==="VERIFICATION_FAILED"?t.verificationError:error==="EMAIL_REQUIRED"?(locale==="ar"?"أدخل البريد الإلكتروني أولًا.":"Enter your email address first."):t.error}</div>}
+        {error && <div className="error" role="status">{error==="OWNER_NOT_PROVISIONED"?t.denied:error==="LOGIN_LOCKED"?t.loginLocked:error==="VERIFY_REQUIRED"?t.verifyRequired:error==="RESET_SENT"?t.resetSent:error==="RESET_SUCCESS"?t.resetSuccess:error==="EMAIL_VERIFIED"?t.emailVerified:error==="VERIFICATION_SENT"?t.verificationSent:error==="VERIFICATION_FAILED"?t.verificationError:error==="EMAIL_REQUIRED"?(locale==="ar"?"أدخل البريد الإلكتروني أولًا.":"Enter your email address first."):t.error}</div>}
         <button className="submit" disabled={submitting}>{submitting?t.loading:t.login}</button>
         <button type="button" className="forgot-password" onClick={()=>void sendVerificationCode()}>{t.sendVerification}</button>
         <button type="button" className="forgot-password" onClick={()=>void requestPasswordReset()}>{t.forgot}</button>
