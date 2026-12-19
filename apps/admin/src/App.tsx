@@ -11,8 +11,8 @@ const OWNER_EMAIL = "alkamlyrfat@gmail.com";
 const labels = {
   ar: {
     brand:"ARFAT ALKAMALI", portal:"بوابة الإدارة", heading:"مرحبًا بعودتك",
-    hint:"أدخل بريد المالك لاستلام رمز دخول لمرة واحدة.", email:"البريد الإلكتروني",
-    password:"كلمة المرور", login:"إرسال رمز الدخول", loading:"جارٍ إرسال الرمز...",
+    hint:"أدخل بريد المالك وكلمة المرور للدخول إلى لوحة الإدارة.", email:"البريد الإلكتروني",
+    password:"كلمة المرور", login:"تسجيل الدخول", loading:"جارٍ تسجيل الدخول...",
     ownerOnly:"الدخول مخصص لمالك المنصة فقط. التسجيل العام مغلق.",
     denied:"تعذر اعتماد حساب المالك. أكمل توثيق البريد الإلكتروني وتأكد من تطابق حساب الدخول مع صلاحية المالك.",
     error:"تعذر تسجيل الدخول. تحقق من البيانات وحاول مجددًا.", dashboard:"لوحة التحكم",
@@ -37,8 +37,8 @@ const labels = {
   },
   en: {
     brand:"ARFAT ALKAMALI", portal:"Administration Portal", heading:"Welcome back",
-    hint:"Enter the owner email to receive a one-time sign-in code.", email:"Email address",
-    password:"Password", login:"Send sign-in code", loading:"Sending code...",
+    hint:"Enter the owner email and password to access the administration portal.", email:"Email address",
+    password:"Password", login:"Sign in", loading:"Signing in...",
     ownerOnly:"Access is restricted to the platform owner. Public registration is disabled.",
     denied:"The owner session could not be authorized. Verify your email and ensure the signed-in account matches the active owner record.",
     error:"Sign-in failed. Check your details and try again.", dashboard:"Dashboard",
