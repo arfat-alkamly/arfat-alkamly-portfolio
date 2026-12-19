@@ -36,3 +36,10 @@ jobs:
         run: npm run typecheck
       - name: Build
         run: npm run build
+      - name: Upload deployable Worker build
+        uses: actions/upload-artifact@v4
+        with:
+          name: dipep-admin-worker-build-${{ github.sha }}
+          path: .cloudflare/output/v1/workers/default/
+          if-no-files-found: error
+          retention-days: 7
