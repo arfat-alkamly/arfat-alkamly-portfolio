@@ -27,6 +27,9 @@ function secure(response: Response, html = false): Response {
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   headers.set("X-Frame-Options", "DENY");
+  headers.set("X-Permitted-Cross-Domain-Policies", "none");
+  headers.set("Cross-Origin-Opener-Policy", "same-origin");
+  headers.set("Cross-Origin-Resource-Policy", "same-origin");
   headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
   headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
   if (html) headers.set("Content-Security-Policy",
@@ -35,7 +38,8 @@ function secure(response: Response, html = false): Response {
 }
 function sameOrigin(request: Request): boolean {
   const origin = request.headers.get("Origin");
-  return !origin || origin === new URL(request.url).origin;
+  const safeMethod = ["GET", "HEAD", "OPTIONS"].includes(request.method);
+  return origin ? origin === new URL(request.url).origin : safeMethod;
 }
 async function readJson(request: Request): Promise<unknown> {
   try { return await request.json(); } catch { return null; }
@@ -55,25 +59,27 @@ async function authProxy(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
   const authPath = url.pathname.slice("/api/auth".length) || "/";
   const isPasswordSignIn = request.method === "POST" && authPath === "/sign-in/email";
+  const isPasswordReset = request.method === "POST" && authPath === "/request-password-reset";
   let attemptKey: string | null = null;
 
-  if (isPasswordSignIn) {
+  if (isPasswordSignIn || isPasswordReset) {
     const body = await request.clone().json().catch(() => null) as { email?: unknown } | null;
     const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
     if (email) {
       const ip = request.headers.get("cf-connecting-ip")
         ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
         ?? "unknown";
-      attemptKey = await digestAttemptKey(ip + "|" + email);
+      const kind = isPasswordReset ? "password-reset" : "password-sign-in";
+      attemptKey = await digestAttemptKey(kind + "|" + ip + "|" + email);
       try {
         const db = neon(requireDatabaseUrl(env));
         const [lock] = await db`SELECT locked_until FROM admin_login_attempts
           WHERE attempt_key = ${attemptKey} AND locked_until > now() LIMIT 1`;
         if (lock?.locked_until) {
           const retrySeconds = Math.max(1, Math.ceil((new Date(String(lock.locked_until)).getTime() - Date.now()) / 1000));
-          return new Response(JSON.stringify({
-            code: "LOGIN_LOCKED",
-            message: "Too many failed sign-in attempts. Try again later.",
+          return secure(new Response(JSON.stringify({
+            code: isPasswordReset ? "RESET_RATE_LIMITED" : "LOGIN_LOCKED",
+            message: "Too many authentication requests. Try again later.",
             retryAfterSeconds: retrySeconds
           }), {
             status: 429,
@@ -82,7 +88,7 @@ async function authProxy(request: Request, env: Env): Promise<Response> {
               "Cache-Control": "no-store, max-age=0",
               "Retry-After": String(retrySeconds)
             }
-          });
+          }));
         }
       } catch {
         return secure(json({ code: "LOGIN_GUARD_UNAVAILABLE" }, 503));
@@ -115,7 +121,7 @@ async function authProxy(request: Request, env: Env): Promise<Response> {
   if (attemptKey) {
     try {
       const db = neon(requireDatabaseUrl(env));
-      if (upstream.status === 401) {
+      if (isPasswordSignIn && upstream.status === 401) {
         const [attempt] = await db`INSERT INTO admin_login_attempts
           (attempt_key, failed_attempts, window_started_at, locked_until, updated_at)
           VALUES (${attemptKey}, 1, now(), NULL, now())
@@ -137,7 +143,7 @@ async function authProxy(request: Request, env: Env): Promise<Response> {
             updated_at = now()
           RETURNING failed_attempts, locked_until`;
         if (attempt?.locked_until) {
-          return new Response(JSON.stringify({
+          return secure(new Response(JSON.stringify({
             code: "LOGIN_LOCKED",
             message: "Five failed sign-in attempts. Try again in 15 minutes.",
             retryAfterSeconds: 900
@@ -148,10 +154,30 @@ async function authProxy(request: Request, env: Env): Promise<Response> {
               "Cache-Control": "no-store, max-age=0",
               "Retry-After": "900"
             }
-          });
+          }));
         }
-      } else if (upstream.ok) {
+      } else if (isPasswordSignIn && upstream.ok) {
         await db`DELETE FROM admin_login_attempts WHERE attempt_key = ${attemptKey}`;
+      } else if (isPasswordReset && upstream.ok) {
+        await db`INSERT INTO admin_login_attempts
+          (attempt_key, failed_attempts, window_started_at, locked_until, updated_at)
+          VALUES (${attemptKey}, 1, now(), NULL, now())
+          ON CONFLICT (attempt_key) DO UPDATE SET
+            failed_attempts = CASE
+              WHEN admin_login_attempts.window_started_at < now() - interval '15 minutes'
+                OR admin_login_attempts.locked_until <= now()
+              THEN 1 ELSE admin_login_attempts.failed_attempts + 1 END,
+            window_started_at = CASE
+              WHEN admin_login_attempts.window_started_at < now() - interval '15 minutes'
+                OR admin_login_attempts.locked_until <= now()
+              THEN now() ELSE admin_login_attempts.window_started_at END,
+            locked_until = CASE
+              WHEN (CASE
+                WHEN admin_login_attempts.window_started_at < now() - interval '15 minutes'
+                  OR admin_login_attempts.locked_until <= now()
+                THEN 1 ELSE admin_login_attempts.failed_attempts + 1 END) >= 3
+              THEN now() + interval '15 minutes' ELSE NULL END,
+            updated_at = now()`;
       }
     } catch {
       return secure(json({ code: "LOGIN_GUARD_UNAVAILABLE" }, 503));
