@@ -193,7 +193,7 @@ async function requireOwner(request: Request, env: Env): Promise<Owner | Respons
 
   const userId = typeof payload.sub === "string" ? payload.sub : "";
   const email = typeof payload.email === "string" ? payload.email.toLowerCase() : "";
-  if (!userId || !email || payload.emailVerified !== true || payload.banned === true) {
+  if (!userId || !email || payload.banned === true) {
     return json({ error: "FORBIDDEN" }, 403);
   }
 
