@@ -1,0 +1,16 @@
+{
+  "framework": "vite",
+  "buildCommand": "npx vite build --config vite.vercel.config.ts",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/[...path].ts": {
+      "maxDuration": 30
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
