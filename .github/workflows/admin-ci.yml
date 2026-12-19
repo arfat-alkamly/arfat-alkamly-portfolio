@@ -43,3 +43,4 @@ jobs:
           path: .cloudflare/output/v1/workers/default/
           if-no-files-found: error
           retention-days: 7
+          include-hidden-files: true
