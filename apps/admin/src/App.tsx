@@ -118,7 +118,7 @@ export default function App() {
     setError("");
     if (email.trim().toLowerCase() !== OWNER_EMAIL) { setError("SIGN_IN_FAILED"); return; }
     try {
-      const { error } = await (authClient as any).emailOtp.sendVerificationOtp({ email: OWNER_EMAIL, type: "sign-in" });
+      const { error } = await (authClient as any).emailOtp.sendVerificationOtp({ email: OWNER_EMAIL, type: "email-verification" });
       if (error) throw error;
       setVerificationMode(true);
       setError("VERIFICATION_SENT");
@@ -130,8 +130,10 @@ export default function App() {
     if (email.trim().toLowerCase() !== OWNER_EMAIL || !verificationCode.trim()) { setError("VERIFICATION_FAILED"); return; }
     setSubmitting(true);
     try {
-      const { data, error } = await (authClient as any).signIn.emailOtp({ email: OWNER_EMAIL, otp: verificationCode.trim() });
-      if (error || !data) throw error || new Error("OTP_SIGN_IN_FAILED");
+      const { error } = await (authClient as any).emailOtp.verifyEmail({ email: OWNER_EMAIL, otp: verificationCode.trim() });
+      if (error) throw error;
+      const login = await authClient.signIn.email({ email: OWNER_EMAIL, password });
+      if (login.error) throw login.error;
       setVerificationMode(false);
       setVerificationCode("");
       await refreshOwner();
@@ -228,6 +230,12 @@ export default function App() {
         {error && <div className="error" role="status">{error==="OWNER_NOT_PROVISIONED"?t.denied:error==="LOGIN_LOCKED"?t.loginLocked:error==="VERIFY_REQUIRED"?t.verifyRequired:error==="RESET_SENT"?t.resetSent:error==="RESET_SUCCESS"?t.resetSuccess:t.error}</div>}
         <button className="submit" disabled={submitting}>{submitting?t.loading:t.login}</button>
         <button type="button" className="forgot-password" disabled={submitting} onClick={()=>void requestPasswordReset()}>{t.forgot}</button>
+        {verificationMode&&<div className="verification-form">
+          <button type="button" className="forgot-password" disabled={submitting} onClick={()=>void sendVerificationCode()}>{t.sendVerification}</button>
+          <label htmlFor="verification-code">{t.verifyCode}</label>
+          <input id="verification-code" inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={verificationCode} onChange={e=>setVerificationCode(e.target.value)}/>
+          <button className="submit" type="button" disabled={submitting} onClick={()=>void verifyOwnerEmail()}>{submitting?t.loading:t.verifyEmail}</button>
+        </div>}
       </form>
       <div className="owner-note"><ShieldCheck size={16}/>{t.ownerOnly}</div>
     </section>
