@@ -123,4 +123,4 @@ export const siteSettings = pgTable("site_settings", {
   settingKey: text("setting_key").primaryKey(), settingValue: jsonb("setting_value").$type<unknown>().notNull(),
   visibility: text("visibility").notNull().default("owner_private"), updatedByAuthUserId: text("updated_by_auth_user_id"),
   updatedAt: updatedAt()
-}));
+});
