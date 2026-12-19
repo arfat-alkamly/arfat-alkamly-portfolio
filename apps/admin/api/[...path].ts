@@ -58,7 +58,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     const response = await worker.fetch(request, env as never);
     res.status(response.status);
-    response.headers.forEach((value, key) => res.setHeader(key, value));
+    response.headers.forEach((value: string, key: string) => res.setHeader(key, value));
     res.send(Buffer.from(await response.arrayBuffer()));
   } catch {
     res.status(500);
