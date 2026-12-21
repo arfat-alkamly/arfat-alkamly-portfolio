@@ -168,7 +168,7 @@ export default function App() {
       if (!response.ok) {
         if (payload.code === "OWNER_ALREADY_INITIALIZED") throw new Error("SETUP_EXISTS");
         if (payload.code === "SETUP_TOKEN_INVALID") throw new Error("SETUP_INVALID");
-        throw new Error("SETUP_FAILED");
+        throw new Error("SETUP_SERVER_" + String(payload.code ?? response.status));
       }
       const signedIn = await authClient.signIn.email({ email: email.trim(), password });
       if (signedIn.error) throw new Error("SETUP_FAILED");
@@ -178,8 +178,10 @@ export default function App() {
       setConfirmPassword("");
       await refreshOwner();
     } catch (reason) {
-      setError(reason instanceof Error && reason.message === "SETUP_EXISTS" ? "SETUP_EXISTS"
-        : reason instanceof Error && reason.message === "SETUP_INVALID" ? "SETUP_INVALID" : "SETUP_FAILED");
+      const message = reason instanceof Error ? reason.message : "";
+      setError(message === "SETUP_EXISTS" ? "SETUP_EXISTS"
+        : message === "SETUP_INVALID" ? "SETUP_INVALID"
+        : message.startsWith("SETUP_SERVER_") ? message : "SETUP_FAILED");
     } finally {
       setSubmitting(false);
     }
@@ -231,7 +233,7 @@ export default function App() {
       <form onSubmit={initializeOwner}>
         <label htmlFor="owner-setup-email">{t.email}</label><input id="owner-setup-email" type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)}/>
         <label htmlFor="owner-setup-password">{t.password}</label><input id="owner-setup-password" type="password" autoComplete="new-password" required minLength={12} maxLength={128} value={password} onChange={e=>setPassword(e.target.value)}/>
-        {(!setupToken || error) && <div className="error" role="alert">{error==="SETUP_EXISTS"?t.setupExisting:error==="SETUP_INVALID"||!setupToken?t.setupInvalid:t.setupFailed}</div>}
+        {(!setupToken || error) && <div className="error" role="alert">{error==="SETUP_EXISTS"?t.setupExisting:error==="SETUP_INVALID"||!setupToken?t.setupInvalid:error.startsWith("SETUP_SERVER_")?t.setupFailed+" ("+error.slice(14)+")":t.setupFailed}</div>}
         <button className="submit" disabled={submitting || !setupToken}>{submitting?t.loading:t.setupSave}</button>
       </form>
       <div className="owner-note"><ShieldCheck size={16}/>{t.ownerOnly}</div>
