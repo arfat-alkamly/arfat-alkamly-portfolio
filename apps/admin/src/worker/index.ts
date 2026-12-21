@@ -1,4 +1,5 @@
 import { createRemoteJWKSet, jwtVerify } from "jose";
+import { hashPassword } from "better-auth/crypto";
 
 type Env = {
   DATABASE_URL?: string;
@@ -616,6 +617,70 @@ async function publicContent(request: Request, env: Env): Promise<Response> {
   return publicResponse({locale,records,count:records.length},request);
 }
 
+async function initializeOwner(request: Request, env: Env): Promise<Response> {
+  if (!sameOrigin(request)) return secure(json({ code: "ORIGIN_DENIED" }, 403));
+  if (!env.DATABASE_URL) return secure(json({ code: "DATABASE_NOT_CONFIGURED" }, 503));
+  const body = await readJson(request) as { token?: unknown; email?: unknown; password?: unknown } | null;
+  const token = typeof body?.token === "string" ? body.token : "";
+  const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+  const password = typeof body?.password === "string" ? body.password : "";
+  if (!/^[a-f0-9]{64}$/i.test(token) || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)
+      || password.length < 12 || password.length > 128) {
+    return secure(json({ code: "VALIDATION_FAILED" }, 422));
+  }
+  try {
+    const sql = neon(requireDatabaseUrl(env));
+    const tokenDigest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+    const tokenHash = Array.from(new Uint8Array(tokenDigest), byte => byte.toString(16).padStart(2, "0")).join("");
+    const [validToken] = await sql`SELECT id FROM public.owner_setup_tokens
+      WHERE token_hash = ${tokenHash} AND used_at IS NULL AND expires_at > now() LIMIT 1`;
+    if (!validToken) return secure(json({ code: "SETUP_TOKEN_INVALID" }, 403));
+    const [owner] = await sql`SELECT aa.auth_user_id FROM public.admin_accounts aa
+      JOIN neon_auth."user" u ON u.id::text = aa.auth_user_id
+      WHERE aa.role = 'owner' AND aa.status = 'active'
+        AND lower(aa.email) = ${email} AND lower(u.email) = ${email}
+      LIMIT 1`;
+    if (!owner) return secure(json({ code: "OWNER_EMAIL_MISMATCH" }, 403));
+    const passwordHash = await hashPassword(password);
+    const [result] = await sql`
+      WITH setup_token AS MATERIALIZED (
+        SELECT id FROM public.owner_setup_tokens
+        WHERE token_hash = ${tokenHash} AND used_at IS NULL AND expires_at > now()
+        FOR UPDATE
+      ),
+      owner_account AS MATERIALIZED (
+        SELECT aa.auth_user_id FROM public.admin_accounts aa
+        JOIN neon_auth."user" u ON u.id::text = aa.auth_user_id
+        WHERE aa.role = 'owner' AND aa.status = 'active'
+          AND lower(aa.email) = ${email} AND lower(u.email) = ${email}
+        LIMIT 1
+      ),
+      changed AS (
+        UPDATE neon_auth.account a
+        SET password = ${passwordHash}, "updatedAt" = now()
+        FROM setup_token st, owner_account oa
+        WHERE a."userId" = oa.auth_user_id::uuid
+          AND a."providerId" = 'credential' AND a.password IS NULL
+        RETURNING a.id
+      ),
+      consumed AS (
+        UPDATE public.owner_setup_tokens t SET used_at = now()
+        FROM setup_token st
+        WHERE t.id = st.id AND EXISTS (SELECT 1 FROM changed)
+        RETURNING t.id
+      )
+      SELECT (SELECT count(*)::int FROM changed) AS updated,
+             (SELECT count(*)::int FROM consumed) AS consumed
+    `;
+    if (!result || Number(result.updated) !== 1 || Number(result.consumed) !== 1) {
+      return secure(json({ code: "OWNER_ALREADY_INITIALIZED" }, 409));
+    }
+    return secure(json({ ok: true }));
+  } catch {
+    return secure(json({ code: "OWNER_SETUP_UNAVAILABLE" }, 503));
+  }
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     try {
@@ -623,6 +688,9 @@ export default {
     if (url.pathname === "/api/public/content" && request.method === "OPTIONS") return publicPreflight(request);
     if (url.pathname.startsWith("/api/auth/")) {
       return await authProxy(request, env);
+    }
+    if (url.pathname === "/api/owner/setup" && request.method === "POST") {
+      return await initializeOwner(request, env);
     }
     if (url.pathname === "/api/public/content" && request.method === "GET") {
       try { return await publicContent(request,env); }
