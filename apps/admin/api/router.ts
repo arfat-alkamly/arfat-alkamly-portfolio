@@ -42,7 +42,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // The rewrite forwards the original API path in this private routing parameter.
     const originalPath = url.searchParams.get("__dipep_path");
     if (originalPath !== null) {
-      url.pathname = `/api/${originalPath.replace(/^\\/+/, "")}`;
+      const safePath = originalPath.split("/").filter(Boolean).join("/");
+      url.pathname = safePath ? `/api/${safePath}` : "/api";
       url.searchParams.delete("__dipep_path");
     }
 
