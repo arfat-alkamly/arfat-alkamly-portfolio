@@ -1,3 +1,4 @@
+// Fixed Vercel function entrypoint; all nested API paths are forwarded by vercel.json.
 import worker from "../src/worker/index.ts";
 
 type VercelRequest = AsyncIterable<Uint8Array> & {
