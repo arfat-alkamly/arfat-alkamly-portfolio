@@ -624,7 +624,7 @@ async function initializeOwner(request: Request, env: Env): Promise<Response> {
   const token = typeof body?.token === "string" ? body.token : "";
   const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
   const password = typeof body?.password === "string" ? body.password : "";
-  if (!/^[a-f0-9]{64}$/i.test(token) || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)
+  if (!/^[a-f0-9]{64}$/i.test(token) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
       || password.length < 12 || password.length > 128) {
     return secure(json({ code: "VALIDATION_FAILED" }, 422));
   }
