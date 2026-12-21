@@ -29,7 +29,7 @@ const labels = {
     resetRateLimited:"طلبات إعادة التعيين كثيرة. انتظر 15 دقيقة ثم حاول مجددًا.",
     forgot:"نسيت كلمة المرور؟",
     setupTitle:"إعداد حساب المالك", setupHint:"أنشئ بيانات الدخول الخاصة بمالك لوحة الإدارة. كلمة المرور تُحفظ مشفّرة ولا تُرسل إلى أي جهة أخرى.",
-    setupSave:"حفظ بيانات المالك",
+    setupSave:"حفظ بيانات المالك", setupPasswordHint:"من 12 إلى 128 حرفًا. تُقبل الحروف العربية والإنجليزية والأرقام والرموز، ولا يُشترط نوع محدد منها.", setupNetworkFailed:t.setupNetworkFailed, invalidCredentials:"البريد الإلكتروني أو كلمة المرور غير صحيحة.",
     setupInvalid:"رابط التهيئة غير صالح أو انتهت صلاحيته. اطلب رابط تهيئة جديدًا.",
     setupExisting:"حساب المالك مهيأ بالفعل. انتقل إلى تسجيل الدخول.",
     setupFailed:"تعذر إكمال العملية لسبب غير محدد. راجع تفاصيل الخطأ أدناه.",
@@ -66,7 +66,7 @@ const labels = {
     resetRateLimited:"Too many reset requests. Wait 15 minutes and try again.",
     forgot:"Forgot password?",
     setupTitle:"Set up owner account", setupHint:"Create the private credentials for the administration owner. Your password is securely hashed and is not shared.",
-    setupSave:"Save owner credentials",
+    setupSave:"Save owner credentials", setupPasswordHint:"12–128 characters. Arabic and English letters, numbers, and symbols are accepted; no specific character mix is required.", setupNetworkFailed:"Could not reach the save service. Check your connection and try again.", invalidCredentials:"The email address or password is incorrect.",
     setupInvalid:"The setup link is invalid or expired. Request a new setup link.",
     setupExisting:"The owner account is already initialized. Continue to sign in.",
     setupFailed:"The operation could not be completed for an unknown reason. See the error details below.",
@@ -178,7 +178,7 @@ export default function App() {
     setError("");
     const normalizedEmail = email.trim().toLowerCase();
     if (!setupToken) { setError("SETUP_INVALID"); return; }
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(normalizedEmail)) { setError("SETUP_EMAIL_INVALID"); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) { setError("SETUP_EMAIL_INVALID"); return; }
     if (password.length < 12) { setError("SETUP_PASSWORD_SHORT"); return; }
     if (password.length > 128) { setError("SETUP_PASSWORD_LONG"); return; }
     setSubmitting(true);
@@ -243,6 +243,7 @@ export default function App() {
           setError("LOGIN_LOCKED");
           return;
         }
+        if (authError.status === 401) { setError("INVALID_CREDENTIALS"); return; }
         throw new Error(authError.message || "SIGN_IN_FAILED");
       }
       await refreshOwner();
@@ -278,7 +279,7 @@ export default function App() {
       <h1>{t.setupTitle}</h1><p className="muted">{t.setupHint}</p>
       <form onSubmit={initializeOwner}>
         <label htmlFor="owner-setup-email">{t.email}</label><input id="owner-setup-email" type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)}/>
-        <label htmlFor="owner-setup-password">{t.password}</label><input id="owner-setup-password" type="password" autoComplete="new-password" required minLength={12} maxLength={128} value={password} onChange={e=>setPassword(e.target.value)}/>
+        <label htmlFor="owner-setup-password">{t.password}</label><input id="owner-setup-password" type="password" autoComplete="new-password" required minLength={12} maxLength={128} value={password} onChange={e=>setPassword(e.target.value)}/><small className="muted">{t.setupPasswordHint}</small>
         {(!setupToken || error) && <div className="error" role="alert">{error==="SETUP_EXISTS"?t.setupExisting
           :error==="SETUP_INVALID"||!setupToken?t.setupInvalid
           :error==="SETUP_EMAIL_INVALID"?t.setupEmailInvalid
@@ -288,7 +289,7 @@ export default function App() {
           :error==="SETUP_SAVED_SIGNIN_FAILED"?t.setupSavedSigninFailed
           :error==="SETUP_SAVED_SESSION_FAILED"?t.setupSavedSessionFailed
           :error==="SETUP_NETWORK_FAILED"?"تعذر الاتصال بخادم الحفظ. تحقق من اتصال الشبكة وحاول مجددًا."
-          :error.startsWith("SETUP_SERVER_")?(() => { const parts=error.split("_"); const code=parts[3]??""; const stage=parts[4]??""; const dbCode=parts[5]??""; const detail=stage==="TOKEN_LOOKUP"&&dbCode==="42501"?t.setupDbDenied:stage==="DATABASE_CONNECT"?t.setupDbUnavailable:stage==="PASSWORD_HASH"?t.setupHashFailed:stage==="OWNER_CREDENTIAL_WRITE"?t.setupWriteFailed:t.setupFailed; return detail+" [رمز: "+code+" | المرحلة: "+stage+(dbCode?" | DB: "+dbCode:"")+"]"; })()
+          :error.startsWith("SETUP_SERVER_")?(() => { const parts=error.split("_"); const code=parts[2]??""; const stage=parts[3]??""; const dbCode=parts[4]??""; const detail=stage==="TOKEN_LOOKUP"&&dbCode==="42501"?t.setupDbDenied:stage==="DATABASE_CONNECT"?t.setupDbUnavailable:stage==="PASSWORD_HASH"?t.setupHashFailed:stage==="OWNER_CREDENTIAL_WRITE"?t.setupWriteFailed:t.setupFailed; return detail+" [رمز: "+code+" | المرحلة: "+stage+(dbCode?" | DB: "+dbCode:"")+"]"; })()
           :t.setupFailed}</div>}
         <button className="submit" disabled={submitting || !setupToken}>{submitting?t.loading:t.setupSave}</button>
       </form>
@@ -304,7 +305,7 @@ export default function App() {
       <form onSubmit={signIn}>
         <label htmlFor="email">{t.email}</label><input id="email" type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)}/>
         <label htmlFor="password">{t.password}</label><input id="password" type="password" autoComplete="current-password" required minLength={12} value={password} onChange={e=>setPassword(e.target.value)}/>
-        {error && <div className="error" role="status">{error==="OWNER_NOT_PROVISIONED"?t.denied:error==="LOGIN_LOCKED"?t.loginLocked:error==="RESET_SENT"?t.resetSent:error==="RESET_RATE_LIMITED"?t.resetRateLimited:error==="RESET_SUCCESS"?t.resetSuccess:error==="SETUP_SAVED_SIGNIN_FAILED"?t.setupSavedSigninFailed:error==="SETUP_SAVED_SESSION_FAILED"?t.setupSavedSessionFailed:t.error}</div>}
+        {error && <div className="error" role="status">{error==="OWNER_NOT_PROVISIONED"?t.denied:error==="LOGIN_LOCKED"?t.loginLocked:error==="RESET_SENT"?t.resetSent:error==="RESET_RATE_LIMITED"?t.resetRateLimited:error==="RESET_SUCCESS"?t.resetSuccess:error==="SETUP_SAVED_SIGNIN_FAILED"?t.setupSavedSigninFailed:error==="SETUP_SAVED_SESSION_FAILED"?t.setupSavedSessionFailed:error==="INVALID_CREDENTIALS"?t.invalidCredentials:t.error}</div>}
         <button className="submit" disabled={submitting}>{submitting?t.loading:t.login}</button>
         <button type="button" className="forgot-password" disabled={submitting} onClick={()=>void requestPasswordReset()}>{t.forgot}</button>
 
