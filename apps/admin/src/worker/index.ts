@@ -644,7 +644,8 @@ async function initializeOwner(request: Request, env: Env): Promise<Response> {
     if (status === "TOKEN_INVALID") return secure(json({ code: "SETUP_TOKEN_INVALID" }, 403));
     if (status === "OWNER_NOT_FOUND") return secure(json({ code: "OWNER_EMAIL_MISMATCH" }, 403));
     return secure(json({ code: "OWNER_SETUP_UNAVAILABLE" }, 503));
-  } catch {
+  } catch (error) {
+    console.error("OWNER_SETUP_FAILURE", error instanceof Error ? error.name : "UNKNOWN");
     return secure(json({ code: "OWNER_SETUP_UNAVAILABLE" }, 503));
   }
 }
