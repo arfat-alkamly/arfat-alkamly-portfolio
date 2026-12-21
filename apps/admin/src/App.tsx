@@ -29,7 +29,7 @@ const labels = {
     resetRateLimited:"طلبات إعادة التعيين كثيرة. انتظر 15 دقيقة ثم حاول مجددًا.",
     forgot:"نسيت كلمة المرور؟",
     setupTitle:"إعداد حساب المالك", setupHint:"أنشئ بيانات الدخول الخاصة بمالك لوحة الإدارة. كلمة المرور تُحفظ مشفّرة ولا تُرسل إلى أي جهة أخرى.",
-    setupSave:"حفظ بيانات المالك", setupPasswordHint:"من 12 إلى 128 حرفًا. تُقبل الحروف العربية والإنجليزية والأرقام والرموز، ولا يُشترط نوع محدد منها.", setupNetworkFailed:t.setupNetworkFailed, invalidCredentials:"البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+    setupSave:"حفظ بيانات المالك", setupPasswordHint:"من 12 إلى 128 حرفًا. تُقبل الحروف العربية والإنجليزية والأرقام والرموز، ولا يُشترط نوع محدد منها.", setupNetworkFailed:"تعذر الاتصال بخدمة الحفظ. تحقق من الإنترنت وحاول مجددًا.", setupEmailTaken:"هذا البريد مستخدم في حساب آخر. استخدم بريدًا تملكه وغير مستخدم.", invalidCredentials:"البريد الإلكتروني أو كلمة المرور غير صحيحة.",
     setupInvalid:"رابط التهيئة غير صالح أو انتهت صلاحيته. اطلب رابط تهيئة جديدًا.",
     setupExisting:"حساب المالك مهيأ بالفعل. انتقل إلى تسجيل الدخول.",
     setupFailed:"تعذر إكمال العملية لسبب غير محدد. راجع تفاصيل الخطأ أدناه.",
@@ -66,7 +66,7 @@ const labels = {
     resetRateLimited:"Too many reset requests. Wait 15 minutes and try again.",
     forgot:"Forgot password?",
     setupTitle:"Set up owner account", setupHint:"Create the private credentials for the administration owner. Your password is securely hashed and is not shared.",
-    setupSave:"Save owner credentials", setupPasswordHint:"12–128 characters. Arabic and English letters, numbers, and symbols are accepted; no specific character mix is required.", setupNetworkFailed:"Could not reach the save service. Check your connection and try again.", invalidCredentials:"The email address or password is incorrect.",
+    setupSave:"Save owner credentials", setupPasswordHint:"12–128 characters. Arabic and English letters, numbers, and symbols are accepted; no specific character mix is required.", setupNetworkFailed:"Could not reach the save service. Check your connection and try again.", setupEmailTaken:"This email is already used by another account. Use an email you own that is not already registered.", invalidCredentials:"The email address or password is incorrect.",
     setupInvalid:"The setup link is invalid or expired. Request a new setup link.",
     setupExisting:"The owner account is already initialized. Continue to sign in.",
     setupFailed:"The operation could not be completed for an unknown reason. See the error details below.",
@@ -199,6 +199,7 @@ export default function App() {
         if (payload.code === "OWNER_ALREADY_INITIALIZED") throw new Error("SETUP_EXISTS");
         if (payload.code === "SETUP_TOKEN_INVALID") throw new Error("SETUP_INVALID");
         if (payload.code === "OWNER_EMAIL_MISMATCH") throw new Error("SETUP_EMAIL_MISMATCH");
+        if (payload.code === "OWNER_EMAIL_TAKEN") throw new Error("SETUP_EMAIL_TAKEN");
         if (payload.code === "SETUP_EMAIL_INVALID") throw new Error("SETUP_EMAIL_INVALID");
         if (payload.code === "SETUP_PASSWORD_TOO_SHORT") throw new Error("SETUP_PASSWORD_SHORT");
         if (payload.code === "SETUP_PASSWORD_TOO_LONG") throw new Error("SETUP_PASSWORD_LONG");
@@ -222,6 +223,7 @@ export default function App() {
         : message === "SETUP_INVALID" ? "SETUP_INVALID"
         : message === "SETUP_EMAIL_INVALID" ? "SETUP_EMAIL_INVALID"
         : message === "SETUP_EMAIL_MISMATCH" ? "SETUP_EMAIL_MISMATCH"
+        : message === "SETUP_EMAIL_TAKEN" ? "SETUP_EMAIL_TAKEN"
         : message === "SETUP_PASSWORD_SHORT" ? "SETUP_PASSWORD_SHORT"
         : message === "SETUP_PASSWORD_LONG" ? "SETUP_PASSWORD_LONG"
         : message === "SETUP_SAVED_SIGNIN_FAILED" ? "SETUP_SAVED_SIGNIN_FAILED"
@@ -272,28 +274,33 @@ export default function App() {
     </section>
   </main>;
 
-  if (!owner && setupMode) return <main className="login-page" dir={locale==="ar"?"rtl":"ltr"}>
-    <section className="login-card">
-      <div className="brand"><span className="brand-icon"><ShieldCheck/></span><div><strong>{t.brand}</strong><small>{t.portal}</small></div></div>
-      <div className="login-top"><span><LockKeyhole size={14}/>{t.setupTitle}</span><button onClick={()=>setLocale(locale==="ar"?"en":"ar")}><Globe2 size={15}/>{t.language}</button></div>
-      <h1>{t.setupTitle}</h1><p className="muted">{t.setupHint}</p>
-      <form onSubmit={initializeOwner}>
-        <label htmlFor="owner-setup-email">{t.email}</label><input id="owner-setup-email" type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)}/>
-        <label htmlFor="owner-setup-password">{t.password}</label><input id="owner-setup-password" type="password" autoComplete="new-password" required minLength={12} maxLength={128} value={password} onChange={e=>setPassword(e.target.value)}/><small className="muted">{t.setupPasswordHint}</small>
-        {(!setupToken || error) && <div className="error" role="alert">{error==="SETUP_EXISTS"?t.setupExisting
+  if (!owner && setupMode) return <main className="credential-setup" dir={locale==="ar"?"rtl":"ltr"}>
+    <section className="credential-panel">
+      <div className="credential-mark"><ShieldCheck size={25}/></div>
+      <div className="credential-kicker">ARFAT ALKAMALI · OWNER ACCESS</div>
+      <div className="credential-heading"><h1>{locale==="ar"?"إعداد حساب المالك":"Owner account setup"}</h1><button type="button" onClick={()=>setLocale(locale==="ar"?"en":"ar")}>{t.language}</button></div>
+      <p className="credential-description">{locale==="ar"?"أدخل بيانات الحساب التي تريد استخدامها للدخول. تُحفظ كلمة المرور كتجزئة آمنة داخل قاعدة البيانات، ولا تظهر لأحد.":"Enter the account details you want to use. Your password is securely hashed in the database and never displayed."}</p>
+      <form className="credential-form" onSubmit={initializeOwner}>
+        <label htmlFor="owner-setup-email">{locale==="ar"?"البريد الإلكتروني للحساب":"Account email"}</label>
+        <input id="owner-setup-email" type="email" autoComplete="username" placeholder="name@example.com" required value={email} onChange={e=>setEmail(e.target.value)}/>
+        <label htmlFor="owner-setup-password">{locale==="ar"?"كلمة المرور":"Password"}</label>
+        <input id="owner-setup-password" type="password" autoComplete="new-password" placeholder={locale==="ar"?"أدخل كلمة مرورك الخاصة":"Create your password"} required minLength={12} maxLength={128} value={password} onChange={e=>setPassword(e.target.value)}/>
+        <small>{locale==="ar"?"12 إلى 128 حرفًا. يمكنك استخدام العربية والإنجليزية والأرقام والرموز.":"12–128 characters. Arabic, English, numbers and symbols are accepted."}</small>
+        {(!setupToken || error) && <div className="credential-error" role="alert">{error==="SETUP_EXISTS"?t.setupExisting
           :error==="SETUP_INVALID"||!setupToken?t.setupInvalid
           :error==="SETUP_EMAIL_INVALID"?t.setupEmailInvalid
           :error==="SETUP_EMAIL_MISMATCH"?t.setupEmailMismatch
+          :error==="SETUP_EMAIL_TAKEN"?t.setupEmailTaken
           :error==="SETUP_PASSWORD_SHORT"?t.setupPasswordShort
           :error==="SETUP_PASSWORD_LONG"?t.setupPasswordLong
           :error==="SETUP_SAVED_SIGNIN_FAILED"?t.setupSavedSigninFailed
           :error==="SETUP_SAVED_SESSION_FAILED"?t.setupSavedSessionFailed
-          :error==="SETUP_NETWORK_FAILED"?"تعذر الاتصال بخادم الحفظ. تحقق من اتصال الشبكة وحاول مجددًا."
-          :error.startsWith("SETUP_SERVER_")?(() => { const parts=error.split("_"); const code=parts[2]??""; const stage=parts[3]??""; const dbCode=parts[4]??""; const detail=stage==="TOKEN_LOOKUP"&&dbCode==="42501"?t.setupDbDenied:stage==="DATABASE_CONNECT"?t.setupDbUnavailable:stage==="PASSWORD_HASH"?t.setupHashFailed:stage==="OWNER_CREDENTIAL_WRITE"?t.setupWriteFailed:t.setupFailed; return detail+" [رمز: "+code+" | المرحلة: "+stage+(dbCode?" | DB: "+dbCode:"")+"]"; })()
+          :error==="SETUP_NETWORK_FAILED"?t.setupNetworkFailed
+          :error.startsWith("SETUP_SERVER_")?(()=>{const parts=error.split("_");return t.setupFailed+" ("+parts.slice(2).join(" / ")+")";})()
           :t.setupFailed}</div>}
-        <button className="submit" disabled={submitting || !setupToken}>{submitting?t.loading:t.setupSave}</button>
+        <button className="credential-submit" disabled={submitting || !setupToken}>{submitting?(locale==="ar"?"جارٍ الحفظ...":"Saving..."):(locale==="ar"?"حفظ بيانات الحساب":"Save account details")}</button>
       </form>
-      <div className="owner-note"><ShieldCheck size={16}/>{t.ownerOnly}</div>
+      <div className="credential-foot"><LockKeyhole size={15}/>{locale==="ar"?"هذه صفحة تهيئة خاصة لمرة واحدة. لا يوجد تسجيل عام.":"Private one-time setup. Public registration is disabled."}</div>
     </section>
   </main>;
 
