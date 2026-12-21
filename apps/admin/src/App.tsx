@@ -29,7 +29,7 @@ const labels = {
     resetRateLimited:"طلبات إعادة التعيين كثيرة. انتظر 15 دقيقة ثم حاول مجددًا.",
     forgot:"نسيت كلمة المرور؟",
     setupTitle:"إعداد حساب المالك", setupHint:"أنشئ بيانات الدخول الخاصة بمالك لوحة الإدارة. كلمة المرور تُحفظ مشفّرة ولا تُرسل إلى أي جهة أخرى.",
-    setupConfirm:"تأكيد كلمة المرور", setupSave:"حفظ بيانات المالك", setupMismatch:"كلمتا المرور غير متطابقتين.",
+    setupSave:"حفظ بيانات المالك",
     setupInvalid:"رابط التهيئة غير صالح أو انتهت صلاحيته.", setupExisting:"تم إعداد حساب المالك مسبقًا.", setupFailed:"تعذر حفظ بيانات المالك. تحقق من البيانات وحاول مجددًا.",
     loginLocked:"تم إيقاف محاولات الدخول مؤقتًا بعد خمس محاولات فاشلة. حاول بعد 15 دقيقة."
   },
@@ -54,7 +54,7 @@ const labels = {
     resetRateLimited:"Too many reset requests. Wait 15 minutes and try again.",
     forgot:"Forgot password?",
     setupTitle:"Set up owner account", setupHint:"Create the private credentials for the administration owner. Your password is securely hashed and is not shared.",
-    setupConfirm:"Confirm password", setupSave:"Save owner credentials", setupMismatch:"The passwords do not match.",
+    setupSave:"Save owner credentials",
     setupInvalid:"The setup link is invalid or expired.", setupExisting:"The owner account has already been initialized.", setupFailed:"Could not save owner credentials. Check the details and try again.",
     loginLocked:"Sign-in is temporarily locked after five failed attempts. Try again in 15 minutes."
   }
@@ -152,8 +152,8 @@ export default function App() {
   async function initializeOwner(event:FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
-    if (!setupToken || password.length < 12 || password.length > 128 || password !== confirmPassword) {
-      setError(password !== confirmPassword ? "SETUP_MISMATCH" : "SETUP_INVALID");
+    if (!setupToken || password.length < 12 || password.length > 128) {
+      setError("SETUP_INVALID");
       return;
     }
     setSubmitting(true);
@@ -231,8 +231,7 @@ export default function App() {
       <form onSubmit={initializeOwner}>
         <label htmlFor="owner-setup-email">{t.email}</label><input id="owner-setup-email" type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)}/>
         <label htmlFor="owner-setup-password">{t.password}</label><input id="owner-setup-password" type="password" autoComplete="new-password" required minLength={12} maxLength={128} value={password} onChange={e=>setPassword(e.target.value)}/>
-        <label htmlFor="owner-setup-confirm">{t.setupConfirm}</label><input id="owner-setup-confirm" type="password" autoComplete="new-password" required minLength={12} maxLength={128} value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)}/>
-        {(!setupToken || error) && <div className="error" role="alert">{error==="SETUP_MISMATCH"?t.setupMismatch:error==="SETUP_EXISTS"?t.setupExisting:error==="SETUP_INVALID"||!setupToken?t.setupInvalid:t.setupFailed}</div>}
+        {(!setupToken || error) && <div className="error" role="alert">{error==="SETUP_EXISTS"?t.setupExisting:error==="SETUP_INVALID"||!setupToken?t.setupInvalid:t.setupFailed}</div>}
         <button className="submit" disabled={submitting || !setupToken}>{submitting?t.loading:t.setupSave}</button>
       </form>
       <div className="owner-note"><ShieldCheck size={16}/>{t.ownerOnly}</div>
