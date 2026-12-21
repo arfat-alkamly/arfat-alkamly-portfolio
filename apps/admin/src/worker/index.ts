@@ -624,10 +624,12 @@ async function initializeOwner(request: Request, env: Env): Promise<Response> {
   const token = typeof body?.token === "string" ? body.token : "";
   const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
   const password = typeof body?.password === "string" ? body.password : "";
-  if (!/^[a-f0-9]{64}$/i.test(token) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-      || password.length < 12 || password.length > 128) {
-    return secure(json({ code: "VALIDATION_FAILED" }, 422));
+  if (!/^[a-f0-9]{64}$/i.test(token)) return secure(json({ code: "SETUP_TOKEN_INVALID" }, 403));
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return secure(json({ code: "SETUP_EMAIL_INVALID" }, 422));
   }
+  if (password.length < 12) return secure(json({ code: "SETUP_PASSWORD_TOO_SHORT" }, 422));
+  if (password.length > 128) return secure(json({ code: "SETUP_PASSWORD_TOO_LONG" }, 422));
   let stage = "DATABASE_CONNECT";
   try {
     const sql = neon(requireDatabaseUrl(env));
