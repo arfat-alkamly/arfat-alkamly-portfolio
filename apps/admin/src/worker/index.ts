@@ -8,9 +8,9 @@ type Env = {
 };
 import { neon } from "@neondatabase/serverless";
 import { and, asc, desc, eq, ilike, or, sql as drizzleSql } from "drizzle-orm";
-import { getDatabase } from "../db/client";
-import { adminAccounts, auditEvents, contentItems, contentRevisions, contentTranslations } from "../db/schema";
-import { archiveSchema, contentCreateSchema, contentTypes, contentUpdateSchema, publishSchema, validateContentPayload } from "../domain/content";
+import { getDatabase } from "../db/client.ts";
+import { adminAccounts, auditEvents, contentItems, contentRevisions, contentTranslations } from "../db/schema.ts";
+import { archiveSchema, contentCreateSchema, contentTypes, contentUpdateSchema, publishSchema, validateContentPayload } from "../domain/content.ts";
 
 type Owner = { id: string; authUserId: string; email: string; name: string | null };
 
