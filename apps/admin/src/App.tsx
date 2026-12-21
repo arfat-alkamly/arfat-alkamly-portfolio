@@ -30,7 +30,19 @@ const labels = {
     forgot:"نسيت كلمة المرور؟",
     setupTitle:"إعداد حساب المالك", setupHint:"أنشئ بيانات الدخول الخاصة بمالك لوحة الإدارة. كلمة المرور تُحفظ مشفّرة ولا تُرسل إلى أي جهة أخرى.",
     setupSave:"حفظ بيانات المالك",
-    setupInvalid:"رابط التهيئة غير صالح أو انتهت صلاحيته.", setupExisting:"تم إعداد حساب المالك مسبقًا.", setupFailed:"تعذر حفظ بيانات المالك. تحقق من البيانات وحاول مجددًا.",
+    setupInvalid:"رابط التهيئة غير صالح أو انتهت صلاحيته. اطلب رابط تهيئة جديدًا.",
+    setupExisting:"حساب المالك مهيأ بالفعل. انتقل إلى تسجيل الدخول.",
+    setupFailed:"تعذر إكمال العملية لسبب غير محدد. راجع تفاصيل الخطأ أدناه.",
+    setupEmailInvalid:"صيغة البريد الإلكتروني غير صحيحة.",
+    setupEmailMismatch:"هذا البريد لا يطابق بريد حساب المالك المسجل.",
+    setupPasswordShort:"كلمة المرور قصيرة. الحد الأدنى 12 حرفًا.",
+    setupPasswordLong:"كلمة المرور أطول من المسموح. الحد الأقصى 128 حرفًا.",
+    setupDbDenied:"رفضت قاعدة البيانات صلاحية تنفيذ العملية. تم تحديد خلل صلاحيات الخادم.",
+    setupDbUnavailable:"تعذر الاتصال بقاعدة البيانات. لم يتم تأكيد حفظ كلمة المرور.",
+    setupHashFailed:"تعذر إنشاء تجزئة آمنة لكلمة المرور على الخادم.",
+    setupWriteFailed:"تعذر كتابة كلمة المرور في سجل اعتماد المالك. لم يتم تأكيد الحفظ.",
+    setupSavedSigninFailed:"تم حفظ كلمة المرور في قاعدة البيانات، لكن تسجيل الدخول التلقائي فشل. استخدم صفحة تسجيل الدخول بنفس البيانات.",
+    setupSavedSessionFailed:"تم حفظ كلمة المرور وتسجيل الدخول، لكن تعذر تحميل بيانات لوحة الإدارة. أعد تحميل الصفحة.",
     loginLocked:"تم إيقاف محاولات الدخول مؤقتًا بعد خمس محاولات فاشلة. حاول بعد 15 دقيقة."
   },
   en: {
@@ -55,7 +67,19 @@ const labels = {
     forgot:"Forgot password?",
     setupTitle:"Set up owner account", setupHint:"Create the private credentials for the administration owner. Your password is securely hashed and is not shared.",
     setupSave:"Save owner credentials",
-    setupInvalid:"The setup link is invalid or expired.", setupExisting:"The owner account has already been initialized.", setupFailed:"Could not save owner credentials. Check the details and try again.",
+    setupInvalid:"The setup link is invalid or expired. Request a new setup link.",
+    setupExisting:"The owner account is already initialized. Continue to sign in.",
+    setupFailed:"The operation could not be completed for an unknown reason. See the error details below.",
+    setupEmailInvalid:"The email address format is invalid.",
+    setupEmailMismatch:"This email does not match the registered owner account.",
+    setupPasswordShort:"The password is too short. Minimum length is 12 characters.",
+    setupPasswordLong:"The password is too long. Maximum length is 128 characters.",
+    setupDbDenied:"The database denied permission to perform this operation. A server permission issue was identified.",
+    setupDbUnavailable:"The database connection failed. Password storage has not been confirmed.",
+    setupHashFailed:"The server could not create a secure password hash.",
+    setupWriteFailed:"The owner credential record could not be updated. Password storage has not been confirmed.",
+    setupSavedSigninFailed:"The password was saved in the database, but automatic sign-in failed. Sign in manually with the same credentials.",
+    setupSavedSessionFailed:"The password was saved and sign-in succeeded, but the admin data could not be loaded. Reload the page.",
     loginLocked:"Sign-in is temporarily locked after five failed attempts. Try again in 15 minutes."
   }
 } as const;
@@ -152,27 +176,36 @@ export default function App() {
   async function initializeOwner(event:FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
-    if (!setupToken || password.length < 12 || password.length > 128) {
-      setError("SETUP_INVALID");
-      return;
-    }
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!setupToken) { setError("SETUP_INVALID"); return; }
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(normalizedEmail)) { setError("SETUP_EMAIL_INVALID"); return; }
+    if (password.length < 12) { setError("SETUP_PASSWORD_SHORT"); return; }
+    if (password.length > 128) { setError("SETUP_PASSWORD_LONG"); return; }
     setSubmitting(true);
     try {
-      const response = await fetch("/api/owner/setup", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "same-origin",
-        body: JSON.stringify({ token: setupToken, email: email.trim(), password })
-      });
-      const payload = await response.json().catch(() => ({})) as { code?: string };
+      let response: Response;
+      try {
+        response = await fetch("/api/owner/setup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify({ token: setupToken, email: normalizedEmail, password })
+        });
+      } catch {
+        throw new Error("SETUP_NETWORK_FAILED");
+      }
+      const payload = await response.json().catch(() => ({})) as { code?: string; stage?: string; databaseCode?: string };
       if (!response.ok) {
         if (payload.code === "OWNER_ALREADY_INITIALIZED") throw new Error("SETUP_EXISTS");
         if (payload.code === "SETUP_TOKEN_INVALID") throw new Error("SETUP_INVALID");
+        if (payload.code === "OWNER_EMAIL_MISMATCH") throw new Error("SETUP_EMAIL_MISMATCH");
+        if (payload.code === "SETUP_EMAIL_INVALID") throw new Error("SETUP_EMAIL_INVALID");
+        if (payload.code === "SETUP_PASSWORD_TOO_SHORT") throw new Error("SETUP_PASSWORD_SHORT");
+        if (payload.code === "SETUP_PASSWORD_TOO_LONG") throw new Error("SETUP_PASSWORD_LONG");
         throw new Error("SETUP_SERVER_" + String(payload.code ?? response.status)
-          + "_" + String((payload as {stage?:string}).stage ?? "UNKNOWN")
-          + "_" + String((payload as {databaseCode?:string}).databaseCode ?? ""));
+          + "_" + String(payload.stage ?? "UNKNOWN") + "_" + String(payload.databaseCode ?? ""));
       }
-      const signedIn = await authClient.signIn.email({ email: email.trim(), password });
+      const signedIn = await authClient.signIn.email({ email: normalizedEmail, password });
       if (signedIn.error) {
         setSetupMode(false);
         throw new Error("SETUP_SAVED_SIGNIN_FAILED");
@@ -181,12 +214,19 @@ export default function App() {
       setSetupMode(false);
       setPassword("");
       setConfirmPassword("");
-      await refreshOwner();
+      try { await refreshOwner(); }
+      catch { throw new Error("SETUP_SAVED_SESSION_FAILED"); }
     } catch (reason) {
       const message = reason instanceof Error ? reason.message : "";
       setError(message === "SETUP_EXISTS" ? "SETUP_EXISTS"
         : message === "SETUP_INVALID" ? "SETUP_INVALID"
+        : message === "SETUP_EMAIL_INVALID" ? "SETUP_EMAIL_INVALID"
+        : message === "SETUP_EMAIL_MISMATCH" ? "SETUP_EMAIL_MISMATCH"
+        : message === "SETUP_PASSWORD_SHORT" ? "SETUP_PASSWORD_SHORT"
+        : message === "SETUP_PASSWORD_LONG" ? "SETUP_PASSWORD_LONG"
         : message === "SETUP_SAVED_SIGNIN_FAILED" ? "SETUP_SAVED_SIGNIN_FAILED"
+        : message === "SETUP_SAVED_SESSION_FAILED" ? "SETUP_SAVED_SESSION_FAILED"
+        : message === "SETUP_NETWORK_FAILED" ? "SETUP_NETWORK_FAILED"
         : message.startsWith("SETUP_SERVER_") ? message : "SETUP_FAILED");
     } finally {
       setSubmitting(false);
@@ -239,7 +279,17 @@ export default function App() {
       <form onSubmit={initializeOwner}>
         <label htmlFor="owner-setup-email">{t.email}</label><input id="owner-setup-email" type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)}/>
         <label htmlFor="owner-setup-password">{t.password}</label><input id="owner-setup-password" type="password" autoComplete="new-password" required minLength={12} maxLength={128} value={password} onChange={e=>setPassword(e.target.value)}/>
-        {(!setupToken || error) && <div className="error" role="alert">{error==="SETUP_EXISTS"?t.setupExisting:error==="SETUP_INVALID"||!setupToken?t.setupInvalid:error==="SETUP_SAVED_SIGNIN_FAILED"?"تم حفظ كلمة المرور، لكن تعذر إنشاء جلسة الدخول تلقائيًا. ارجع لتسجيل الدخول بنفس البيانات.":error.startsWith("SETUP_SERVER_")?t.setupFailed+" ("+error.slice(13)+")":t.setupFailed}</div>}
+        {(!setupToken || error) && <div className="error" role="alert">{error==="SETUP_EXISTS"?t.setupExisting
+          :error==="SETUP_INVALID"||!setupToken?t.setupInvalid
+          :error==="SETUP_EMAIL_INVALID"?t.setupEmailInvalid
+          :error==="SETUP_EMAIL_MISMATCH"?t.setupEmailMismatch
+          :error==="SETUP_PASSWORD_SHORT"?t.setupPasswordShort
+          :error==="SETUP_PASSWORD_LONG"?t.setupPasswordLong
+          :error==="SETUP_SAVED_SIGNIN_FAILED"?t.setupSavedSigninFailed
+          :error==="SETUP_SAVED_SESSION_FAILED"?t.setupSavedSessionFailed
+          :error==="SETUP_NETWORK_FAILED"?"تعذر الاتصال بخادم الحفظ. تحقق من اتصال الشبكة وحاول مجددًا."
+          :error.startsWith("SETUP_SERVER_")?(() => { const parts=error.split("_"); const code=parts[3]??""; const stage=parts[4]??""; const dbCode=parts[5]??""; const detail=stage==="TOKEN_LOOKUP"&&dbCode==="42501"?t.setupDbDenied:stage==="DATABASE_CONNECT"?t.setupDbUnavailable:stage==="PASSWORD_HASH"?t.setupHashFailed:stage==="OWNER_CREDENTIAL_WRITE"?t.setupWriteFailed:t.setupFailed; return detail+" [رمز: "+code+" | المرحلة: "+stage+(dbCode?" | DB: "+dbCode:"")+"]"; })()
+          :t.setupFailed}</div>}
         <button className="submit" disabled={submitting || !setupToken}>{submitting?t.loading:t.setupSave}</button>
       </form>
       <div className="owner-note"><ShieldCheck size={16}/>{t.ownerOnly}</div>
@@ -254,7 +304,7 @@ export default function App() {
       <form onSubmit={signIn}>
         <label htmlFor="email">{t.email}</label><input id="email" type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)}/>
         <label htmlFor="password">{t.password}</label><input id="password" type="password" autoComplete="current-password" required minLength={12} value={password} onChange={e=>setPassword(e.target.value)}/>
-        {error && <div className="error" role="status">{error==="OWNER_NOT_PROVISIONED"?t.denied:error==="LOGIN_LOCKED"?t.loginLocked:error==="RESET_SENT"?t.resetSent:error==="RESET_RATE_LIMITED"?t.resetRateLimited:error==="RESET_SUCCESS"?t.resetSuccess:t.error}</div>}
+        {error && <div className="error" role="status">{error==="OWNER_NOT_PROVISIONED"?t.denied:error==="LOGIN_LOCKED"?t.loginLocked:error==="RESET_SENT"?t.resetSent:error==="RESET_RATE_LIMITED"?t.resetRateLimited:error==="RESET_SUCCESS"?t.resetSuccess:error==="SETUP_SAVED_SIGNIN_FAILED"?t.setupSavedSigninFailed:error==="SETUP_SAVED_SESSION_FAILED"?t.setupSavedSessionFailed:t.error}</div>}
         <button className="submit" disabled={submitting}>{submitting?t.loading:t.login}</button>
         <button type="button" className="forgot-password" disabled={submitting} onClick={()=>void requestPasswordReset()}>{t.forgot}</button>
 
