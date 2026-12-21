@@ -632,50 +632,18 @@ async function initializeOwner(request: Request, env: Env): Promise<Response> {
     const sql = neon(requireDatabaseUrl(env));
     const tokenDigest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
     const tokenHash = Array.from(new Uint8Array(tokenDigest), byte => byte.toString(16).padStart(2, "0")).join("");
-    const [validToken] = await sql`SELECT id FROM public.owner_setup_tokens
-      WHERE token_hash = ${tokenHash} AND used_at IS NULL AND expires_at > now() LIMIT 1`;
-    if (!validToken) return secure(json({ code: "SETUP_TOKEN_INVALID" }, 403));
-    const [owner] = await sql`SELECT aa.auth_user_id FROM public.admin_accounts aa
-      JOIN neon_auth."user" u ON u.id::text = aa.auth_user_id
-      WHERE aa.role = 'owner' AND aa.status = 'active'
-        AND lower(aa.email) = ${email} AND lower(u.email) = ${email}
-      LIMIT 1`;
-    if (!owner) return secure(json({ code: "OWNER_EMAIL_MISMATCH" }, 403));
+    const [valid] = await sql`SELECT public.owner_setup_token_valid(${tokenHash}) AS valid`;
+    if (!valid?.valid) return secure(json({ code: "SETUP_TOKEN_INVALID" }, 403));
     const passwordHash = await hashPassword(password);
-    const [result] = await sql`
-      WITH setup_token AS MATERIALIZED (
-        SELECT id FROM public.owner_setup_tokens
-        WHERE token_hash = ${tokenHash} AND used_at IS NULL AND expires_at > now()
-        FOR UPDATE
-      ),
-      owner_account AS MATERIALIZED (
-        SELECT aa.auth_user_id FROM public.admin_accounts aa
-        JOIN neon_auth."user" u ON u.id::text = aa.auth_user_id
-        WHERE aa.role = 'owner' AND aa.status = 'active'
-          AND lower(aa.email) = ${email} AND lower(u.email) = ${email}
-        LIMIT 1
-      ),
-      changed AS (
-        UPDATE neon_auth.account a
-        SET password = ${passwordHash}, "updatedAt" = now()
-        FROM setup_token st, owner_account oa
-        WHERE a."userId" = oa.auth_user_id::uuid
-          AND a."providerId" = 'credential' AND a.password IS NULL
-        RETURNING a.id
-      ),
-      consumed AS (
-        UPDATE public.owner_setup_tokens t SET used_at = now()
-        FROM setup_token st
-        WHERE t.id = st.id AND EXISTS (SELECT 1 FROM changed)
-        RETURNING t.id
-      )
-      SELECT (SELECT count(*)::int FROM changed) AS updated,
-             (SELECT count(*)::int FROM consumed) AS consumed
-    `;
-    if (!result || Number(result.updated) !== 1 || Number(result.consumed) !== 1) {
-      return secure(json({ code: "OWNER_ALREADY_INITIALIZED" }, 409));
-    }
-    return secure(json({ ok: true }));
+    const [result] = await sql`SELECT public.initialize_owner_password(
+      ${tokenHash}, ${email}, ${passwordHash}
+    ) AS status`;
+    const status = String(result?.status ?? "");
+    if (status === "OK") return secure(json({ ok: true }));
+    if (status === "ALREADY_INITIALIZED") return secure(json({ code: "OWNER_ALREADY_INITIALIZED" }, 409));
+    if (status === "TOKEN_INVALID") return secure(json({ code: "SETUP_TOKEN_INVALID" }, 403));
+    if (status === "OWNER_NOT_FOUND") return secure(json({ code: "OWNER_EMAIL_MISMATCH" }, 403));
+    return secure(json({ code: "OWNER_SETUP_UNAVAILABLE" }, 503));
   } catch {
     return secure(json({ code: "OWNER_SETUP_UNAVAILABLE" }, 503));
   }
