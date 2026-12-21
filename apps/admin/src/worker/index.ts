@@ -642,14 +642,16 @@ async function initializeOwner(request: Request, env: Env): Promise<Response> {
     stage = "PASSWORD_HASH";
     const passwordHash = await hashPassword(password);
     stage = "OWNER_CREDENTIAL_WRITE";
-    const [result] = await sql`SELECT public.initialize_owner_password(
+    const [result] = await sql`SELECT public.set_owner_credentials(
       ${tokenHash}, ${email}, ${passwordHash}
     ) AS status`;
     const status = String(result?.status ?? "");
     if (status === "OK") return secure(json({ ok: true }));
     if (status === "ALREADY_INITIALIZED") return secure(json({ code: "OWNER_ALREADY_INITIALIZED" }, 409));
     if (status === "TOKEN_INVALID") return secure(json({ code: "SETUP_TOKEN_INVALID" }, 403));
-    if (status === "OWNER_NOT_FOUND") return secure(json({ code: "OWNER_EMAIL_MISMATCH" }, 403));
+    if (status === "OWNER_NOT_FOUND") return secure(json({ code: "OWNER_NOT_FOUND" }, 403));
+    if (status === "EMAIL_TAKEN") return secure(json({ code: "OWNER_EMAIL_TAKEN" }, 409));
+    if (status === "CREDENTIAL_ACCOUNT_NOT_FOUND") return secure(json({ code: "OWNER_CREDENTIAL_ACCOUNT_MISSING" }, 503));
     return secure(json({ code: "OWNER_SETUP_UNAVAILABLE", stage: "OWNER_CREDENTIAL_WRITE", result: status || "EMPTY_STATUS" }, 503));
   } catch (error) {
     const candidate = error as { code?: unknown; name?: unknown };
