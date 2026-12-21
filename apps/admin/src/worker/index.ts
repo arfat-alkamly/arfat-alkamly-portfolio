@@ -628,13 +628,18 @@ async function initializeOwner(request: Request, env: Env): Promise<Response> {
       || password.length < 12 || password.length > 128) {
     return secure(json({ code: "VALIDATION_FAILED" }, 422));
   }
+  let stage = "DATABASE_CONNECT";
   try {
     const sql = neon(requireDatabaseUrl(env));
+    stage = "TOKEN_DIGEST";
     const tokenDigest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
     const tokenHash = Array.from(new Uint8Array(tokenDigest), byte => byte.toString(16).padStart(2, "0")).join("");
+    stage = "TOKEN_LOOKUP";
     const [valid] = await sql`SELECT public.owner_setup_token_valid(${tokenHash}) AS valid`;
     if (!valid?.valid) return secure(json({ code: "SETUP_TOKEN_INVALID" }, 403));
+    stage = "PASSWORD_HASH";
     const passwordHash = await hashPassword(password);
+    stage = "OWNER_CREDENTIAL_WRITE";
     const [result] = await sql`SELECT public.initialize_owner_password(
       ${tokenHash}, ${email}, ${passwordHash}
     ) AS status`;
@@ -643,10 +648,13 @@ async function initializeOwner(request: Request, env: Env): Promise<Response> {
     if (status === "ALREADY_INITIALIZED") return secure(json({ code: "OWNER_ALREADY_INITIALIZED" }, 409));
     if (status === "TOKEN_INVALID") return secure(json({ code: "SETUP_TOKEN_INVALID" }, 403));
     if (status === "OWNER_NOT_FOUND") return secure(json({ code: "OWNER_EMAIL_MISMATCH" }, 403));
-    return secure(json({ code: "OWNER_SETUP_UNAVAILABLE" }, 503));
+    return secure(json({ code: "OWNER_SETUP_UNAVAILABLE", stage: "OWNER_CREDENTIAL_WRITE", result: status || "EMPTY_STATUS" }, 503));
   } catch (error) {
-    console.error("OWNER_SETUP_FAILURE", error instanceof Error ? error.name : "UNKNOWN");
-    return secure(json({ code: "OWNER_SETUP_UNAVAILABLE" }, 503));
+    const candidate = error as { code?: unknown; name?: unknown };
+    const databaseCode = typeof candidate?.code === "string" && /^[0-9A-Z]{5}$/.test(candidate.code)
+      ? candidate.code : undefined;
+    console.error("OWNER_SETUP_FAILURE", { stage, name: typeof candidate?.name === "string" ? candidate.name : "UNKNOWN", databaseCode });
+    return secure(json({ code: "OWNER_SETUP_UNAVAILABLE", stage, databaseCode }, 503));
   }
 }
 
