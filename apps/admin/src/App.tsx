@@ -28,6 +28,9 @@ const labels = {
     resetSent:"أرسلنا تعليمات إعادة تعيين كلمة المرور إلى بريدك إذا كان مسجلًا.",
     resetRateLimited:"طلبات إعادة التعيين كثيرة. انتظر 15 دقيقة ثم حاول مجددًا.",
     forgot:"نسيت كلمة المرور؟",
+    setupTitle:"إعداد حساب المالك", setupHint:"أنشئ بيانات الدخول الخاصة بمالك لوحة الإدارة. كلمة المرور تُحفظ مشفّرة ولا تُرسل إلى أي جهة أخرى.",
+    setupConfirm:"تأكيد كلمة المرور", setupSave:"حفظ بيانات المالك", setupMismatch:"كلمتا المرور غير متطابقتين.",
+    setupInvalid:"رابط التهيئة غير صالح أو انتهت صلاحيته.", setupExisting:"تم إعداد حساب المالك مسبقًا.", setupFailed:"تعذر حفظ بيانات المالك. تحقق من البيانات وحاول مجددًا.",
     loginLocked:"تم إيقاف محاولات الدخول مؤقتًا بعد خمس محاولات فاشلة. حاول بعد 15 دقيقة."
   },
   en: {
@@ -50,6 +53,9 @@ const labels = {
     resetSent:"If the address is registered, password reset instructions have been sent.",
     resetRateLimited:"Too many reset requests. Wait 15 minutes and try again.",
     forgot:"Forgot password?",
+    setupTitle:"Set up owner account", setupHint:"Create the private credentials for the administration owner. Your password is securely hashed and is not shared.",
+    setupConfirm:"Confirm password", setupSave:"Save owner credentials", setupMismatch:"The passwords do not match.",
+    setupInvalid:"The setup link is invalid or expired.", setupExisting:"The owner account has already been initialized.", setupFailed:"Could not save owner credentials. Check the details and try again.",
     loginLocked:"Sign-in is temporarily locked after five failed attempts. Try again in 15 minutes."
   }
 } as const;
@@ -61,6 +67,8 @@ export default function App() {
   const [newPassword,setNewPassword] = useState("");
   const [confirmPassword,setConfirmPassword] = useState("");
   const [resetMode,setResetMode] = useState(() => window.location.pathname === "/reset-password");
+  const [setupMode,setSetupMode] = useState(() => window.location.pathname === "/owner-setup");
+  const setupToken = new URLSearchParams(window.location.search).get("token") ?? "";
   const [busy,setBusy] = useState(true);
   const [submitting,setSubmitting] = useState(false);
   const [owner,setOwner] = useState<Overview["owner"] | null>(null);
@@ -141,6 +149,42 @@ export default function App() {
     finally { setSubmitting(false); }
   }
 
+  async function initializeOwner(event:FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    if (!setupToken || password.length < 12 || password.length > 128 || password !== confirmPassword) {
+      setError(password !== confirmPassword ? "SETUP_MISMATCH" : "SETUP_INVALID");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const response = await fetch("/api/owner/setup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ token: setupToken, email: email.trim(), password })
+      });
+      const payload = await response.json().catch(() => ({})) as { code?: string };
+      if (!response.ok) {
+        if (payload.code === "OWNER_ALREADY_INITIALIZED") throw new Error("SETUP_EXISTS");
+        if (payload.code === "SETUP_TOKEN_INVALID") throw new Error("SETUP_INVALID");
+        throw new Error("SETUP_FAILED");
+      }
+      const signedIn = await authClient.signIn.email({ email: email.trim(), password });
+      if (signedIn.error) throw new Error("SETUP_FAILED");
+      window.history.replaceState({}, "", "/");
+      setSetupMode(false);
+      setPassword("");
+      setConfirmPassword("");
+      await refreshOwner();
+    } catch (reason) {
+      setError(reason instanceof Error && reason.message === "SETUP_EXISTS" ? "SETUP_EXISTS"
+        : reason instanceof Error && reason.message === "SETUP_INVALID" ? "SETUP_INVALID" : "SETUP_FAILED");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   async function signIn(event:FormEvent<HTMLFormElement>) {
     event.preventDefault(); setSubmitting(true); setError("");
     try {
@@ -176,6 +220,22 @@ export default function App() {
         {error && <div className="error" role="alert">{error==="RESET_MISMATCH"?t.resetMismatch:error==="RESET_SUCCESS"?t.resetSuccess:t.resetError}</div>}
         <button className="submit" disabled={submitting}>{submitting?t.loading:t.reset}</button>
       </form>
+    </section>
+  </main>;
+
+  if (!owner && setupMode) return <main className="login-page" dir={locale==="ar"?"rtl":"ltr"}>
+    <section className="login-card">
+      <div className="brand"><span className="brand-icon"><ShieldCheck/></span><div><strong>{t.brand}</strong><small>{t.portal}</small></div></div>
+      <div className="login-top"><span><LockKeyhole size={14}/>{t.setupTitle}</span><button onClick={()=>setLocale(locale==="ar"?"en":"ar")}><Globe2 size={15}/>{t.language}</button></div>
+      <h1>{t.setupTitle}</h1><p className="muted">{t.setupHint}</p>
+      <form onSubmit={initializeOwner}>
+        <label htmlFor="owner-setup-email">{t.email}</label><input id="owner-setup-email" type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)}/>
+        <label htmlFor="owner-setup-password">{t.password}</label><input id="owner-setup-password" type="password" autoComplete="new-password" required minLength={12} maxLength={128} value={password} onChange={e=>setPassword(e.target.value)}/>
+        <label htmlFor="owner-setup-confirm">{t.setupConfirm}</label><input id="owner-setup-confirm" type="password" autoComplete="new-password" required minLength={12} maxLength={128} value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)}/>
+        {(!setupToken || error) && <div className="error" role="alert">{error==="SETUP_MISMATCH"?t.setupMismatch:error==="SETUP_EXISTS"?t.setupExisting:error==="SETUP_INVALID"||!setupToken?t.setupInvalid:t.setupFailed}</div>}
+        <button className="submit" disabled={submitting || !setupToken}>{submitting?t.loading:t.setupSave}</button>
+      </form>
+      <div className="owner-note"><ShieldCheck size={16}/>{t.ownerOnly}</div>
     </section>
   </main>;
 
