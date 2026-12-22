@@ -85,7 +85,7 @@ The six workspaces below are the top-level navigation. The tab keys are stable, 
 
 This is the complete **15-capability matrix**:
 1. Overview and data-quality summary.
-2. Profile and professional identity, including CV/resume.
+2. Profile and CV/resume.
 3. Education.
 4. Experience and leadership.
 5. Skills, groups and taxonomy.
@@ -98,9 +98,9 @@ This is the complete **15-capability matrix**:
 12. Media and documents.
 13. Arabic/English localization.
 14. Publishing and editorial workflow.
-15. SEO and the separately protected System operations capability (health, sessions, audit and settings).
+15. SEO and protected System operations (health, sessions, audit and settings).
 
-For implementation traceability, SEO and System are separate bounded modules even though System is reached through its own protected route; publishing remains its own workflow module. The 15-capability inventory is a product coverage matrix, not a count of routes or backend services.
+Publishing and SEO remain separate functional submodules inside the Publishing & Discovery workspace; System is a separate route and authorization boundary. The matrix count groups SEO with System operations as the final capability family for product-scope tracking only; backend modules and permissions remain separate. The 15-capability inventory is a product coverage matrix, not a count of routes or backend services.
 
 ### 3.1 Route and tab behavior
 
@@ -129,9 +129,7 @@ For implementation traceability, SEO and System are separate bounded modules eve
 | Capability | Owner module | Minimum functional behavior |
 |---|---|---|
 | Overview | Dashboard | DB-backed counts, lifecycle totals, recent audit summary, actionable completeness gaps; no invented service status |
-| Profile | Identity | Edit approved public identity fields, localized biography and links |
-| CV | Identity/CV | Compose/export versioned CV from approved structured records; preserve version history |
-| Education | Identity | CRUD/archive academic records, ordering, localization |
+| Profile & CV | Identity/CV | Edit approved identity, localized biography/links and compose/export versioned CV from approved structured records |
 | Experience | Identity | CRUD/archive roles, responsibilities, leadership and dates |
 | Skills | Taxonomy | Individual skills, groups, proficiency model, relationships and evidence |
 | Organizations | Identity/Relationships | Organization, role, partnership and initiative records |
@@ -145,7 +143,7 @@ For implementation traceability, SEO and System are separate bounded modules eve
 | Publishing | Publication | Review/publish/unpublish/archive/restore, preview and audited state transitions |
 | SEO & System operations | SEO / System | SEO metadata and indexability; the separate System route provides health, sessions, audit and settings under privileged access |
 
-The final matrix row groups SEO with the separately protected System operations capability for navigation inventory only; they remain separate bounded modules with separate API authorization rules. Publishing is a distinct capability and module.
+The fifteenth capability family groups SEO and System operations for scope tracking only; they remain separate bounded modules with separate API authorization rules. Publishing and SEO share one workspace but retain distinct workflow responsibilities.
 
 ## 5. Logical data model and database specification
 
