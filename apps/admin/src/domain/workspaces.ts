@@ -40,7 +40,7 @@ export const workspaces: Record<WorkspaceId, WorkspaceDefinition> = {
   engineering: {
     label: { ar: "الهندسة والمشاريع", en: "Engineering" },
     description: { ar: "إدارة المشاريع والمختبرات وسجلات العمل الهندسي.", en: "Manage projects, labs and engineering work records." },
-    contentTypes: ["project", "lab"],
+    contentTypes: ["project", "product", "lab"],
     availability: "available"
   },
   research: {
