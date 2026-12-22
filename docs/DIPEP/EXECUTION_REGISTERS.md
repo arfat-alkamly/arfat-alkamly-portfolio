@@ -76,7 +76,7 @@ Add one row per coherent task. Use stable IDs such as `DIPEP-P0-001`.
 | DIPEP-P1-002 | 1 | Approve domain model and ERD | NOT_STARTED | — | P1-001 | — | |
 | DIPEP-P1-003 | 1 | Approve module contracts and ADRs | NOT_STARTED | — | P1-001, P1-002 | — | |
 | DIPEP-P2-001 | 2 | Establish deterministic toolchain and CI | VERIFIED | feat/admin-vercel-runtime | 8e828f25 | P1 decisions as applicable | QE-P2-005; run 51199537666 | Admin app only: Node 22.23, committed npm lockfile and npm ci verified; public/root toolchain not changed |
-| DIPEP-P2-002 | 2 | Add admin browser E2E and security CI gates | VERIFIED | feat/admin-vercel-runtime | 8e828f25 | P2-001 | QE-P2-001..004; runs 51199537586, 51199537699; CodeQL 51199537643 pending | Playwright, CodeQL, Semgrep and npm audit all pass on validated source commit 0144c2d; E2E is unauthenticated smoke only |
+| DIPEP-P2-002 | 2 | Add admin browser E2E and security CI gates | VERIFIED | feat/admin-vercel-runtime | 8e828f25 | P2-001 | QE-P2-001..004; runs 51200308696, 51200308640, 51200308594 | Playwright, CodeQL, Semgrep and full npm audit pass on source commit f0e9707; E2E is unauthenticated smoke only |
 | DIPEP-P3-001 | 3 | Define normalized content and localization schemas | NOT_STARTED | — | — | P1-002 | — | |
 | DIPEP-P4-001 | 4 | Select and establish database/storage | NOT_STARTED | — | — | P1 ADRs, P3-001 | — | Provider approval required |
 | DIPEP-P4-002 | 4 | Restrict Vercel runtime role to operation-specific table privileges | BLOCKED | feat/admin-vercel-runtime | 0144c2d2 | P0-006 | apps/admin/migrations/0008_runtime_least_privilege_pending_approval.sql | Migration prepared but NOT applied; requires separate approval and verified backup/restore |
@@ -1392,3 +1392,18 @@ The document is a proposed operational standard. Track owner approval separately
 - Read-only Vercel environment inventory (without decrypting values) showed the expected DB/Auth/cookie variables are targeted to Preview and Development, with no Production targets. The latest READY Vercel Preview inspected is still the older commit `8e828f253a769492a312df6182684581361a274a`; the current source has not been deployed to a new READY Preview.
 - Read-only Neon Auth configuration inspection found email/password enabled, public sign-up disabled, email verification not required, and MFA absent. No provider setting was changed. Stronger owner-auth assurance remains a production-security blocker.
 - Existing content provenance and backup/restore readiness remain unresolved. No import, DB write, DDL, grant change, migration, auth/provider setting change, Vercel environment change, merge, Production promotion or `portfolio` branch write occurred.
+
+
+### 26.37 Vercel-only cleanup, expanded type coverage and complete dependency audit — 2026-12-23
+
+- Removed unused `apps/admin/cloudflare.config.ts` and `apps/admin/vite.config.ts`, and removed unused `@cloudflare/vite-plugin` and `cf` dev dependencies. Vercel remains the only deployment target; the shared `src/worker/index.ts` handler is retained as the API implementation consumed by `api/router.ts`.
+- Added `@types/node` and expanded `apps/admin/tsconfig.json` to typecheck `api/`, `tests/`, `e2e/` and `playwright.config.ts`. This closes a real coverage gap: previously the Vercel API adapter and browser/worker tests were not in the admin TypeScript check.
+- The expanded typecheck first found three TypeScript errors in the Worker test helper's inferred environment type. Fixed the helper to accept the deliberately partial test environment; this is a test typing issue, not a production runtime failure.
+- Regenerated and committed `apps/admin/package-lock.json`; clean `npm ci` succeeded after Cloudflare dependencies were removed and Node types added. Removed the temporary lockfile bootstrap workflow after the lockfile was committed.
+- Latest admin validation run `51200308706` passed: Vite production build, expanded TypeScript typecheck and all 15 unit/Worker contract tests.
+- Playwright run `51200308696` passed browser smoke tests; CodeQL run `51200308640` passed JavaScript/TypeScript analysis.
+- Security run `51200308594` passed Semgrep and the expanded full dependency audit (not production-only). The retained npm audit report contains zero vulnerabilities: 0 info, 0 low, 0 moderate, 0 high and 0 critical across 86 dependency entries (36 production, 50 development, 30 optional).
+- Added `.github/workflows/admin-cross-project-validation.yml` to check the public Next.js site's typecheck/build after admin-branch changes that touch shared root configuration. The first run failed only because the public repository has no root `package-lock.json` and setup-node caching expected one; adjusted this compatibility workflow to use the same `npm install` behavior as the existing public project without introducing or committing a root lockfile. A corrected rerun is pending.
+- The current code has not been deployed to a new READY Vercel Preview. The last READY admin Preview remains older than these changes; Vercel status checks for recent commits have reported the team's build-rate limit.
+- The database runtime role remains overprivileged until pending migration 0008 is separately approved/applied. Neon Auth MFA and stronger owner assurance remain unresolved. Existing data provenance and restore readiness remain unresolved.
+- No database write/DDL/grant change, migration execution, content import, Neon Auth setting change, Vercel environment/configuration change, merge, Production promotion or `portfolio` branch write occurred.
