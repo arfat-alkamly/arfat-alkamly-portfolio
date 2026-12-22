@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import {ArrowUpRight,ShieldCheck,GraduationCap,Layers3, Github,Linkedin} from 'lucide-react';
-import {projects} from '../data/projects';
+import type {Project} from '../data/projects';
 
 const projectCopy:Record<string,{label:string;summary:string}>={
  'aegis-titan':{label:'Independent Engineering Project',summary:'A long-term independent engineering project shaped by disciplined thinking and iterative development. Presented through its professional direction and value, without internal project details.'},
@@ -14,7 +14,7 @@ const disciplines=[
  {number:'03',title:'Software Engineering',text:'Building practical applications and technical tools, designing solutions, and turning ideas into maintainable software.'}
 ];
 
-export default function HomePageEnglish(){
+export default function HomePageEnglish({projects}:{projects:Project[]}){
  const featured=projects.filter(project=>project.featured).slice(0,1);
  return <main className="home-v2" dir="ltr">
   <section className="hv-hero" aria-labelledby="home-title">

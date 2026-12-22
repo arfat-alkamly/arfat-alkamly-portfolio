@@ -3,6 +3,7 @@ import Image from 'next/image';
 import {ArrowLeft,ArrowUpRight} from 'lucide-react';
 import {notFound} from 'next/navigation';
 import {projects} from '../../../data/projects';
+import type {Project} from '../../../data/projects';
 import {projectJsonLd} from '../../../lib/structured-data';
 import AegisTitanProfile from './AegisTitanProfile';
 import ProjectVisualShowcase from './ProjectVisualShowcase';
@@ -43,8 +44,8 @@ const researchBriefs:Record<string,{problem:string;question?:string;objectives:s
 
 'tourism-platform':{problem:'Tourism content needs a structured web interface that presents information clearly and supports navigation between related pages.',question:'How can a web platform organize tourism content into connected pages and a clear browsing experience?',objectives:['Apply frontend web-development fundamentals','Organize tourism content into connected pages','Improve readability and browsing experience'],scope:['HTML5, CSS3, and JavaScript','Page structure and visual styling','Basic frontend interactions according to the available project description'],method:['Structure content with HTML','Style layouts with CSS','Add interaction with JavaScript'],validation:'The platform presents tourism content through connected pages and uses frontend web technologies to build the browsing experience.',limitations:'Academic work. Booking, maps, or external integrations are not assumed without evidence.',roadmap:['Add verified screenshots and interface notes','Test responsiveness and accessibility','Publish a repository with clear run instructions']}
 };
-export default function ProjectDetailEnglish({slug}:{slug:string}) {
- const p=projects.find(x=>x.slug===slug);
+export default function ProjectDetailEnglish({slug,project:providedProject}:{slug:string;project?:Project}) {
+ const p=providedProject??projects.find(x=>x.slug===slug);
  if(!p) notFound();
  if(slug==='aegis-titan') return <AegisTitanProfile locale="en"/>;
  const d=copy[slug]??{label:p.label,summary:p.summary,status:p.status,contribution:p.contribution,overview:p.summary,purpose:'Apply the project’s technical approach to its intended problem space.',architecture:p.stack,role:p.contribution};

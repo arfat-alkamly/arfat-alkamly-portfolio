@@ -6,7 +6,8 @@ import ProjectDetailEnglish from './ProjectDetailEnglish';
 import {localizedAlternates} from '../../../lib/seo';
 import {notFound} from 'next/navigation';
 import {ArrowLeft,ArrowUpRight} from 'lucide-react';
-import {projects} from '../../../data/projects';
+import type {Project} from '../../../data/projects';
+import {getProjects} from '../../../lib/dipep-public-content';
 import {projectJsonLd} from '../../../lib/structured-data';
 import AegisTitanProfile from './AegisTitanProfile';
 import ProjectVisualShowcase from './ProjectVisualShowcase';
@@ -43,8 +44,9 @@ const researchBriefs:Record<string,ResearchBrief>={
 };
 export function generateStaticParams(){return projects.map(p=>({slug:p.slug}));}
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}) {
-  const en=(await cookies()).get('portfolio-locale')?.value==='en';
-  const {slug}=await params;
+  const [localeCookie,{slug}]=await Promise.all([cookies(),params]);
+  const en=localeCookie.get('portfolio-locale')?.value==='en';
+  const projects=await getProjects(en?'en':'ar');
   const p=projects.find(x=>x.slug===slug);
   if (!p) return {};
   if(en) return {title: p.name+' | Project Profile',description:slug==='aegis-titan'?'Independent engineering project profile and professional direction.':'Project overview, architecture, technology stack, contribution, project status, and available technical evidence.',alternates:localizedAlternates('/projects/'+slug,'en'),openGraph:{title:p.name+' | Arfat Alkamli',description:'Project case study and engineering documentation.',type:'article'}};
@@ -61,7 +63,7 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
   }
   return {title:p.name,description:p.summary,alternates:localizedAlternates('/projects/'+slug,'ar'),openGraph:{title:p.name,description:p.summary,type:'article'}};
 }
-async function ProjectPageArabic({params,locale}:{params:Promise<{slug:string}>;locale:'ar'}) {
+async function ProjectPageArabic({params,locale,projects}:{params:Promise<{slug:string}>;locale:'ar';projects:Project[]}) {
  const {slug}=await params;
  const p=projects.find(x=>x.slug===slug);
  if(!p) notFound();
@@ -105,5 +107,7 @@ async function ProjectPageArabic({params,locale}:{params:Promise<{slug:string}>;
 export default async function ProjectPage({params}:{params:Promise<{slug:string}>}){
  const [{slug},localeCookie]=await Promise.all([params,cookies()]);
  const en=localeCookie.get('portfolio-locale')?.value==='en';
- return en ? <ProjectDetailEnglish slug={slug}/> : <ProjectPageArabic params={Promise.resolve({slug})} locale="ar"/>;
+ const projects=await getProjects(en?'en':'ar');
+ const project=projects.find((item)=>item.slug===slug);
+ return en ? <ProjectDetailEnglish slug={slug} project={project}/> : <ProjectPageArabic params={Promise.resolve({slug})} locale="ar" projects={projects}/>;
 }

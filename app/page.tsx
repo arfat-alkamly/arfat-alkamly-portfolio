@@ -3,7 +3,7 @@ import {cookies} from 'next/headers';
 import HomePageEnglish from './HomePageEnglish';
 import Image from 'next/image';
 import { ArrowUpLeft, ArrowUpRight, ShieldCheck, GraduationCap, Fingerprint, Network, Terminal, Github, Linkedin, Layers3 } from 'lucide-react';
-import { projects } from '../data/projects';
+import {getProjects} from '../lib/dipep-public-content';
 import './home.css';
 import type {Metadata} from 'next';
 import {localizedAlternates} from '../lib/seo';
@@ -19,7 +19,8 @@ const disciplines = [
 
 export default async function HomePage() {
   const locale=(await cookies()).get('portfolio-locale')?.value==='en'?'en':'ar';
-  if(locale==='en') return <HomePageEnglish/>;
+  const projects=await getProjects(locale);
+  if(locale==='en') return <HomePageEnglish projects={projects}/>;
   const featured = projects.filter((project) => project.featured).slice(0, 1);
 
   return (

@@ -1,0 +1,43 @@
+name: Validate public-site integration
+
+on:
+  push:
+    branches:
+      - "test/dipep-public-integration"
+    paths:
+      - "app/**"
+      - "data/**"
+      - "lib/dipep-public-content.ts"
+      - "tests/**"
+      - "package.json"
+      - "tsconfig.json"
+      - ".github/workflows/public-integration.yml"
+  pull_request:
+    paths:
+      - "app/**"
+      - "data/**"
+      - "lib/dipep-public-content.ts"
+      - "tests/**"
+      - "package.json"
+      - "tsconfig.json"
+      - ".github/workflows/public-integration.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-public-site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.19.0"
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit contract tests
+        run: npm run test:unit
+      - name: Next.js build
+        run: npm run build
