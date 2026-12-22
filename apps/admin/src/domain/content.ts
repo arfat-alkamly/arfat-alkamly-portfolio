@@ -43,8 +43,9 @@ function withWriteRefinements<T extends z.ZodTypeAny>(schema: T) {
 }
 
 const optionalText = z.string().max(12000).optional();
+const nullableText = z.string().max(12000).nullable().optional();
 const optionalList = z.array(z.string().max(500)).max(100).optional();
-const optionalUrl = z.string().max(2048).optional();
+const optionalUrl = z.union([z.string().url().max(2048), z.literal(""), z.null()]).optional();
 const optionalYear = z.number().int().min(1900).max(2200).optional();
 
 const payloadValidators: Partial<Record<ContentType, z.ZodType>> = {
@@ -90,25 +91,36 @@ const payloadValidators: Partial<Record<ContentType, z.ZodType>> = {
   project: z.object({
     category: z.enum(["cyber-defense","software","academic"]),
     stack: z.array(z.string().max(100)).max(100),
-    contribution: z.string().min(1).max(12000)
+    contribution: z.string().min(1).max(12000),
+    repository: optionalUrl, label: optionalText, status: optionalText, featured: z.boolean().optional()
   }).passthrough(),
   credential: z.object({
     kind: z.enum(["professional","workshop"]),
-    category: z.string().min(1).max(100)
+    category: z.string().min(1).max(100),
+    credentialCode: nullableText, badgeId: nullableText, date: optionalText, dateAr: optionalText, dateEn: optionalText,
+    issuer: optionalText, issuerAr: optionalText, issuerEn: optionalText, program: optionalText, programAr: optionalText,
+    programEn: optionalText, description: optionalText, descriptionAr: optionalText, descriptionEn: optionalText,
+    skills: optionalList, competencies: optionalList, verifyUrl: optionalUrl, documentUrl: optionalUrl, image: optionalText
   }).passthrough(),
   skill: z.object({
     domainId: z.string().min(1).max(100),
-    level: z.string().min(1).max(100)
+    level: z.string().min(1).max(100),
+    items: optionalList
   }).passthrough(),
   lab: z.object({
     category: z.string().min(1).max(160),
-    status: z.string().min(1).max(160)
+    status: z.string().min(1).max(160),
+    environment: optionalText, goal: optionalText, icon: optionalText, safety: optionalText,
+    objectives: optionalList, outputs: optionalList, tools: optionalList, workflow: optionalList
   }).passthrough(),
   research: z.object({
     status: z.string().min(1).max(160),
     question: z.string().min(1).max(12000),
     method: z.string().min(1).max(12000),
-    outcome: z.string().min(1).max(12000)
+    outcome: z.string().min(1).max(12000),
+    category: optionalText, categoryAr: optionalText, categoryEn: optionalText,
+    questionAr: optionalText, questionEn: optionalText, methodAr: optionalText, methodEn: optionalText,
+    outcomeAr: optionalText, outcomeEn: optionalText, statusAr: optionalText, statusEn: optionalText, tags: optionalList
   }).passthrough()
 };
 
