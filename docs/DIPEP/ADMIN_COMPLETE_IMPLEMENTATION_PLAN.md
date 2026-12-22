@@ -97,10 +97,10 @@ This is the complete **15-capability matrix**:
 11. Pages, sections and navigation.
 12. Media and documents.
 13. Arabic/English localization.
-14. Publishing and editorial workflow.
-15. SEO and protected System operations (health, sessions, audit and settings).
+14. Publishing and SEO.
+15. Protected System operations (health, sessions, audit and settings).
 
-Publishing and SEO remain separate functional submodules inside the Publishing & Discovery workspace; System is a separate route and authorization boundary. The matrix count groups SEO with System operations as the final capability family for product-scope tracking only; backend modules and permissions remain separate. The 15-capability inventory is a product coverage matrix, not a count of routes or backend services.
+Publishing and SEO remain distinct functional submodules inside the Publishing & Discovery workspace; System is a separate route and authorization boundary. The 15-capability inventory is a product coverage matrix, not a count of routes or backend services.
 
 ### 3.1 Route and tab behavior
 
@@ -143,7 +143,7 @@ Publishing and SEO remain separate functional submodules inside the Publishing &
 | Publishing | Publication | Review/publish/unpublish/archive/restore, preview and audited state transitions |
 | SEO & System operations | SEO / System | SEO metadata and indexability; the separate System route provides health, sessions, audit and settings under privileged access |
 
-The fifteenth capability family groups SEO and System operations for scope tracking only; they remain separate bounded modules with separate API authorization rules. Publishing and SEO share one workspace but retain distinct workflow responsibilities.
+The fifteen capability domains are tracked separately from the number of routes and backend modules. Publishing and SEO share one workspace but retain distinct workflow responsibilities; System remains a separate protected route and authorization boundary.
 
 ## 5. Logical data model and database specification
 
