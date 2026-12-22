@@ -8,7 +8,7 @@ The administration application is a separate React/Vite SPA with a Vercel Node.j
 - Administration branch: `feat/admin-vercel-runtime`
 - Vercel project: `dipep-admin`
 - Application root: `apps/admin`
-- Hosting/runtime: Vercel only; Cloudflare is not a deployment target.
+- Hosting/runtime: Vercel only; Cloudflare is not a deployment target. Legacy Cloudflare Vite/config files and their unused dependencies have been removed from this admin package.
 - API entrypoint: `api/router.ts`, which adapts Vercel requests to the shared API worker handler.
 - Database: Neon project `wandering-poetry-36251011`, development branch `br-orange-cake-bhkl0lsz`, database `neondb`.
 - Runtime DB role: `dipep_admin_vercel_runtime`.
