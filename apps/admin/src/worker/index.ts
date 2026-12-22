@@ -228,7 +228,7 @@ async function requireOwner(request: Request, env: Env): Promise<Owner | Respons
   try {
     // Managed Better Auth uses its complete base URL (including /<db>/auth)
     // as both JWT issuer and audience. Comparing only URL.origin rejects valid tokens.
-    const issuer = env.NEON_AUTH_BASE_URL.replace(/\\/+$/, "");
+    const issuer = env.NEON_AUTH_BASE_URL.replace(/\/+$/, "");
     if (!jwksCache || jwksCache.url !== env.NEON_AUTH_JWKS_URL) {
       jwksCache = { url: env.NEON_AUTH_JWKS_URL, value: createRemoteJWKSet(new URL(env.NEON_AUTH_JWKS_URL)) };
     }
