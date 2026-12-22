@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
-  bigint, boolean, char, index, integer, jsonb, pgTable, primaryKey,
+  bigint, boolean, char, check, index, integer, jsonb, pgTable, primaryKey,
   text, timestamp, unique, uniqueIndex, uuid
 } from "drizzle-orm/pg-core";
 
@@ -35,7 +35,7 @@ export const contentTranslations = pgTable("content_translations", {
   translationStatus: text("translation_status").notNull().default("draft"),
   createdAt: createdAt(), updatedAt: updatedAt()
 }, (t) => ({
-  contentLocale: unique("content_translations_content_locale_unique").on(t.contentId, t.locale),
+  contentLocale: unique("content_translations_content_id_locale_key").on(t.contentId, t.locale),
   localeTitle: index("content_translations_locale_title_idx").on(t.locale, t.title)
 }));
 
@@ -59,7 +59,7 @@ export const mediaAssets = pgTable("media_assets", {
   uploadedByAuthUserId: text("uploaded_by_auth_user_id"), createdAt: createdAt(), updatedAt: updatedAt(),
   deletedAt: timestamp("deleted_at", { withTimezone: true, mode: "date" })
 }, (t) => ({
-  providerKey: unique("media_assets_provider_key_unique").on(t.storageProvider, t.storageKey),
+  providerKey: unique("media_assets_storage_provider_storage_key_key").on(t.storageProvider, t.storageKey),
   visibilityStatus: index("media_assets_visibility_status_idx").on(t.visibility, t.status, t.createdAt)
 }));
 
@@ -81,7 +81,7 @@ export const taxonomyTerms = pgTable("taxonomy_terms", {
   id: uuid("id").defaultRandom().primaryKey(), taxonomy: text("taxonomy").notNull(),
   slug: text("slug").notNull(), labelAr: text("label_ar").notNull(), labelEn: text("label_en").notNull(),
   createdAt: createdAt()
-}, (t) => ({ taxonomySlug: unique("taxonomy_terms_taxonomy_slug_unique").on(t.taxonomy, t.slug) }));
+}, (t) => ({ taxonomySlug: unique("taxonomy_terms_taxonomy_slug_key").on(t.taxonomy, t.slug) }));
 
 export const contentTerms = pgTable("content_terms", {
   contentId: uuid("content_id").notNull().references(() => contentItems.id, { onDelete: "cascade" }),
@@ -94,7 +94,7 @@ export const contentRevisions = pgTable("content_revisions", {
   version: integer("version").notNull(), snapshot: jsonb("snapshot").$type<Record<string, unknown>>().notNull(),
   changedByAuthUserId: text("changed_by_auth_user_id"), changeSummary: text("change_summary"), createdAt: createdAt()
 }, (t) => ({
-  contentVersion: unique("content_revisions_content_version_unique").on(t.contentId, t.version),
+  contentVersion: unique("content_revisions_content_id_version_key").on(t.contentId, t.version),
   contentCreated: index("content_revisions_content_created_idx").on(t.contentId, t.createdAt)
 }));
 
@@ -124,3 +124,27 @@ export const siteSettings = pgTable("site_settings", {
   visibility: text("visibility").notNull().default("owner_private"), updatedByAuthUserId: text("updated_by_auth_user_id"),
   updatedAt: updatedAt()
 });
+
+
+export const adminLoginAttempts = pgTable("admin_login_attempts", {
+  attemptKey: char("attempt_key", { length: 64 }).primaryKey(),
+  failedAttempts: integer("failed_attempts").notNull().default(0),
+  windowStartedAt: timestamp("window_started_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+  lockedUntil: timestamp("locked_until", { withTimezone: true, mode: "date" }),
+  updatedAt: updatedAt()
+}, (t) => ({
+  lockedUntil: index("admin_login_attempts_locked_until_idx").on(t.lockedUntil).where(sql`${t.lockedUntil} IS NOT NULL`),
+  failedAttemptsCheck: check("admin_login_attempts_failed_attempts_check", sql`${t.failedAttempts} >= 0`)
+}));
+
+export const ownerSetupTokens = pgTable("owner_setup_tokens", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  tokenHash: char("token_hash", { length: 64 }).notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true, mode: "date" }).notNull(),
+  usedAt: timestamp("used_at", { withTimezone: true, mode: "date" }),
+  createdAt: createdAt()
+}, (t) => ({
+  tokenHash: unique("owner_setup_tokens_token_hash_key").on(t.tokenHash),
+  singleUnused: uniqueIndex("owner_setup_tokens_single_unused").on(sql`true`).where(sql`${t.usedAt} IS NULL`),
+  expiry: index("owner_setup_tokens_expiry_idx").on(t.expiresAt)
+}));
