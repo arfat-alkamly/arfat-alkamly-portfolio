@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22.19.0"
-      - name: Generate npm lockfile
+      - name: Generate npm lockfile (Node 22, npm lockfile v3)
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Validate clean lockfile install
         run: npm ci --ignore-scripts --no-audit --no-fund
