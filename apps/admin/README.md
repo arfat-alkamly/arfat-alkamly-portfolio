@@ -1,50 +1,66 @@
-# Independent DIPEP Administration Application
+# DIPEP Administration — Gate Hub
 
-This is a separate React/Vite SPA with a Vercel Node.js Functions API. It is deployed as its own Vercel project and is not part of the public Next.js site.
+The administration application is a separate React/Vite SPA with a Vercel Node.js Function API. It is not part of the public Next.js portfolio.
 
-## Verified infrastructure state (2026-12-19)
+## Source and runtime
 
-- Vercel project: `dipep-admin`; project ID: `prj_HiOSbbhtoScZcNhbE0X0f1hx5bqy`.
-- Source branch: `feat/admin-platform-foundation`; application root: `apps/admin`.
-- Neon PostgreSQL project: `wandering-poetry-36251011`; target branch: `development` (`br-orange-cake-bhkl0lsz`); database: `neondb`.
-- Initial database migrations 0001–0003 and the additive login-lockout migration 0004 are applied.
-- The active owner allowlist row is provisioned in `public.admin_accounts`, and the matching Neon Auth user exists. The Auth user is currently **not email-verified**; complete the email OTP verification flow before first successful owner sign-in. The Worker requires a valid, verified session whose subject and email match the allowlist row.
-- The twelve application tables exist. At the latest read-only verification, `admin_accounts` contained the owner row and the content, revision, media, settings, taxonomy and audit tables contained zero rows.
-- The canonical bilingual content manifest builder and guarded importer are present. The manifest has not been generated/reviewed and no content records have been imported.
-- Owner-only content CRUD, revision, archive/publish and audit APIs plus the bilingual registry UI are implemented in source. Runtime behavior has not yet been verified by a deployed Worker.
-- A public read API exists, but the public website is not connected.
-- Runtime DB role: `dipep_admin_runtime`; use only this least-privilege role for the Worker.
-- Vercel project `dipep-admin` is created and linked to this repository with root directory `apps/admin`. The Vercel preview deployment is being validated.
-- Cloudflare R2 API reports that R2 must first be enabled in the Cloudflare Dashboard. No R2 bucket is currently verifiable in this account; uploads remain unavailable. No paid subscription has been initiated.
-- Tests and deployment remain pending. Do not claim production readiness.
+- Repository: `arfat-alkamly/arfat-alkamly-portfolio`
+- Administration branch: `feat/admin-vercel-runtime`
+- Vercel project: `dipep-admin`
+- Application root: `apps/admin`
+- Hosting/runtime: Vercel only; Cloudflare is not a deployment target.
+- API entrypoint: `api/router.ts`, which adapts Vercel requests to the shared API worker handler.
+- Database: Neon project `wandering-poetry-36251011`, development branch `br-orange-cake-bhkl0lsz`, database `neondb`.
+- Runtime DB role: `dipep_admin_vercel_runtime`.
 
-See [DEPLOYMENT_RUNBOOK.md](./DEPLOYMENT_RUNBOOK.md) for the remaining safe sequence.
+The protected public-site branch `portfolio` is separate. Changes to the administration branch do not authorize a merge, public-site deployment, or public database integration.
 
-## Local setup
+## Runtime configuration
 
-1. Use Node.js 22.19+.
-2. Copy `.env.example` to `.env.local`.
-3. Run `npm install`.
-4. Configure Cloudflare and Neon development credentials locally without committing them.
-5. Run `npm run dev`.
+The Vercel Function reads these server-side environment variables:
 
-## Secrets
+- `DATABASE_URL` — connection string for the Neon development branch using the least-privilege runtime role.
+- `NEON_AUTH_BASE_URL` — Neon Auth base URL for the same development branch.
+- `NEON_AUTH_JWKS_URL` — matching Neon Auth JWKS endpoint.
+- `NEON_AUTH_COOKIE_SECRET` — private secret used by the same-origin Neon Auth proxy.
 
-Install the runtime database URL only as a Cloudflare Worker secret named `DATABASE_URL`. Never commit it or place it in a Vite variable. Auth base/JWKS URLs are public branch configuration and currently appear in `cloudflare.config.ts`.
+Never expose these values through Vite-prefixed variables, client code, logs, or committed files. Do not use the Neon database-owner role for application traffic.
 
-## Architecture
+## Authentication and authorization
 
-- Browser: React + Vite + Neon Auth client; auth traffic uses the same-origin `/api/auth` Worker proxy and retrieves JWTs from `getSession().session.token`.
-- API: Vercel Node.js Function proxies managed Neon Auth requests, applies persistent failed-password lockout, and verifies admin API sessions server-side through Neon Auth JWKS.
-- Data: Neon PostgreSQL through the Neon serverless HTTP driver and Drizzle.
-- Authorization: valid verified Auth identity plus active matching `admin_accounts` row. Deny by default.
-- Media: Cloudflare R2 is the intended provider; enablement, private bucket provisioning and upload pipeline are pending.
+- Neon Managed Auth is the identity provider.
+- Public sign-up is disabled on the development branch.
+- Browser auth requests use the same-origin `/api/auth` proxy.
+- Admin API requests require a valid Neon Auth JWT verified against the branch JWKS and an active matching `admin_accounts` owner row.
+- The owner allowlist is checked on every protected API request; UI navigation is not an authorization boundary.
+- MFA is not currently configured in the Neon Auth integration. Production security acceptance remains blocked until a stronger approved control is designed.
+- Do not change provider settings, owner credentials, or database roles without explicit authorization.
 
-## Import and disclosure controls
+## Database and content safety
 
-- Generate and review the canonical manifest before importing. The guarded importer requires both `--apply` and `DIPEP_IMPORT_APPROVED=YES`.
-- Import only to Neon development, using the least-privilege runtime role.
-- Do not import unreviewed or unverified personal claims, credentials, ownership, or media references.
-- Preserve the AEGIS-TITAN public-summary-only disclosure boundary.
-- Do not connect the admin API to the public website until content mapping, import reconciliation, media handling and public read contracts are verified.
-- No merge into the public-site branch or production deployment is authorized by this document.
+The development database contains the existing content records and revisions. Their provenance must be reconciled before any import, overwrite, deletion, migration, or public exposure. Do not rerun the content importer.
+
+The database currently has no populated media, taxonomy, site-settings, or content-relation workflows. A media upload pipeline is not implemented and must not be represented as available.
+
+Preserve the AEGIS-TITAN public-summary-only disclosure boundary. Keep all new content private/draft until bilingual completeness, disclosure policy, and publication approval are verified.
+
+## Local development
+
+- Node.js: 22.23.x or newer Node 22 patch release.
+- Install exact dependencies with `npm ci`.
+- Start the SPA with `npm run dev`.
+- Build the Vercel SPA with `npm run build`.
+- Type-check with `npm run typecheck`.
+- Run unit/worker contract tests with `npm run test:unit`.
+- Run browser tests with `npx playwright install chromium` followed by `npm run test:e2e`.
+
+Never commit `.env.local`, runtime secrets, authentication tokens, or database credentials.
+
+## Verification
+
+GitHub Actions validates the Vite build, TypeScript, unit/worker contracts, Playwright browser smoke tests, CodeQL, Semgrep and production dependency audit. Passing these checks does not establish successful owner authentication against the live Neon Auth service, successful CRUD against the live database, media readiness, or production readiness.
+
+See:
+- [Deployment runbook](./DEPLOYMENT_RUNBOOK.md)
+- [DIPEP administration plan](../../docs/DIPEP/ADMIN_COMPLETE_IMPLEMENTATION_PLAN.md)
+- [Execution registers](../../docs/DIPEP/EXECUTION_REGISTERS.md)
