@@ -28,7 +28,7 @@ test("does not call a remote endpoint when no public API URL is configured", asy
 
 test("validates the public projection response and requests a single locale/type", async () => {
   let requested = "";
-  const result = await fetchPublishedContent("project", "en", "https://content.example.com/api/public/content", async (input) => {
+  const result = await fetchPublishedContent("project", "en", "https://dipep-admin-arfat-alkamly.vercel.app/api/public/content", async (input) => {
     requested = String(input);
     return new Response(JSON.stringify({ locale: "en", count: 1, records: [record, { ...record, accessToken: "ignored", type: "secret" }] }), {
       status: 200,
