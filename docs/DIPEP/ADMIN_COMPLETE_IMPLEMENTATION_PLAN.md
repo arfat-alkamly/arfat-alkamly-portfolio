@@ -83,7 +83,7 @@ The following automated checks have been implemented:
 A GitHub Actions validation run on commit `df560939450d487280ebfa4819d3b99074373c0f` passed Vite build, typecheck and unit/Worker tests. Playwright run `51197919324` passed its two browser smoke tests. CodeQL run `51197897554` passed. Semgrep and npm audit passed in run `51198657042`. These results are commit-specific; do not represent them as live end-to-end acceptance of the current system.
 
 Current blockers and limits:
-- The latest full CI run for the branch containing the committed lockfile and pending grant migration must finish before declaring the current HEAD green.
+- The admin CI suite passed on source commit `0144c2d2979c8ecf5021bccbb458f83050aba5d7`: Vercel SPA build, typecheck, unit/Worker contracts, Playwright browser smoke, CodeQL, Semgrep and npm production audit. Later changes to the plan/register and removal of the temporary lockfile bootstrap workflow did not change application source.
 - The current source changes have not been verified in a new READY Vercel Preview; the last READY deployment is older than the current security work.
 - Real owner sign-in/session restoration and authenticated browser CRUD/publish flows have not been run as E2E tests.
 - No DB write, DDL, grant change, migration, import, backup/restore drill or auth-provider setting change has been performed during this review.
