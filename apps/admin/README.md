@@ -50,7 +50,7 @@ Preserve the AEGIS-TITAN public-summary-only disclosure boundary. Keep all new c
 - Install exact dependencies with `npm ci`.
 - Start the SPA with `npm run dev`.
 - Build the Vercel SPA with `npm run build`.
-- Type-check with `npm run typecheck`.
+- Type-check with `npm run typecheck` (including the Vercel API adapter, worker contracts and Playwright configuration).
 - Run unit/worker contract tests with `npm run test:unit`.
 - Run browser tests with `npx playwright install chromium` followed by `npm run test:e2e`.
 
