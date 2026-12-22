@@ -80,6 +80,7 @@ export default function App() {
   const [section,setSection] = useState<"overview"|"content"|"activity">("overview");
   const t = labels[locale];
 
+  // Keep the document-level locale in sync for accessibility and RTL/LTR navigation.
   useEffect(() => {
     document.documentElement.lang = locale;
     document.documentElement.dir = locale === "ar" ? "rtl" : "ltr";
