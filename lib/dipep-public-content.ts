@@ -42,7 +42,7 @@ function normalizeEndpoint(endpoint: string): URL | null {
   try {
     const url = new URL(endpoint);
     const localDevelopment = url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname);
-    const trustedVercelHost = url.protocol === "https:" && /^dipep-admin(?:-[a-z0-9-]+)?-arfat-alkamly\\.vercel\\.app$/.test(url.hostname);
+    const trustedVercelHost = url.protocol === "https:" && /^dipep-admin(?:-[a-z0-9-]+)?-arfat-alkamly\.vercel\.app$/.test(url.hostname);
     if ((!localDevelopment && !trustedVercelHost) || url.username || url.password || url.pathname !== "/api/public/content") return null;
     url.search = "";
     url.hash = "";
