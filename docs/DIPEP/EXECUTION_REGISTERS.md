@@ -1283,3 +1283,12 @@ The document is a proposed operational standard. Track owner approval separately
 - No tests, typecheck, build, browser E2E or runtime acceptance were run as part of this documentation revision. No implementation or deployment status is claimed.
 - Current documentation commits: detailed plan `3c5d6fb8e425b70cf2e69278c2c2183239802761`; README `852eee6a495dec87e0ea9a2c5718d8b097b35c17`.
 - Current authorization remains documentation-only. Next gate is Stage 0 read-only closure and owner review of the architecture/ADRs. Do not generate or modify application source, database schema/data, provider settings or deployments until explicit implementation authorization is recorded.
+
+
+### 26.29 Capability-count normalization and final documentation verification — 2026-12-23
+
+- Normalized the product capability matrix to exactly fifteen domains: (1) Overview, (2) Profile & CV, (3) Education, (4) Experience, (5) Skills/Taxonomy, (6) Organizations/Partnerships, (7) Projects, (8) Labs, (9) Research/Publications, (10) Credentials, (11) Pages/Navigation, (12) Media, (13) Localization, (14) Publishing & SEO, and (15) protected System operations.
+- Kept the six primary workspaces and separate `/admin/system` route. Publishing and SEO remain distinct functional submodules within their shared workspace; System remains a separate security boundary.
+- Re-read the revised README, detailed administration plan and execution register from `feat/admin-vercel-runtime` after the updates. Confirmed the hybrid route map, System route, two-stage plan and fifteen-capability matrix are present.
+- Final verified documentation blob SHAs: README `030fe8786e8a67a58e01d582e4d3bf7b80f3ce25`; detailed plan `eaf82ab11308c5ee366250b06c82ccc0d467d504`; execution register before this entry `da050252984a76bce8b7eaa9345446f8ce11c960`.
+- Documentation-only scope remains unchanged. No application code, database schema/data, authentication settings, provider settings, deployment, merge or public branch was modified. No tests/build/typecheck/E2E were run.
