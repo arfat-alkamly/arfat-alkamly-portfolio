@@ -107,8 +107,10 @@ function defaultPayload(type:string):Record<string,unknown>{
 }
 const blank={contentType:"project",slug:"",ownershipBasis:"owner_owned",visibility:"owner_private",status:"draft",featured:false,sortOrder:0,titleAr:"",titleEn:"",summaryAr:"",summaryEn:"",bodyAr:"{}",bodyEn:"{}",payload:JSON.stringify(defaultPayload("project"),null,2)};
 
-export default function ContentManager({locale}:{locale:Locale}) {
+export default function ContentManager({locale,allowedTypes,statusFilter,title,description}:{locale:Locale;allowedTypes?:readonly string[];statusFilter?:string;title?:string;description?:string}) {
  const t=text[locale];
+ const typeKey=allowedTypes?.join(",")??"";
+ const defaultType=allowedTypes?.[0]??"project";
  const [rows,setRows]=useState<Row[]>([]);
  const [loading,setLoading]=useState(true);
  const [search,setSearch]=useState("");
@@ -119,22 +121,26 @@ export default function ContentManager({locale}:{locale:Locale}) {
  const [revisionTarget,setRevisionTarget]=useState<string|null>(null);
  const [revisionRows,setRevisionRows]=useState<Revision[]>([]);
  const [revisionLoading,setRevisionLoading]=useState(false);
- const [form,setForm]=useState(blank);
+ const [form,setForm]=useState(()=>({...blank,contentType:defaultType,payload:JSON.stringify(defaultPayload(defaultType),null,2)}));
 
  async function load() {
   setLoading(true);
   try {
    const token=await getAdminToken();
    if(!token) throw new Error("AUTH");
-   const response=await fetch("/api/admin/content?locale="+locale+"&limit=100&search="+encodeURIComponent(search),{headers:{Authorization:"Bearer "+token}});
+   const params=new URLSearchParams({locale,limit:"100"});
+   if(typeKey) params.set("types",typeKey);
+   if(statusFilter) params.set("status",statusFilter);
+   if(search.trim()) params.set("search",search.trim());
+   const response=await fetch("/api/admin/content?"+params.toString(),{headers:{Authorization:"Bearer "+token}});
    if(!response.ok) throw new Error("LOAD");
    const data=await response.json() as {items:Row[]};
    setRows(data.items);
   } catch { setMessage(t.error); }
   finally { setLoading(false); }
  }
- useEffect(()=>{void load();},[locale]);
- function closeForm(){setShowForm(false);setEditing(null);setForm(blank);}
+ useEffect(()=>{void load();},[locale,typeKey,statusFilter]);
+ function closeForm(){setShowForm(false);setEditing(null);setForm({...blank,contentType:defaultType,payload:JSON.stringify(defaultPayload(defaultType),null,2)});}
  function payloadObject(){try{return JSON.parse(form.payload) as Record<string,unknown>;}catch{return {};}}
  function setPayloadField(key:string,value:unknown){
   const current=payloadObject();
@@ -220,13 +226,13 @@ export default function ContentManager({locale}:{locale:Locale}) {
  const payload=payloadObject();
  const fields=fieldSets[form.contentType]??[];
  return <section className="content-manager">
-  <div className="manager-heading"><div><h1>{t.title}</h1><p>{t.sub}</p></div><button className="manager-primary" onClick={()=>{setEditing(null);setForm(blank);setShowForm(true);}}><Plus size={16}/>{t.add}</button></div>
+  <div className="manager-heading"><div><h1>{title??t.title}</h1><p>{description??t.sub}</p></div><button className="manager-primary" onClick={()=>{setEditing(null);setForm({...blank,contentType:defaultType,payload:JSON.stringify(defaultPayload(defaultType),null,2)});setShowForm(true);}}><Plus size={16}/>{t.add}</button></div>
   {message&&<p className="manager-message" role="status">{message}</p>}
   <div className="manager-toolbar"><div className="manager-search"><Search size={16}/><input value={search} placeholder={t.search} onChange={e=>setSearch(e.target.value)} onKeyDown={e=>{if(e.key==="Enter")void load();}}/></div><button className="manager-refresh" onClick={()=>void load()}><RefreshCw size={15}/></button></div>
   {showForm&&<div className="editor-backdrop"><form className="editor-card" onSubmit={save}>
    <div className="editor-head"><h2>{editing?t.edit:t.add}</h2><button type="button" onClick={closeForm} aria-label="Close"><X size={18}/></button></div>
    <div className="editor-grid">
-    <label>{t.type}<select value={form.contentType} onChange={e=>{const type=e.target.value;setForm({...form,contentType:type,payload:JSON.stringify(defaultPayload(type),null,2)});}}>{types.map(v=><option key={v}>{v}</option>)}</select></label>
+    <label>{t.type}<select disabled={Boolean(allowedTypes&&allowedTypes.length===1)} value={form.contentType} onChange={e=>{const type=e.target.value;setForm({...form,contentType:type,payload:JSON.stringify(defaultPayload(type),null,2)});}}>{(allowedTypes??types).map(v=><option key={v}>{v}</option>)}</select></label>
     <label>{t.slug}<input required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" value={form.slug} onChange={e=>setForm({...form,slug:e.target.value})}/></label>
     <label>{t.ownership}<select value={form.ownershipBasis} onChange={e=>setForm({...form,ownershipBasis:e.target.value})}><option value="owner_owned">{t.owner}</option><option value="owner_contribution">{t.contribution}</option><option value="external_organization">{t.external}</option><option value="third_party_reference">{t.third}</option><option value="platform_operational">{t.operational}</option></select></label>
     <label>{t.visibility}<select value={form.visibility} onChange={e=>setForm({...form,visibility:e.target.value})}><option value="owner_private">{t.private}</option><option value="public">{t.public}</option><option value="sensitive">{t.sensitive}</option><option value="operational">{t.operational}</option></select></label>

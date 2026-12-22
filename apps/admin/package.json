@@ -12,7 +12,8 @@
     "deploy": "echo 'DIPEP Admin is deployed on Vercel; Cloudflare deployment is disabled.'",
     "typecheck": "tsc --noEmit",
     "content:manifest": "node --experimental-strip-types scripts/build-content-manifest.mjs",
-    "content:import": "node --experimental-strip-types scripts/import-content-manifest.mjs"
+    "content:import": "node --experimental-strip-types scripts/import-content-manifest.mjs",
+    "test:unit": "node --experimental-strip-types --test tests/*.test.ts"
   },
   "dependencies": {
     "@neon/auth": "0.8.2",

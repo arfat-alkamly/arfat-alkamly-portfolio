@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
-import { Activity, BadgeCheck, BookOpen, FolderKanban, Globe2, LayoutDashboard, LockKeyhole, LogOut, ShieldCheck, UserRound } from "lucide-react";
+import { Activity, BadgeCheck, BookOpen, FileText, FolderKanban, Globe2, LayoutDashboard, LockKeyhole, LogOut, Send, ShieldCheck, UserRound } from "lucide-react";
+import { workspaces, workspaceGroups, type WorkspaceId } from "./domain/workspaces";
 import { authClient, getAdminToken } from "./auth/client";
 import ContentManager from "./ContentManager";
 import AuditLog from "./AuditLog";
@@ -8,6 +9,16 @@ import AuditLog from "./AuditLog";
 type Locale = "ar" | "en";
 type Overview = { owner: { email: string; name: string | null }; contentCounts: { contentType: string; status: string; total: number }[] };
 const OWNER_EMAIL = "alkamlyrfat@gmail.com";
+const workspaceIcons = {
+  overview: LayoutDashboard,
+  profile: UserRound,
+  engineering: FolderKanban,
+  research: BookOpen,
+  content: FileText,
+  publishing: Send,
+  activity: Activity,
+  system: LockKeyhole
+};
 const labels = {
   ar: {
     brand:"ARFAT ALKAMALI", portal:"بوابة الإدارة", heading:"مرحبًا بعودتك",
@@ -17,8 +28,8 @@ const labels = {
     denied:"هذا الحساب غير مخوّل لإدارة المنصة. تأكد من استخدام حساب المالك.",
     error:"تعذر تسجيل الدخول. تحقق من البيانات وحاول مجددًا.", dashboard:"لوحة التحكم",
     welcome:"مرحبًا", overview:"نظرة عامة", total:"إجمالي السجلات", published:"منشور",
-    drafts:"مسودات", archived:"مؤرشف", system:"حالة المنصة", auth:"المصادقة مهيأة",
-    db:"قاعدة التطوير مهيأة", pending:"تفعيل حساب المالك مطلوب", empty:"لا توجد سجلات محتوى بعد.",
+    drafts:"مسودات", archived:"مؤرشف", system:"حالة المنصة", auth:"جلسة المالك موثقة",
+    db:"نجح آخر استعلام لقاعدة البيانات", pending:"تفعيل حساب المالك مطلوب", empty:"لا توجد سجلات محتوى بعد.",
     logout:"تسجيل الخروج", language:"English", live:"بيانات فعلية من قاعدة البيانات",
     noFake:"لا نعرض أرقامًا تجريبية أو بيانات غير موجودة.", ownerActive:"حساب المالك نشط",
     resetTitle:"إعادة تعيين كلمة المرور", newPassword:"كلمة المرور الجديدة",
@@ -60,7 +71,7 @@ const labels = {
     error:"Sign-in failed. Check your details and try again.", dashboard:"Dashboard",
     welcome:"Welcome", overview:"Overview", total:"Total records", published:"Published",
     drafts:"Drafts", archived:"Archived", system:"Platform status",
-    auth:"Authentication configured", db:"Development database configured",
+    auth:"Owner session verified", db:"Latest database query succeeded",
     pending:"Owner activation is pending", empty:"No content records yet.",
     logout:"Sign out", language:"العربية", live:"Live database data",
     noFake:"No sample figures or invented data are displayed.", ownerActive:"Owner account active",
@@ -110,8 +121,9 @@ export default function App() {
   const [owner,setOwner] = useState<Overview["owner"] | null>(null);
   const [overview,setOverview] = useState<Overview | null>(null);
   const [error,setError] = useState("");
-  const [section,setSection] = useState<"overview"|"content"|"activity">("overview");
+  const [section,setSection] = useState<WorkspaceId>("overview");
   const t = labels[locale];
+  const currentWorkspace = workspaces[section];
   const totals = useMemo(() => {
     const rows = overview?.contentCounts ?? [];
     return {
@@ -360,15 +372,35 @@ export default function App() {
   </main>;
 
   const cards = [{name:t.total,value:totals.all,icon:FolderKanban},{name:t.published,value:totals.published,icon:BadgeCheck},{name:t.drafts,value:totals.drafts,icon:BookOpen},{name:t.archived,value:totals.archived,icon:Activity}];
+  const selectedWorkspace = workspaces[section];
   return <main className="dashboard" dir={locale==="ar"?"rtl":"ltr"}>
-    <aside className="sidebar"><div className="brand"><span className="brand-icon"><ShieldCheck/></span><div><strong>{t.brand}</strong><small>{t.portal}</small></div></div><div className="side-title">{t.dashboard}</div><div className="side-active"><LayoutDashboard size={18}/>{t.overview}</div><div className="side-bottom"><span><UserRound size={16}/>{owner.name||owner.email}</span><button onClick={signOut}><LogOut size={16}/>{t.logout}</button></div></aside>
-    <section className="main-area"><header><div><small>{t.dashboard}</small><strong>{section==="overview"?t.overview:section==="content"?(locale==="ar"?"إدارة المحتوى":"Content management"):(locale==="ar"?"سجل النشاط":"Activity log")}</strong></div><div className="header-actions"><button className={section==="overview"?"active":""} onClick={()=>setSection("overview")}>{locale==="ar"?"نظرة عامة":"Overview"}</button><button className={section==="content"?"active":""} onClick={()=>setSection("content")}>{locale==="ar"?"المحتوى":"Content"}</button><button className={section==="activity"?"active":""} onClick={()=>setSection("activity")}>{locale==="ar"?"النشاط":"Activity"}</button><button onClick={()=>setLocale(locale==="ar"?"en":"ar")}><Globe2 size={16}/>{t.language}</button></div></header>
-      {section==="content"?<ContentManager locale={locale}/>:section==="activity"?<AuditLog locale={locale}/>:<div className="page"><div className="welcome"><span className="live"><Activity size={14}/>{t.live}</span><h1>{t.welcome}، {owner.name||owner.email}</h1><p>{t.noFake}</p></div>
+    <aside className="sidebar">
+      <div className="brand"><span className="brand-icon"><ShieldCheck/></span><div><strong>{t.brand}</strong><small>{t.portal}</small></div></div>
+      <div className="side-title">{t.dashboard}</div>
+      <nav className="sidebar-nav" aria-label={locale==="ar"?"مساحات الإدارة":"Administration workspaces"}>
+        {workspaceGroups.map(group=><div className="sidebar-nav-group" key={group.key}>
+          <span className="side-group-title">{group.label[locale]}</span>
+          {group.items.map(id=>{const Icon=workspaceIcons[id];const item=workspaces[id];return <button key={id} type="button" className={"side-link"+(section===id?" side-link-active":"")} aria-current={section===id?"page":undefined} onClick={()=>setSection(id)}>
+            <Icon size={17}/><span>{item.label[locale]}</span>{item.availability==="planned"&&<small>{locale==="ar"?"لاحقًا":"Planned"}</small>}
+          </button>;})}
+        </div>)}
+      </nav>
+      <div className="side-bottom"><span><UserRound size={16}/>{owner.name||owner.email}</span><button onClick={signOut}><LogOut size={16}/>{t.logout}</button></div>
+    </aside>
+    <section className="main-area">
+      <header>
+        <div><small>{t.dashboard} / {selectedWorkspace.label[locale]}</small><strong>{selectedWorkspace.label[locale]}</strong><p className="header-description">{selectedWorkspace.description[locale]}</p></div>
+        <div className="header-actions"><button onClick={()=>setLocale(locale==="ar"?"en":"ar")}><Globe2 size={16}/>{t.language}</button></div>
+      </header>
+      {section==="activity"?<AuditLog locale={locale}/>:
+       section==="system"?<div className="page"><section className="workspace-notice"><span className="notice-icon"><LockKeyhole size={22}/></span><div><h1>{selectedWorkspace.label[locale]}</h1><p>{selectedWorkspace.description[locale]}</p><strong>{locale==="ar"?"غير مفعّل — لا توجد واجهات تشغيل محمية مكتملة بعد.":"Not enabled — protected system APIs are not complete yet."}</strong></div></section></div>:
+       section==="overview"?<div className="page"><div className="welcome"><span className="live"><Activity size={14}/>{t.live}</span><h1>{t.welcome}، {owner.name||owner.email}</h1><p>{t.noFake}</p></div>
         <div className="cards">{cards.map(card=>{const Icon=card.icon;return <article key={card.name}><span><Icon size={19}/></span><small>{card.name}</small><strong>{card.value.toLocaleString(locale)}</strong></article>})}</div>
-        <section className="panel"><h2>{t.system}</h2><div className="status"><ShieldCheck size={18}/><span>{t.auth}</span><b>READY</b></div><div className="status"><Activity size={18}/><span>{t.db}</span><b>READY</b></div><div className="status"><UserRound size={18}/><span>{t.ownerActive}</span><b>ACTIVE</b></div>
+        <section className="panel"><h2>{t.system}</h2><div className="status"><ShieldCheck size={18}/><span>{t.auth}</span><b>VERIFIED</b></div><div className="status"><Activity size={18}/><span>{t.db}</span><b>QUERY OK</b></div><div className="status"><UserRound size={18}/><span>{t.ownerActive}</span><b>ACTIVE</b></div>
           {overview?.contentCounts.length ? overview.contentCounts.map(row=><div className="status" key={row.contentType+row.status}><span>{row.contentType} · {row.status}</span><b>{row.total}</b></div>):<p className="empty">{t.empty}</p>}
         </section>
-      </div>}
+       </div>:
+       <ContentManager key={section} locale={locale} allowedTypes={selectedWorkspace.contentTypes} statusFilter={selectedWorkspace.statusFilter} title={selectedWorkspace.label[locale]} description={selectedWorkspace.description[locale]}/>}
     </section>
   </main>;
 }

@@ -262,9 +262,22 @@ async function listContent(request: Request, env: Env): Promise<Response> {
   const offset = Math.min(10000, Math.max(0, Number(url.searchParams.get("offset")) || 0));
   const conditions = [];
   const type = url.searchParams.get("type");
+  const requestedTypes = (url.searchParams.get("types") ?? "").split(",").map(value => value.trim()).filter(Boolean);
   const status = url.searchParams.get("status");
-  const search = url.searchParams.get("search")?.trim();
-  if (type) conditions.push(eq(contentItems.contentType, type));
+  const search = url.searchParams.get("search")?.trim().slice(0, 160);
+  const validStatuses = ["draft", "review", "published", "archived"];
+  if (requestedTypes.some(value => !contentTypes.includes(value as typeof contentTypes[number]))) {
+    return json({ error: "INVALID_CONTENT_TYPE_FILTER" }, 400);
+  }
+  if (type && !contentTypes.includes(type as typeof contentTypes[number])) {
+    return json({ error: "INVALID_CONTENT_TYPE_FILTER" }, 400);
+  }
+  if (status && !validStatuses.includes(status)) return json({ error: "INVALID_CONTENT_STATUS_FILTER" }, 400);
+  if (requestedTypes.length) {
+    conditions.push(requestedTypes.length === 1
+      ? eq(contentItems.contentType, requestedTypes[0])
+      : or(...requestedTypes.map(value => eq(contentItems.contentType, value)))!);
+  } else if (type) conditions.push(eq(contentItems.contentType, type));
   if (status) conditions.push(eq(contentItems.status, status));
   if (search) conditions.push(or(ilike(contentItems.slug, "%" + search + "%"), ilike(contentTranslations.title, "%" + search + "%"))!);
   const db = getDatabase(requireDatabaseUrl(env));
