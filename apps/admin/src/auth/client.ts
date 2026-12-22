@@ -12,8 +12,8 @@ export const authClient = createAuthClient(authUrl, {
 });
 
 export async function getAdminToken(): Promise<string | null> {
-  // Managed Neon Auth exposes the API JWT through token(), not getSession().
-  const { data, error } = await authClient.token();
+  // Managed Neon Auth exposes the JWT in the Better Auth session response.
+  const { data, error } = await authClient.getSession();
   if (error) throw new Error("AUTH_TOKEN_UNAVAILABLE");
-  return data?.token ?? null;
+  return data?.session?.token ?? null;
 }
