@@ -20,7 +20,7 @@ type WorkspaceDefinition = {
   availability: "available" | "planned";
 };
 
-const allContentTypes = [
+export const supportedContentTypes = [
   "profile", "education", "experience", "project", "product", "credential", "skill",
   "research", "lab", "contribution", "publication", "organization", "award", "achievement"
 ] as const satisfies readonly ContentType[];
@@ -52,7 +52,7 @@ export const workspaces: Record<WorkspaceId, WorkspaceDefinition> = {
   content: {
     label: { ar: "كل المحتوى", en: "All Content" },
     description: { ar: "سجل موحد لجميع أنواع المحتوى مع المراجعات والإصدارات.", en: "A unified registry for all content types, revisions and versions." },
-    contentTypes: allContentTypes,
+    contentTypes: supportedContentTypes,
     availability: "available"
   },
   publishing: {

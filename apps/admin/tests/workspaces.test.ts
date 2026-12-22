@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { contentTypes } from "../src/domain/content.ts";
-import { workspaces, workspaceGroups } from "../src/domain/workspaces.ts";
+import { supportedContentTypes, workspaces, workspaceGroups } from "../src/domain/workspaces.ts";
 
 test("workspace navigation contains every workspace exactly once", () => {
   const ids = workspaceGroups.flatMap((group) => [...group.items]);
@@ -13,7 +12,7 @@ test("domain workspaces cover every supported content type without unknown value
   const domainIds = ["profile", "engineering", "research"] as const;
   const assigned = domainIds.flatMap((id) => [...(workspaces[id].contentTypes ?? [])]);
   assert.equal(new Set(assigned).size, assigned.length);
-  assert.deepEqual([...assigned].sort(), [...contentTypes].sort());
+  assert.deepEqual([...assigned].sort(), [...supportedContentTypes].sort());
 });
 
 test("publishing workspace is restricted to review records", () => {
