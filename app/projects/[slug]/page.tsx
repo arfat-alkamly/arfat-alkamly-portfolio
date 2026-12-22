@@ -7,6 +7,7 @@ import {localizedAlternates} from '../../../lib/seo';
 import {notFound} from 'next/navigation';
 import {ArrowLeft,ArrowUpRight} from 'lucide-react';
 import type {Project} from '../../../data/projects';
+import {projects as staticProjects} from '../../../data/projects';
 import {getProjects} from '../../../lib/dipep-public-content';
 import {projectJsonLd} from '../../../lib/structured-data';
 import AegisTitanProfile from './AegisTitanProfile';
@@ -42,7 +43,7 @@ const researchBriefs:Record<string,ResearchBrief>={
 
 'tourism-platform':{problem:'يحتاج المحتوى السياحي إلى واجهة ويب منظمة تعرض المعلومات بصورة واضحة وتتيح التنقل بين الصفحات والمحتوى.',question:'كيف يمكن بناء منصة ويب تعرض المحتوى السياحي بوضوح وتربط الصفحات ضمن تجربة تصفح سلسة؟',objectives:['تطبيق أساسيات تطوير الويب الأمامي','تنظيم المحتوى السياحي في صفحات مترابطة','تحسين قابلية القراءة والتصفح'],scope:['HTML5 وCSS3 وJavaScript','هيكلة الصفحات وتنسيقها','تفاعلات واجهة أمامية أساسية بحسب التنفيذ'],method:['بناء هيكل المحتوى باستخدام HTML','تنسيق الواجهة باستخدام CSS','إضافة سلوك تفاعلي باستخدام JavaScript'],validation:'تعرض المنصة المحتوى السياحي ضمن صفحات مترابطة وتستخدم تقنيات الويب الأمامية لبناء تجربة التصفح.',limitations:'عمل أكاديمي؛ لا تُفترض خصائص حجز أو خرائط أو تكاملات خارجية دون دليل.',roadmap:['إضافة صور موثقة ولقطات من الواجهة','اختبار الاستجابة وإمكانية الوصول','نشر مستودع وتعليمات تشغيل واضحة']}
 };
-export function generateStaticParams(){return projects.map(p=>({slug:p.slug}));}
+export function generateStaticParams(){return staticProjects.map(p=>({slug:p.slug}));}
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}) {
   const [localeCookie,{slug}]=await Promise.all([cookies(),params]);
   const en=localeCookie.get('portfolio-locale')?.value==='en';
