@@ -75,8 +75,8 @@ Add one row per coherent task. Use stable IDs such as `DIPEP-P0-001`.
 | DIPEP-P1-001 | 1 | Define product requirements, personas/owner workflows and public/private user journeys | IN_PROGRESS | ee/security-ci-foundation | — | P0-005 | Phase 1 planning workstream | Planning/design only; no implementation until Gate C |
 | DIPEP-P1-002 | 1 | Approve domain model and ERD | NOT_STARTED | — | P1-001 | — | |
 | DIPEP-P1-003 | 1 | Approve module contracts and ADRs | NOT_STARTED | — | P1-001, P1-002 | — | |
-| DIPEP-P2-001 | 2 | Establish deterministic toolchain and CI | VERIFIED | feat/admin-vercel-runtime | 8e828f25 | P1 decisions as applicable | QE-P2-005; run 51199537666 | Admin app only: Node 22.23, committed npm lockfile and npm ci verified; public/root toolchain not changed |
-| DIPEP-P2-002 | 2 | Add admin browser E2E and security CI gates | VERIFIED | feat/admin-vercel-runtime | 8e828f25 | P2-001 | QE-P2-001..004; runs 51200308696, 51200308640, 51200308594 | Playwright, CodeQL, Semgrep and full npm audit pass on source commit f0e9707; E2E is unauthenticated smoke only |
+| DIPEP-P2-001 | 2 | Establish deterministic toolchain and CI | VERIFIED | feat/admin-vercel-runtime | 8e828f25 | P1 decisions as applicable | QE-P2-005; runs 51199537666, 51200730188, 51200730333 | Admin app only: Node 22.23, committed npm lockfile and npm ci verified; public/root toolchain not changed |
+| DIPEP-P2-002 | 2 | Add admin browser E2E and security CI gates | VERIFIED | feat/admin-vercel-runtime | 8e828f25 | P2-001 | QE-P2-001..004; runs 51200308696, 51200308640, 51200308594, 51200730188 | Playwright, CodeQL, Semgrep and full npm audit pass on source commit f0e9707; E2E is unauthenticated smoke only |
 | DIPEP-P3-001 | 3 | Define normalized content and localization schemas | NOT_STARTED | — | — | P1-002 | — | |
 | DIPEP-P4-001 | 4 | Select and establish database/storage | NOT_STARTED | — | — | P1 ADRs, P3-001 | — | Provider approval required |
 | DIPEP-P4-002 | 4 | Restrict Vercel runtime role to operation-specific table privileges | BLOCKED | feat/admin-vercel-runtime | 0144c2d2 | P0-006 | apps/admin/migrations/0008_runtime_least_privilege_pending_approval.sql | Migration prepared but NOT applied; requires separate approval and verified backup/restore |
@@ -1407,3 +1407,13 @@ The document is a proposed operational standard. Track owner approval separately
 - The current code has not been deployed to a new READY Vercel Preview. The last READY admin Preview remains older than these changes; Vercel status checks for recent commits have reported the team's build-rate limit.
 - The database runtime role remains overprivileged until pending migration 0008 is separately approved/applied. Neon Auth MFA and stronger owner assurance remain unresolved. Existing data provenance and restore readiness remain unresolved.
 - No database write/DDL/grant change, migration execution, content import, Neon Auth setting change, Vercel environment/configuration change, merge, Production promotion or `portfolio` branch write occurred.
+
+
+### 26.38 Cross-project TypeScript isolation and regression gate — 2026-12-23
+
+- The first public-site compatibility run `51200474047` exposed that root `tsconfig.json` still included TypeScript sources under `apps/admin`, while the root Next.js package does not install admin-only dependencies. The public typecheck therefore failed with missing `@neon/auth`, Drizzle, Zod, Playwright and other admin modules.
+- Corrected the project boundary: root `tsconfig.json` now excludes `apps/admin/**` entirely. The admin-specific `apps/admin/tsconfig.json` independently covers `src`, the Vercel `api` adapter, unit/Worker tests, Playwright E2E tests and Playwright configuration. No app source code was excluded from both checks.
+- The admin branch validation run `51200730188` passed: Vite build, full admin TypeScript check and all 15 unit/Worker contract tests.
+- Public-site compatibility run `51200730333` passed: root dependency install, Next.js TypeScript check and Next.js production build. The public-site workflow intentionally uses `npm install` because the root public project has no committed lockfile; no root lockfile or dependency manifest was added/changed.
+- This confirms the admin/public TypeScript and build boundaries are compatible on the administration branch. It does not merge or deploy any changes to the protected `portfolio` branch.
+- No DB/auth/Vercel environment changes, database writes, merge, Production deployment or `portfolio` branch modification occurred.
