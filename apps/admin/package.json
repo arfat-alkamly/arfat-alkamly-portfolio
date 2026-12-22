@@ -11,6 +11,8 @@
     "build": "cf build",
     "deploy": "cf deploy",
     "typecheck": "cf workers types && tsc --noEmit",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
     "content:manifest": "node --experimental-strip-types scripts/build-content-manifest.mjs",
     "content:import": "node --experimental-strip-types scripts/import-content-manifest.mjs"
   },
@@ -26,6 +28,7 @@
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "2.2.0",
+    "@playwright/test": "1.66.1",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "6.3.1",
