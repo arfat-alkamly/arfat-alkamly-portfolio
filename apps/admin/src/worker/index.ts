@@ -666,12 +666,28 @@ export default {
     }
     if (url.pathname.startsWith("/api/")) {
       if (url.pathname === "/api/health" && request.method === "GET") {
-        const configured = Boolean(env.DATABASE_URL && env.NEON_AUTH_BASE_URL && env.NEON_AUTH_JWKS_URL);
-        if (!configured) {
+        const jwksUrl = env.NEON_AUTH_JWKS_URL;
+        const configured = Boolean(env.DATABASE_URL && env.NEON_AUTH_BASE_URL && jwksUrl && env.NEON_AUTH_COOKIE_SECRET);
+        if (!configured || !jwksUrl) {
           return secure(json({
             service: "arfat-admin", state: "awaiting-runtime-secrets",
             authProvider: "neon-managed-better-auth", database: "not-configured",
             publicRegistration: "disabled"
+          }, 503));
+        }
+        try {
+          const jwksResponse = await fetch(jwksUrl, {
+            headers: { Accept: "application/json" },
+            signal: AbortSignal.timeout(5000)
+          });
+          if (!jwksResponse.ok) throw new Error("AUTH_JWKS_UNAVAILABLE");
+          const jwks = await jwksResponse.json() as { keys?: unknown[] };
+          if (!Array.isArray(jwks.keys) || jwks.keys.length === 0) throw new Error("AUTH_JWKS_INVALID");
+        } catch {
+          return secure(json({
+            service: "arfat-admin", state: "auth-provider-unavailable",
+            authProvider: "unavailable", database: "not-checked",
+            ownerProvisioned: "unknown", publicRegistration: "disabled"
           }, 503));
         }
         try {
@@ -680,16 +696,18 @@ export default {
             count: drizzleSql<number>`count(*)::int`
           }).from(adminAccounts).where(and(eq(adminAccounts.role, "owner"), eq(adminAccounts.status, "active")));
           const ownerHealth = classifyOwnerProvisioning(Number(ownerCount?.count ?? 0));
+          const { statusCode, ...ownerState } = ownerHealth;
           return secure(json({
-            service: "arfat-admin", ...ownerHealth,
-            authProvider: "neon-managed-better-auth", database: "connected",
-            publicRegistration: "disabled"
-          }, ownerHealth.statusCode));
+            service: "arfat-admin", ...ownerState,
+            authProvider: "neon-managed-better-auth", authProviderStatus: "reachable",
+            database: "connected", publicRegistration: "disabled"
+          }, statusCode));
         } catch {
           return secure(json({
             service: "arfat-admin", state: "database-unavailable",
-            authProvider: "neon-managed-better-auth", database: "unavailable",
-            ownerProvisioned: "unknown", publicRegistration: "disabled"
+            authProvider: "neon-managed-better-auth", authProviderStatus: "reachable",
+            database: "unavailable", ownerProvisioned: "unknown",
+            publicRegistration: "disabled"
           }, 503));
         }
       }
