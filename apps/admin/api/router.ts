@@ -8,7 +8,7 @@ type VercelRequest = AsyncIterable<Uint8Array> & {
 };
 type VercelResponse = {
   status(code: number): VercelResponse;
-  setHeader(name: string, value: string): void;
+  setHeader(name: string, value: string | string[]): void;
   send(body: Buffer): void;
 };
 
@@ -65,7 +65,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     const response = await worker.fetch(webRequest, env as never);
     res.status(response.status);
-    response.headers.forEach((value: string, key: string) => res.setHeader(key, value));
+    // Node's Headers.forEach() may coalesce multiple Set-Cookie values.
+    // Preserve each cookie separately or Neon Auth sessions may not persist.
+    const setCookies = response.headers.getSetCookie();
+    response.headers.forEach((value: string, key: string) => {
+      if (key.toLowerCase() !== "set-cookie") res.setHeader(key, value);
+    });
+    if (setCookies.length) res.setHeader("Set-Cookie", setCookies);
     res.send(Buffer.from(await response.arrayBuffer()));
   } catch (error) {
     console.error("DIPEP API handler failed", error);
