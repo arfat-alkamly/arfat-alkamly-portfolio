@@ -117,7 +117,7 @@ const fieldSets:Record<string,PayloadField[]> = {
   {key:"statusAr",kind:"text",labelAr:"الحالة بالعربية",labelEn:"Status (Arabic)"},
   {key:"statusEn",kind:"text",labelAr:"الحالة بالإنجليزية",labelEn:"Status (English)"}
  ]
-};
+ ,
  product:[
   {key:"category",kind:"text",labelAr:"فئة المنتج",labelEn:"Product category"},
   {key:"platform",kind:"text",labelAr:"المنصة أو البيئة",labelEn:"Platform or environment"},
@@ -178,6 +178,7 @@ const fieldSets:Record<string,PayloadField[]> = {
   {key:"descriptionAr",kind:"textarea",labelAr:"الوصف بالعربية",labelEn:"Description (Arabic)"},
   {key:"descriptionEn",kind:"textarea",labelAr:"الوصف بالإنجليزية",labelEn:"Description (English)"}
  ],
+};
 function defaultPayload(type:string):Record<string,unknown>{
  if(type==="project") return {category:"academic",stack:[],contribution:""};
  if(type==="credential") return {kind:"professional",category:""};
