@@ -48,7 +48,8 @@ const labels = {
     authTokenMissing:"لم تُرجع خدمة المصادقة رمز جلسة. لم يتم فتح لوحة الإدارة.",
     adminSessionRejected:"تم تسجيل الدخول، لكن الخادم رفض رمز الجلسة. تحققنا من إعداد التحقق من الرمز ويجب إعادة المحاولة.",
     adminApiUnavailable:"تم تسجيل الدخول، لكن واجهة الإدارة لم تستجب بشكل سليم. أعد المحاولة لاحقًا.",
-    authUnavailable:"تعذر الاتصال بخدمة المصادقة أو استعادة الجلسة."
+    authUnavailable:"تعذر الاتصال بخدمة المصادقة أو استعادة الجلسة.",
+    authDiagnostic:"رفضت خدمة المصادقة الطلب. رمز التشخيص:"
   },
   en: {
     brand:"ARFAT ALKAMALI", portal:"Administration Portal", heading:"Welcome back",
@@ -90,7 +91,8 @@ const labels = {
     authTokenMissing:"The authentication service returned no session token. The admin portal was not opened.",
     adminSessionRejected:"Sign-in completed, but the server rejected the session token. Retry after the token validation fix.",
     adminApiUnavailable:"Sign-in completed, but the admin API did not respond correctly. Try again later.",
-    authUnavailable:"Could not reach the authentication service or restore the session."
+    authUnavailable:"Could not reach the authentication service or restore the session.",
+    authDiagnostic:"The authentication service rejected the request. Diagnostic code:"
   }
 } as const;
 
@@ -253,17 +255,24 @@ export default function App() {
       const result = await authClient.signIn.email({email,password});
       if (result.error) {
         const authError = result.error as { status?: number; code?: string; message?: string };
-        if (authError.status === 429 || authError.code === "LOGIN_LOCKED") {
+        const authCode = typeof authError.code === "string" && /^[A-Z0-9_]{1,64}$/i.test(authError.code)
+          ? authError.code.toUpperCase() : "UNKNOWN";
+        if (authError.status === 429 || authCode === "LOGIN_LOCKED") {
           setError("LOGIN_LOCKED");
           return;
         }
-        if (authError.status === 401) { setError("INVALID_CREDENTIALS"); return; }
-        throw new Error(authError.message || "SIGN_IN_FAILED");
+        if (authError.status === 401 || ["INVALID_EMAIL_OR_PASSWORD","INVALID_CREDENTIALS"].includes(authCode)) {
+          setError("INVALID_CREDENTIALS");
+          return;
+        }
+        setError(`AUTH_DIAGNOSTIC_${Number(authError.status) || 0}_${authCode}`);
+        return;
       }
       await refreshOwner();
     } catch (reason) {
       const code = reason instanceof Error ? reason.message : "";
-      setError(code === "OWNER_NOT_PROVISIONED" ? "OWNER_NOT_PROVISIONED"
+      setError(code.startsWith("AUTH_DIAGNOSTIC_") ? code
+        : code === "OWNER_NOT_PROVISIONED" ? "OWNER_NOT_PROVISIONED"
         : code === "AUTH_TOKEN_UNAVAILABLE" ? "AUTH_TOKEN_UNAVAILABLE"
         : code === "AUTH_TOKEN_MISSING" ? "AUTH_TOKEN_MISSING"
         : code === "ADMIN_SESSION_REJECTED" ? "ADMIN_SESSION_REJECTED"
@@ -330,7 +339,7 @@ export default function App() {
       <form onSubmit={signIn}>
         <label htmlFor="email">{t.email}</label><input id="email" type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)}/>
         <label htmlFor="password">{t.password}</label><input id="password" type="password" autoComplete="current-password" required minLength={12} value={password} onChange={e=>setPassword(e.target.value)}/>
-        {error && <div className="error" role="status">{error==="OWNER_NOT_PROVISIONED"?t.denied:error==="LOGIN_LOCKED"?t.loginLocked:error==="RESET_SENT"?t.resetSent:error==="RESET_RATE_LIMITED"?t.resetRateLimited:error==="RESET_SUCCESS"?t.resetSuccess:error==="SETUP_SAVED_SIGNIN_FAILED"?t.setupSavedSigninFailed:error==="SETUP_SAVED_SESSION_FAILED"?t.setupSavedSessionFailed:error==="INVALID_CREDENTIALS"?t.invalidCredentials:error==="AUTH_TOKEN_UNAVAILABLE"?t.authTokenUnavailable:error==="AUTH_TOKEN_MISSING"?t.authTokenMissing:error==="ADMIN_SESSION_REJECTED"?t.adminSessionRejected:error==="ADMIN_API_UNAVAILABLE"?t.adminApiUnavailable:error==="AUTH_UNAVAILABLE"?t.authUnavailable:t.error}</div>}
+        {error && <div className="error" role="status">{error==="OWNER_NOT_PROVISIONED"?t.denied:error==="LOGIN_LOCKED"?t.loginLocked:error==="RESET_SENT"?t.resetSent:error==="RESET_RATE_LIMITED"?t.resetRateLimited:error==="RESET_SUCCESS"?t.resetSuccess:error==="SETUP_SAVED_SIGNIN_FAILED"?t.setupSavedSigninFailed:error==="SETUP_SAVED_SESSION_FAILED"?t.setupSavedSessionFailed:error==="INVALID_CREDENTIALS"?t.invalidCredentials:error==="AUTH_TOKEN_UNAVAILABLE"?t.authTokenUnavailable:error==="AUTH_TOKEN_MISSING"?t.authTokenMissing:error==="ADMIN_SESSION_REJECTED"?t.adminSessionRejected:error==="ADMIN_API_UNAVAILABLE"?t.adminApiUnavailable:error==="AUTH_UNAVAILABLE"?t.authUnavailable:error.startsWith("AUTH_DIAGNOSTIC_")?`${t.authDiagnostic} ${error.slice("AUTH_DIAGNOSTIC_".length)}`:t.error}</div>}
         <button className="submit" disabled={submitting}>{submitting?t.loading:t.login}</button>
         <button type="button" className="forgot-password" disabled={submitting} onClick={()=>void requestPasswordReset()}>{t.forgot}</button>
 
