@@ -33,14 +33,17 @@ The reviewed administration branch is `feat/admin-vercel-runtime`. The public br
 
 ### 2.1 Observed implementation
 
-- React/Vite administration client with API/runtime integration and Neon PostgreSQL.
-- Current shell areas include overview, content and activity.
-- Generic content manager exists; dedicated, complete domain forms are not available for every registered content type.
-- Owner-protected content operations and public read projection are described in existing API contracts.
-- Existing API contract documents Bearer JWT verification against Neon Auth; the desired cookie/BFF session pattern is a design decision to reconcile, not a claim about current implementation.
-- Media, taxonomy, relations and site settings are not established as complete end-to-end workflows.
-- Vercel administration deployment previously inspected as READY Preview; older records describe a Cloudflare Worker target. ADR-001 must settle the effective runtime before runtime edits.
-- Preview SSO protection was observed. It must not be bypassed or disabled as a shortcut.
+- React/Vite administration SPA with a Vercel Node.js Function adapter at `apps/admin/api/router.ts`; the shared API handler is in `apps/admin/src/worker/index.ts`.
+- Navigation currently declares Overview, Profile, Engineering, Research, Content, Publishing, Activity and System. The first six non-overview content areas still reuse the generic `ContentManager` with filtered content types; Activity uses `AuditLog`; System is explicitly planned/disabled. Navigation presence is not proof of completed domain workflows.
+- Generic content create/update/revision/archive/publish and owner-protected API code exists. Dedicated complete domain forms, media workflows, taxonomy, relations, settings, and restore/revert flows are not complete end-to-end.
+- API authorization uses Neon Auth JWT verification through the server-side JWKS plus an active matching `admin_accounts` owner row. The browser retrieves a token via Neon Auth and sends Bearer authorization. A complete HttpOnly-cookie/BFF-only authorization model has not been adopted.
+- Public registration is disabled in the inspected Neon Auth development configuration. Email verification is not required and MFA is not configured; production security acceptance remains blocked pending a separately approved stronger owner-authentication design.
+- Vercel project environment-variable records were inspected without decrypting values: `DATABASE_URL`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_JWKS_URL` and `NEON_AUTH_COOKIE_SECRET` are targeted to Preview/Development; no Production targets were returned. Do not infer that secret values are valid solely from the presence of records.
+- The latest READY Vercel Preview inspected is an older deployment at commit `8e828f253a769492a312df6182684581361a274a`; it does not include the current security/test changes. A current-commit READY Preview is not established.
+- Cloudflare deployment is not a target; Vercel is the selected hosting platform. Legacy Cloudflare build/config files still exist in the package and should be removed or explicitly isolated in a later reviewed cleanup.
+- Playwright browser smoke tests, worker authorization/CORS contract tests, CodeQL, Semgrep and npm dependency audit have been added. Their scope and exact latest run status are recorded below and in `EXECUTION_REGISTERS.md`.
+- A read-only Neon grant inspection found `dipep_admin_vercel_runtime` has direct SELECT/INSERT/UPDATE/DELETE grants across all 13 public application tables, including `admin_accounts`, `content_revisions` and `audit_events`. The application does not need these broad privileges. A least-privilege migration has been prepared as `0008_runtime_least_privilege_pending_approval.sql`; it has NOT been applied.
+- Public API CORS handling was tightened to reject untrusted origins before querying Neon. Regression tests cover this behavior and unauthenticated owner endpoints.
 
 ### 2.2 Observed development database counts
 
@@ -67,7 +70,27 @@ Historical execution entries say no import had occurred and the pre-import snaps
 
 ### 2.3 Verification status
 
-The documentation baseline did not run typecheck, build, unit/integration tests or browser E2E. No passing test status is claimed. The existing auth flow has previously experienced session retrieval and provider errors; login/session regression is a release-blocking test area.
+The following automated checks have been implemented:
+
+- Admin Vite production build and TypeScript typecheck.
+- Unit/domain contract tests and Worker-level API guard/CORS tests.
+- Playwright Chromium smoke tests for the unauthenticated Arabic sign-in screen and Arabic/English locale switching. These tests mock network authentication and do NOT prove live Neon Auth login, session persistence, owner authorization, CRUD or publishing.
+- CodeQL JavaScript/TypeScript analysis.
+- Semgrep default rules.
+- npm production dependency audit. The earlier report identified high-severity advisories in `better-auth 1.7.12` and `zod 4.1.12`; package versions were upgraded to `better-auth 1.7.31` and `zod 4.6.7`, and the latest observed audit run passed.
+- A committed npm lockfile was generated with Node 22.23 and validated using `npm ci`. CI workflows now use deterministic `npm ci`.
+
+A GitHub Actions validation run on commit `df560939450d487280ebfa4819d3b99074373c0f` passed Vite build, typecheck and unit/Worker tests. Playwright run `51197919324` passed its two browser smoke tests. CodeQL run `51197897554` passed. Semgrep and npm audit passed in run `51198657042`. These results are commit-specific; do not represent them as live end-to-end acceptance of the current system.
+
+Current blockers and limits:
+- The latest full CI run for the branch containing the committed lockfile and pending grant migration must finish before declaring the current HEAD green.
+- The current source changes have not been verified in a new READY Vercel Preview; the last READY deployment is older than the current security work.
+- Real owner sign-in/session restoration and authenticated browser CRUD/publish flows have not been run as E2E tests.
+- No DB write, DDL, grant change, migration, import, backup/restore drill or auth-provider setting change has been performed during this review.
+- Existing 60-row content provenance and a verified restore point remain unresolved.
+- The runtime DB role remains overprivileged until migration 0008 is separately approved and applied.
+- MFA is absent and email verification is not required in the current Neon Auth development configuration. Production readiness is not accepted.
+- Media upload/storage, analytics integration, specialized domain forms, System control plane, public-site live integration and final cross-project regression remain incomplete.
 
 ## 3. Product information architecture — six workspaces + System
 
