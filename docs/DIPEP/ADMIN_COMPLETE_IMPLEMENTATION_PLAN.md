@@ -3,7 +3,7 @@
 **Document type:** Revised owner-facing architecture and implementation specification  
 **Version:** 2.1 — Hybrid Administration + Visitor Intelligence  
 **Date:** 2026-12-23  
-**Status:** Architecture proposal; documentation revision only. Application implementation is NOT authorized by this document.  
+**Status:** Implementation authorized on 2026-12-23 for the administration branch only. Database writes/migrations, authentication/provider changes, production deployment, merge and changes to the protected `portfolio` branch remain separately gated.  
 **Target branch for this document:** `feat/admin-vercel-runtime`  
 **Protected public branch:** `portfolio` — no edits, merge or deployment authorized  
 **Database reference:** Neon project `wandering-poetry-36251011`, development branch `br-orange-cake-bhkl0lsz`, database `neondb`
