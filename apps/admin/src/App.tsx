@@ -43,7 +43,12 @@ const labels = {
     setupWriteFailed:"تعذر كتابة كلمة المرور في سجل اعتماد المالك. لم يتم تأكيد الحفظ.",
     setupSavedSigninFailed:"تم حفظ كلمة المرور في قاعدة البيانات، لكن تسجيل الدخول التلقائي فشل. استخدم صفحة تسجيل الدخول بنفس البيانات.",
     setupSavedSessionFailed:"تم حفظ كلمة المرور وتسجيل الدخول، لكن تعذر تحميل بيانات لوحة الإدارة. أعد تحميل الصفحة.",
-    loginLocked:"تم إيقاف محاولات الدخول مؤقتًا بعد خمس محاولات فاشلة. حاول بعد 15 دقيقة."
+    loginLocked:"تم إيقاف محاولات الدخول مؤقتًا بعد خمس محاولات فاشلة. حاول بعد 15 دقيقة.",
+    authTokenUnavailable:"تم قبول بيانات الدخول، لكن تعذر استخراج رمز جلسة Neon Auth. أعد المحاولة، وإذا تكرر الخطأ نحتاج فحص خدمة المصادقة.",
+    authTokenMissing:"لم تُرجع خدمة المصادقة رمز جلسة. لم يتم فتح لوحة الإدارة.",
+    adminSessionRejected:"تم تسجيل الدخول، لكن الخادم رفض رمز الجلسة. تحققنا من إعداد التحقق من الرمز ويجب إعادة المحاولة.",
+    adminApiUnavailable:"تم تسجيل الدخول، لكن واجهة الإدارة لم تستجب بشكل سليم. أعد المحاولة لاحقًا.",
+    authUnavailable:"تعذر الاتصال بخدمة المصادقة أو استعادة الجلسة."
   },
   en: {
     brand:"ARFAT ALKAMALI", portal:"Administration Portal", heading:"Welcome back",
@@ -80,7 +85,12 @@ const labels = {
     setupWriteFailed:"The owner credential record could not be updated. Password storage has not been confirmed.",
     setupSavedSigninFailed:"The password was saved in the database, but automatic sign-in failed. Sign in manually with the same credentials.",
     setupSavedSessionFailed:"The password was saved and sign-in succeeded, but the admin data could not be loaded. Reload the page.",
-    loginLocked:"Sign-in is temporarily locked after five failed attempts. Try again in 15 minutes."
+    loginLocked:"Sign-in is temporarily locked after five failed attempts. Try again in 15 minutes.",
+    authTokenUnavailable:"Credentials were accepted, but Neon Auth could not provide a session token. Retry; if it persists, the auth service needs inspection.",
+    authTokenMissing:"The authentication service returned no session token. The admin portal was not opened.",
+    adminSessionRejected:"Sign-in completed, but the server rejected the session token. Retry after the token validation fix.",
+    adminApiUnavailable:"Sign-in completed, but the admin API did not respond correctly. Try again later.",
+    authUnavailable:"Could not reach the authentication service or restore the session."
   }
 } as const;
 
@@ -112,12 +122,13 @@ export default function App() {
 
   async function refreshOwner() {
     const token = await getAdminToken();
-    if (!token) { setOwner(null); return; }
+    if (!token) throw new Error("AUTH_TOKEN_MISSING");
     const headers = { Authorization: `Bearer ${token}` };
     const [me,stats] = await Promise.all([
       fetch("/api/admin/me",{headers}), fetch("/api/admin/overview",{headers})
     ]);
-    if (me.status===403 || stats.status===403) { setError("OWNER_NOT_PROVISIONED"); setOwner(null); return; }
+    if (me.status===401 || stats.status===401) throw new Error("ADMIN_SESSION_REJECTED");
+    if (me.status===403 || stats.status===403) throw new Error("OWNER_NOT_PROVISIONED");
     if (!me.ok || !stats.ok) throw new Error("ADMIN_API_UNAVAILABLE");
     const current = await me.json() as {owner:Overview["owner"]};
     setOwner(current.owner);
@@ -251,7 +262,13 @@ export default function App() {
       }
       await refreshOwner();
     } catch (reason) {
-      setError(reason instanceof Error && reason.message==="OWNER_NOT_PROVISIONED" ? "OWNER_NOT_PROVISIONED" : "SIGN_IN_FAILED");
+      const code = reason instanceof Error ? reason.message : "";
+      setError(code === "OWNER_NOT_PROVISIONED" ? "OWNER_NOT_PROVISIONED"
+        : code === "AUTH_TOKEN_UNAVAILABLE" ? "AUTH_TOKEN_UNAVAILABLE"
+        : code === "AUTH_TOKEN_MISSING" ? "AUTH_TOKEN_MISSING"
+        : code === "ADMIN_SESSION_REJECTED" ? "ADMIN_SESSION_REJECTED"
+        : code.startsWith("ADMIN_API_UNAVAILABLE") ? "ADMIN_API_UNAVAILABLE"
+        : "SIGN_IN_FAILED");
     } finally { setSubmitting(false); }
   }
 
