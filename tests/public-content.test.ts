@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { fetchPublishedContent, mergePublishedProjects } from "../lib/dipep-public-content";
-import { projects } from "../data/projects";
+import { fetchPublishedContent, mergePublishedProjects } from "../lib/dipep-public-content.ts";
+import { projects } from "../data/projects.ts";
 
 const record = {
   type: "project",

@@ -1,4 +1,4 @@
-import { projects as staticProjects } from "../data/projects";
+import { projects as staticProjects } from "../data/projects.ts";
 import type { Project, ProjectCategory, ProjectStage } from "../data/projects";
 
 export type PublicLocale = "ar" | "en";
