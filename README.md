@@ -99,7 +99,7 @@ The approved design direction is a controlled hybrid: six primary workspaces wit
 | `/admin/publishing` | Publishing & Discovery | `queue`, `seo`, `preview` |
 | `/admin/system` | System — separate protected control plane | `health`, `sessions`, `audit`, `settings` |
 
-All fifteen capability domains remain in scope: overview; profile; CV; education; experience; skills/taxonomy; organizations/partnerships; projects; labs; research/publications; credentials; pages/navigation; media; localization; publishing/SEO; with System kept as a separate security boundary within the operational capability. The detailed v2 plan defines the exact traceability and module ownership.
+All fifteen capability domains remain in scope: overview; profile & CV; education; experience; skills/taxonomy; organizations/partnerships; projects; labs; research/publications; credentials; pages/navigation; media; localization; publishing & SEO; and protected System operations. The detailed v2 plan defines exact traceability and module ownership.
 
 Query tabs are navigation state only, never authorization. Every protected page, API and server action independently enforces server-side owner authorization. Tabs lazy-load their own data; they do not prefetch all workspaces. Unknown tab keys fall back safely. The System route uses a separate protected layout and stricter policy.
 
