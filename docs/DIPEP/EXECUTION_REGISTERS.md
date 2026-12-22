@@ -76,7 +76,7 @@ Add one row per coherent task. Use stable IDs such as `DIPEP-P0-001`.
 | DIPEP-P1-002 | 1 | Approve domain model and ERD | NOT_STARTED | — | P1-001 | — | |
 | DIPEP-P1-003 | 1 | Approve module contracts and ADRs | NOT_STARTED | — | P1-001, P1-002 | — | |
 | DIPEP-P2-001 | 2 | Establish deterministic toolchain and CI | VERIFIED | feat/admin-vercel-runtime | 8e828f25 | P1 decisions as applicable | QE-P2-005; runs 51199537666, 51200730188, 51200730333 | Admin app only: Node 22.23, committed npm lockfile and npm ci verified; public/root toolchain not changed |
-| DIPEP-P2-002 | 2 | Add admin browser E2E and security CI gates | VERIFIED | feat/admin-vercel-runtime | 8e828f25 | P2-001 | QE-P2-001..004; runs 51200308696, 51200308640, 51200308594, 51200730188 | Playwright, CodeQL, Semgrep and full npm audit pass on source commit f0e9707; E2E is unauthenticated smoke only |
+| DIPEP-P2-002 | 2 | Add admin browser E2E and security CI gates | VERIFIED | feat/admin-vercel-runtime | 8e828f25 | P2-001 | runs 51201478946, 51201478982, 51201478992, 51201479192 | Playwright, CodeQL, Semgrep and full npm audit pass on source commit 7c5a775; E2E is unauthenticated smoke only |
 | DIPEP-P3-001 | 3 | Define normalized content and localization schemas | NOT_STARTED | — | — | P1-002 | — | |
 | DIPEP-P4-001 | 4 | Select and establish database/storage | NOT_STARTED | — | — | P1 ADRs, P3-001 | — | Provider approval required |
 | DIPEP-P4-002 | 4 | Restrict Vercel runtime role to operation-specific table privileges | BLOCKED | feat/admin-vercel-runtime | 0144c2d2 | P0-006 | apps/admin/migrations/0008_runtime_least_privilege_pending_approval.sql | Migration prepared but NOT applied; requires separate approval and verified backup/restore |
@@ -1426,3 +1426,14 @@ The document is a proposed operational standard. Track owner approval separately
 - A read-only SQL query against the snapshot branch failed with `endpoint not found`; branch metadata shows no compute activity. The snapshot's tables/rows, schema consistency and restore operation could not be verified.
 - Classification: candidate pre-import recovery point, NOT a verified backup. Do not delete/recreate it or use it as the sole recovery assurance. Creating an endpoint or performing a restore drill requires separate approval.
 - No endpoint, compute, branch, database or data changes were made.
+
+
+### 26.40 Correct health readiness semantics and owner provisioning verification — 2026-12-23
+
+- Fetched the current admin Preview `/api/health` response at deployment `dpl_EjDewr9GwCTCViSA9UuTnkWtFoap` (commit `ce48621b22266c7a1fbbc7979813cfe117ce4211`). It returned HTTP 200 with state `awaiting-owner-provisioning`, but inspection of the source showed this state was hardcoded whenever environment variables existed; it did not query the database or owner table.
+- Read-only Neon queries on development confirmed `admin_accounts` has exactly one active owner, `neon_auth.user` has one user, and the owner row matches that auth user. No email or account identifiers are recorded in this register.
+- Added `src/domain/health.ts` with explicit classification for zero, exactly one, or invalid multiple active owners.
+- Updated `/api/health` to require `DATABASE_URL`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_JWKS_URL` and `NEON_AUTH_COOKIE_SECRET`; probe the JWKS endpoint with a five-second timeout; perform a real Neon query; and report ready only when exactly one active owner exists. Distinct failure states now identify missing secrets, unavailable auth provider, unavailable database, missing owner and invalid owner count.
+- Added regression coverage for owner state classification and missing private auth cookie secret. Latest admin validation run `51201479192` passed build, expanded typecheck and all 17 unit/Worker contract tests. Playwright `51201478946`, CodeQL `51201478982`, and full dependency/Semgrep security run `51201478992` passed. Public Next.js typecheck/build also passed in run `51201479002`.
+- The current Vercel Preview still points to older commit `ce48621`, so the corrected health route has not yet been live-tested. Vercel status checks for newer commits continue to report the team's build-rate limit. Do not claim the new health response is live until a current Preview is READY and checked.
+- No database writes, grants, DDL, migration execution, owner/auth changes, Vercel environment/configuration changes, merge, Production promotion or `portfolio` branch write occurred.
