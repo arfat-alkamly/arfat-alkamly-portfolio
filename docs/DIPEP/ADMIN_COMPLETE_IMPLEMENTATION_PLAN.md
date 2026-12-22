@@ -1,7 +1,7 @@
 # DIPEP / Gate Hub — Hybrid Administration Architecture & Delivery Plan
 
 **Document type:** Revised owner-facing architecture and implementation specification  
-**Version:** 2.0 — Hybrid Administration Model  
+**Version:** 2.1 — Hybrid Administration + Visitor Intelligence  
 **Date:** 2026-12-23  
 **Status:** Architecture proposal; documentation revision only. Application implementation is NOT authorized by this document.  
 **Target branch for this document:** `feat/admin-vercel-runtime`  
@@ -75,7 +75,7 @@ The six workspaces below are the top-level navigation. The tab keys are stable, 
 
 | Primary route | Workspace | Query-tab keys | Included capabilities |
 |---|---|---|---|
-| `/admin/overview` | Overview | `summary`, `quality` | Live content totals, lifecycle distribution, actionable data/translation/SEO gaps, recent activity summary, safe shortcuts |
+| `/admin/overview` | Overview | `summary`, `quality`, `traffic` | Live content totals, lifecycle distribution, actionable data/translation/SEO gaps, recent activity summary, safe shortcuts, Visitor Intelligence analytics and session/event insights |
 | `/admin/profile` | Profile & CV | `identity`, `cv`, `education`, `experience`, `skills`, `organizations` | Identity, CV, education, experience, skills/groups/proficiency, organizations/partnerships |
 | `/admin/engineering` | Engineering | `projects`, `labs` | Projects/products, labs/experiments, technical documentation and related content |
 | `/admin/research` | Research & Credentials | `research`, `credentials` | Research ideas, publications, research records, certificates, issuers, dates and verification attachments |
@@ -144,6 +144,47 @@ Publishing and SEO remain distinct functional submodules inside the Publishing &
 | SEO & System operations | SEO / System | SEO metadata and indexability; the separate System route provides health, sessions, audit and settings under privileged access |
 
 The fifteen capability domains are tracked separately from the number of routes and backend modules. Publishing and SEO share one workspace but retain distinct workflow responsibilities; System remains a separate protected route and authorization boundary.
+
+
+## 4.1 Visitor Intelligence, Analytics & Interaction Tracking
+
+Visitor Intelligence is a cross-cutting capability owned by the Overview workspace, exposed initially at `/admin/overview?tab=traffic`. It does not create a sixteenth top-level capability or weaken the fifteen-capability matrix. The feature is delivered in Stage 2 after Stage 0 provider, privacy and event-contract decisions.
+
+### Product outcomes
+The owner must be able to understand traffic volume and the real chronological journey through the public site: when a session began and last showed activity; which pages, sections and content records were viewed; which buttons, navigation items and outbound links were clicked; which supported actions occurred; and the order and timestamp of those events. Analytics must distinguish anonymous visitors, returning pseudonymous visitors, contacts who voluntarily submitted information, and any future authenticated public users.
+
+### Dashboard metrics and filters
+Provide provider-backed, date-filterable and comparable metrics: unique visitors, sessions, page views, new/returning visitors, average session duration, engaged sessions and documented engagement definition, pages/session, bounce or non-engagement rate with provider-specific definition, landing/exit pages, traffic sources/referrers, approximate geographic distribution, devices/browsers/OS, popular content and interaction performance. Support today, 7/30/90-day ranges, custom ranges and previous-period comparison. Every metric must show its date range, source and definition where ambiguity exists.
+
+### Session registry and visitor detail
+Provide a paginated session registry with pseudonymous visitor ID, session ID, start time, last activity, end time when reliably observed, calculated duration, landing/last page, page-view count, referral/source, approximate geography, device/browser/OS, new/returning classification and prior-session count where supported. Opening a session shows its ordered event timeline. Visitor detail shows available identity classification, first/last visit, session history, page/content views, interactions, outbound links and event timeline, and only contact details explicitly submitted by the visitor or an authorized authenticated identity.
+
+### Event taxonomy and chronological activity
+Define a versioned event schema and stable names for page views, section/navigation changes, project/content detail views, credential/research/lab views, button/link clicks, GitHub/LinkedIn/Telegram and other outbound clicks, verified file downloads, media play where applicable, internal search, locale changes and successful contact-form submission. Events carry only relevant fields: event name/time, page path, safe element identifier/label, content ID/type, locale, session ID, pseudonymous visitor ID and allowlisted event properties. Do not capture form field contents, passwords, tokens, full URLs containing sensitive query values, or arbitrary DOM text. Distinguish impressions/views, clicks, download initiation and verified download completion; do not infer one from another.
+
+### Content and interaction analysis
+Report most-viewed projects, credentials, research and labs; most-viewed pages and landing/exit pages; most-clicked buttons/links and outbound destinations; navigation paths and transitions; repeat-viewed content; engagement by workspace/content type and locale. Keep views, clicks, media plays and completed downloads as separate event classes. Support filters by date, page, content ID/type, event, source, geography and device when those dimensions are available.
+
+### Visitor identity and contact governance
+- Anonymous visitors remain anonymous. Use a random/pseudonymous identifier only when justified and permitted; do not infer a name/email from a visit.
+- A visitor who submits a contact form may have the exact fields they supplied stored in the contact workflow. Link that contact to analytics activity only where the purpose, notice and consent/legal basis support the linkage.
+- Future authenticated public users may be linked to account identity only under an explicit reviewed policy.
+- No covert fingerprinting, credential harvesting, email discovery, cross-site identity enrichment or hidden deanonymization.
+- Restrict contact details and message contents more tightly than aggregate analytics; redact them from routine logs and exports.
+
+### Integration, storage and APIs
+Evaluate PostHog or another privacy-appropriate analytics provider using event fidelity, privacy controls, data residency, retention/deletion, cost, export/API support and operational fit. Keep raw analytics in the selected analytics provider where practical; do not duplicate event-level personal data in the CMS database without a documented need and ADR approval. If a local operational index is required, define minimal pseudonymous session/event projections, retention and deletion semantics before migration. Analytics APIs are owner-only, server-authorized, paginated, bounded and rate-limited. Proposed contracts include overview metrics, session list/detail, visitor detail and content/interaction reports. No provider-specific SDK or schema is assumed implemented by this plan.
+
+### Privacy, security and data quality
+Apply data minimization, purpose limitation, consent/notice review, retention/deletion controls, access logging, redaction, secure transport and least-privilege access. Exclude internal/test traffic through a documented mechanism. Do not collect sensitive form content or secrets. Geographic data is approximate only. Status labels must distinguish Connected (connection verified), Collecting (real events observed), No Data Yet, Not Configured and Error (diagnostic evidence exists). Never show mock counts, invented visitors, simulated green health or unsupported claims of completed downloads.
+
+### Delivery and acceptance
+- **Stage 0:** inventory current public-site routes and interactive elements; compare providers; define event taxonomy, identity/linkage rules, consent/privacy and retention; create ADR-008.
+- **Stage 1:** define contracts and dashboard shell/reading interfaces without public tracking or production data changes; establish access-control and empty/error/not-configured states.
+- **Stage 2:** after separate approval, integrate tracking into the public site, verify actual event ingestion, enable session timelines and content reports, and activate contact linkage only for voluntarily supplied/authorized identity.
+- Acceptance requires verified real-source metrics; session details and ordered timestamps; page/content and interaction attribution; accurate distinction between views/clicks/download initiation/completion; privacy-safe anonymous identity; explicit contact submission linkage; effective owner-only authorization; search/filter/date comparison; retention/deletion controls; and recorded security, privacy, performance and integration evidence.
+
+**Approval boundary:** building administration-side contracts and non-tracking UI may occur only within the separately approved administration scope. Adding tracking code/SDK to the public site, changing branch `portfolio`, enabling production collection, provisioning analytics infrastructure, changing database schema or exporting personal data requires a separate explicit owner approval after ADR-008 and impact review. No such action is authorized by this specification.
 
 ## 5. Logical data model and database specification
 
@@ -259,6 +300,11 @@ All `/api/admin/**` endpoints require an authenticated owner and server-side aut
 | GET/POST/PATCH | `/api/admin/localization/**` | Locale inventory and translation operations |
 | GET/PATCH | `/api/admin/seo/**` | SEO metadata, indexability and preview |
 | GET | `/api/admin/audit` | Paginated append-only audit events |
+| GET | `/api/admin/analytics/overview` | Provider-backed visitor and traffic metrics with date range and comparison | 
+| GET | `/api/admin/analytics/sessions` | Paginated visitor sessions with bounded filters | 
+| GET | `/api/admin/analytics/sessions/:id` | Authorized session details and chronological event timeline | 
+| GET | `/api/admin/analytics/visitors/:id` | Pseudonymous visitor summary and linked sessions; contact fields only where explicitly submitted/authorized | 
+| GET | `/api/admin/analytics/content` | Content views, interactions, outbound clicks and verified downloads |
 | GET | `/api/admin/system/health` | Private, bounded component health checks |
 | GET/POST | `/api/admin/system/sessions` | List/revoke owner sessions, subject to provider API support |
 | GET/PATCH | `/api/admin/system/settings` | Typed non-secret settings |
@@ -361,7 +407,7 @@ Use OWASP Top 10 and OWASP ASVS 5.0.0 as verification references. No certificati
 - Typecheck/build/unit/integration/E2E checks pass in a recorded environment; no claim until run.
 
 ### Stage 2 — Complete platform operations and advanced governance
-**Scope:** pages/sections/navigation; secure media lifecycle; complete localization and translation quality; publishing preview and SEO; System route (health, sessions, audit, settings); advanced security verification, performance and recovery.
+**Scope:** pages/sections/navigation; secure media lifecycle; complete localization and translation quality; publishing preview and SEO; System route (health, sessions, audit, settings); Visitor Intelligence (analytics integration, event ingestion/verification, visitor sessions, chronological activity timelines, content/interaction analysis and privacy-governed contact identity); advanced security verification, performance and recovery.
 
 **DB outputs:** approved pages/sections/navigation, media metadata and relationships, localized SEO records, typed settings, optional publication event history. Provider-managed sessions remain external unless a minimal indexed view is required.
 
@@ -412,6 +458,7 @@ Each work item must declare file/schema ownership, dependencies, environment, ac
 | R-10 | Excessive route/module splitting | Navigation and maintenance overhead | Six workspaces, modular monolith, explicit bounded contexts |
 | R-11 | Unbounded lists and all-tabs prefetch | Slow UI and DB load | Pagination, lazy loading, query/index review |
 | R-12 | Private content/media leaks through cache, SEO or projections | Confidentiality/reputation harm | Public allowlists, no-store admin, negative tests |
+| R-13 | Visitor analytics over-collects personal data, misattributes anonymous identities, or displays fabricated/incomplete events | Privacy, trust and decision-quality harm | ADR-008; data minimization, consent review, pseudonymous IDs, explicit identity linking, retention/deletion controls, real-source status states and event verification |
 
 ## 12. Decision records required before implementation
 
@@ -422,6 +469,7 @@ Each work item must declare file/schema ownership, dependencies, environment, ac
 - **ADR-005:** media storage provider, private bucket, processing and delivery model.
 - **ADR-006:** rate-limit storage/edge mechanism and operational policy.
 - **ADR-007:** audit retention, health disclosure and session-management capability.
+- **ADR-008:** analytics provider, event taxonomy, visitor/session identity boundaries, consent and privacy governance, retention/deletion, data residency and admin access.
 
 ADRs must record PROPOSED/APPROVED/REJECTED status. This plan does not silently approve provider or infrastructure changes.
 
