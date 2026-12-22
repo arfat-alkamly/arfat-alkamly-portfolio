@@ -55,4 +55,15 @@ Because every existing row remains draft/private, the endpoint should return zer
 
 ## Current change boundaries
 
-The public branch `portfolio` was read only. Admin API/schema changes are on `feat/admin-vercel-runtime`. The separate branch `test/dipep-public-integration` was created from `portfolio` and remains untouched so far. No production deployment, merge, database write or public environment change occurred.
+The public branch `portfolio` was read only. Admin API/schema changes are on `feat/admin-vercel-runtime`. The separate branch `test/dipep-public-integration` was created from `portfolio` and now contains the first project-content integration slice: a server-only public API adapter with strict endpoint/response validation, slug-based merge over static fallbacks, and wiring for the home, project directory and project detail views. The branch has six contract tests and a scoped CI workflow; run 6 passed Typecheck, Unit Tests and Next.js Build. Its Vercel Preview reached READY. The API URL is not configured, so it continues to render the existing static content. No production deployment, merge, database write or public environment change occurred.
+
+
+## Addendum — first project integration slice
+
+- Test branch: `test/dipep-public-integration`, commit `e2699c84acda50ee84e9b99f086707917b28e7d4`.
+- Server-side adapter uses `DIPEP_PUBLIC_CONTENT_API_URL` only when configured; it rejects untrusted hosts and non-exact API paths, validates response shape, and never sends browser credentials or a database URL.
+- The home featured-project list, project directory, project metadata and project detail lookup use published API records when available, while retaining static content for missing/invalid records.
+- Contract tests: six tests, all passed in GitHub Actions run 6. Next.js build and TypeScript check passed.
+- Preview: https://arfat-git-test-dipep-public-integration-arfat-alkamly.vercel.app (READY). Since no API URL is configured, this is a static-fallback Preview, not proof of live DB integration.
+- Admin CI run 79 passed after separating admin UI/tooling from the public Next.js typecheck. Admin Vercel Preview commit 427480c reached READY; the latest 60073b5 Preview was still building/queued.
+- Production site remains on `portfolio` HEAD `1498ccb4a7bbfe13e59ef1becdbe2587064cca5a`. No Production deployment or merge.

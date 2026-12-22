@@ -1345,3 +1345,17 @@ The document is a proposed operational standard. Track owner approval separately
 - Current commit `c160411c6d1ab82112f84876f0d56b2e3650df30` is on `feat/admin-vercel-runtime`. The corresponding Vercel Preview builds are queued/pending at the time of this record; no latest-commit Build/Typecheck/Unit result is claimed.
 - Remaining blockers: public API stable unauthenticated reachability and least-privilege read path; public-site Preview environment configuration (requires a separately reviewed setting change); populate missing profile/organization/media content; expand skills model; migrate project case-study detail fields; authenticated browser E2E and final regression.
 - No production deployment, merge, public branch update, Neon row/schema write, auth/provider setting change, or public-site environment change occurred.
+
+
+### 26.34 First public-site project integration slice and cross-project validation — 2026-12-23
+
+- On isolated branch `test/dipep-public-integration` (base: protected `portfolio` HEAD `1498ccb4a7bbfe13e59ef1becdbe2587064cca5a`), added a server-side-only public projection adapter for project records. It validates the endpoint host/path and response shape, requests one locale/type, and merges only valid published records by stable slug over the existing static catalogue. Static content remains the fallback when the endpoint is absent, unreachable or returns malformed data.
+- Wired the project directory, project detail route/metadata and home featured-project views to use the adapter. Static case-study details remain as fallback until structured project body translations are populated.
+- Added six unit contract tests for missing endpoint fallback, trusted endpoint validation, response filtering, static merge, new record append and malformed category rejection. Added a branch-scoped CI workflow.
+- Public integration GitHub Actions run 6 (`51188572196`) passed: Typecheck, Unit Contract Tests and Next.js Build.
+- Vercel public-site Preview for the test branch reached READY: https://arfat-git-test-dipep-public-integration-arfat-alkamly.vercel.app. The configured API environment variable is intentionally absent, so the preview still uses static fallback data; no live Neon data was exposed.
+- Admin GitHub Actions run 79 (`51188953165`) passed: Vite SPA build, Typecheck and Unit Contract Tests.
+- Admin Vercel Preview for commit `427480ce34ba2aa73543eac82185a3c0096befe2` reached READY: https://dipep-admin-47mb5t5in-arfat-alkamly.vercel.app. A newer Preview for `60073b5e4f3843e86454c76a002f7d276413778c` was queued/building when recorded; admin code itself is unchanged from the READY preview.
+- Root Next.js build/typecheck separation was corrected: admin UI TSX and Vite/Cloudflare tooling are excluded from the public app's typecheck, while the API Worker dependency graph remains typechecked. Admin UI continues to be typechecked by the admin CI workflow.
+- The protected `portfolio` branch remains at `1498ccb4a7bbfe13e59ef1becdbe2587064cca5a`. No Production deploy, merge, public branch write, DB write/DDL/migration, or Vercel environment-variable change occurred.
+- Remaining blockers: stable public API deployment and Preview env configuration; full page adapters for labs, credentials, research, skills, profile/CV and organizations; skills per-item level/note model; managed-media records; project case-study body population; authenticated browser E2E and full cross-project regression.
