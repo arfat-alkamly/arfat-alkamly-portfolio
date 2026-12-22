@@ -1,7 +1,7 @@
 import type { ContentType } from "./content.ts";
 
 /** Explicit public projection allowlists; raw owner-managed JSON is never returned. */
-export const publicPayloadKeys: Record<ContentType, readonly string[]> = {
+export const publicPayloadKeys: Record<string, readonly string[]> = {
   project: ["category","stack","statusAr","statusEn","contribution","contributionEn","labelAr","labelEn","repository","stage","lifecycleLabelAr","lifecycleLabelEn","updatedAt","imagePath","disclosureScope"],
   credential: ["kind","category","issuerAr","issuerEn","programAr","programEn","dateAr","dateEn","skills","competencies","badgeId","verifyUrl","documentUrl","imagePath"],
   skill: ["domainId","domainTitleAr","domainTitleEn","level","levelAr","levelEn","domainOrder","skillOrder","items"],
