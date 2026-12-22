@@ -252,7 +252,8 @@ export default function App() {
   async function signIn(event:FormEvent<HTMLFormElement>) {
     event.preventDefault(); setSubmitting(true); setError("");
     try {
-      const result = await authClient.signIn.email({email,password});
+      const normalizedEmail = email.trim().toLowerCase();
+      const result = await authClient.signIn.email({ email: normalizedEmail, password });
       if (result.error) {
         const authError = result.error as { status?: number; code?: string; message?: string };
         const authCode = typeof authError.code === "string" && /^[A-Z0-9_]{1,64}$/i.test(authError.code)
