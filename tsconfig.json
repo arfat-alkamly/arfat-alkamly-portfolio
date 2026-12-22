@@ -36,6 +36,11 @@
     ".next/types/**/*.ts"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    "apps/admin/cloudflare.config.ts",
+    "apps/admin/vite.config.ts",
+    "apps/admin/vite.vercel.config.ts",
+    "apps/admin/tests/**",
+    "apps/admin/.cloudflare/**"
   ]
 }
