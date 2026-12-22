@@ -566,6 +566,8 @@ function publicPreflight(request: Request): Response {
   return new Response(null,{status:204,headers});
 }
 async function publicContent(request: Request, env: Env): Promise<Response> {
+  const origin = request.headers.get("Origin");
+  if (origin && !publicOrigins.has(origin)) return json({error:"ORIGIN_DENIED"},403);
   const url=new URL(request.url);
   const locale=url.searchParams.get("locale")==="en"?"en":"ar";
   const limit=Math.min(100,Math.max(1,Number(url.searchParams.get("limit"))||50));
