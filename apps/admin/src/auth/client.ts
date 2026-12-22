@@ -12,8 +12,13 @@ export const authClient = createAuthClient(authUrl, {
 });
 
 export async function getAdminToken(): Promise<string | null> {
-  // The session cookie token is an opaque session identifier, not the API JWT.
-  // Neon Auth exposes the signed JWT through its dedicated client helper.
-  const token = await authClient.getJWTToken();
+  // Skip the proxy's short-lived session-data cookie cache. Fetch a fresh
+  // Neon Auth session so its set-auth-jwt response header is applied by the
+  // SDK before the session token is used as an API bearer token.
+  const { data, error } = await authClient.getSession({
+    query: { disableCookieCache: true }
+  });
+  if (error) throw error;
+  const token = data?.session?.token;
   return typeof token === "string" && token.length > 0 ? token : null;
 }
