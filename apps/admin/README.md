@@ -1,50 +1,43 @@
-# Independent DIPEP Administration Application
+# DIPEP Administration — Vercel Runtime
 
-This is a separate React/Vite SPA and Cloudflare Worker API. It is not part of the public Next.js runtime or Vercel deployment.
+The administration application is an independent React/Vite SPA with a Vercel Node.js API function. It is isolated from the public Next.js site and is deployed from `feat/admin-platform-foundation`.
 
-## Verified infrastructure state (2026-12-19)
+## Runtime architecture
 
-- Worker target: `arfat-admin`; intended hostname: `https://arfat-admin.arfat-alkamly.workers.dev`.
-- Source branch: `feat/admin-platform-foundation`; application root: `apps/admin`.
-- Neon PostgreSQL project: `wandering-poetry-36251011`; target branch: `development` (`br-orange-cake-bhkl0lsz`); database: `neondb`.
-- Initial database migrations 0001–0003 and the additive login-lockout migration 0004 are applied.
-- The active owner allowlist row is provisioned in `public.admin_accounts`, and the matching Neon Auth user exists. The Auth user is currently **not email-verified**; complete the email OTP verification flow before first successful owner sign-in. The Worker requires a valid, verified session whose subject and email match the allowlist row.
-- The twelve application tables exist. At the latest read-only verification, `admin_accounts` contained the owner row and the content, revision, media, settings, taxonomy and audit tables contained zero rows.
-- The canonical bilingual content manifest builder and guarded importer are present. The manifest has not been generated/reviewed and no content records have been imported.
-- Owner-only content CRUD, revision, archive/publish and audit APIs plus the bilingual registry UI are implemented in source. Runtime behavior has not yet been verified by a deployed Worker.
-- A public read API exists, but the public website is not connected.
-- Runtime DB role: `dipep_admin_runtime`; use only this least-privilege role for the Worker.
-- Cloudflare currently lists no deployed Worker scripts for this account. The `arfat-admin` Worker is not deployed and its workers.dev hostname is not yet live.
-- Cloudflare R2 API reports that R2 must first be enabled in the Cloudflare Dashboard. No R2 bucket is currently verifiable in this account; uploads remain unavailable. No paid subscription has been initiated.
-- Tests and deployment remain pending. Do not claim production readiness.
+- **Hosting:** Vercel project `dipep-admin`, application root `apps/admin`.
+- **Frontend:** React 19 + Vite; static build output in `dist/`.
+- **API:** `api/[...path].ts` adapts Vercel Node.js requests to Web `Request`/`Response` and invokes the existing API handler.
+- **Authentication:** Managed Neon Auth through the same-origin `/api/auth/*` proxy. Do not call Neon Auth directly from the browser; the proxy enforces persistent failed-login lockout.
+- **Database:** Neon PostgreSQL on the `development` branch, using the least-privilege `dipep_admin_runtime` connection.
+- **Authorization:** verified Neon Auth identity plus an active matching `admin_accounts` owner row. Deny by default.
+- **Browser checks:** Playwright; CI runs typecheck, production build and Chromium E2E tests.
 
-See [DEPLOYMENT_RUNBOOK.md](./DEPLOYMENT_RUNBOOK.md) for the remaining safe sequence.
+## Vercel environment variables
 
-## Local setup
+Configure these as server-side Vercel variables only:
 
-1. Use Node.js 22.19+.
-2. Copy `.env.example` to `.env.local`.
+- `DATABASE_URL`: least-privilege Neon development runtime connection string.
+- `NEON_AUTH_BASE_URL`: Neon Auth development endpoint.
+- `NEON_AUTH_JWKS_URL`: Neon Auth development JWKS endpoint.
+
+These variables are scoped to Vercel Preview and Development environments only. Do not add development database credentials to Production. Never expose them through `VITE_*` variables or commit them to Git.
+
+## Local development
+
+1. Use Node.js 22.
+2. Copy `.env.example` to a local `.env.local` and fill it with development-only values.
 3. Run `npm install`.
-4. Configure Cloudflare and Neon development credentials locally without committing them.
-5. Run `npm run dev`.
+4. Run `npm run dev` for the Vite interface.
+5. Run `npm run typecheck`, `npm run build`, and `npm run test:e2e` before submitting changes.
 
-## Secrets
+The Vite development server serves the UI. For full local API/auth integration, run the app through Vercel's local function runtime with the same development-only environment variables.
 
-Install the runtime database URL only as a Cloudflare Worker secret named `DATABASE_URL`. Never commit it or place it in a Vite variable. Auth base/JWKS URLs are public branch configuration and currently appear in `cloudflare.config.ts`.
+## Security and release boundaries
 
-## Architecture
-
-- Browser: React + Vite + Neon Auth client; auth traffic uses the same-origin `/api/auth` Worker proxy and retrieves JWTs from `getSession().session.token`.
-- API: Cloudflare Worker proxies managed Neon Auth requests, applies persistent failed-password lockout, and verifies admin API sessions server-side through Neon Auth JWKS.
-- Data: Neon PostgreSQL through the Neon serverless HTTP driver and Drizzle.
-- Authorization: valid verified Auth identity plus active matching `admin_accounts` row. Deny by default.
-- Media: Cloudflare R2 is the intended provider; enablement, private bucket provisioning and upload pipeline are pending.
-
-## Import and disclosure controls
-
-- Generate and review the canonical manifest before importing. The guarded importer requires both `--apply` and `DIPEP_IMPORT_APPROVED=YES`.
-- Import only to Neon development, using the least-privilege runtime role.
-- Do not import unreviewed or unverified personal claims, credentials, ownership, or media references.
-- Preserve the AEGIS-TITAN public-summary-only disclosure boundary.
-- Do not connect the admin API to the public website until content mapping, import reconciliation, media handling and public read contracts are verified.
-- No merge into the public-site branch or production deployment is authorized by this document.
+- Vercel Preview deployments are protected by Vercel team SSO.
+- Public registration remains disabled; owner access is allowlisted.
+- Keep the same-origin auth proxy and login lockout guard intact.
+- The public website and its `portfolio` branch are not part of this project.
+- Do not import content or connect public-site reads until the owner has reviewed the canonical import manifest and public content contract.
+- Media upload remains unavailable until a private storage provider and upload pipeline are selected and tested.
+- No production deployment or production database access is authorized by this setup.

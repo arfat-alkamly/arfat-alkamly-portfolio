@@ -3,8 +3,6 @@
 !.env.example
 node_modules/
 dist/
-.cloudflare/
-.cf/
 .vite/
 
 .generated/

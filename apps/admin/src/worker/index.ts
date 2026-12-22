@@ -5,6 +5,13 @@ import { getDatabase } from "../db/client";
 import { adminAccounts, auditEvents, contentItems, contentRevisions, contentTranslations } from "../db/schema";
 import { archiveSchema, contentCreateSchema, contentTypes, contentUpdateSchema, publishSchema, validateContentPayload } from "../domain/content";
 
+export type Env = {
+  DATABASE_URL: string;
+  NEON_AUTH_BASE_URL: string;
+  NEON_AUTH_JWKS_URL: string;
+  ASSETS?: { fetch(request: Request): Promise<Response> };
+};
+
 type Owner = { id: string; authUserId: string; email: string; name: string | null };
 
 let jwksCache: { url: string; value: ReturnType<typeof createRemoteJWKSet> } | null = null;
@@ -629,7 +636,7 @@ export default {
       }
       return secure(json({ error: "NOT_FOUND" }, 404));
     }
-    const response = await env.ASSETS.fetch(request);
+    const response = env.ASSETS ? await env.ASSETS.fetch(request) : new Response("Not Found", { status: 404 });
     const isHtml = response.headers.get("content-type")?.includes("text/html") ?? false;
     const isLocal = url.hostname === "localhost" || url.hostname === "127.0.0.1";
     return secure(response, isHtml && !isLocal);
@@ -637,4 +644,4 @@ export default {
       return secure(databaseError(error));
     }
   }
-} satisfies ExportedHandler<Env>;
+};
