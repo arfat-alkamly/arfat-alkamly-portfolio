@@ -270,14 +270,24 @@ export default function App() {
       }
       await refreshOwner();
     } catch (reason) {
-      const code = reason instanceof Error ? reason.message : "";
+      const thrown = typeof reason === "object" && reason !== null
+        ? reason as { message?: unknown; status?: unknown; code?: unknown; body?: { code?: unknown }; error?: { code?: unknown; status?: unknown } }
+        : {};
+      const code = typeof thrown.message === "string" ? thrown.message : "";
+      const status = Number(thrown.status ?? thrown.error?.status) || 0;
+      const rawCode = thrown.code ?? thrown.body?.code ?? thrown.error?.code;
+      const authCode = typeof rawCode === "string" && /^[A-Z0-9_]{1,64}$/i.test(rawCode)
+        ? rawCode.toUpperCase()
+        : code === "Failed to fetch" ? "NETWORK_ERROR" : "REQUEST_REJECTED";
       setError(code.startsWith("AUTH_DIAGNOSTIC_") ? code
         : code === "OWNER_NOT_PROVISIONED" ? "OWNER_NOT_PROVISIONED"
         : code === "AUTH_TOKEN_UNAVAILABLE" ? "AUTH_TOKEN_UNAVAILABLE"
         : code === "AUTH_TOKEN_MISSING" ? "AUTH_TOKEN_MISSING"
         : code === "ADMIN_SESSION_REJECTED" ? "ADMIN_SESSION_REJECTED"
         : code.startsWith("ADMIN_API_UNAVAILABLE") ? "ADMIN_API_UNAVAILABLE"
-        : "SIGN_IN_FAILED");
+        : status === 429 || authCode === "LOGIN_LOCKED" ? "LOGIN_LOCKED"
+        : status === 401 || ["INVALID_EMAIL_OR_PASSWORD","INVALID_CREDENTIALS"].includes(authCode) ? "INVALID_CREDENTIALS"
+        : `AUTH_DIAGNOSTIC_${status}_${authCode}`);
     } finally { setSubmitting(false); }
   }
 
