@@ -186,6 +186,58 @@ Apply data minimization, purpose limitation, consent/notice review, retention/de
 
 **Approval boundary:** building administration-side contracts and non-tracking UI may occur only within the separately approved administration scope. Adding tracking code/SDK to the public site, changing branch `portfolio`, enabling production collection, provisioning analytics infrastructure, changing database schema or exporting personal data requires a separate explicit owner approval after ADR-008 and impact review. No such action is authorized by this specification.
 
+## 4.2 Public Website Integration & Content Source of Truth
+
+The public Next.js website and the DIPEP administration database currently operate as separate content sources. This is a confirmed integration gap, not a visual/UI issue.
+
+### Current public-site source map (read-only inspection of `portfolio`)
+
+| Public capability | Current source | Neon mirror | Integration state |
+|---|---|---:|---|
+| Home / featured projects | `data/projects.ts` plus page copy | 9 project rows | Static; no runtime DB fetch |
+| Project directory and case studies | `data/projects.ts`, `app/projects/[slug]/page.tsx` detail/research brief objects | 9 project rows | Summary fields mirrored; deep case-study body not populated |
+| Skills directory | `app/skills/SkillsExplorer.tsx` hardcoded domain/skill/level/note objects | 4 skill-group rows | Shape mismatch: DB currently stores string items, not per-skill level/note |
+| CV skills | `data/skills.ts` | 4 skill-group rows | Static |
+| Labs | `data/labs-directory.ts` (17 records); legacy `data/labs.ts` also exists with 5 records | 17 lab rows | Static; canonical dataset must be selected explicitly |
+| Credentials | `data/credentials.ts` | 17 credential rows | Static; verify media and document mapping before cutover |
+| Research | `app/research/page.tsx` local 13-item catalog | 13 research rows | Static; DB translations contain category/question/method/outcome/tags |
+| About/profile and CV identity | page components and local copy | No profile/education/experience rows | Not yet modeled as live records |
+| Organizations | `app/organizations/edunivora/page.tsx` local product/founder copy | No organization rows | Static; not represented in current DB |
+| Media | `public/**` assets and static paths | `media_assets=0`, `media_translations=0`, `content_media=0` | No managed-media pipeline or asset linkage |
+
+### Confirmed Neon content state
+
+- 60 rows exist: 9 projects, 17 credentials, 17 labs, 13 research items and 4 skill groups.
+- 120 translations and 60 revisions exist.
+- All 60 content rows are `draft` + `owner_private`; none are eligible for the public projection.
+- Credential, research and skill translations are marked complete in both locales. Lab translations are draft in both locales. Project translations are draft in both locales.
+- The public API correctly filters to `published` + `public` records and complete locale translations. Therefore, with the current data states, it should return no public records. Do not change statuses merely to make the website appear connected.
+- Existing slugs and counts align with the public datasets, but source-manifest provenance and exact full-payload equivalence still require verification. Do not re-import or overwrite rows based on count similarity alone.
+
+### Existing public API contract
+
+The admin Worker already exposes `GET /api/public/content` and uses explicit payload/body key allowlists, locale filtering, cache headers and an origin allowlist. The allowlist now has an explicit entry for all fourteen supported content types; project body projection includes the case-study sections required by the public project route.
+
+Important runtime boundary:
+- The public Vercel project `arfat` currently has no environment variables configured.
+- The admin Vercel project has its own server-side Neon/Auth runtime variables. Do not copy its privileged database URL or auth secrets into the public site.
+- Preview deployments are protected; the public API must be tested through a stable, intentionally public read-only projection endpoint, not by weakening preview protection.
+- The API's CORS allowlist contains the stable public site origins. Prefer server-side fetching from Next.js so the browser never receives database credentials and CORS is not treated as authorization.
+
+### Required integration design
+
+1. Introduce a server-only public-content adapter in the Next.js application, with a single configured API base URL and strict response validation.
+2. Keep static content as a temporary fallback until the matching DB record is published, public, locale-complete and passes shape validation. Merge by stable slug; never replace a good static record with an empty or malformed API response.
+3. Preserve current page-specific content during migration. Project detail pages require structured case-study sections; skills require per-skill levels/notes; profile, education, experience and organization content need explicit records; media requires asset references and localization.
+4. Add contract tests for all fourteen public projections and page adapters. Test Arabic and English independently.
+5. Verify a complete owner workflow in Preview: edit -> save -> revision -> submit/review -> publish -> public API projection -> public page render -> unpublish/rollback. No record becomes public during compatibility testing.
+6. Configure only a least-privilege, read-only public data path after a reviewed deployment design. Never expose `DATABASE_URL`, Neon Auth secrets, or admin Bearer tokens to browser code.
+
+### Explicit boundary
+
+The protected `portfolio` branch remains read-only. Public-site integration code is developed on a separate test branch. Admin API and schema-contract changes remain on `feat/admin-vercel-runtime`. No production environment variable, deployment, migration, publication or merge is implied by this section.
+
+
 ## 5. Logical data model and database specification
 
 This section is a **target logical schema**, not a claim that every table or column already exists. Before a migration, inspect the exact live DDL, Drizzle schema, migration history, constraints, indexes, privileges and existing rows. Prefer additive, compatible migrations. Do not recreate existing relations or rename columns blindly.
