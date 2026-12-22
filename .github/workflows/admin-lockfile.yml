@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   generate-lockfile:
@@ -24,6 +24,17 @@ jobs:
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Validate clean lockfile install
         run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Commit generated lockfile
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/admin/package-lock.json
+          if git diff --cached --quiet; then
+            echo "Lockfile is already current."
+          else
+            git commit -m "Add deterministic admin npm lockfile"
+            git push
+          fi
       - name: Upload package lock
         uses: actions/upload-artifact@v4
         with:
