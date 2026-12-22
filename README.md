@@ -85,16 +85,25 @@ Observed content distribution: 9 projects, 17 credentials, 17 labs, 13 research 
 - No production deployment or public-branch change was authorized.
 - Secrets, passwords, hashes, tokens and cookies must never be copied into documentation, logs, commits or chat.
 
-## 5. Target product information architecture
+## 5. Target product information architecture — Hybrid Gate Hub
 
-1. **Overview:** platform status, content counts, drafts awaiting review, recent activity and safe operational indicators.
-2. **Content studio:** searchable/filterable content inventory; dedicated domain forms; draft/review/publish/archive controls; validation and preview.
-3. **Professional identity:** profile, biography, education, experience, skills, credentials, organizations, achievements and research.
-4. **Projects and labs:** structured descriptions, roles, technologies, outcomes, galleries, related content and disclosure controls.
-5. **Media library:** secure upload, metadata, localized alt text/captions, variants, usage references, replacement and orphan detection.
-6. **Site management:** navigation, homepage sections, SEO defaults, social metadata and approved site settings.
-7. **Editorial workflow:** review queue, revision comparison, approval history, publication scheduling where supported, rollback and archive.
-8. **Governance and operations:** owner access, audit events, security settings, backup/restore evidence, health checks and release records.
+The approved design direction is a controlled hybrid: six primary workspaces with URL-backed query tabs, plus an independently protected System route. Gate Hub is the working name for this administration experience; DIPEP remains the product and repository source of truth.
+
+| Primary route | Workspace | Query tabs |
+|---|---|---|
+| `/admin/overview` | Overview | `summary`, `quality` |
+| `/admin/profile` | Profile & CV | `identity`, `cv`, `education`, `experience`, `skills`, `organizations` |
+| `/admin/engineering` | Engineering | `projects`, `labs` |
+| `/admin/research` | Research & Credentials | `research`, `credentials` |
+| `/admin/content` | Pages & Media | `pages`, `navigation`, `media`, `localization` |
+| `/admin/publishing` | Publishing & Discovery | `queue`, `seo`, `preview` |
+| `/admin/system` | System — separate protected control plane | `health`, `sessions`, `audit`, `settings` |
+
+All fifteen capability domains remain in scope: overview; profile; CV; education; experience; skills/taxonomy; organizations/partnerships; projects; labs; research/publications; credentials; pages/navigation; media; localization; publishing/SEO; with System kept as a separate security boundary within the operational capability. The detailed v2 plan defines the exact traceability and module ownership.
+
+Query tabs are navigation state only, never authorization. Every protected page, API and server action independently enforces server-side owner authorization. Tabs lazy-load their own data; they do not prefetch all workspaces. Unknown tab keys fall back safely. The System route uses a separate protected layout and stricter policy.
+
+The interface must be responsive, mobile-first, Arabic RTL/English LTR, accessible and data-backed. Metrics and health states must come from actual database/provider checks; never use mock values or simulated green indicators. Keep the current public website and `portfolio` branch unchanged.
 
 ## 6. Target architecture and non-negotiable rules
 
@@ -124,20 +133,14 @@ Only approved content may enter the public projection. State transitions must be
 - Lighthouse Performance target: 90 or higher, measured on a defined representative profile.
 - No quality claim is accepted without reproducible evidence and a recorded test environment.
 
-## 7. Complete execution roadmap
+## 7. Two-stage execution roadmap
 
-| Phase | Scope | Required deliverable / exit condition |
+| Gate / stage | Scope | Required deliverable / exit condition |
 |---|---|---|
-| 0 — Baseline & readiness | Reconcile repository, runtime, toolchain, DB provenance, access and current test baseline | Evidence-backed baseline; blockers and ADRs identified |
-| 1 — Domain & contracts | Confirm domain model, content types, ownership, visibility, API contracts and public projection | Approved domain/API contracts and traceability |
-| 2 — Data reconciliation | Inventory all source content, map fields, identify duplicates/gaps, establish verified backup/restore, plan migration/import | Signed-off mapping, recoverable snapshot and dry-run evidence before any write |
-| 3 — CMS managers | Build complete dedicated managers, validation, search/filter, previews and lifecycle operations | All approved content types manageable without routine JSON editing |
-| 4 — Media platform | Storage decision, secure upload, metadata, localization, transformations, references and cleanup | End-to-end secure media lifecycle and recovery evidence |
-| 5 — Identity & site configuration | Profile, education, experience, skills, navigation, SEO and site settings | Complete structured identity and governed site configuration |
-| 6 — Editorial workflow | Review, approvals, revision history, audit, publication and rollback | Enforced lifecycle with auditable transitions |
-| 7 — Premium experience | Information architecture, responsive layouts, design system, RTL/LTR, accessibility and interaction states | Coherent premium owner experience with usability/accessibility evidence |
-| 8 — Security & operations | Threat-model controls, authorization, session handling, rate limits, logs, backups, monitoring and recovery | Security verification and operational runbooks |
-| 9 — Integration & release readiness | Integration, migration rehearsal, regression, E2E, performance, accessibility and release review | Evidence-backed acceptance package; release remains separately gated |
+| Stage 0 — Readiness (read-only) | Runtime topology, schema/migrations, data provenance, restore feasibility, auth/cookie design, storage decision and baseline checks | Evidence-backed ADRs and verified recovery path; unresolved blockers explicitly stop affected work |
+| Stage 1 — Secure functional core | Hybrid shell, server-side owner access, real overview, Profile/CV, education, experience, skills, organizations, projects, labs, research, credentials, lifecycle, revisions/audit and public projection | Core capability acceptance, real DB reads/writes, transactional audit, negative authorization tests and recorded build/test evidence |
+| Stage 2 — Complete operations | Pages/sections/navigation, secure media, complete localization, publishing preview, SEO, protected System route, sessions/settings/health and advanced security | End-to-end operational capabilities, media privacy, session/recovery evidence, WCAG and performance evidence |
+| Integration / release gate | Cross-module regression, migration rehearsal, restore drill, security review, accessibility/performance verification and owner acceptance | Evidence-backed acceptance package; merge, public integration and deployment remain separately approved |
 
 ### Parallel workstreams
 
