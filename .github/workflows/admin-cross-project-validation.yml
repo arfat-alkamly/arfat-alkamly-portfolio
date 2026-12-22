@@ -1,0 +1,43 @@
+name: DIPEP Admin Cross-Project Compatibility
+
+on:
+  push:
+    branches:
+      - "feat/admin-vercel-runtime"
+    paths:
+      - "tsconfig.json"
+      - "package.json"
+      - "package-lock.json"
+      - "apps/admin/**"
+      - ".github/workflows/admin-cross-project-validation.yml"
+  pull_request:
+    paths:
+      - "tsconfig.json"
+      - "package.json"
+      - "package-lock.json"
+      - "apps/admin/**"
+      - ".github/workflows/admin-cross-project-validation.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: admin-cross-project-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  public-site-compatibility:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.0"
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Install public-site dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Typecheck public Next.js application
+        run: npm run typecheck
+      - name: Build public Next.js application
+        run: npm run build
