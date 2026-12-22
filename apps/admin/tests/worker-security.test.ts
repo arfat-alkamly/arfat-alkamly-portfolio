@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import worker from "../src/worker/index.ts";
+import { classifyOwnerProvisioning } from "../src/domain/health.ts";
 
 const configuredEnv = {
   DATABASE_URL: "postgresql://dipep_test:unused@localhost/neondb",
@@ -65,4 +66,22 @@ test("public preflight rejects untrusted origins", async () => {
   });
   assert.equal(response.status, 403);
   assert.deepEqual(await response.json(), { error: "ORIGIN_DENIED" });
+});
+
+test("health reports ready only when exactly one active owner is provisioned", () => {
+  assert.deepEqual(classifyOwnerProvisioning(0), {
+    state: "awaiting-owner-provisioning",
+    ownerProvisioned: false,
+    statusCode: 503
+  });
+  assert.deepEqual(classifyOwnerProvisioning(1), {
+    state: "ready",
+    ownerProvisioned: true,
+    statusCode: 200
+  });
+  assert.deepEqual(classifyOwnerProvisioning(2), {
+    state: "owner-configuration-invalid",
+    ownerProvisioned: false,
+    statusCode: 503
+  });
 });
