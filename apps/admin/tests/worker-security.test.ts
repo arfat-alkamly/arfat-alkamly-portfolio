@@ -85,3 +85,17 @@ test("health reports ready only when exactly one active owner is provisioned", (
     statusCode: 503
   });
 });
+
+test("health requires the private auth proxy secret as well as public endpoints", async () => {
+  const { NEON_AUTH_COOKIE_SECRET: _cookieSecret, ...withoutCookieSecret } = configuredEnv;
+  const response = await request("/api/health", undefined, withoutCookieSecret);
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), {
+    service: "arfat-admin",
+    state: "awaiting-runtime-secrets",
+    authProvider: "neon-managed-better-auth",
+    database: "not-configured",
+    publicRegistration: "disabled"
+  });
+});
+
