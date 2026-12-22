@@ -14,6 +14,7 @@ import { and, asc, desc, eq, ilike, or, sql as drizzleSql } from "drizzle-orm";
 import { getDatabase } from "../db/client.ts";
 import { adminAccounts, auditEvents, contentItems, contentRevisions, contentTranslations } from "../db/schema.ts";
 import { archiveSchema, contentCreateSchema, contentTypes, contentUpdateSchema, publishSchema, validateContentPayload } from "../domain/content.ts";
+import { publicBodyKeys, publicPayloadKeys, pickKeys } from "../domain/public-content.ts";
 
 type Owner = { id: string; authUserId: string; email: string; name: string | null };
 
@@ -538,31 +539,6 @@ const publicOrigins = new Set([
   "https://arfat-alkamly.vercel.app",
   "http://localhost:3000"
 ]);
-const publicPayloadKeys: Record<string,string[]> = {
-  project:["category","stack","statusAr","statusEn","contribution","contributionEn","labelAr","labelEn","repository","stage","lifecycleLabelAr","lifecycleLabelEn","updatedAt","imagePath","disclosureScope"],
-  credential:["kind","category","issuerAr","issuerEn","programAr","programEn","dateAr","dateEn","skills","competencies","badgeId","verifyUrl","documentUrl","imagePath"],
-  skill:["domainId","domainTitleAr","domainTitleEn","level","levelAr","levelEn","domainOrder","skillOrder"],
-  lab:["category","categoryEn","status","environment","tools","objectives","workflow","safety","outputs","icon"],
-  research:["categoryAr","categoryEn","status","statusAr","statusEn","tone","tags"],
-  profile:["roleAr","roleEn","locationAr","locationEn","programAr","programEn","academicLevel","programStartYear","programEndYear","orcid","tagline"],
-  education:["institutionAr","institutionEn","degreeAr","degreeEn","programAr","programEn","startYear","endYear","currentLevel","status"],
-  experience:["organizationAr","organizationEn","roleAr","roleEn","groupAr","groupEn","link"]
-};
-const publicBodyKeys: Record<string,string[]> = {
-  project:["label","status","contribution"],
-  credential:["description","issuer","program","date"],
-  skill:["level","domain"],
-  lab:["goal","environment","tools","objectives","workflow","safety","outputs","category"],
-  research:["category","question","method","outcome","tags"],
-  profile:["overview","journey","focusAreas","workHighlights","leadership","principles","longTermDirection"],
-  education:["description","foundation","current"],
-  experience:["description","additional"]
-};
-function pickKeys(value: unknown, keys: string[]): Record<string,unknown> {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
-  const source=value as Record<string,unknown>;
-  return Object.fromEntries(keys.filter(key=>Object.prototype.hasOwnProperty.call(source,key)).map(key=>[key,source[key]]));
-}
 function publicResponse(data: unknown, request: Request, status=200): Response {
   const origin=request.headers.get("Origin");
   if (origin && !publicOrigins.has(origin)) return json({error:"ORIGIN_DENIED"},403);
