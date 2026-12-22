@@ -141,7 +141,7 @@ export default function App() {
   useEffect(() => {
     if (setupMode) { setBusy(false); return; }
     let active = true;
-    authClient.getSession().then(async ({data}) => {
+    authClient.getSession({ query: { disableCookieCache: true } }).then(async ({data}) => {
       if (data?.session) await refreshOwner();
     }).catch(()=>{ if(active) setError("AUTH_UNAVAILABLE"); })
       .finally(()=>{ if(active) setBusy(false); });
