@@ -1302,3 +1302,16 @@ The document is a proposed operational standard. Track owner approval separately
 - Added owner-only analytics API targets, data-minimization and retention/deletion controls, internal/test traffic exclusion, truthful integration states, and ADR-008 for analytics provider and visitor-data governance.
 - Added Stage 2 delivery and acceptance requirements. Public-site tracking, changes to `portfolio`, production collection, analytics infrastructure provisioning, database changes and personal-data exports remain separately approval-gated.
 - Documentation-only update on `feat/admin-vercel-runtime`. No application code, public branch, database/schema/data, analytics provider, tracking SDK, deployment or merge was changed. No tests, typecheck, build or E2E were run.
+
+
+### 26.31 Stage 0 read-only readiness evidence — 2026-12-23
+
+- Added STAGE_0_READINESS_EVIDENCE_2026-12-23.md with evidence from GitHub source, GitHub Actions, Vercel and Neon.
+- Resolved the apparent framework conflict: root Next.js belongs to the public site; apps/admin is a separate Vite SPA and Vercel Node.js Function. Active Preview deployment is READY; historical Cloudflare ADR/config/workflow artifacts still need reconciliation.
+- Verified GitHub Actions run 51126326771 passed dependency installation, Vite build and TypeScript typecheck for admin source commit 0c2417b677ca2a2fbe47540de6253e5b67ebec86. No E2E/security/accessibility/performance suite was proven.
+- Re-queried Neon development: 60 content items, 120 translations, 60 revisions, 1 audit event, 1 admin account; 0 media assets/translations, taxonomy terms, content-media/content-term/content-relations links and site settings. All 60 items are draft/private and report source_reference=github:portfolio with a common creation timestamp. Exact source commit/manifest hash and import lineage remain unresolved.
+- Neon snapshots listing returned no project snapshots. Neon object storage is enabled and a private dipep-admin-media bucket exists; application upload/download remains unverified.
+- Found an Auth policy mismatch: live email-verification requirements are disabled, while ADR-0005/runbook wording says verification is required. Inspected owner JWT authorization path does not visibly enforce an email-verified claim. Existing browser/API flow uses Bearer tokens; planned HttpOnly cookie/BFF/CSRF boundary remains unresolved.
+- Confirmed current UI scope is Overview/Content/Activity and current API scope is partial owner/content/revision/publish/archive/audit/public projection; full Gate Hub modules are not complete.
+- Vercel aggregated historical errors included 6 application-exit-code-1 occurrences and 2 owner-setup SQLSTATE 42501 occurrences on older deployments. A 45-minute runtime log query returned no logs; no health claim is inferred.
+- No source code, DB schema/data, credentials, Auth/provider settings, Vercel settings, deployment, merge or portfolio branch was changed. This remains read-only Stage 0 evidence and does not authorize implementation.
