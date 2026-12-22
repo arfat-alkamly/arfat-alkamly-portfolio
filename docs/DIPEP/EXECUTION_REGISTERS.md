@@ -1292,3 +1292,13 @@ The document is a proposed operational standard. Track owner approval separately
 - Re-read the revised README, detailed administration plan and execution register from `feat/admin-vercel-runtime` after the updates. Confirmed the hybrid route map, System route, two-stage plan and fifteen-capability matrix are present.
 - Final verified documentation blob SHAs: README `030fe8786e8a67a58e01d582e4d3bf7b80f3ce25`; detailed plan `eaf82ab11308c5ee366250b06c82ccc0d467d504`; execution register before this entry `da050252984a76bce8b7eaa9345446f8ce11c960`.
 - Documentation-only scope remains unchanged. No application code, database schema/data, authentication settings, provider settings, deployment, merge or public branch was modified. No tests/build/typecheck/E2E were run.
+
+
+### 26.30 Visitor Intelligence and analytics specification — 2026-12-23
+
+- Added the Visitor Intelligence, Analytics & Interaction Tracking specification to `ADMIN_COMPLETE_IMPLEMENTATION_PLAN.md` as a cross-cutting Overview capability at `/admin/overview?tab=traffic`; the existing fifteen-capability matrix remains unchanged.
+- Specified provider-backed traffic metrics, date comparisons, visitor/session registries, session detail timelines, page/content views, interaction and outbound-link events, content performance reports, and explicit distinctions between views, clicks, download initiation and verified completion.
+- Defined privacy-governed visitor categories: anonymous/pseudonymous visitors, visitors who voluntarily submit contact details, and any future authenticated public users. Prohibited covert fingerprinting and automatic identification of anonymous visitors.
+- Added owner-only analytics API targets, data-minimization and retention/deletion controls, internal/test traffic exclusion, truthful integration states, and ADR-008 for analytics provider and visitor-data governance.
+- Added Stage 2 delivery and acceptance requirements. Public-site tracking, changes to `portfolio`, production collection, analytics infrastructure provisioning, database changes and personal-data exports remain separately approval-gated.
+- Documentation-only update on `feat/admin-vercel-runtime`. No application code, public branch, database/schema/data, analytics provider, tracking SDK, deployment or merge was changed. No tests, typecheck, build or E2E were run.
