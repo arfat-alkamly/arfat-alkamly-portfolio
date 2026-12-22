@@ -10,7 +10,7 @@ const configuredEnv = {
   ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) }
 };
 
-async function request(path: string, init?: RequestInit, env = configuredEnv) {
+async function request(path: string, init?: RequestInit, env: Record<string, unknown> = configuredEnv) {
   return worker.fetch(new Request("https://admin.example.test" + path, init), env as never);
 }
 
