@@ -446,10 +446,10 @@ Each work item must declare file/schema ownership, dependencies, environment, ac
 
 | ID | Risk / conflict | Impact | Required resolution |
 |---|---|---|---|
-| R-01 | Vercel Preview vs historical Cloudflare Worker runtime | Wrong deployment/auth architecture | ADR-001 from source and deployment evidence |
-| R-02 | 60 DB rows conflict with earlier no-import/snapshot-empty records | Data loss or duplicate import | Provenance, source hash and restore reconciliation |
+| R-01 | Active Vercel deployment coexists with historical Cloudflare ADR/workflow artifacts | Future changes may target the wrong runtime or CI pipeline | Treat Vercel + apps/admin Vite SPA + Node.js Function as the observed active topology; formally supersede the Cloudflare ADR and reconcile branch-specific workflows before runtime changes |
+| R-02 | 60 DB rows carry source_reference=github:portfolio, but source commit/manifest hash is not reconciled and no project snapshots were returned | Data loss or duplicate import | Match the exact canonical manifest/source commit and prove a recovery path before any write or import |
 | R-03 | Existing API contract uses Bearer JWT while requested target requires secure cookies | Session regression/XSS exposure | Same-origin BFF/provider cookie ADR and migration tests |
-| R-04 | R2 was not enabled; no usable bucket verified | Media feature cannot be completed | Storage provider/bucket ADR and private-bucket proof |
+| R-04 | Neon object storage is enabled and a private dipep-admin-media bucket exists; no upload/download pipeline or R2 bucket was verified | Media capability may be designed against the wrong provider or assumed complete | ADR-005 must compare Neon Storage and R2, then verify access controls, signed delivery, upload validation and recovery before implementation |
 | R-05 | 4 skill-group rows vs 44 canonical skills | Incomplete identity data | Compare payloads and source catalogue before migration |
 | R-06 | Profile/education/experience completeness unknown | Missing profile sections | Source-to-DB reconciliation |
 | R-07 | Existing generic JSON manager | Operator error and poor HCI | Typed domain forms and schemas |
@@ -491,3 +491,61 @@ Never:
 This revision is a planning/documentation artifact only. It does not authorize source-code changes, database writes/migrations/imports, provider configuration, environment changes, deployment, merge or public-site integration.
 
 **Next action after owner approval:** close Stage 0 read-only investigations and ADRs. Then request explicit Stage 1 implementation authorization naming the branch, DB environment, permitted files/migrations and verification scope. Stop before generating or modifying application source until that approval is recorded.
+
+
+## 15. Stage 0 read-only evidence update — 2026-12-23
+
+This section records read-only inspection of the current administration branch, GitHub Actions, Vercel and Neon development. It supersedes earlier assumptions only where newer evidence explicitly says so. It does not authorize implementation.
+
+### 15.1 Repository and runtime topology
+
+- Repository default branch is portfolio; the inspected administration branch is feat/admin-vercel-runtime.
+- Root package.json and next.config.ts belong to the public Next.js application. The independent administration app is apps/admin, with its own React + Vite package and build configuration.
+- apps/admin/vercel.json selects Vite, builds with vite.vercel.config.ts, serves dist and forwards API requests to apps/admin/api/router.ts. The Vercel project reports framework vite.
+- The API adapter imports apps/admin/src/worker/index.ts and invokes its fetch handler as a Vercel Node.js Function. Active topology is Vercel + Vite SPA + Node.js Function, not a deployed Cloudflare Worker.
+- Historical Cloudflare remnants remain: ADR-0004, Cloudflare-enabled generic Vite config, old admin-ci.yml and the default-branch version of admin-deploy.yml. The administration branch's admin-deploy.yml validates the Vercel SPA. Reconcile branch/default-branch workflow drift before runtime changes.
+- Latest inspected Vercel Preview deployment is dpl_7UfZG4KQRNvNUzvAyhurckqYWHkm, READY, source commit 32e68998c2a5cfe0f973010375e0b72aad356733. It is not a production release.
+
+### 15.2 Build and verification evidence
+
+- GitHub Actions run 51126326771 for admin source commit 0c2417b677ca2a2fbe47540de6253e5b67ebec86 completed successfully. Its validate-admin job passed dependency installation, Vercel SPA build and TypeScript typecheck.
+- The later 32e6899 deployment commit is documentation-only relative to inspected application source. CI evidence applies to application code at 0c2417b; it is not evidence of browser E2E, security, accessibility, performance or full regression success.
+- No dedicated test/e2e directory or test script was found in the inspected admin tree. Browser acceptance and a dedicated automated test suite remain outstanding.
+
+### 15.3 Current application capability boundary
+
+- Current UI shell exposes three sections: Overview, Content and Activity.
+- Inspected server routes include health, auth proxy, owner setup, owner identity, overview counts, content list/detail/create/update, publish, archive, revisions, audit and public content projection.
+- Full planned Profile, Education, Experience, Skills/Taxonomy, Organizations, Media, Pages/Navigation, Localization, SEO/Publishing queue, Visitor Intelligence and protected System modules are not evidenced as complete end-to-end.
+- Content editing still includes generic JSON editing. The current code is a foundation, not the completed Gate Hub product.
+
+### 15.4 Neon development evidence
+
+- Project wandering-poetry-36251011; branch br-orange-cake-bhkl0lsz (development); database neondb.
+- Public schema exposes 14 tables, including content, translations, revisions, audit, media, taxonomy, relations, settings, owner accounts, login attempts and owner setup tokens.
+- Point-in-time counts: 60 content items, 120 translations, 60 revisions, 1 audit event, 1 admin account, 0 media assets, 0 media translations, 0 taxonomy terms, 0 content-media links, 0 content relations, 0 content-term links and 0 site settings.
+- The 60 content items remain draft/private: 9 projects, 17 credentials, 17 labs, 13 research records and 4 skill records. Every row reports source_reference=github:portfolio; all share creation timestamp 2026-12-22T18:07:47.062Z. This narrows provenance but does not establish exact source commit, manifest hash, importer run or backup relationship. Do not re-import or overwrite.
+- No project snapshots were returned by Neon snapshots listing. Branch parentage alone is not a verified backup or restore drill.
+- Neon object storage reports enabled and a private bucket named dipep-admin-media exists. This corrects the earlier assumption that no object-storage bucket was present. No application upload/download pipeline or end-to-end media authorization has been verified.
+
+### 15.5 Authentication and security evidence
+
+- Neon Auth is provisioned on development; email/password is enabled and public sign-up is disabled.
+- Live Auth configuration reports require_email_verification=false and verify_email_on_sign_in=false, while ADR-0005/runbook language describes verification as required. This is a policy/configuration drift requiring an explicit security decision; no Auth setting was changed.
+- Inspected requireOwner verifies EdDSA JWT issuer/audience and matches subject/email to an active owner allowlist row. It does not visibly enforce an email-verified claim. Browser client obtains a session token and sends it as a Bearer token to admin APIs. The desired HttpOnly-cookie/BFF/CSRF architecture remains unresolved.
+- Trusted origins include the project domain and stable administration branch alias. Do not add origins or alter Auth settings without a reviewed change.
+- Vercel seven-day aggregated runtime-error view showed historical groups: application exit code 1 (6 occurrences) and owner-setup database permission error SQLSTATE 42501 (2 occurrences) on older deployments. A 45-minute runtime-log query returned no logs; this is not proof of error-free operation.
+
+### 15.6 Readiness decisions and blockers
+
+| Work item | Evidence-based state | Next safe action |
+|---|---|---|
+| BASE-001 runtime topology | Observed Vercel topology; legacy Cloudflare records remain | Record ADR-001 resolution and reconcile workflow drift |
+| BASE-002 build baseline | Latest app CI build/typecheck passed | Add dedicated tests and run browser acceptance at authorized implementation gate |
+| DATA-001 provenance | Partial: source reference and timestamp known | Match exact manifest/source commit and verify revision/import lineage |
+| DATA-002 recovery | No project snapshots returned; no restore drill | Establish approved backup and recovery plan before data writes |
+| AUTH-001 policy | Email-verification mismatch; Bearer-token design remains | Review ADR-003, JWT claims, session storage, CSRF and recovery controls |
+| MEDIA-001 storage | Private Neon bucket exists; pipeline unverified | Compare Neon Storage vs R2 and verify secure upload/download design |
+| CMS-001 capability coverage | Three UI sections and partial content API | Define stable contracts and parallel module ownership before implementation |
+
+**Stage 0 status:** partially evidenced; not fully closed. Remaining blockers are explicit. No source code, database rows/schema, credentials, Auth settings, Vercel settings, deployment, merge or portfolio branch was changed by this inspection.
