@@ -79,6 +79,11 @@ export default function App() {
   const [error,setError] = useState("");
   const [section,setSection] = useState<"overview"|"content"|"activity">("overview");
   const t = labels[locale];
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    document.documentElement.dir = locale === "ar" ? "rtl" : "ltr";
+  }, [locale]);
   const totals = useMemo(() => {
     const rows = overview?.contentCounts ?? [];
     return {
