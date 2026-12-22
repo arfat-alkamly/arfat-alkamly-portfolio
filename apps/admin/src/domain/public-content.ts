@@ -18,7 +18,7 @@ export const publicPayloadKeys: Record<string, readonly string[]> = {
   achievement: ["category","dateAr","dateEn","metric","evidenceUrl","relatedProject","descriptionAr","descriptionEn"]
 };
 
-export const publicBodyKeys: Record<ContentType, readonly string[]> = {
+export const publicBodyKeys: Record<string, readonly string[]> = {
   project: ["label","status","contribution","overview","purpose","architecture","role","note","highlights","problem","question","objectives","scope","method","validation","limitations","roadmap","evidence"],
   credential: ["description","issuer","program","date","skills"],
   skill: ["level","domain","items"],
