@@ -83,24 +83,24 @@ The six workspaces below are the top-level navigation. The tab keys are stable, 
 | `/admin/publishing` | Publishing & Discovery | `queue`, `seo`, `preview` | Draft/review/publish/archive queue, public preview, SEO metadata and indexability |
 | `/admin/system` | System (separate control plane) | Path-local sections: `health`, `sessions`, `audit`, `settings` | Auth/account state, session operations, audit events, configuration, privileged diagnostics |
 
-This is **15 capability domains** with the operational System plane counted as one:
+This is the complete **15-capability matrix**:
 1. Overview and data-quality summary.
-2. Profile and professional identity.
-3. CV/resume.
-4. Education.
-5. Experience and leadership.
-6. Skills, groups and taxonomy.
-7. Organizations and partnerships.
-8. Projects and products.
-9. Labs and experiments.
-10. Research and publications.
-11. Credentials and certificates.
-12. Pages, sections and navigation.
-13. Media and documents.
-14. Arabic/English localization.
-15. Publishing, SEO and the protected System control plane (the latter remains a distinct security boundary, not an extra public-facing content workspace).
+2. Profile and professional identity, including CV/resume.
+3. Education.
+4. Experience and leadership.
+5. Skills, groups and taxonomy.
+6. Organizations and partnerships.
+7. Projects and products.
+8. Labs and experiments.
+9. Research and publications.
+10. Credentials and certificates.
+11. Pages, sections and navigation.
+12. Media and documents.
+13. Arabic/English localization.
+14. Publishing and editorial workflow.
+15. SEO and the separately protected System operations capability (health, sessions, audit and settings).
 
-For implementation traceability, publishing and SEO are separate submodules even though they share one workspace; System remains a separate route and authorization boundary.
+For implementation traceability, SEO and System are separate bounded modules even though System is reached through its own protected route; publishing remains its own workflow module. The 15-capability inventory is a product coverage matrix, not a count of routes or backend services.
 
 ### 3.1 Route and tab behavior
 
@@ -142,9 +142,10 @@ For implementation traceability, publishing and SEO are separate submodules even
 | Pages/navigation | Site Content | Page composition, typed sections, navigation menus/items and ordering |
 | Media | Media | Secure upload, validation, metadata, localization, references, replacement and safe deletion |
 | Localization | Localization | Arabic/English translations, completeness, fallback policy and direction |
-| Publishing/SEO + System operations | Publication/System | Review/publish/archive, preview, SEO/indexability; System route covers health, sessions, audit and settings with privileged access |
+| Publishing | Publication | Review/publish/unpublish/archive/restore, preview and audited state transitions |
+| SEO & System operations | SEO / System | SEO metadata and indexability; the separate System route provides health, sessions, audit and settings under privileged access |
 
-The combined row above is for the 15-capability count only. Internally Publication, SEO and System are separate bounded modules with separate API authorization rules.
+The final matrix row groups SEO with the separately protected System operations capability for navigation inventory only; they remain separate bounded modules with separate API authorization rules. Publishing is a distinct capability and module.
 
 ## 5. Logical data model and database specification
 
