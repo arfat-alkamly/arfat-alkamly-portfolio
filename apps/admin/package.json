@@ -25,8 +25,8 @@
     "lucide-react": "1.94.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "zod": "4.1.12",
-    "better-auth": "1.7.12"
+    "zod": "4.6.7",
+    "better-auth": "1.7.31"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "2.2.0",
