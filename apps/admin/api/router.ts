@@ -60,6 +60,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       DATABASE_URL: process.env.DATABASE_URL,
       NEON_AUTH_BASE_URL: process.env.NEON_AUTH_BASE_URL,
       NEON_AUTH_JWKS_URL: process.env.NEON_AUTH_JWKS_URL,
+      NEON_AUTH_COOKIE_SECRET: process.env.NEON_AUTH_COOKIE_SECRET,
       ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) }
     };
 
