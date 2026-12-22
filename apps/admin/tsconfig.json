@@ -21,13 +21,15 @@
     "jsx": "react-jsx",
     "allowImportingTsExtensions": true,
     "types": [
-      "vite/client"
+      "vite/client",
+      "node"
     ]
   },
   "include": [
     "src",
-    "vite.config.ts",
-    "cloudflare.config.ts",
-    ".cloudflare/types"
+    "api",
+    "tests",
+    "e2e",
+    "playwright.config.ts"
   ]
 }
