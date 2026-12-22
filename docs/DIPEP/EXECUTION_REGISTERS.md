@@ -1268,3 +1268,18 @@ The document is a proposed operational standard. Track owner approval separately
 - No source code, database, secrets, environment variables, provider settings, workflows, deployment, merge or public branch `portfolio` were changed. No test/build/typecheck/browser acceptance run was performed or claimed.
 - Immediate next steps: reconcile runtime topology and test baseline; resolve DB import provenance and snapshot access; compare the 44-skill canonical source against the four DB skill-group rows; reconcile profile/education/experience and translations; inventory media and approve a storage ADR.
 - `ADMIN_COMPLETE_IMPLEMENTATION_PLAN.md` is a planning artifact only. Implementation remains NOT STARTED under this approval; each implementation workstream and any public/production change requires separate owner authorization.
+
+
+### 26.28 Hybrid Gate Hub administration architecture revision — 2026-12-23
+
+- Reconciled the requested hybrid administration model against the existing DIPEP source-of-truth README, detailed administration plan, API contracts, system design contracts and security/privacy threat model.
+- Revised `docs/DIPEP/ADMIN_COMPLETE_IMPLEMENTATION_PLAN.md` to version 2.0. The new plan supersedes the former eight-area navigation proposal with six primary workspaces using stable `?tab=` navigation and a separately protected `/admin/system` control plane.
+- Defined the route map, tab keys, capability ownership, two-stage delivery model, target logical schema, constraints/index strategy, publication state machine, backend/API contracts, cookie/BFF/CSRF decision requirements, OWASP controls, HCI/accessibility requirements, acceptance criteria, ADR list and risk register.
+- Retained all requested capability areas. The plan clarifies that query tabs are presentation/navigation state only and never authorization; every protected page/API/server action must enforce owner authorization server-side.
+- Preserved the current single-owner policy, Neon Auth as the current identity-provider candidate, modular-monolith direction, public/private projection separation, Arabic/English support and the protected `portfolio` branch.
+- Explicitly reconciled unresolved facts rather than inventing them: Vercel Preview vs historical Cloudflare Worker topology; 60 current development content rows vs earlier no-import/snapshot-empty records; unverified snapshot restoration; four skill-group records vs 44 canonical skills; incomplete profile/education/experience evidence; no verified media bucket; and the existing Bearer JWT API contract vs the requested secure HttpOnly cookie/BFF target.
+- The target schema is a logical design only. No schema, migration, row, credential, provider configuration, application source, deployment or public branch was changed.
+- Updated the repository README's information architecture and execution roadmap to point to the hybrid model and two-stage plan.
+- No tests, typecheck, build, browser E2E or runtime acceptance were run as part of this documentation revision. No implementation or deployment status is claimed.
+- Current documentation commits: detailed plan `3c5d6fb8e425b70cf2e69278c2c2183239802761`; README `852eee6a495dec87e0ea9a2c5718d8b097b35c17`.
+- Current authorization remains documentation-only. Next gate is Stage 0 read-only closure and owner review of the architecture/ADRs. Do not generate or modify application source, database schema/data, provider settings or deployments until explicit implementation authorization is recorded.
