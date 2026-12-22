@@ -4,9 +4,6 @@ on:
   push:
     branches:
       - "feat/admin-vercel-runtime"
-    paths:
-      - "apps/admin/package.json"
-      - ".github/workflows/admin-lockfile.yml"
   workflow_dispatch:
 
 permissions:
