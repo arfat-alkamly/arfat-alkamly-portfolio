@@ -123,7 +123,6 @@ export default function App() {
   const [error,setError] = useState("");
   const [section,setSection] = useState<WorkspaceId>("overview");
   const t = labels[locale];
-  const currentWorkspace = workspaces[section];
   const totals = useMemo(() => {
     const rows = overview?.contentCounts ?? [];
     return {
