@@ -75,11 +75,13 @@ Add one row per coherent task. Use stable IDs such as `DIPEP-P0-001`.
 | DIPEP-P1-001 | 1 | Define product requirements, personas/owner workflows and public/private user journeys | IN_PROGRESS | ee/security-ci-foundation | — | P0-005 | Phase 1 planning workstream | Planning/design only; no implementation until Gate C |
 | DIPEP-P1-002 | 1 | Approve domain model and ERD | NOT_STARTED | — | P1-001 | — | |
 | DIPEP-P1-003 | 1 | Approve module contracts and ADRs | NOT_STARTED | — | P1-001, P1-002 | — | |
-| DIPEP-P2-001 | 2 | Establish deterministic toolchain and CI | NOT_STARTED | ee/security-ci-foundation | 1498ccb4 | P1 decisions as applicable | — | Scope approval required before implementation |
-| DIPEP-P2-002 | 2 | Add admin browser E2E and security CI gates | IN_PROGRESS | feat/admin-vercel-runtime | 8e828f25 | P2-001 | QE-P2-001..004 | Playwright, CodeQL and Semgrep pass; npm audit findings and committed lockfile remain unresolved |
+| DIPEP-P2-001 | 2 | Establish deterministic toolchain and CI | IN_PROGRESS | feat/admin-vercel-runtime | 8e828f25 | P1 decisions as applicable | QE-P2-005; run 51199537666 | Admin app only: Node 22.23, committed npm lockfile and npm ci verified; public/root toolchain not changed |
+| DIPEP-P2-002 | 2 | Add admin browser E2E and security CI gates | IN_PROGRESS | feat/admin-vercel-runtime | 8e828f25 | P2-001 | QE-P2-001..004; runs 51199537586, 51199537699; CodeQL 51199537643 pending | Playwright, Semgrep and npm audit pass on the latest validated source commit; CodeQL still running; E2E is unauthenticated smoke only |
 | DIPEP-P3-001 | 3 | Define normalized content and localization schemas | NOT_STARTED | — | — | P1-002 | — | |
 | DIPEP-P4-001 | 4 | Select and establish database/storage | NOT_STARTED | — | — | P1 ADRs, P3-001 | — | Provider approval required |
-| DIPEP-P5-001 | 5 | Implement owner-only authentication and authorization | NOT_STARTED | — | — | P2, P4 | — | |
+| DIPEP-P4-002 | 4 | Restrict Vercel runtime role to operation-specific table privileges | BLOCKED | feat/admin-vercel-runtime | 0144c2d2 | P0-006 | apps/admin/migrations/0008_runtime_least_privilege_pending_approval.sql | Migration prepared but NOT applied; requires separate approval and verified backup/restore |
+| DIPEP-P5-001 | 5 | Implement owner-only authentication and authorization | NOT_STARTED | — | — | P2, P4 | — |
+| DIPEP-P5-002 | 5 | Approve stronger owner-auth assurance (MFA/verification policy) | BLOCKED | — | — | P1 ADR-0005 | Read-only Neon Auth config inspection, 2026-12-23 | MFA absent and email verification not required in development config; provider settings unchanged pending approval | |
 | DIPEP-P6-001 | 6 | Implement CMS managers and media library | NOT_STARTED | — | — | P5, P4 | — | |
 | DIPEP-P7-001 | 7 | Integrate public pages with governed content | NOT_STARTED | — | — | P6, P3 | — | Preserve existing content/design |
 | DIPEP-P7-002 | 7 | Correct route-specific Open Graph/Twitter metadata and public project-media references | NOT_STARTED | — | — | P0-005, P1-001 | QE-P0-016, QE-P0-020 | Keep AEGIS-TITAN public privacy boundary intact |
@@ -1374,3 +1376,19 @@ The document is a proposed operational standard. Track owner approval separately
 - Vercel status checks for commit `82b9ea0940860d844c70c5290e3a4f0329a62059` reported build-rate-limit failures for the linked `dipep-admin` and `arfat` projects. The latest `dipep-admin` Preview remains an older READY deployment; no claim is made that this new test/security code has been deployed or browser-tested on Vercel.
 - OWASP ZAP baseline scanning is deferred until a current, reachable, explicitly non-production admin Preview is available. No scan was run against Production or an outdated Preview.
 - All changes are limited to `feat/admin-vercel-runtime`. No merge, Production promotion, `portfolio` branch write, Neon schema/data write, auth/provider setting change, Vercel environment/configuration change or deployment action was performed.
+
+
+### 26.36 Dependency remediation, deterministic installs and security baseline correction — 2026-12-23
+
+- Retrieved and inspected the npm audit JSON artifact from run `51198067041`. It identified two high-severity production dependency advisories: `better-auth 1.7.12` (GHSA-q747-mqgr-4gh7, affected range below 1.7.16) and `zod 4.1.12` (GHSA-mrhx-c7xc-m3w5, affected range below 4.6.6).
+- Upgraded the direct dependencies to `better-auth 1.7.31` and `zod 4.6.7`. Subsequent npm production audit passed in run `51199537699`.
+- Generated and committed `apps/admin/package-lock.json` from CI using Node `22.23.0`; the lockfile was validated with `npm ci`. Admin validation, browser E2E and security workflows now use Node 22.23 and deterministic `npm ci`.
+- Removed the temporary lockfile bootstrap workflow after the lockfile was committed. The temporary workflow is not part of the steady-state CI design.
+- Hardened `publicContent` to reject untrusted request origins before attempting a database query. Added six Worker contract tests covering missing runtime configuration, unauthenticated owner endpoints, public content fail-closed behavior and rejected CORS origins.
+- Admin validation run `51199537666` passed Vite build, TypeScript typecheck and all unit/Worker contract tests on source commit `0144c2d2979c8ecf5021bccbb458f83050aba5d7`.
+- Browser E2E run `51199537586` passed the two Playwright Chromium smoke tests. These tests stub network authentication and do not validate a real Neon Auth session or authenticated CRUD/publish flow.
+- Security run `51199537699` passed both Semgrep and production npm audit. CodeQL run `51199537643` was still in progress at this register update; do not mark the complete security gate VERIFIED until its final result is recorded.
+- Read-only Neon inspection confirmed the Vercel runtime role has direct SELECT/INSERT/UPDATE/DELETE grants on all thirteen public application tables, including owner accounts, revisions and audit events. This is broader than the current API requires. Prepared `apps/admin/migrations/0008_runtime_least_privilege_pending_approval.sql` with table-specific grants and removal of the obsolete initializer function privilege. It is a repository file only; no SQL was executed and no DB privileges changed.
+- Read-only Vercel environment inventory (without decrypting values) showed the expected DB/Auth/cookie variables are targeted to Preview and Development, with no Production targets. The latest READY Vercel Preview inspected is still the older commit `8e828f253a769492a312df6182684581361a274a`; the current source has not been deployed to a new READY Preview.
+- Read-only Neon Auth configuration inspection found email/password enabled, public sign-up disabled, email verification not required, and MFA absent. No provider setting was changed. Stronger owner-auth assurance remains a production-security blocker.
+- Existing content provenance and backup/restore readiness remain unresolved. No import, DB write, DDL, grant change, migration, auth/provider setting change, Vercel environment change, merge, Production promotion or `portfolio` branch write occurred.
