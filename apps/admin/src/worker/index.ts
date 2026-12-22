@@ -15,6 +15,7 @@ import { getDatabase } from "../db/client.ts";
 import { adminAccounts, auditEvents, contentItems, contentRevisions, contentTranslations } from "../db/schema.ts";
 import { archiveSchema, contentCreateSchema, contentTypes, contentUpdateSchema, publishSchema, validateContentPayload } from "../domain/content.ts";
 import { publicBodyKeys, publicPayloadKeys, pickKeys } from "../domain/public-content.ts";
+import { classifyOwnerProvisioning } from "../domain/health.ts";
 
 type Owner = { id: string; authUserId: string; email: string; name: string | null };
 
@@ -665,12 +666,32 @@ export default {
     }
     if (url.pathname.startsWith("/api/")) {
       if (url.pathname === "/api/health" && request.method === "GET") {
-        const ready = Boolean(env.DATABASE_URL && env.NEON_AUTH_BASE_URL && env.NEON_AUTH_JWKS_URL);
-        return secure(json({
-          service: "arfat-admin", state: ready ? "awaiting-owner-provisioning" : "awaiting-runtime-secrets",
-          authProvider: "neon-managed-better-auth", database: ready ? "configured" : "not-configured",
-          publicRegistration: "disabled"
-        }, ready ? 200 : 503));
+        const configured = Boolean(env.DATABASE_URL && env.NEON_AUTH_BASE_URL && env.NEON_AUTH_JWKS_URL);
+        if (!configured) {
+          return secure(json({
+            service: "arfat-admin", state: "awaiting-runtime-secrets",
+            authProvider: "neon-managed-better-auth", database: "not-configured",
+            publicRegistration: "disabled"
+          }, 503));
+        }
+        try {
+          const db = getDatabase(requireDatabaseUrl(env));
+          const [ownerCount] = await db.select({
+            count: drizzleSql<number>`count(*)::int`
+          }).from(adminAccounts).where(and(eq(adminAccounts.role, "owner"), eq(adminAccounts.status, "active")));
+          const ownerHealth = classifyOwnerProvisioning(Number(ownerCount?.count ?? 0));
+          return secure(json({
+            service: "arfat-admin", ...ownerHealth,
+            authProvider: "neon-managed-better-auth", database: "connected",
+            publicRegistration: "disabled"
+          }, ownerHealth.statusCode));
+        } catch {
+          return secure(json({
+            service: "arfat-admin", state: "database-unavailable",
+            authProvider: "neon-managed-better-auth", database: "unavailable",
+            ownerProvisioned: "unknown", publicRegistration: "disabled"
+          }, 503));
+        }
       }
       if (url.pathname === "/api/admin/me" && request.method === "GET") {
         const owner = await requireOwner(request, env);
