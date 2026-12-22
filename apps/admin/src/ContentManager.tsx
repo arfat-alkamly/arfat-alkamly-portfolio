@@ -23,7 +23,9 @@ const fieldSets:Record<string,PayloadField[]> = {
   {key:"stage",kind:"select",labelAr:"مرحلة المشروع",labelEn:"Project stage",options:["starting","in-progress","completed"]},
   {key:"statusAr",kind:"text",labelAr:"الحالة بالعربية",labelEn:"Status (Arabic)"},
   {key:"statusEn",kind:"text",labelAr:"الحالة بالإنجليزية",labelEn:"Status (English)"},
-  {key:"imagePath",kind:"text",labelAr:"مسار الصورة",labelEn:"Image path"}
+  {key:"imagePath",kind:"text",labelAr:"مسار الصورة",labelEn:"Image path"},
+  {key:"label",kind:"text",labelAr:"التسمية المختصرة",labelEn:"Short label"},
+  {key:"status",kind:"text",labelAr:"الحالة",labelEn:"Status"}
  ],
  credential:[
   {key:"kind",kind:"select",labelAr:"نوع الشهادة",labelEn:"Credential kind",options:["professional","workshop"]},
@@ -39,12 +41,18 @@ const fieldSets:Record<string,PayloadField[]> = {
   {key:"badgeId",kind:"text",labelAr:"معرّف الشارة",labelEn:"Badge ID"},
   {key:"verifyUrl",kind:"url",labelAr:"رابط التحقق",labelEn:"Verification URL"},
   {key:"documentUrl",kind:"url",labelAr:"رابط الوثيقة",labelEn:"Document URL"},
-  {key:"imagePath",kind:"text",labelAr:"مسار صورة الشهادة",labelEn:"Certificate image path"}
+  {key:"imagePath",kind:"text",labelAr:"مسار صورة الشهادة",labelEn:"Certificate image path"},
+  {key:"credentialCode",kind:"text",labelAr:"رمز الشهادة",labelEn:"Credential code"},
+  {key:"date",kind:"text",labelAr:"التاريخ الأصلي",labelEn:"Original date"},
+  {key:"descriptionAr",kind:"textarea",labelAr:"الوصف بالعربية",labelEn:"Description (Arabic)"},
+  {key:"descriptionEn",kind:"textarea",labelAr:"الوصف بالإنجليزية",labelEn:"Description (English)"},
+  {key:"image",kind:"text",labelAr:"مرجع الصورة",labelEn:"Image reference"}
  ],
  skill:[
   {key:"domainId",kind:"select",labelAr:"مجال المهارة",labelEn:"Skill domain",options:["engineering","cyber-defense","security-testing","networking","systems","data","research"]},
   {key:"level",kind:"text",labelAr:"المستوى بالعربية",labelEn:"Level (Arabic)"},
-  {key:"levelEn",kind:"text",labelAr:"المستوى بالإنجليزية",labelEn:"Level (English)"}
+  {key:"levelEn",kind:"text",labelAr:"المستوى بالإنجليزية",labelEn:"Level (English)"},
+  {key:"items",kind:"list",labelAr:"المهارات التابعة (سطر لكل مهارة)",labelEn:"Nested skills (one per line)"}
  ],
  profile:[
   {key:"roleAr",kind:"text",labelAr:"الدور بالعربية",labelEn:"Role (Arabic)"},
@@ -86,7 +94,9 @@ const fieldSets:Record<string,PayloadField[]> = {
   {key:"objectives",kind:"list",labelAr:"الأهداف",labelEn:"Objectives"},
   {key:"workflow",kind:"list",labelAr:"سير العمل",labelEn:"Workflow"},
   {key:"safety",kind:"textarea",labelAr:"حدود السلامة والنطاق",labelEn:"Safety and scope"},
-  {key:"outputs",kind:"list",labelAr:"المخرجات",labelEn:"Outputs"}
+  {key:"outputs",kind:"list",labelAr:"المخرجات",labelEn:"Outputs"},
+  {key:"goal",kind:"textarea",labelAr:"الهدف",labelEn:"Goal"},
+  {key:"icon",kind:"text",labelAr:"معرّف الأيقونة",labelEn:"Icon identifier"}
  ],
  research:[
   {key:"status",kind:"text",labelAr:"حالة البحث",labelEn:"Research status"},
@@ -94,15 +104,92 @@ const fieldSets:Record<string,PayloadField[]> = {
   {key:"method",kind:"textarea",labelAr:"المنهجية",labelEn:"Method"},
   {key:"outcome",kind:"textarea",labelAr:"المخرجات المتوقعة",labelEn:"Expected outcome"},
   {key:"tags",kind:"list",labelAr:"الوسوم",labelEn:"Tags"},
-  {key:"tone",kind:"select",labelAr:"مرحلة الفكرة",labelEn:"Research stage",options:["approved","preparing","active"]}
+  {key:"tone",kind:"select",labelAr:"مرحلة الفكرة",labelEn:"Research stage",options:["approved","preparing","active"]},
+  {key:"category",kind:"text",labelAr:"التصنيف",labelEn:"Category"},
+  {key:"categoryAr",kind:"text",labelAr:"التصنيف بالعربية",labelEn:"Category (Arabic)"},
+  {key:"categoryEn",kind:"text",labelAr:"التصنيف بالإنجليزية",labelEn:"Category (English)"},
+  {key:"questionAr",kind:"textarea",labelAr:"سؤال البحث بالعربية",labelEn:"Research question (Arabic)"},
+  {key:"questionEn",kind:"textarea",labelAr:"سؤال البحث بالإنجليزية",labelEn:"Research question (English)"},
+  {key:"methodAr",kind:"textarea",labelAr:"المنهجية بالعربية",labelEn:"Method (Arabic)"},
+  {key:"methodEn",kind:"textarea",labelAr:"المنهجية بالإنجليزية",labelEn:"Method (English)"},
+  {key:"outcomeAr",kind:"textarea",labelAr:"المخرجات بالعربية",labelEn:"Outcome (Arabic)"},
+  {key:"outcomeEn",kind:"textarea",labelAr:"المخرجات بالإنجليزية",labelEn:"Outcome (English)"},
+  {key:"statusAr",kind:"text",labelAr:"الحالة بالعربية",labelEn:"Status (Arabic)"},
+  {key:"statusEn",kind:"text",labelAr:"الحالة بالإنجليزية",labelEn:"Status (English)"}
  ]
 };
+ product:[
+  {key:"category",kind:"text",labelAr:"فئة المنتج",labelEn:"Product category"},
+  {key:"platform",kind:"text",labelAr:"المنصة أو البيئة",labelEn:"Platform or environment"},
+  {key:"stack",kind:"list",labelAr:"التقنيات",labelEn:"Technology stack"},
+  {key:"repository",kind:"url",labelAr:"المستودع",labelEn:"Repository"},
+  {key:"website",kind:"url",labelAr:"الموقع",labelEn:"Website"},
+  {key:"stage",kind:"text",labelAr:"مرحلة المنتج",labelEn:"Product stage"},
+  {key:"status",kind:"text",labelAr:"الحالة",labelEn:"Status"},
+  {key:"imagePath",kind:"text",labelAr:"مسار الصورة",labelEn:"Image path"}
+ ],
+ contribution:[
+  {key:"kind",kind:"text",labelAr:"نوع المساهمة",labelEn:"Contribution type"},
+  {key:"organizationAr",kind:"text",labelAr:"الجهة بالعربية",labelEn:"Organization (Arabic)"},
+  {key:"organizationEn",kind:"text",labelAr:"الجهة بالإنجليزية",labelEn:"Organization (English)"},
+  {key:"roleAr",kind:"text",labelAr:"الدور بالعربية",labelEn:"Role (Arabic)"},
+  {key:"roleEn",kind:"text",labelAr:"الدور بالإنجليزية",labelEn:"Role (English)"},
+  {key:"repository",kind:"url",labelAr:"المستودع",labelEn:"Repository"},
+  {key:"date",kind:"text",labelAr:"التاريخ",labelEn:"Date"},
+  {key:"descriptionAr",kind:"textarea",labelAr:"وصف المساهمة بالعربية",labelEn:"Contribution description (Arabic)"},
+  {key:"descriptionEn",kind:"textarea",labelAr:"وصف المساهمة بالإنجليزية",labelEn:"Contribution description (English)"}
+ ],
+ publication:[
+  {key:"kind",kind:"text",labelAr:"نوع المنشور",labelEn:"Publication type"},
+  {key:"venue",kind:"text",labelAr:"المنصة أو جهة النشر",labelEn:"Venue or publisher"},
+  {key:"publisher",kind:"text",labelAr:"الناشر",labelEn:"Publisher"},
+  {key:"publicationDate",kind:"text",labelAr:"تاريخ النشر",labelEn:"Publication date"},
+  {key:"doi",kind:"text",labelAr:"معرّف DOI",labelEn:"DOI"},
+  {key:"url",kind:"url",labelAr:"رابط النشر",labelEn:"Publication URL"},
+  {key:"authors",kind:"list",labelAr:"المؤلفون (سطر لكل اسم)",labelEn:"Authors (one per line)"}
+ ],
+ organization:[
+  {key:"kind",kind:"text",labelAr:"نوع المؤسسة",labelEn:"Organization type"},
+  {key:"website",kind:"url",labelAr:"الموقع الرسمي",labelEn:"Official website"},
+  {key:"roleAr",kind:"text",labelAr:"الدور بالعربية",labelEn:"Role (Arabic)"},
+  {key:"roleEn",kind:"text",labelAr:"الدور بالإنجليزية",labelEn:"Role (English)"},
+  {key:"relationship",kind:"text",labelAr:"طبيعة العلاقة",labelEn:"Relationship"},
+  {key:"startDate",kind:"text",labelAr:"تاريخ البداية",labelEn:"Start date"},
+  {key:"endDate",kind:"text",labelAr:"تاريخ النهاية",labelEn:"End date"},
+  {key:"logoPath",kind:"text",labelAr:"مسار الشعار",labelEn:"Logo path"}
+ ],
+ award:[
+  {key:"issuerAr",kind:"text",labelAr:"الجهة المانحة بالعربية",labelEn:"Issuer (Arabic)"},
+  {key:"issuerEn",kind:"text",labelAr:"الجهة المانحة بالإنجليزية",labelEn:"Issuer (English)"},
+  {key:"category",kind:"text",labelAr:"الفئة",labelEn:"Category"},
+  {key:"dateAr",kind:"text",labelAr:"التاريخ بالعربية",labelEn:"Date (Arabic)"},
+  {key:"dateEn",kind:"text",labelAr:"التاريخ بالإنجليزية",labelEn:"Date (English)"},
+  {key:"credentialUrl",kind:"url",labelAr:"رابط الإثبات",labelEn:"Evidence URL"},
+  {key:"descriptionAr",kind:"textarea",labelAr:"الوصف بالعربية",labelEn:"Description (Arabic)"},
+  {key:"descriptionEn",kind:"textarea",labelAr:"الوصف بالإنجليزية",labelEn:"Description (English)"}
+ ],
+ achievement:[
+  {key:"category",kind:"text",labelAr:"فئة الإنجاز",labelEn:"Achievement category"},
+  {key:"dateAr",kind:"text",labelAr:"التاريخ بالعربية",labelEn:"Date (Arabic)"},
+  {key:"dateEn",kind:"text",labelAr:"التاريخ بالإنجليزية",labelEn:"Date (English)"},
+  {key:"metric",kind:"text",labelAr:"المؤشر أو النتيجة",labelEn:"Metric or result"},
+  {key:"evidenceUrl",kind:"url",labelAr:"رابط الإثبات",labelEn:"Evidence URL"},
+  {key:"relatedProject",kind:"text",labelAr:"المشروع المرتبط",labelEn:"Related project"},
+  {key:"descriptionAr",kind:"textarea",labelAr:"الوصف بالعربية",labelEn:"Description (Arabic)"},
+  {key:"descriptionEn",kind:"textarea",labelAr:"الوصف بالإنجليزية",labelEn:"Description (English)"}
+ ],
 function defaultPayload(type:string):Record<string,unknown>{
  if(type==="project") return {category:"academic",stack:[],contribution:""};
  if(type==="credential") return {kind:"professional",category:""};
  if(type==="skill") return {domainId:"engineering",level:""};
  if(type==="lab") return {category:"",status:""};
  if(type==="research") return {status:"",question:"",method:"",outcome:""};
+ if(type==="product") return {category:"",stack:[],stage:""};
+ if(type==="contribution") return {kind:"",descriptionAr:"",descriptionEn:""};
+ if(type==="publication") return {kind:"",authors:[]};
+ if(type==="organization") return {kind:"",relationship:""};
+ if(type==="award") return {category:""};
+ if(type==="achievement") return {category:""};
  return {};
 }
 const blank={contentType:"project",slug:"",ownershipBasis:"owner_owned",visibility:"owner_private",status:"draft",featured:false,sortOrder:0,titleAr:"",titleEn:"",summaryAr:"",summaryEn:"",bodyAr:"{}",bodyEn:"{}",payload:JSON.stringify(defaultPayload("project"),null,2)};

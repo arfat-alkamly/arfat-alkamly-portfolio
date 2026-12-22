@@ -42,7 +42,51 @@ function withWriteRefinements<T extends z.ZodTypeAny>(schema: T) {
   });
 }
 
+const optionalText = z.string().max(12000).optional();
+const optionalList = z.array(z.string().max(500)).max(100).optional();
+const optionalUrl = z.string().max(2048).optional();
+const optionalYear = z.number().int().min(1900).max(2200).optional();
+
 const payloadValidators: Partial<Record<ContentType, z.ZodType>> = {
+  profile: z.object({
+    roleAr: optionalText, roleEn: optionalText, locationAr: optionalText, locationEn: optionalText,
+    programAr: optionalText, programEn: optionalText, academicLevel: z.number().int().min(0).max(100).optional(),
+    orcid: optionalText, tagline: optionalText
+  }).passthrough(),
+  education: z.object({
+    institutionAr: optionalText, institutionEn: optionalText, programAr: optionalText, programEn: optionalText,
+    degreeAr: optionalText, degreeEn: optionalText, startYear: optionalYear, endYear: optionalYear,
+    currentLevel: z.number().int().min(0).max(100).optional(), status: optionalText
+  }).passthrough(),
+  experience: z.object({
+    organizationAr: optionalText, organizationEn: optionalText, roleAr: optionalText, roleEn: optionalText,
+    groupAr: optionalText, groupEn: optionalText, link: optionalUrl
+  }).passthrough(),
+  product: z.object({
+    category: optionalText, platform: optionalText, stack: optionalList, repository: optionalUrl,
+    website: optionalUrl, stage: optionalText, status: optionalText, imagePath: optionalText
+  }).passthrough(),
+  contribution: z.object({
+    kind: optionalText, organizationAr: optionalText, organizationEn: optionalText,
+    roleAr: optionalText, roleEn: optionalText, repository: optionalUrl, date: optionalText,
+    descriptionAr: optionalText, descriptionEn: optionalText
+  }).passthrough(),
+  publication: z.object({
+    kind: optionalText, venue: optionalText, publisher: optionalText, publicationDate: optionalText,
+    doi: optionalText, url: optionalUrl, authors: optionalList
+  }).passthrough(),
+  organization: z.object({
+    kind: optionalText, website: optionalUrl, roleAr: optionalText, roleEn: optionalText,
+    relationship: optionalText, startDate: optionalText, endDate: optionalText, logoPath: optionalText
+  }).passthrough(),
+  award: z.object({
+    issuerAr: optionalText, issuerEn: optionalText, category: optionalText, dateAr: optionalText,
+    dateEn: optionalText, credentialUrl: optionalUrl, descriptionAr: optionalText, descriptionEn: optionalText
+  }).passthrough(),
+  achievement: z.object({
+    category: optionalText, dateAr: optionalText, dateEn: optionalText, metric: optionalText,
+    evidenceUrl: optionalUrl, relatedProject: optionalText, descriptionAr: optionalText, descriptionEn: optionalText
+  }).passthrough(),
   project: z.object({
     category: z.enum(["cyber-defense","software","academic"]),
     stack: z.array(z.string().max(100)).max(100),
