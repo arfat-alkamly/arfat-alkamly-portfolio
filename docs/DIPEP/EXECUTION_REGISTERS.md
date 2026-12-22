@@ -27,7 +27,7 @@ State distinctions are mandatory:
 |---|---|---|---|
 | 0 | Baseline & Repository Reconciliation | ACCEPTED | Owner-approved baseline closeout and evidence register |
 | 1 | Architecture & Product Specification | IN_PROGRESS | Approved product, domain, architecture, threat and acceptance specifications |
-| 2 | Engineering Foundation | NOT_STARTED | Deterministic toolchain, CI gates, test and security foundation |
+| 2 | Engineering Foundation | IN_PROGRESS | Deterministic toolchain, CI gates, test and security foundation |
 | 3 | Identity & Content Architecture | NOT_STARTED | Approved content model, localization and import plan |
 | 4 | Database & Storage Foundation | NOT_STARTED | Verified schema, migrations, repositories, storage and recovery |
 | 5 | Authentication & Admin Security | NOT_STARTED | Verified owner-only auth/session/authorization |
@@ -76,6 +76,7 @@ Add one row per coherent task. Use stable IDs such as `DIPEP-P0-001`.
 | DIPEP-P1-002 | 1 | Approve domain model and ERD | NOT_STARTED | — | P1-001 | — | |
 | DIPEP-P1-003 | 1 | Approve module contracts and ADRs | NOT_STARTED | — | P1-001, P1-002 | — | |
 | DIPEP-P2-001 | 2 | Establish deterministic toolchain and CI | NOT_STARTED | ee/security-ci-foundation | 1498ccb4 | P1 decisions as applicable | — | Scope approval required before implementation |
+| DIPEP-P2-002 | 2 | Add admin browser E2E and security CI gates | IN_PROGRESS | feat/admin-vercel-runtime | 8e828f25 | P2-001 | QE-P2-001..004 | Playwright, CodeQL and Semgrep pass; npm audit findings and committed lockfile remain unresolved |
 | DIPEP-P3-001 | 3 | Define normalized content and localization schemas | NOT_STARTED | — | — | P1-002 | — | |
 | DIPEP-P4-001 | 4 | Select and establish database/storage | NOT_STARTED | — | — | P1 ADRs, P3-001 | — | Provider approval required |
 | DIPEP-P5-001 | 5 | Implement owner-only authentication and authorization | NOT_STARTED | — | — | P2, P4 | — | |
@@ -1359,3 +1360,17 @@ The document is a proposed operational standard. Track owner approval separately
 - Root Next.js build/typecheck separation was corrected: admin UI TSX and Vite/Cloudflare tooling are excluded from the public app's typecheck, while the API Worker dependency graph remains typechecked. Admin UI continues to be typechecked by the admin CI workflow.
 - The protected `portfolio` branch remains at `1498ccb4a7bbfe13e59ef1becdbe2587064cca5a`. No Production deploy, merge, public branch write, DB write/DDL/migration, or Vercel environment-variable change occurred.
 - Remaining blockers: stable public API deployment and Preview env configuration; full page adapters for labs, credentials, research, skills, profile/CV and organizations; skills per-item level/note model; managed-media records; project case-study body population; authenticated browser E2E and full cross-project regression.
+
+
+### 26.35 Admin browser testing and security automation foundation — 2026-12-23
+
+- Added pinned development dependency `@playwright/test@1.66.1`, `test:e2e` and Vite preview script to `apps/admin/package.json`; added Playwright configuration and two browser smoke tests for the Arabic owner-only login screen and Arabic/English locale switching.
+- E2E tests deliberately mock authentication network responses. They validate the unauthenticated interface only; they do not attempt a real owner login, Neon Auth session, protected API transaction, CRUD, publication or authorization acceptance.
+- Added `.github/workflows/admin-e2e.yml`. GitHub Actions run `51197919324` completed successfully: dependency install, admin SPA build, Chromium install, browser E2E and artifact upload all passed.
+- Added CodeQL workflow `.github/workflows/admin-codeql.yml`. Run `51197897554` completed successfully for JavaScript/TypeScript analysis.
+- Added Semgrep and npm dependency audit to `.github/workflows/admin-security.yml`. Semgrep completed successfully in run `51198067041`. The first npm audit attempt (run `51197897421`) failed at the audit step. The workflow was then changed to print a structured vulnerability summary and retain the JSON report; the rerun was still in progress at this record's creation. Do not treat dependency audit as passed until that run completes and findings are reviewed.
+- Existing admin CI run `51197875605` passed Vite build, TypeScript typecheck and unit contract tests for commit `727699156d50abe1b8a70d330cad44f938a33cec`.
+- The admin package still has no committed npm lockfile; workflows use `npm install`. Reproducible dependency resolution remains an open Engineering Foundation item.
+- Vercel status checks for commit `82b9ea0940860d844c70c5290e3a4f0329a62059` reported build-rate-limit failures for the linked `dipep-admin` and `arfat` projects. The latest `dipep-admin` Preview remains an older READY deployment; no claim is made that this new test/security code has been deployed or browser-tested on Vercel.
+- OWASP ZAP baseline scanning is deferred until a current, reachable, explicitly non-production admin Preview is available. No scan was run against Production or an outdated Preview.
+- All changes are limited to `feat/admin-vercel-runtime`. No merge, Production promotion, `portfolio` branch write, Neon schema/data write, auth/provider setting change, Vercel environment/configuration change or deployment action was performed.
