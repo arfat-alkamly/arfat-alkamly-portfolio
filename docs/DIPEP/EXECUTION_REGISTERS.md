@@ -1417,3 +1417,12 @@ The document is a proposed operational standard. Track owner approval separately
 - Public-site compatibility run `51200730333` passed: root dependency install, Next.js TypeScript check and Next.js production build. The public-site workflow intentionally uses `npm install` because the root public project has no committed lockfile; no root lockfile or dependency manifest was added/changed.
 - This confirms the admin/public TypeScript and build boundaries are compatible on the administration branch. It does not merge or deploy any changes to the protected `portfolio` branch.
 - No DB/auth/Vercel environment changes, database writes, merge, Production deployment or `portfolio` branch modification occurred.
+
+
+### 26.39 Candidate recovery snapshot chronology — 2026-12-23
+
+- Read-only Neon branch inventory confirmed `pre-content-import-snapshot` exists as `br-purple-queen-bhbgr442`, created `2026-12-18T23:39:01Z` from development parent LSN timestamp `2026-12-18T23:38:28Z`.
+- Read-only timestamp queries on development found all 60 current content rows created `2026-12-22T18:07:47Z`, with 60 initial revisions and one audit event created `2026-12-22T18:09:26Z`. This chronology is consistent with the named snapshot predating the content import.
+- A read-only SQL query against the snapshot branch failed with `endpoint not found`; branch metadata shows no compute activity. The snapshot's tables/rows, schema consistency and restore operation could not be verified.
+- Classification: candidate pre-import recovery point, NOT a verified backup. Do not delete/recreate it or use it as the sole recovery assurance. Creating an endpoint or performing a restore drill requires separate approval.
+- No endpoint, compute, branch, database or data changes were made.
