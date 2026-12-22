@@ -58,7 +58,7 @@ export const workspaces: Record<WorkspaceId, WorkspaceDefinition> = {
   publishing: {
     label: { ar: "مراجعة ونشر", en: "Review & Publishing" },
     description: { ar: "قائمة السجلات المقدمة للمراجعة قبل النشر.", en: "Records submitted for review before publication." },
-    contentTypes: allContentTypes,
+    contentTypes: supportedContentTypes,
     statusFilter: "review",
     availability: "available"
   },
