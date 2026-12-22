@@ -97,6 +97,7 @@ function firstText(...values: unknown[]): string | undefined {
 function projectFromRecord(record: PublicContentRecord, locale: PublicLocale, fallback?: Project): Project | null {
   const payload = record.payload;
   const body = record.body;
+  if (payload.category !== undefined && !isCategory(payload.category)) return null;
   const category = isCategory(payload.category) ? payload.category : fallback?.category;
   if (!category || !record.title.trim()) return null;
 
