@@ -1,0 +1,54 @@
+name: DIPEP Admin Browser E2E
+
+on:
+  push:
+    branches:
+      - "feat/admin-vercel-runtime"
+    paths:
+      - "apps/admin/**"
+      - ".github/workflows/admin-e2e.yml"
+  pull_request:
+    paths:
+      - "apps/admin/**"
+      - ".github/workflows/admin-e2e.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: admin-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser-e2e:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/admin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.19.0"
+          cache: npm
+          cache-dependency-path: apps/admin/package-lock.json
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build admin SPA
+        run: npm run build
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run browser E2E
+        run: npm run test:e2e
+        env:
+          CI: "true"
+      - name: Upload Playwright report and traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dipep-admin-playwright-report
+          path: |
+            apps/admin/playwright-report/
+            apps/admin/test-results/
+          if-no-files-found: ignore
+          retention-days: 14
