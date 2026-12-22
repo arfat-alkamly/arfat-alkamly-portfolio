@@ -37,7 +37,29 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
       - name: Audit production dependencies
-        run: npm audit --omit=dev --audit-level=high
+        run: |
+          npm audit --omit=dev --json > npm-audit-report.json || true
+          node -e '
+            const fs = require("node:fs");
+            const report = JSON.parse(fs.readFileSync("npm-audit-report.json", "utf8"));
+            if (report.error) {
+              console.error(JSON.stringify(report.error, null, 2));
+              process.exit(2);
+            }
+            const findings = Object.entries(report.vulnerabilities ?? {}).map(([name, item]) => ({
+              name, severity: item.severity, range: item.range, fixAvailable: item.fixAvailable
+            }));
+            console.log(JSON.stringify(findings, null, 2));
+            if (findings.some((item) => ["high", "critical"].includes(item.severity))) process.exit(1);
+          '
+      - name: Retain dependency audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dipep-admin-npm-audit
+          path: apps/admin/npm-audit-report.json
+          if-no-files-found: ignore
+          retention-days: 14
 
   semgrep:
     runs-on: ubuntu-latest
