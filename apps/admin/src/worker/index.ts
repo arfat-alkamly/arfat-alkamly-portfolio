@@ -1,10 +1,12 @@
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { hashPassword } from "better-auth/crypto";
+import { handleAuthProxyRequest } from "@neon/auth/server";
 
 type Env = {
   DATABASE_URL?: string;
   NEON_AUTH_BASE_URL?: string;
   NEON_AUTH_JWKS_URL?: string;
+  NEON_AUTH_COOKIE_SECRET?: string;
   ASSETS: { fetch(request: Request): Promise<Response> };
 };
 import { neon } from "@neondatabase/serverless";
@@ -52,7 +54,7 @@ async function digestAttemptKey(value: string): Promise<string> {
 }
 
 async function authProxy(request: Request, env: Env): Promise<Response> {
-  if (!env.NEON_AUTH_BASE_URL || !env.DATABASE_URL) {
+  if (!env.NEON_AUTH_BASE_URL || !env.NEON_AUTH_COOKIE_SECRET || !env.DATABASE_URL) {
     return secure(json({ code: "AUTH_PROXY_NOT_CONFIGURED" }, 503));
   }
   if (!sameOrigin(request)) return secure(json({ code: "ORIGIN_DENIED" }, 403));
@@ -109,27 +111,19 @@ async function authProxy(request: Request, env: Env): Promise<Response> {
     }
   }
 
-  const target = new URL(env.NEON_AUTH_BASE_URL);
-  target.pathname = target.pathname.replace(/\/$/, "") + authPath;
-  target.search = url.search;
-  const headers = new Headers(request.headers);
-  headers.delete("host");
-  headers.delete("content-length");
-  headers.delete("x-forwarded-host");
-  headers.delete("x-forwarded-proto");
-  headers.delete("x-vercel-id");
-  headers.set("Origin", url.origin);
-  const ip = request.headers.get("cf-connecting-ip");
-  if (ip) headers.set("x-forwarded-for", ip);
-
   let upstream: Response;
   try {
-    upstream = await fetch(new Request(target.toString(), {
-      method: request.method,
-      headers,
-      body: ["GET", "HEAD"].includes(request.method) ? undefined : request.body,
-      redirect: "manual"
-    }));
+    // Use Neon Auth's maintained server proxy rather than a hand-written
+    // upstream fetch. It applies the required proxy headers, session-cookie
+    // handling, and JWT response processing consistently.
+    upstream = await handleAuthProxyRequest({
+      request,
+      path: authPath.replace(/^\/+/, ""),
+      baseUrl: env.NEON_AUTH_BASE_URL,
+      cookieSecret: env.NEON_AUTH_COOKIE_SECRET,
+      sessionDataTtl: 300,
+      sameSite: "lax"
+    });
   } catch {
     return secure(json({ code: "AUTH_PROVIDER_UNAVAILABLE" }, 503));
   }
