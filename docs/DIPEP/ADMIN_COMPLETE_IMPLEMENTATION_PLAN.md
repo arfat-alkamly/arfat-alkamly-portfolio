@@ -1,51 +1,50 @@
-# DIPEP Complete Administration Engineering Plan
+# DIPEP / Gate Hub — Hybrid Administration Architecture & Delivery Plan
 
-**Document type:** Owner-approved implementation plan and execution baseline  
-**Version:** 1.0  
-**Date:** 2026-12-22  
-**Status:** Planning approved; implementation NOT authorized by this document  
-**Target branch:** `feat/admin-vercel-runtime`  
-**Protected public branch:** `portfolio` — no changes authorized  
-**Database baseline:** Neon project `wandering-poetry-36251011`, branch `br-orange-cake-bhkl0lsz` (`development`), database `neondb`
+**Document type:** Revised owner-facing architecture and implementation specification  
+**Version:** 2.0 — Hybrid Administration Model  
+**Date:** 2026-12-23  
+**Status:** Architecture proposal; documentation revision only. Application implementation is NOT authorized by this document.  
+**Target branch for this document:** `feat/admin-vercel-runtime`  
+**Protected public branch:** `portfolio` — no edits, merge or deployment authorized  
+**Database reference:** Neon project `wandering-poetry-36251011`, development branch `br-orange-cake-bhkl0lsz`, database `neondb`
 
-## 1. Approval and change boundary
+## 1. Executive decision
 
-The owner approved the Complete scope, Premium SaaS visual direction, and controlled parallel execution. This approval authorizes documentation updates only at this stage.
+Adopt a **controlled hybrid administration architecture**:
 
-This document does **not** authorize:
-- Application source-code changes.
-- Database schema/data changes, imports, deletes, migrations, or credential changes.
-- Vercel, Cloudflare, Neon, GitHub Actions, domain, environment-variable, or deployment-setting changes.
-- Merging, promoting, or deploying any build.
-- Changes to the public `portfolio` branch.
+- Six primary owner-workspace pages, with capability-specific tabs represented by the URL query parameter `?tab=...`.
+- One separately routed and independently protected `/admin/system` control plane.
+- Fifteen product capabilities retained in full, grouped into coherent bounded modules rather than fifteen top-level routes.
+- A modular monolith with strict DB/repository, domain/service, route/action and UI boundaries.
+- All metrics and operational states sourced from actual database/provider checks. No mock data, fabricated counts, simulated green status or placeholder success.
+- Public website remains isolated from this administration redesign. No public branch change or release is implied.
 
-Any implementation work requires a separate, explicit approval identifying the permitted workstream and environment. Production/public integration requires its own separate approval.
+The term **Gate Hub** is treated as the working name for the administration experience, not as a separate application, database, service or deployment. DIPEP remains the product and repository source of truth. No separately committed Gate Hub specification was found in the reviewed source-of-truth documents; this v2 document supersedes the previous seven/eight-area navigation proposal and consolidates it into the approved hybrid model.
 
-## 2. Product objective
+### Decision on the user's three questions
 
-Evolve DIPEP from a limited owner administration interface into a complete private control plane for the professional identity platform. The owner must be able to manage the approved professional identity, content, media, localization, publication lifecycle, and operational records without routine source-code edits.
+1. **Six/seven main areas + query tabs + isolated System:** compatible with the current React/Vite admin shell and owner-only product. It reduces navigation complexity while preserving deep links. Query tabs are navigation state only; they are never an authorization boundary.
+2. **Fifteen capabilities in two delivery stages:** preferable to fifteen independent route trees or services. The capability inventory remains complete, but implementation is sequenced by dependency and risk. No capability is dropped.
+3. **Required corrections before coding:** resolve hosting/runtime topology (existing Vercel Preview vs older Cloudflare Worker records), reconcile data provenance (60 current content rows conflict with earlier no-import records), verify backup/restore, inspect actual schema/migrations, settle same-origin session/cookie architecture, and decide media storage. Do not code around these unknowns.
 
-The system remains a single-owner platform initially. No public registration, multi-tenancy, payments, or unrelated SaaS scope is introduced.
+## 2. Current-state baseline and limits
 
-## 3. Verified baseline and evidence limits
+The reviewed administration branch is `feat/admin-vercel-runtime`. The public branch `portfolio` is protected from this work.
 
-### 3.1 Repository and runtime observations
+### 2.1 Observed implementation
 
-- Repository: `arfat-alkamly/arfat-alkamly-portfolio`.
-- Administration branch inspected: `feat/admin-vercel-runtime`.
-- Latest known admin source commit during this inspection: `0c2417b677ca2a2fbe47540de6253e5b67ebec86`.
-- Public branch inspected: `portfolio`, observed head `1498ccb4a7bbfe13e59ef1becdbe2587064cca5a`. No write was made to it.
-- Vercel administration deployment inspected: `dpl_8enNvJwaAfKYAQmT9fPYbf6ikwkB`, reported READY and Preview, not Production.
-- Existing implementation uses a React/Vite administration client, a Worker/API layer and Neon-backed services. The current hosting/deployment arrangement must be reconciled with older architecture documents before any runtime decision.
-- Source inspection found an administration shell with overview, content and activity areas. The content manager provides a generic content workflow; not every registered content type has a dedicated domain-specific form.
-- Existing source and API contracts describe owner-protected content operations and a public content projection. Media, taxonomy, relations and settings capabilities are not yet established as complete end-to-end workflows.
-- No test suite, typecheck, production build, browser E2E or end-user acceptance test was executed as part of this documentation-only inspection. No runtime pass is claimed.
+- React/Vite administration client with API/runtime integration and Neon PostgreSQL.
+- Current shell areas include overview, content and activity.
+- Generic content manager exists; dedicated, complete domain forms are not available for every registered content type.
+- Owner-protected content operations and public read projection are described in existing API contracts.
+- Existing API contract documents Bearer JWT verification against Neon Auth; the desired cookie/BFF session pattern is a design decision to reconcile, not a claim about current implementation.
+- Media, taxonomy, relations and site settings are not established as complete end-to-end workflows.
+- Vercel administration deployment previously inspected as READY Preview; older records describe a Cloudflare Worker target. ADR-001 must settle the effective runtime before runtime edits.
+- Preview SSO protection was observed. It must not be bypassed or disabled as a shortcut.
 
-### 3.2 Neon development database observations
+### 2.2 Observed development database counts
 
-Read-only inspection targeted Neon project `wandering-poetry-36251011`, branch `br-orange-cake-bhkl0lsz`, database `neondb`.
-
-Observed row counts at inspection time:
+Read-only point-in-time inventory:
 
 | Relation | Rows |
 |---|---:|
@@ -60,394 +59,388 @@ Observed row counts at inspection time:
 | `content_media` | 0 |
 | `content_relations` | 0 |
 
-The 60 content rows were observed as 9 projects, 17 credentials, 17 labs, 13 research records and 4 skill-group records. The inspected records were in draft/private visibility states. Counts are a point-in-time observation and must be re-queried before any data operation.
+Observed distribution: 9 projects, 17 credentials, 17 labs, 13 research records and 4 skill-group records. The 44 canonical individual skills may or may not be represented inside those four group payloads; this is unverified. Profile, education and experience completeness is not established. Inspected content was draft/private.
 
-**Important reconciliation finding:** historical execution-register entries dated 2026-12-19 (especially 26.16, 26.23–26.25) state that no manifest/import had run and that the pre-import snapshot held empty content tables. The current development database now contains 60 content rows. The history and current state are not mutually consistent. Do not infer the exact import actor, timestamp, source hash, idempotency status or media completeness from row counts alone. Before a future import or repair, reconcile audit-event details, revision provenance, source manifest/hash, unique keys and the snapshot branch. Never re-import blindly.
+Historical execution entries say no import had occurred and the pre-import snapshot held empty content tables, while the current development database contains 60 records. The source, actor, time and source hash are unresolved. The `pre-content-import-snapshot` branch was not successfully inspected in the latest pass. Its existence as a restorable recovery point is not confirmed.
 
-The `pre-content-import-snapshot` branch (`br-purple-queen-bhbgr442`) could not be inspected successfully during this pass. Its contents, restore usability and exact relationship to the current development branch remain **unverified**. Do not overwrite or delete it.
+**Mandatory rule:** no re-import, overwrite, delete, schema migration or public exposure until provenance and a usable recovery path have been verified. Row counts are not proof of data completeness or provenance.
 
-The default Neon `main` branch was observed without the application CMS tables during the prior inspection; this plan treats development as the active admin database target and does not authorize changing main.
+### 2.3 Verification status
 
-### 3.3 Data completeness gap
+The documentation baseline did not run typecheck, build, unit/integration tests or browser E2E. No passing test status is claimed. The existing auth flow has previously experienced session retrieval and provider errors; login/session regression is a release-blocking test area.
 
-The canonical source inventory previously recorded 9 projects, 17 credentials, 44 individual skills, 17 labs, 13 research records, plus profile/education/experience records. The current DB has 4 skill-group records rather than 44 individual skill rows. It is not yet established whether the 44 skills are fully represented inside those group payloads. Profile, education and experience rows were not included in the 60-row distribution reported above. These are reconciliation tasks, not permission to import immediately.
+## 3. Product information architecture — six workspaces + System
 
-Media source references and remote credential documents were previously catalogued, but the media tables are empty. A media inventory and verified storage destination are prerequisites to claiming media management complete.
+The six workspaces below are the top-level navigation. The tab keys are stable, lowercase URL state identifiers. Tabs must be lazy-loaded and fetch only their own required data.
 
-### 3.4 Environment and deployment constraints
-
-- Vercel project metadata and a READY Preview deployment were inspected.
-- Preview SSO protection was previously observed. Do not disable it as a shortcut.
-- Neon Auth, same-origin auth proxy and Vercel routing exist in the current implementation history. Login/session behavior must be regression-tested before expanding admin features.
-- R2 was previously reported as not enabled at account level; no usable object-storage bucket has been verified. Do not assume R2 is ready or provision another provider without an approved decision.
-- No secrets, passwords, session tokens, connection strings or private credential material belong in these documents.
-
-## 4. Target information architecture
-
-The administration navigation should be organized into the following product areas. A menu item is not considered implemented until its UI, API, authorization, persistence, validation, audit behavior and tests work end-to-end.
-
-### A. Overview
-- Dashboard metrics sourced from database queries.
-- Draft/review/published/archived summaries.
-- Recent activity and pending review.
-- Data-quality and translation-completeness alerts.
-- Operational health only where a real telemetry source exists.
-
-### B. Content management
-- Projects and products.
-- Credentials and certificates.
-- Skills, skill groups and technologies.
-- Labs and technical demonstrations.
-- Research and publications.
-- Education and academic history.
-- Professional experience and leadership.
-- Achievements, contributions and memberships.
-- Organizations, partnerships and initiatives.
-- Services and approved professional offerings.
-
-### C. Professional identity
-- Profile and biography.
-- Professional headline and focus areas.
-- Career direction and approved narrative.
-- CV/resume versions and export settings.
-- Public links and contact channels.
-- Public profile sections and featured content.
-
-### D. Media library
-- Image/document upload and metadata.
-- Safe preview, replacement and reuse.
-- Alt text and localized descriptions.
-- Ownership, access classification and references.
-- File validation, size limits, safe storage keys and deletion rules.
-- Integrity metadata/checksum where useful.
-- No public exposure of private documents by default.
-
-### E. Site management
-- Page and section composition where supported by the public renderer.
-- Navigation and featured-section ordering.
-- Arabic/English localization management.
-- SEO metadata, canonical/hreflang and social previews.
-- Public visibility and indexing controls.
-- Site-wide settings with typed validation and audit.
-
-### F. Editorial workflow
-- Draft, review, publish, unpublish, archive and restore.
-- Preview before publication.
-- Version history and safe rollback.
-- Translation completeness checks.
-- Optional scheduling only if implemented and tested end-to-end.
-
-### G. Governance and operations
-- Owner account and session management.
-- Audit log and security events.
-- System configuration and feature flags.
-- Backup status and restore runbooks.
-- Operational diagnostics with secret redaction.
-- Future role support only if explicitly approved; initial policy remains single owner.
-
-## 5. Target architecture and non-negotiable rules
-
-Retain a modular monolith unless measured evidence demonstrates a need to change. Establish explicit modules and dependency direction:
-
-1. Presentation: dashboard shell, domain screens, reusable accessible components.
-2. Application: commands/queries, use cases, validation and orchestration.
-3. Domain: entities, lifecycle invariants, visibility rules and policies.
-4. Infrastructure: Neon/PostgreSQL repositories, object storage adapter, authentication provider, audit, telemetry.
-5. API boundary: authenticated, authorized, schema-validated endpoints with stable error contracts.
-
-Architecture rules:
-- Every protected operation enforces authorization server-side; UI hiding is not security.
-- Public projection returns only published, public, locale-complete allowlisted fields.
-- Draft/private records and private media are never exposed through public APIs.
-- All mutations validate input and record attributable audit/revision history where appropriate.
-- Database writes use transactions for coupled content/revision/audit operations.
-- Destructive operations require confirmation and documented recovery behavior.
-- Secrets and personal authentication data are never logged or committed.
-- Schema changes are migration-based, reviewed, reversible where practical, and tested on an isolated branch first.
-- Do not add dependencies or infrastructure before an ADR and owner approval where required.
-- Preserve existing URLs, public design and content claims unless separately approved.
-
-## 6. Execution phases and deliverables
-
-### Phase 0 — Baseline reconciliation and implementation readiness
-Deliverables:
-- Current repository/module/route/API inventory.
-- Runtime and deployment topology decision record.
-- Database schema and data provenance report.
-- Import reconciliation and media inventory.
-- Test/build baseline and known failure register.
-- Approved module ownership and integration contracts.
-
-Exit gate: all material unknowns affecting schema, runtime, storage, auth or data migration are either resolved or explicitly accepted as blockers.
-
-### Phase 1 — Domain model and API contracts
-Deliverables:
-- Content taxonomy and canonical entity definitions.
-- Typed schemas for every content type.
-- Localization and slug rules.
-- Visibility/lifecycle invariants.
-- Relationship model (skills ↔ projects, credentials ↔ skills, media ↔ content, etc.).
-- API request/response/error contracts.
-- Data mapping and provenance specification.
-
-Exit gate: model review complete; no migration is applied before owner approval of the proposed schema changes.
-
-### Phase 2 — Data reconciliation and safe migration/import
-Deliverables:
-- Source inventory versus DB comparison.
-- Skill-level reconciliation (44 source skills versus 4 DB group rows).
-- Profile/education/experience reconciliation.
-- Translation completeness report.
-- Media references and storage mapping.
-- Duplicate/idempotency and rollback plan.
-- Import preview artifact with source hash and row-level diff.
-
-Exit gate: owner approves a specific import/migration plan. No import during the present documentation authorization.
-
-### Phase 3 — CMS domain managers
-Deliverables:
-- Dedicated forms and list/detail views per domain.
-- CRUD/archive/restore as permitted by policy.
-- Search, filtering, sorting and pagination.
-- Server-side validation and useful errors.
-- Draft/review/publish controls.
-- Audit and revision history.
-- Empty/loading/error/success states.
-
-Exit gate: every registered content type has an end-to-end workflow and tests; no generic JSON editor as the only user-facing method for ordinary content authoring.
-
-### Phase 4 — Media platform
-Deliverables:
-- Approved storage-provider ADR.
-- Private upload/download authorization.
-- MIME/content inspection, allowlists and size limits.
-- Safe object keys, metadata and alt text.
-- Preview/replace/reuse workflows.
-- Media-to-content relations and safe orphan handling.
-- Storage access and backup/recovery procedure.
-
-Exit gate: upload, retrieval, replacement, permission denial, invalid-file rejection and deletion/retention tests pass. Storage provisioning requires separate approval.
-
-### Phase 5 — Identity and site configuration
-Deliverables:
-- Profile, biography, CV, education and experience managers.
-- Organization/partnership/achievement managers.
-- Page/section/navigation controls supported by the renderer.
-- Bilingual content and translation coverage indicators.
-- SEO/social metadata management.
-- Validated site settings and audit.
-
-Exit gate: changes preview correctly in both locales; no private fields leak to public output.
-
-### Phase 6 — Editorial workflow and versioning
-Deliverables:
-- Explicit lifecycle state machine.
-- Preview and publication confirmation.
-- Version diff and restore.
-- Archive/restore behavior.
-- Optional scheduled publication only with reliable scheduling infrastructure.
-
-Exit gate: transition permissions and public projection tests prove drafts and private content remain private.
-
-### Phase 7 — Premium SaaS experience
-Deliverables:
-- Responsive dashboard shell and coherent sidebar.
-- Overview cards and data visualizations from real sources.
-- Domain-specific tables/forms.
-- Global search and filters.
-- Notification/feedback patterns.
-- Accessible keyboard/focus behavior.
-- Arabic RTL and English LTR layouts.
-
-Design direction: premium, restrained, professional; consistent spacing, typography, hierarchy, accessible contrast, clear states and no decorative metrics. Avoid over-designed admin screens that slow routine work.
-
-Exit gate: responsive and accessibility review across agreed viewport sizes; no placeholder controls.
-
-### Phase 8 — Security and operational readiness
-Deliverables:
-- Threat model and security acceptance matrix.
-- Auth/session regression suite.
-- Authorization negative tests for every API.
-- CSRF/XSS/SQLi/SSRF/upload threat checks as applicable.
-- Rate limiting and secret redaction.
-- Dependency and secret scanning.
-- Backup/restore runbook and verified recovery test.
-- Error monitoring and health diagnostics.
-
-References: OWASP ASVS 5.0.0, WCAG 2.2 AA, ISO 9241-210 and ISO/IEC 25010 as engineering references, not claims of certification.
-
-Exit gate: no unresolved critical/high security or data-integrity finding; restore and access-control evidence recorded.
-
-### Phase 9 — Integration, regression and release readiness
-Deliverables:
-- Integrated build and typecheck.
-- Unit, API/integration and E2E test reports.
-- Data reconciliation report.
-- Localization, accessibility and responsive results.
-- Security and performance reports.
-- Deployment/rollback plan for an isolated preview.
-- Owner acceptance checklist.
-
-Exit gate: all release-blocking criteria pass. Any deployment requires separate explicit approval. Public-branch integration is a distinct future authorization.
-
-## 7. Parallel workstream plan
-
-Parallel work is permitted only after shared contracts and dependency boundaries are agreed.
-
-| Workstream | Scope | Dependencies | Primary outputs |
+| Primary route | Workspace | Query-tab keys | Included capabilities |
 |---|---|---|---|
-| A — Domain/content | Content types, schemas, forms, CRUD | Phase 0–1 contracts | Domain managers and API contracts |
-| B — Media | Storage adapter, upload, library, relations | Storage ADR, media model | Secure media workflows |
-| C — UI/UX | Premium shell, navigation, forms, dashboard | Information architecture and API contracts | Accessible responsive UI |
-| D — Security/QA | Threat model, auth, authorization, tests | Stable API/auth boundaries | Security controls and test evidence |
-| E — Integration/architecture | Contracts, branch coordination, integration | All workstream interfaces | Integrated builds and decisions |
+| `/admin/overview` | Overview | `summary`, `quality` | Live content totals, lifecycle distribution, actionable data/translation/SEO gaps, recent activity summary, safe shortcuts |
+| `/admin/profile` | Profile & CV | `identity`, `cv`, `education`, `experience`, `skills`, `organizations` | Identity, CV, education, experience, skills/groups/proficiency, organizations/partnerships |
+| `/admin/engineering` | Engineering | `projects`, `labs` | Projects/products, labs/experiments, technical documentation and related content |
+| `/admin/research` | Research & Credentials | `research`, `credentials` | Research ideas, publications, research records, certificates, issuers, dates and verification attachments |
+| `/admin/content` | Pages & Media | `pages`, `navigation`, `media`, `localization` | Pages/sections, navigation ordering, media library, Arabic/English translations |
+| `/admin/publishing` | Publishing & Discovery | `queue`, `seo`, `preview` | Draft/review/publish/archive queue, public preview, SEO metadata and indexability |
+| `/admin/system` | System (separate control plane) | Path-local sections: `health`, `sessions`, `audit`, `settings` | Auth/account state, session operations, audit events, configuration, privileged diagnostics |
 
-Coordination rules:
-- One owner for each shared contract and migration.
-- No two workstreams edit the same migration, schema contract or central router concurrently.
-- UI work may use typed mock fixtures only in development/test contexts; production metrics must never be fabricated.
-- Media work is blocked until storage provider and access model are approved.
-- Public integration is excluded from these workstreams until separately authorized.
-- Integration happens at the end of each completed unit and at phase gates, with targeted tests during development and full regression at integration gates.
+This is **15 capability domains** with the operational System plane counted as one:
+1. Overview and data-quality summary.
+2. Profile and professional identity.
+3. CV/resume.
+4. Education.
+5. Experience and leadership.
+6. Skills, groups and taxonomy.
+7. Organizations and partnerships.
+8. Projects and products.
+9. Labs and experiments.
+10. Research and publications.
+11. Credentials and certificates.
+12. Pages, sections and navigation.
+13. Media and documents.
+14. Arabic/English localization.
+15. Publishing, SEO and the protected System control plane (the latter remains a distinct security boundary, not an extra public-facing content workspace).
 
-## 8. Task register
+For implementation traceability, publishing and SEO are separate submodules even though they share one workspace; System remains a separate route and authorization boundary.
 
-Status vocabulary: `NOT_STARTED`, `READY`, `IN_PROGRESS`, `BLOCKED`, `IMPLEMENTED_UNVERIFIED`, `VERIFIED`, `ACCEPTED`. Current statuses below describe planning only.
+### 3.1 Route and tab behavior
 
-| ID | Task | Priority | Dependency | Initial status |
-|---|---|---|---|---|
-| DIPEP-BASE-001 | Reconcile runtime/hosting topology and architecture docs | P0 | None | READY |
-| DIPEP-BASE-002 | Capture reproducible build/typecheck/test baseline | P0 | BASE-001 | NOT_STARTED |
-| DIPEP-BASE-003 | Inventory all routes, APIs, schemas and modules | P0 | None | IN_PROGRESS |
-| DIPEP-DATA-001 | Reconcile 60 DB rows against canonical source manifest | P0 | BASE-003 | BLOCKED pending provenance |
-| DIPEP-DATA-002 | Inspect import audit/revision provenance and source hash | P0 | DATA-001 | BLOCKED pending snapshot access |
-| DIPEP-DATA-003 | Reconcile 44 skills against 4 skill-group records | P1 | DATA-001 | READY |
-| DIPEP-DATA-004 | Reconcile profile, education and experience records | P1 | DATA-001 | READY |
-| DIPEP-DATA-005 | Produce translation completeness report | P1 | DATA-001 | READY |
-| DIPEP-MEDIA-001 | Inventory media references and binary assets | P1 | BASE-003 | READY |
-| DIPEP-MEDIA-002 | Decide storage provider and access model | P0 | MEDIA-001, ADR | BLOCKED pending approval |
-| DIPEP-CMS-001 | Define typed domain schemas and API contracts | P0 | BASE-001, BASE-003 | READY |
-| DIPEP-CMS-002 | Implement dedicated managers for all content types | P1 | CMS-001 | NOT_STARTED |
-| DIPEP-CMS-003 | Implement taxonomy and content relationships | P1 | CMS-001 | NOT_STARTED |
-| DIPEP-ID-001 | Implement profile/CV/education/experience managers | P1 | CMS-001, DATA-004 | NOT_STARTED |
-| DIPEP-SITE-001 | Define site pages/sections/navigation controls | P2 | CMS-001, renderer review | NOT_STARTED |
-| DIPEP-I18N-001 | Complete bilingual editing and coverage indicators | P1 | CMS-001 | NOT_STARTED |
-| DIPEP-SEO-001 | Add validated SEO/social metadata management | P2 | SITE-001 | NOT_STARTED |
-| DIPEP-WF-001 | Complete lifecycle, preview and version restore | P1 | CMS-001 | NOT_STARTED |
-| DIPEP-UI-001 | Build Premium SaaS shell and responsive navigation | P1 | IA/API contracts | NOT_STARTED |
-| DIPEP-UI-002 | Build dashboard metrics from verified data | P1 | BASELINE DB queries | NOT_STARTED |
-| DIPEP-SEC-001 | Auth/session and server-side authorization regression | P0 | BASE-001 | READY |
-| DIPEP-SEC-002 | Threat model and security verification matrix | P0 | BASE-001 | READY |
-| DIPEP-OPS-001 | Backup/restore capability and runbook verification | P0 | Provider review | BLOCKED pending access |
-| DIPEP-QA-001 | Unit/API/integration/E2E test strategy and gates | P0 | BASE-002, CMS-001 | READY |
-| DIPEP-INT-001 | Integrated acceptance and preview release report | P0 | All applicable tasks | NOT_STARTED |
-| DIPEP-PUB-001 | Public-site CMS integration | P0 | All release gates | OUT_OF_SCOPE pending separate approval |
+- `/admin` redirects to `/admin/overview`.
+- Each workspace has one canonical route. `?tab=` identifies the selected tab, e.g. `/admin/profile?tab=skills`.
+- Unknown tab keys resolve to that workspace's safe default tab and replace the invalid query value; no data mutation occurs.
+- Browser back/forward restores the selected tab.
+- Direct links are supported, but each route and API independently enforces server authorization.
+- Tab content is lazy-loaded; changing tabs does not fetch all workspace data.
+- Query strings contain no secrets, session identifiers, private record payloads or authorization claims.
+- System uses a separate route group/layout and stricter server-side policy. It must not be mounted as a normal tab under a general workspace route.
 
-## 9. Risk register
+### 3.2 UI composition
 
-| Risk | Impact | Mitigation / required evidence | Status |
-|---|---|---|---|
-| Historical register conflicts with current DB counts | Duplicate or corrupt import | Reconcile audit/revisions/source hash and snapshot before writes | OPEN |
-| Snapshot branch cannot currently be inspected | Recovery uncertainty | Verify branch metadata, endpoint and restore procedure before migration | OPEN |
-| Skill source has 44 items but DB reports 4 groups | Incomplete skills UI/content | Compare nested payloads with canonical catalogue | OPEN |
-| Media tables empty and R2 unavailable/unverified | No reliable media workflow | Storage ADR and approved provider before implementation | OPEN |
-| Runtime topology differs across documents | Wrong deployment architecture | Runtime/hosting ADR; verify actual deployed request path | OPEN |
-| Auth proxy/session regressions | Admin lockout or session exposure | Preserve auth code until dedicated regression suite passes | OPEN |
-| Generic content editor only | Poor usability and malformed data | Typed schemas and domain-specific forms | OPEN |
-| Public/private projection leak | Confidential data exposure | Allowlist tests and negative API tests | OPEN |
-| No executed test baseline in this inspection | Unknown quality state | Reproducible build/typecheck/test report | OPEN |
-| Preview SSO friction | Inaccessible QA environment | Keep protection; configure approved access path | OPEN |
-| Parallel changes conflict on shared files | Integration defects | Ownership matrix, API contracts and serialized migrations | OPEN |
-| Accidental production/public modification | Public outage or unauthorized release | Branch restrictions and separate approval gates | CONTROLLED |
+- Desktop: persistent collapsible sidebar, compact global header, workspace title/breadcrumb, contextual actions and focused content canvas.
+- Tablet: collapsible navigation and adaptive tables/forms.
+- Mobile-first: drawer navigation, stacked summaries, card/list alternatives for wide tables, touch-sized controls; no page-level horizontal overflow.
+- Consistent design tokens, typography, spacing, field states, tables, filters, dialogs, toasts and empty/error/loading/success states.
+- Data tables use server pagination, sorting and filtering; no unbounded client-side loading.
+- Each content domain receives purpose-built forms and validation. JSON editing is an advanced diagnostic affordance only, not the normal content workflow.
+- Use restrained motion and respect reduced-motion settings.
+- Arabic RTL and English LTR must be tested across navigation, tables, forms, dialogs, charts, icons, mixed-direction strings and URL changes.
 
-## 10. Dependency and decision register
+## 4. Fifteen capability requirements and ownership
 
-The following decisions must be documented before dependent implementation:
-
-| Decision ID | Decision required | Blocks |
+| Capability | Owner module | Minimum functional behavior |
 |---|---|---|
-| ADR-001 | Canonical admin runtime and hosting topology | CI/deployment and server integration |
-| ADR-002 | Neon schema ownership, migration tool and runtime role boundaries | DB changes |
-| ADR-003 | Object storage provider, private/public access and cost | Media implementation |
-| ADR-004 | Authentication/session model and origin/proxy topology | Auth changes |
-| ADR-005 | Canonical content taxonomy and relationships | CMS forms and migrations |
-| ADR-006 | Localization fallback, required locales and slug policy | Bilingual workflows |
-| ADR-007 | Publication preview/cache/revalidation contract | Editorial workflow and public API |
-| ADR-008 | Backup, restore, retention and recovery objectives | Operational acceptance |
-| ADR-009 | Observability and privacy-safe log retention | Dashboard health/alerts |
-| ADR-010 | Preview/production promotion and approval policy | Release workflow |
+| Overview | Dashboard | DB-backed counts, lifecycle totals, recent audit summary, actionable completeness gaps; no invented service status |
+| Profile | Identity | Edit approved public identity fields, localized biography and links |
+| CV | Identity/CV | Compose/export versioned CV from approved structured records; preserve version history |
+| Education | Identity | CRUD/archive academic records, ordering, localization |
+| Experience | Identity | CRUD/archive roles, responsibilities, leadership and dates |
+| Skills | Taxonomy | Individual skills, groups, proficiency model, relationships and evidence |
+| Organizations | Identity/Relationships | Organization, role, partnership and initiative records |
+| Projects | Engineering | Create/edit/archive/restore, classification, ordering, featured flag, media and relations |
+| Labs | Engineering | Structured lab/experiment records, documentation, status and relationships |
+| Research | Research | Ideas, research records, publications and citations/references |
+| Credentials | Credentials | Issuer, title, issue/expiry dates, verification URL and controlled attachments |
+| Pages/navigation | Site Content | Page composition, typed sections, navigation menus/items and ordering |
+| Media | Media | Secure upload, validation, metadata, localization, references, replacement and safe deletion |
+| Localization | Localization | Arabic/English translations, completeness, fallback policy and direction |
+| Publishing/SEO + System operations | Publication/System | Review/publish/archive, preview, SEO/indexability; System route covers health, sessions, audit and settings with privileged access |
 
-No decision is assumed approved merely because a provider or package already exists in the repository.
+The combined row above is for the 15-capability count only. Internally Publication, SEO and System are separate bounded modules with separate API authorization rules.
 
-## 11. Acceptance criteria
+## 5. Logical data model and database specification
 
-### Functional
-- Every approved content type has dedicated list, detail, create and edit workflows.
-- Archive/restore and delete behavior follow documented retention policy.
-- Search, filters, sorting and pagination work against real data.
-- All dashboard metrics are database-derived or clearly marked unavailable.
-- Arabic and English editing is supported with completeness indicators.
-- Media can be uploaded, previewed, replaced and safely associated after storage approval.
-- Profile, CV, education, experience, achievements, organizations and links can be managed.
-- Page/section/SEO controls only expose capabilities supported by the public renderer.
-- Draft/review/published/archived lifecycle is enforced server-side.
-- Version history and restore work without corrupting audit history.
+This section is a **target logical schema**, not a claim that every table or column already exists. Before a migration, inspect the exact live DDL, Drizzle schema, migration history, constraints, indexes, privileges and existing rows. Prefer additive, compatible migrations. Do not recreate existing relations or rename columns blindly.
 
-### Security and privacy
-- No public registration.
-- Every protected endpoint checks owner authorization server-side.
-- Public endpoints expose only published/public/locale-complete allowlisted content.
-- Private media is inaccessible without authorization.
-- No secrets, passwords, tokens or sensitive payloads appear in logs or repository.
-- Invalid uploads and unauthorized state transitions are rejected.
-- Security findings are tracked and blocking issues resolved before release.
+### 5.1 Existing relation families to preserve and reconcile
 
-### Quality and usability
-- Typecheck, lint, production build and agreed automated suites pass.
-- Responsive behavior verified on mobile, tablet and desktop.
-- Keyboard and screen-reader checks cover core workflows.
-- WCAG 2.2 AA criteria are tested where applicable; exceptions documented.
-- No placeholder controls or fabricated metrics.
-- Empty, loading, error, success and permission-denied states are usable.
-- Performance claims are backed by reproducible measurements.
+- `content_items`
+- `content_translations`
+- `content_revisions`
+- `audit_events`
+- `media_assets`
+- `media_translations`
+- `taxonomy_terms`
+- `site_settings`
+- `content_media`
+- `content_relations`
+- `admin_accounts` and provider-managed `neon_auth` relations
 
-### Data integrity and operations
-- Source-to-database reconciliation is complete and repeatable.
-- Import is idempotent and has a tested recovery plan.
-- Migrations are reviewed and tested on isolated branches.
-- Backup restoration is demonstrated, not merely configured.
-- Audit/revision history is preserved.
-- No public deployment or branch merge occurs without separate approval.
+The physical schema and migration state must be read from the branch before any SQL is authored.
 
-## 12. Quality gates and evidence
+### 5.2 Canonical tables and key fields
 
-Each phase uses four stages: **Planning → Design → Execution → Experiment/Test**.
+**A. Identity and access**
+- `admin_accounts`: `id` UUID PK, `auth_user_id` unique FK/reference to provider user ID, `email` citext unique, `role` constrained to `owner` initially, `status` constrained to active/disabled, `created_at`, `updated_at`, `last_seen_at`. Never store password hashes here if Neon Auth owns credentials.
+- Auth sessions remain provider-managed. Do not duplicate passwords or session tokens in application tables. Add an application session index only if a verified provider API cannot supply the required owner session view; store opaque provider session ID, owner ID, created/last-seen/expiry/revoked timestamps, and minimal device label only. Never store raw cookie/token.
+- Authorization policy is server-side and deny-by-default. One owner is the only active role for this scope.
 
-- Targeted tests are run after a complete unit/workstream.
-- Full integration/regression runs at phase integration gates, not after every tiny edit.
-- A task is not `VERIFIED` without reproducible evidence.
-- Evidence record must include task ID, commit, environment, command/test case, timestamp, result, logs/report reference, reviewer and unresolved issues.
-- `IMPLEMENTED_UNVERIFIED` must not be represented as complete.
-- Critical security/data-integrity/privacy failures block acceptance regardless of weighted quality score.
+**B. Content core**
+- `content_items`: `id` UUID PK; `content_type` constrained enum/text allowlist; `slug`; `status` (draft/review/published/archived); `visibility` (private/public); `is_featured`; `sort_order`; `version` integer; `created_at`, `updated_at`, `published_at`, `archived_at`, `deleted_at` nullable; `created_by`, `updated_by`; `last_operation_id` idempotency/concurrency marker. Keep type-scoped slug uniqueness if required by current content (e.g. same slug across different content types).
+- `content_translations`: `id` UUID PK; `content_id` FK; `locale` constrained to `ar|en`; localized `title`, `summary`, `body` (structured/typed JSON only where contract allows), `slug` if locale-specific routing is required, `seo_title`, `seo_description`, `alt_text` where applicable; `translation_status`; timestamps; unique `(content_id, locale)` unless a versioned translation model is explicitly selected.
+- `content_revisions`: immutable revision ID, `content_id` FK, `version`, `actor_id`, `operation`, `snapshot` JSONB, `created_at`, `change_summary`; unique `(content_id, version)`. Application DB role cannot update/delete revisions.
+- `content_relations`: `id`, `source_content_id`, `target_content_id`, `relation_type`, `sort_order`, `created_at`; unique source/target/relation tuple; FK and no self-reference where prohibited.
+- `taxonomy_terms`: `id`, `parent_id` nullable FK, `taxonomy`, `slug`, `sort_order`, `is_active`, timestamps; unique `(taxonomy, slug)`.
+- Optional domain extension tables only where structured invariants/querying justify them: `credential_details`, `project_details`, `lab_details`, `research_details`, `education_details`, `experience_details`, `organization_details`. Avoid one generic untyped JSON blob for all domain semantics. Use typed columns/tables for searchable, constrained fields; use JSONB only for bounded extensible attributes with schemas.
 
-## 13. Explicit non-goals for this approval
+**C. Pages and navigation**
+- `site_pages`: `id`, `page_key` unique, `route_path` unique, `status`, `visibility`, `sort_order`, timestamps, `created_by`, `updated_by`.
+- `page_sections`: `id`, `page_id` FK, `section_key`, `section_type` allowlist, `sort_order`, `is_enabled`, typed `config` JSONB validated by section-type schema; optional content reference; unique `(page_id, section_key)`.
+- `navigation_menus`: `id`, `menu_key` unique, `status`, timestamps.
+- `navigation_items`: `id`, `menu_id` FK, `parent_id` nullable self-FK, `label_key` or localized translation reference, `href`, `target` constrained, `sort_order`, `is_enabled`; prevent invalid parent cycles in application validation.
 
-- No code changes.
-- No schema or data changes.
-- No import or re-import.
-- No storage provisioning.
-- No authentication changes.
-- No environment or deployment changes.
-- No merge or public-site integration.
-- No claims that the complete platform is implemented or tested.
+**D. Media**
+- `media_assets`: `id`, opaque `storage_key` unique, `original_filename` sanitized display-only, `detected_mime`, `extension`, `size_bytes`, `sha256`, `width`, `height`, `duration` optional, `asset_kind`, `visibility`, `processing_status`, `uploaded_by`, timestamps, `deleted_at`.
+- `media_translations`: `id`, `media_id` FK, `locale`, `alt_text`, `caption`, `description`, unique `(media_id, locale)`.
+- `content_media`: `content_id` FK, `media_id` FK, `usage_role`, `sort_order`, optional display metadata; unique relation as appropriate.
+- Object bytes live in an approved private object store, not PostgreSQL. No storage provider/bucket is assumed ready; storage ADR and private-bucket verification are prerequisites. Public delivery must be an explicit allowlisted projection; private files require authorization or short-lived access.
 
-## 14. Immediate next sequence (requires separate implementation authorization)
+**E. Publishing, SEO, settings and audit**
+- `seo_metadata`: owner type/ID or page FK, locale, `title`, `description`, `canonical_path`, `robots_policy`, `og_media_id`, `structured_data_type`, timestamps; unique per resource and locale. Validate canonical/hreflang relationships.
+- `site_settings`: `key` PK, `value` JSONB constrained by per-key schema, `classification`, `updated_by`, `updated_at`; never store secrets here.
+- `publication_events` (optional if audit event model does not adequately represent transitions): `id`, `content_id`, `from_status`, `to_status`, `actor_id`, `reason`, `created_at`, idempotency key.
+- `audit_events`: append-only `id`, `actor_id`, `action`, `resource_type`, `resource_id`, `outcome`, `request_id`, safe `metadata` JSONB, `created_at`; do not store passwords, tokens, cookies, full sensitive payloads or raw private file URLs. Use a privacy-reviewed retention policy.
 
-1. Resolve BASE-001 and BASE-002: hosting/runtime and reproducible technical baseline.
-2. Resolve DATA-001/DATA-002: current DB provenance and snapshot access.
-3. Complete DATA-003 through DATA-005: content completeness.
-4. Approve ADR-001 through ADR-005.
-5. Approve the first bounded implementation workstream and its environment.
-6. Implement and verify one complete domain slice before expanding parallel execution.
+### 5.3 Constraints, indexes and integrity
 
-**Current program status:** Plan documented. Implementation remains not started under this approval. Public branch `portfolio` remains protected.
+Required logical constraints (apply only after checking existing schema and data):
+- PKs on all entities; FKs for every owned relationship with deliberate RESTRICT/CASCADE policy.
+- Unique `(content_type, slug)` if slugs are type-scoped; unique `(content_id, locale)` for translations.
+- Check constraints for valid status, visibility, locale, positive file size, supported MIME/type and non-negative sort order.
+- Unique `(content_id, version)` for revisions; append-only DB privileges for revisions/audit.
+- Indexes: `content_items(status, content_type, updated_at DESC)`; partial index for `visibility='public' AND status='published'`; `content_items(content_type, sort_order, id)`; `content_translations(content_id, locale)`; `content_translations(locale, slug)` if localized slugs; `audit_events(created_at DESC)`; `audit_events(resource_type, resource_id, created_at DESC)`; `media_assets(processing_status, created_at DESC)`; relation indexes on both FK directions; `navigation_items(menu_id, parent_id, sort_order)`; `seo_metadata(resource, locale)`.
+- Avoid speculative indexes. Confirm with representative EXPLAIN/ANALYZE after query shapes exist.
+- Use UTC timestamps; localize display only. Scheduling is not enabled until timezone semantics and a scheduler are approved and tested.
+- Use transactions for content + translation + revision + audit + lifecycle transitions; use idempotency/optimistic concurrency for retryable mutations.
+- Soft archive is default. Hard deletion is a separate privileged retention workflow with reference checks, audit and recovery evidence.
+
+### 5.4 Publication state machine
+
+Allowed default transitions:
+- `DRAFT -> REVIEW`
+- `REVIEW -> DRAFT` (return for correction)
+- `REVIEW -> PUBLISHED` only after all policy gates pass
+- `PUBLISHED -> DRAFT` or `ARCHIVED` via explicit unpublish/archive command
+- `ARCHIVED -> DRAFT` via restore command
+- no direct client-supplied status update bypasses transition use cases.
+
+Publication checks: owner authorization; required localized fields; selected locale completeness; slug uniqueness; public visibility; media availability/visibility; disclosure rules; SEO policy; no private field in public projection. Publish, unpublish, archive and restore each create revision/audit evidence.
+
+## 6. Backend architecture and API contracts
+
+### 6.1 Layer boundaries
+
+- `db/schema`, `db/migrations`, `repositories/`: persistence only; parameterized queries; no HTTP/UI concerns.
+- `domain/`: entities, value objects, lifecycle rules, authorization policies and invariants; no framework/DB imports.
+- `services/` or `application/`: use cases, transactions, orchestration, Zod/contract validation and typed results.
+- `routes/` or `actions/`: transport adapters, authentication context, request parsing, rate limit, call use cases, safe response mapping.
+- `ui/`: route layouts, tab shells, domain screens and accessible reusable components; never directly access DB.
+- `observability/`: structured redacted logs, request IDs and metrics.
+
+No cross-module direct repository access. Modules expose application interfaces. Avoid premature microservices, event broker and duplicated domain models.
+
+### 6.2 Route contracts (proposed target)
+
+All `/api/admin/**` endpoints require an authenticated owner and server-side authorization. All mutations validate request bodies against strict schemas, reject unknown fields where practical, and return a consistent safe error envelope.
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/api/admin/overview` | Real DB-backed content and lifecycle metrics |
+| GET/POST | `/api/admin/content` | Paginated list / create draft |
+| GET/PATCH | `/api/admin/content/:id` | Read / version-checked update |
+| POST | `/api/admin/content/:id/submit-review` | Draft to review |
+| POST | `/api/admin/content/:id/publish` | Validated publication |
+| POST | `/api/admin/content/:id/unpublish` | Remove from public projection |
+| POST | `/api/admin/content/:id/archive` | Soft archive |
+| POST | `/api/admin/content/:id/restore` | Restore archived item |
+| GET | `/api/admin/content/:id/revisions` | Immutable revision history |
+| GET/POST/PATCH | `/api/admin/profile/**` | Identity, CV, education, experience, skills and organizations |
+| GET/POST/PATCH | `/api/admin/engineering/**` | Projects, labs and relations |
+| GET/POST/PATCH | `/api/admin/research/**` | Research and credentials |
+| GET/POST/PATCH | `/api/admin/pages/**` | Pages, sections and navigation |
+| GET/POST/PATCH | `/api/admin/media/**` | Metadata and authorized upload lifecycle |
+| GET/POST/PATCH | `/api/admin/localization/**` | Locale inventory and translation operations |
+| GET/PATCH | `/api/admin/seo/**` | SEO metadata, indexability and preview |
+| GET | `/api/admin/audit` | Paginated append-only audit events |
+| GET | `/api/admin/system/health` | Private, bounded component health checks |
+| GET/POST | `/api/admin/system/sessions` | List/revoke owner sessions, subject to provider API support |
+| GET/PATCH | `/api/admin/system/settings` | Typed non-secret settings |
+| GET | `/api/health` | Minimal public liveness only; no DB details, versions, secrets or provider internals |
+| GET | `/api/public/content` | Published public allowlisted projection only |
+
+These are logical contracts; actual path nesting may follow existing API conventions after runtime ADR and code inventory. Do not create placeholder endpoints that return fabricated success.
+
+### 6.3 Authentication, cookies, authorization and CSRF
+
+- Keep Neon Auth as the current identity provider unless ADR evidence justifies change; do not recreate password storage.
+- Preferred target is a same-origin BFF/session boundary using provider-supported secure HttpOnly cookies. Required attributes: `HttpOnly`, `Secure` in deployed environments, explicit `SameSite` policy, narrow `Path`, and appropriate expiry/rotation. Cross-site auth flows may require `SameSite=None; Secure` plus strict CSRF/origin protections; decide from actual origin topology, not guesswork.
+- Do not persist privileged JWT/session tokens in localStorage or expose them to browser JavaScript.
+- Verify signature, issuer, audience, expiry, subject, active owner allowlist and role on the server. Never trust role/owner claims supplied by UI.
+- Every API and server action performs its own authz check. UI route guards are only UX.
+- CSRF: validate Origin/Referer for unsafe methods, use synchronizer or signed double-submit token as appropriate, and test cross-origin form/fetch attacks. SameSite alone is defense-in-depth, not the sole control.
+- Re-authenticate for session revocation, account recovery, security settings and other high-impact operations where supported.
+- Rate-limit login, password recovery and sensitive mutations using a shared, abuse-resistant mechanism. Storage/edge choice requires ADR; do not assume an unprovisioned KV/Redis service.
+- Error responses must not reveal whether an email exists or disclose provider diagnostics.
+
+### 6.4 Validation, injection and output safety
+
+- Strict server schemas at every trust boundary; normalize strings, bound lengths/arrays/numbers, validate enums/URLs/IDs and reject malformed payloads.
+- Parameterized SQL/ORM queries only; no string concatenation for user-controlled SQL.
+- Contextual output encoding; do not render raw HTML. If rich text is required, use a narrow allowlist sanitizer and safe renderer.
+- Content Security Policy and security headers as defense-in-depth; test inline script requirements before enforcement.
+- Rate limits and pagination bounds on list/search routes; no unbounded query.
+- Uploads: allowlisted file types, inspect actual bytes/signatures, size/dimension limits, generated opaque storage keys, safe processing, checksum, private-by-default, no executable serving, malware scanning only if an approved capability is available. Never trust filename or browser MIME alone.
+
+### 6.5 Audit and error handling
+
+- Every successful mutation and security-relevant failure creates an appropriate structured event; content change + revision + audit are atomic.
+- Audit events include actor, action, resource, outcome, request ID and safe metadata; never include secret or full private payload.
+- Use a consistent error taxonomy: `VALIDATION`, `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `RATE_LIMITED`, `DEPENDENCY_UNAVAILABLE`, `INTERNAL`.
+- Public errors are generic; private diagnostics are owner-only and redacted.
+- Health checks distinguish liveness, readiness and dependency status. A DB status is reported only after an actual bounded DB probe. Auth status is reported only after an actual supported provider check. Do not expose detailed health internals publicly.
+
+## 7. Security-by-design control matrix
+
+| Control | Design requirement | Acceptance evidence |
+|---|---|---|
+| Authentication | Provider-backed owner identity, secure session boundary | Login/logout/expiry/revocation tests |
+| Authorization | Server-side deny-by-default on every admin read/write | Anonymous, non-owner and object-ID negative tests |
+| Session cookies | HttpOnly/Secure/SameSite/path/expiry/rotation | Browser cookie inspection and session tests |
+| CSRF | Origin validation plus token strategy for unsafe requests | Cross-site request tests |
+| SQL injection | Parameterized access, bounded filters | Injection test corpus and query review |
+| XSS | Context encoding, sanitized rich text, CSP | Stored/reflected XSS tests |
+| SSRF | Restrict server-side URL fetchers and remote imports | URL allowlist and private-network denial tests |
+| Upload abuse | MIME/signature/size/dimension checks, opaque keys | Malformed/oversize/mismatch/private-access tests |
+| Data leakage | Explicit public projection, no private cache | Public endpoint and cache-negative tests |
+| Rate abuse | Login and sensitive-operation limits | Burst/lockout/retry tests |
+| Audit integrity | Append-only records and atomic writes | Mutation-to-audit consistency tests |
+| Secrets | Managed environment only, redacted logs | Secret scan and log review |
+| Recovery | Verified backup and restore drill | Recorded restore evidence |
+| Supply chain | Lockfile, dependency scanning, CI checks | Reproducible pipeline evidence |
+
+Use OWASP Top 10 and OWASP ASVS 5.0.0 as verification references. No certification claim is implied.
+
+## 8. HCI, accessibility and performance
+
+- Mobile-first, responsive at phone/tablet/desktop breakpoints; no horizontal page overflow.
+- Keyboard-first operation, visible focus, semantic landmarks, labels, dialog focus management, accessible tables/forms and status announcements.
+- Arabic/English first-class locale support, correct RTL/LTR layout and bidirectional text isolation.
+- Explicit loading, empty, error, success, disabled, pending and stale states.
+- Confirm irreversible/high-impact actions; provide undo/restore where safe.
+- Preserve user input on validation/dependency failure.
+- Avoid excessive dashboard cards and redundant indicators; prioritize actionable information.
+- WCAG 2.2 AA remains the platform target (which includes the WCAG 2.1 AA baseline requested); verify applicable criteria with automated and manual testing.
+- Query-specific lazy loading, server pagination, bounded queries and measured indexes.
+- Targets after a reproducible test profile is defined: LCP ≤ 2.5s, INP ≤ 200ms, CLS ≤ 0.1; Lighthouse Performance ≥ 90. Do not report targets as achieved without evidence.
+
+## 9. Two-stage delivery plan
+
+### Stage 0 — Readiness and design closure (no application writes)
+**Outputs:** topology ADR; source/schema/migration inventory; DB provenance report; snapshot/restore verification; auth/session and cookie ADR; storage ADR; route contracts; ERD; threat model; baseline typecheck/build/test report.
+
+**Gate:** unresolved runtime, data provenance, restore, auth and storage decisions are either resolved or explicitly block the affected workstream. No implementation begins on top of an unknown recovery state.
+
+### Stage 1 — Secure functional core
+**Scope:** secure owner access; hybrid shell and route map; live overview; Profile/CV core; education/experience/skills/organizations; projects/labs; research/credentials; content lifecycle; revisions/audit; public/private projection contract.
+
+**DB outputs:** approved additive migrations, constraints/indexes, domain records and translations, revisions/audit. Existing 60 records are reconciled before any import/write. Do not reset or replace the database.
+
+**Backend outputs:** server-side authz; safe session boundary; validated repositories/services/routes; transactional mutations; pagination; consistent errors; owner-only APIs.
+
+**Security outputs:** CSRF/origin controls, parameterized queries, XSS-safe rendering, rate limits for auth/sensitive actions, noindex/no-follow admin metadata, private no-store responses, public projection allowlist.
+
+**UX outputs:** six-workspace shell, stable query tabs, responsive navigation, domain forms, loading/empty/error/success states, Arabic/English foundations.
+
+**Stage 1 acceptance:**
+- Anonymous requests cannot read or mutate any admin resource.
+- Only the active owner identity can access the admin control plane.
+- All listed core records read/write from the real development DB; no mock arrays or hard-coded counters.
+- A mutation writes content, revision and audit consistently in one transaction.
+- Stale versions return conflict without overwriting newer content.
+- Public APIs return only published/public allowlisted fields; drafts/private content never appear.
+- Every list endpoint is bounded and paginated.
+- All primary forms validate server-side and preserve input on failure.
+- Direct URL/tab navigation, browser history and mobile layouts work.
+- Typecheck/build/unit/integration/E2E checks pass in a recorded environment; no claim until run.
+
+### Stage 2 — Complete platform operations and advanced governance
+**Scope:** pages/sections/navigation; secure media lifecycle; complete localization and translation quality; publishing preview and SEO; System route (health, sessions, audit, settings); advanced security verification, performance and recovery.
+
+**DB outputs:** approved pages/sections/navigation, media metadata and relationships, localized SEO records, typed settings, optional publication event history. Provider-managed sessions remain external unless a minimal indexed view is required.
+
+**Backend outputs:** upload authorization/validation/processing, reference-safe replacement/archive, SEO validation, health probes, provider session list/revoke, typed settings, expanded audit queries.
+
+**Security outputs:** upload abuse tests, object authorization, health detail isolation, session revocation, operational redaction, rate-limit and dependency failure tests, backup/restore drill.
+
+**UX outputs:** complete Pages & Media and Publishing workspaces; separate System layout; diagnostics that distinguish healthy/degraded/unknown; responsive advanced tables; WCAG 2.2 AA evidence.
+
+**Stage 2 acceptance:**
+- Media files are stored in an approved private bucket and public delivery is explicit; private docs cannot be fetched anonymously.
+- Translation completeness and SEO gaps derive from stored data and validation rules.
+- Pages/navigation changes are validated and previewable before publication.
+- Publish/unpublish/archive/restore transitions are policy-enforced and audited.
+- System endpoints require the strictest server-side owner check and reveal no secrets to browser logs or public health responses.
+- Session revocation is verified against the provider; unsupported provider operations are clearly marked unavailable, not simulated.
+- Backup restore has been rehearsed and evidence retained.
+- Security, accessibility, performance and regression gates pass with recorded evidence.
+
+### Integration and release gate
+
+After both stages: cross-module integration, full regression, migration rehearsal, restore test, threat-informed security review, accessibility review, performance measurement and owner acceptance. Deployment/merge/public-site integration remain separate approvals. No deployment occurs by implication.
+
+## 10. Parallel execution model and dependency controls
+
+Parallel workstreams may start only after Stage 0 contracts are stable:
+- A — Runtime, auth boundary and shared API conventions.
+- B — Domain/data and provenance.
+- C — Core content managers and lifecycle.
+- D — Pages, media and localization.
+- E — UX, accessibility, security and QA.
+
+Each work item must declare file/schema ownership, dependencies, environment, acceptance criteria and evidence. Shared schema/API changes require one owner and coordinated migration order. No two workers independently modify the same contract or migration. Targeted checks during work; phase-level tests at each work-package boundary; full regression at integration gates.
+
+## 11. Risk register and explicit blockers
+
+| ID | Risk / conflict | Impact | Required resolution |
+|---|---|---|---|
+| R-01 | Vercel Preview vs historical Cloudflare Worker runtime | Wrong deployment/auth architecture | ADR-001 from source and deployment evidence |
+| R-02 | 60 DB rows conflict with earlier no-import/snapshot-empty records | Data loss or duplicate import | Provenance, source hash and restore reconciliation |
+| R-03 | Existing API contract uses Bearer JWT while requested target requires secure cookies | Session regression/XSS exposure | Same-origin BFF/provider cookie ADR and migration tests |
+| R-04 | R2 was not enabled; no usable bucket verified | Media feature cannot be completed | Storage provider/bucket ADR and private-bucket proof |
+| R-05 | 4 skill-group rows vs 44 canonical skills | Incomplete identity data | Compare payloads and source catalogue before migration |
+| R-06 | Profile/education/experience completeness unknown | Missing profile sections | Source-to-DB reconciliation |
+| R-07 | Existing generic JSON manager | Operator error and poor HCI | Typed domain forms and schemas |
+| R-08 | Query tabs mistakenly treated as security | Unauthorized access | Server-side route/API authz on every request |
+| R-09 | Fake health indicators or stale counts | Misleading operations | Probe-backed status and point-in-time query timestamps |
+| R-10 | Excessive route/module splitting | Navigation and maintenance overhead | Six workspaces, modular monolith, explicit bounded contexts |
+| R-11 | Unbounded lists and all-tabs prefetch | Slow UI and DB load | Pagination, lazy loading, query/index review |
+| R-12 | Private content/media leaks through cache, SEO or projections | Confidentiality/reputation harm | Public allowlists, no-store admin, negative tests |
+
+## 12. Decision records required before implementation
+
+- **ADR-001:** authoritative admin runtime/hosting topology (Vercel vs Cloudflare).
+- **ADR-002:** hybrid Gate Hub information architecture, six workspaces + protected System route and stable query tabs.
+- **ADR-003:** Neon Auth session boundary and secure cookie/BFF/CSRF design.
+- **ADR-004:** canonical content/domain schema and migration strategy.
+- **ADR-005:** media storage provider, private bucket, processing and delivery model.
+- **ADR-006:** rate-limit storage/edge mechanism and operational policy.
+- **ADR-007:** audit retention, health disclosure and session-management capability.
+
+ADRs must record PROPOSED/APPROVED/REJECTED status. This plan does not silently approve provider or infrastructure changes.
+
+## 13. Definition of done and evidence policy
+
+A capability is complete only when UI, API, authorization, persistence, validation, audit, localization, responsive behavior and tests meet its acceptance criteria. Use status vocabulary precisely: NOT_STARTED, IN_PROGRESS, BLOCKED, IMPLEMENTED, VERIFIED, INTEGRATED, DEPLOYED, ACCEPTED. These states are not interchangeable.
+
+Never:
+- mark a provider healthy without a real probe;
+- show hard-coded/demo counts as live metrics;
+- report tests passed when they were not run;
+- expose secrets, hashes, cookies, tokens or private documents;
+- treat robots directives or hidden tabs as access control;
+- re-import the current 60 records without provenance and restore verification;
+- alter `portfolio`, merge, deploy or promote without separate explicit approval.
+
+## 14. Current authorization and next gate
+
+This revision is a planning/documentation artifact only. It does not authorize source-code changes, database writes/migrations/imports, provider configuration, environment changes, deployment, merge or public-site integration.
+
+**Next action after owner approval:** close Stage 0 read-only investigations and ADRs. Then request explicit Stage 1 implementation authorization naming the branch, DB environment, permitted files/migrations and verification scope. Stop before generating or modifying application source until that approval is recorded.
