@@ -1254,3 +1254,17 @@ The document is a proposed operational standard. Track owner approval separately
 - Rewrote `ADMIN_API_CONTRACTS.md` to enumerate the actual implemented owner endpoints, lifecycle gates, public filters, CORS and field projection rules, and the still-unimplemented taxonomy/media/settings routes.
 - Added successful-response-only caching for public content; error responses use `Cache-Control: no-store`.
 - No content records were imported, no tests/typechecks/builds were run, and no Worker or public site was deployed.
+
+
+### 26.27 Complete administration engineering plan and current-state reconciliation — 2026-12-22
+
+- Owner approved the Complete scope, Premium SaaS direction and controlled parallel execution; this approval was limited to documentation updates on `feat/admin-vercel-runtime`.
+- Added `ADMIN_COMPLETE_IMPLEMENTATION_PLAN.md` covering verified baseline observations, target information architecture, modular architecture rules, phased deliverables, parallel workstreams, task register, risk register, dependency/ADR register, acceptance criteria, evidence requirements and explicit approval boundaries.
+- Read-only inspection of Neon development (`br-orange-cake-bhkl0lsz`, database `neondb`) observed 60 `content_items`, 120 translations, 60 revisions and 1 audit event; observed 0 media assets, media translations, taxonomy terms, site settings, content-media links and content relations. The content distribution observed was 9 projects, 17 credentials, 17 labs, 13 research records and 4 skill-group records. Counts are point-in-time and must be re-queried before data changes.
+- Identified a historical-record conflict: earlier entries 26.16 and 26.23–26.25 state that content import had not run and that the pre-import snapshot held empty tables, while current development contains 60 content rows. The exact import provenance/source hash and snapshot state are not yet reconciled. No import, re-import, delete, schema write or snapshot mutation was performed.
+- The `pre-content-import-snapshot` branch could not be inspected successfully in this pass; its contents and restore readiness remain unverified.
+- Inspected administration source and API contracts: the current shell exposes overview/content/activity; a generic content manager exists, but dedicated end-to-end forms are not established for every registered content type. Media, taxonomy, relations and settings APIs/workflows are not established as complete.
+- Inspected a Vercel administration deployment reported READY and Preview. Existing project/runtime documentation differs on hosting topology; ADR-001 is required before further architecture or deployment changes. Preview protection was not disabled.
+- No source code, database, secrets, environment variables, provider settings, workflows, deployment, merge or public branch `portfolio` were changed. No test/build/typecheck/browser acceptance run was performed or claimed.
+- Immediate next steps: reconcile runtime topology and test baseline; resolve DB import provenance and snapshot access; compare the 44-skill canonical source against the four DB skill-group rows; reconcile profile/education/experience and translations; inventory media and approve a storage ADR.
+- `ADMIN_COMPLETE_IMPLEMENTATION_PLAN.md` is a planning artifact only. Implementation remains NOT STARTED under this approval; each implementation workstream and any public/production change requires separate owner authorization.
