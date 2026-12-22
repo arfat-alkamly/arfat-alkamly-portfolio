@@ -37,11 +37,8 @@
   ],
   "exclude": [
     "node_modules",
-    "apps/admin/cloudflare.config.ts",
-    "apps/admin/vite.config.ts",
     "apps/admin/vite.vercel.config.ts",
     "apps/admin/tests/**",
-    "apps/admin/.cloudflare/**",
     "apps/admin/src/**/*.tsx",
     "apps/admin/src/domain/workspaces.ts"
   ]
