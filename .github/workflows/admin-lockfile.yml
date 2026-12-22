@@ -1,0 +1,36 @@
+name: DIPEP Admin Lockfile Generation
+
+on:
+  push:
+    branches:
+      - "feat/admin-vercel-runtime"
+    paths:
+      - "apps/admin/package.json"
+      - ".github/workflows/admin-lockfile.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate-lockfile:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/admin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.19.0"
+      - name: Generate npm lockfile
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Validate clean lockfile install
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Upload package lock
+        uses: actions/upload-artifact@v4
+        with:
+          name: dipep-admin-package-lock
+          path: apps/admin/package-lock.json
+          if-no-files-found: error
+          retention-days: 7
