@@ -3,6 +3,23 @@ import {cookies} from 'next/headers';
 import {NextRequest,NextResponse} from 'next/server';
 const b64=(v:Buffer|string)=>Buffer.from(v).toString('base64url');
 const secret=()=>process.env.AUTH_SESSION_SECRET||'';
+const GOOGLE_CALLBACK_PATH='/api/auth/google/callback';
+export function configuredGoogleRedirectUri(){
+ const raw=process.env.GOOGLE_REDIRECT_URI;
+ if(!raw)return null;
+ try{
+  const callback=new URL(raw);
+  if(callback.pathname!==GOOGLE_CALLBACK_PATH||callback.search||callback.hash||callback.username||callback.password)return null;
+  if(process.env.NODE_ENV==='production'){
+   const canonical=new URL('https://arfat-phi.vercel.app');
+   if(callback.protocol!=='https:'||callback.origin!==canonical.origin)return null;
+  }else{
+   const local=callback.protocol==='http:'&&['localhost','127.0.0.1','[::1]'].includes(callback.hostname);
+   if(callback.protocol!=='https:'&&!local)return null;
+  }
+  return raw;
+ }catch{return null;}
+}
 export const sha=(v:string)=>createHash('sha256').update(v).digest('base64url');
 export const randomToken=(n=32)=>randomBytes(n).toString('base64url');
 export const authCookieName=(name:string)=>process.env.NODE_ENV==='production'?'__Host-'+name:name;
