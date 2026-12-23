@@ -489,3 +489,16 @@ This is a source-map finding only. No tests, CI, Preview, or deployment were run
 - The review is limited to source and does not establish runtime security or full route-wide metadata correctness.
 
 **Change impact and release status:** documentation-only update to this manifest. No application source, routes, cookies, CSP, headers, dependencies, environment, tests, CI, Preview, or deployment were changed or run. Integration remains unverified and production remains untouched.
+
+
+## Project-detail external-link isolation consistency — 2026-12-24
+
+**Change-impact review**
+- File changed: `app/projects/[slug]/page.tsx` only (Arabic project-detail renderer).
+- Two external links—the evidence/reference links and optional project repository link—previously used `rel="noreferrer"` with `target="_blank"`. They now explicitly use `rel="noopener noreferrer"`, matching the English project-detail renderer and the site's other reviewed external links.
+- Destinations, link labels, project data, navigation, and page rendering are unchanged. No user data, API, authentication, CSP, or route behavior is affected.
+- The change makes the opener-isolation intent explicit and consistent. Modern browsers generally imply `noopener` from `noreferrer`; this is a consistency and defense-in-depth correction, not a claim that a confirmed exploit existed.
+
+**Source-level verification:** re-fetched the updated Arabic renderer from the central integration branch; confirmed both external-link patterns now include `noopener noreferrer` and no reviewed `target="_blank" rel="noreferrer"` pattern remains. Commit: `8e8d33c43d4c8a172f6871518361fce914f704dc`. No tests, typecheck, build, CI, Preview, or browser verification was run.
+
+**Release posture:** central integration branch only. No production merge or deployment.
