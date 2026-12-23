@@ -187,3 +187,14 @@ This is a source-map finding only. No tests, CI, Preview, or deployment were run
 - The CV's badge URLs continue to use the canonical badge identifiers; no IDs remain hard-coded in the CV page.
 
 **Verification status:** source-level import and duplication check only. No tests, build, CI, Preview, or deployment were run.
+
+
+## Contact audit data minimization — integrated
+
+- Reviewed all repository references to the Redis key `contact:audit`; the public repository contains only the contact route writer and no reader/consumer for the stored email or subject fields.
+- Removed the raw verified email address and message subject from new audit records.
+- Retained only a SHA-256 account identifier, timestamp, and the already-hashed IP identifier needed for abuse investigation.
+- Preserved the existing 200-record cap and added a 30-day Redis key expiry. The expiry is key-level and is refreshed when a new audit record is written; it is not represented as an exact per-record deletion schedule.
+- The contact delivery payload to Formspree remains unchanged; this change affects only the secondary Redis audit record.
+
+**Verification status:** source-level inspection and repository-wide key-usage search only. No live Redis inspection, tests, build, CI, Preview, or deployment was performed. Existing audit entries were not deleted.
