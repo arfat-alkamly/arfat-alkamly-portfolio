@@ -107,7 +107,7 @@ export function researchJsonLd(items: ResearchProposal[], locale: 'ar' | 'en' = 
         genre: 'Cybersecurity research proposal',
         name: item.title,
         description: item.summary,
-        author: person,
+        author: personJsonLd(locale),
         inLanguage: locale,
         isPartOf: { '@type': 'ResearchProject', name: 'Independent Cybersecurity Research Program' },
         creativeWorkStatus: item.status,
