@@ -559,3 +559,17 @@ This is a source-map finding only. No tests, CI, Preview, or deployment were run
 - No project names, slugs, content, URLs, evidence levels, or link targets were changed in this unit.
 
 **Change impact and release status:** documentation-only. No application source, project data, routes, tests, CI, Preview, browser, or deployment were changed or run. Integration remains unverified; production remains untouched.
+
+
+### External project-source link spot-check — 2026-12-24
+
+A live GitHub contents-API spot-check was performed for 14 file destinations referenced by the active project evidence maps. All 14 requested files were retrievable on the exact branch named by the portfolio link:
+
+- AcademicOS (`main`): `README.md`, `lib/main.dart`, `lib/presentation/home/home_screen.dart`, `lib/data/database/database_helper.dart` — 4/4 found.
+- Crypto Master Enterprise (`main`): `README.md`, `main_gui.py`, `algorithms/aes_pure.py`, `algorithms/rsa_core.py` — 4/4 found.
+- CryptoLab-Pro (`main`): `README.md`, `app.js`, `index.html`, `pro-suite.js` — 4/4 found.
+- Vulnerability Research Lab (`portfolio`): `README.md`, `advisories/DVWA-Path-Traversal/README.md` — 2/2 found.
+
+This confirms file-path existence and branch availability at the time of inspection, not the accuracy/completeness of each page's claims, runtime behavior, release status, or security quality. Directory links, the CryptoLab-Pro live demo, and all other external destinations were not part of this spot-check. No source repository was modified.
+
+**Release status:** external source verification only; no portfolio application code changed. No tests/build/CI/Preview/browser or production deployment was run.
