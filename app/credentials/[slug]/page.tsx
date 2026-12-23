@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import {siteUrl} from '../../../lib/site';
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
@@ -33,7 +34,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       type: 'article',
       title: en ? credential.titleEn : credential.titleAr,
       description,
-      url: 'https://arfat-phi.vercel.app/' + locale + '/credentials/' + slug,
+      url: siteUrl + '/' + locale + '/credentials/' + slug,
       images: [{ url: imageUrl, alt: en ? credential.titleEn : credential.titleAr }],
     },
     twitter: {
