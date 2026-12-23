@@ -166,3 +166,32 @@ Documentation-only:
 ## 12. Status
 
 **S0-05: Drafted for review, not accepted.** This contract establishes portability and safety constraints for future planning. It does not authorize Admin/CMS implementation. Final acceptance depends on the S0-04 content-source contract and owner review.
+
+
+## 13. Current-source reconciliation — 2026-12-24
+
+The source inventory in Section 2 was an initial snapshot and is superseded where it conflicts with the current integration-branch state below:
+
+- **Projects:** `data/projects.ts` contains nine stable project records. Arabic and English detail copy remains in separate route-level maps; CV-selected project copy is also curated in `app/cv/page.tsx`.
+- **Credentials:** `data/credentials.ts` contains the active typed bilingual credential records (17 current entries: 9 professional and 8 workshop records). CV consumes the professional badge subset from this source.
+- **Skills:** the active bilingual directory is `data/skills-directory.ts` (44 entries per locale, seven domain IDs). `data/skills.ts` is legacy, not the active Skills page source. CV skill groups are a separate curated presentation.
+- **Labs:** active Arabic/base records are in `data/labs-directory.ts`; English labels and detailed locale content are in `data/labs-directory.en.ts`. There are 17 stable lab IDs. `data/labs.ts` remains legacy and must not be migrated/deleted by assumption.
+- **Research:** `data/research-proposals.ts` contains paired `researchPrograms` and `researchProgramsEnglish` arrays with 13 proposal IDs each. Preserve the proposal status and do not model proposals as completed/published research by default.
+- **Organization, Profile, Home and CV:** significant content remains route-local. EduNivora is currently represented in `app/organizations/edunivora/page.tsx`; profile/home narratives and some CV editorial summaries remain in page components.
+
+The detailed source-to-family field map and conceptual revision model are now drafted in `CMS-CONTENT-MODEL-AND-MIGRATION-MAP.md`. That draft is not a final schema or implementation authorization.
+
+## 14. Updated pre-implementation discovery gates
+
+The initial discovery tasks in Section 10 are partially completed. Before any CMS/database implementation, the remaining gates are:
+
+1. Complete a repository-wide import/reference scan for legacy files and every locale-specific content map.
+2. Complete claim-level provenance for Home, About, CV, projects, research and EduNivora.
+3. Inventory all media source, attribution/licence, alt text, checksum and public/internal visibility.
+4. Obtain owner approval for factual records, project descriptions, organizational claims and publication boundaries.
+5. Approve the application-owned typed family contracts and schema versioning approach.
+6. Approve editorial roles, lifecycle transitions, bilingual publication rules, audit retention and rollback ownership.
+7. Compare provider-neutral database/CMS options and export paths; select no provider until requirements and cost are approved.
+8. Separately authorize database provisioning, migrations, secrets, environment changes and any production reader cutover.
+
+No PostgreSQL schema, CMS screen, CRUD API, database connection or data migration has been created by this reconciliation. The public TypeScript sources remain authoritative until public-site acceptance and a separate Admin & CMS approval.
