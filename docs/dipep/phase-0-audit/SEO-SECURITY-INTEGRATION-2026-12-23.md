@@ -16,7 +16,7 @@ Combine the public SEO corrections with CSP nonce/security middleware on top of 
 ## Integrated changes
 
 1. Preserve per-request CSP nonce generation and CSP directives from the security work.
-2. Add exact-root HTTP 308 redirect to `/ar` before locale/security rewriting.
+2. Add exact-root HTTP 308 redirect to `/ar` through `next.config.ts` redirects, which run before Middleware and avoid interfering with locale rewrites.
 3. Preserve locale-prefixed `/ar/*` and `/en/*` internal rewrites and locale cookie behavior.
 4. Preserve the latest `portfolio` changes to localized navigation and project/credential detail links.
 5. Preserve existing `next.config.ts` image formats and `htmlLimitedBots` while adding `poweredByHeader: false` and security response headers.
@@ -28,7 +28,8 @@ Combine the public SEO corrections with CSP nonce/security middleware on top of 
 
 ## Source-level reconciliation
 
-- Middleware retains the security branch's `securityContext()`, nonce generation, locale cookie handling, and internal rewrites. The root redirect is an exact-path branch inserted before those flows.
+- Middleware retains the security branch's `securityContext()`, nonce generation, locale cookie handling, and internal rewrites. The root redirect is configured in `next.config.ts`, not in Middleware, to avoid an internal rewrite loop on `/ar`.
+- The first smoke run exposed a real loop when the redirect was placed in Middleware: `/ar` was internally rewritten to `/`, where the root redirect sent it back to `/ar`. The redirect was moved to Next.js config redirects, which execute before Middleware.
 - `/llms.txt` contains a dot and is intentionally excluded by the middleware matcher, so it reaches its App Router route without locale rewriting.
 - `next.config.ts` retains `images.formats` and `htmlLimitedBots` from the latest production base while adding the security settings.
 - Root `app/layout.tsx` reads the nonce from request headers and applies it to the JSON-LD script.
