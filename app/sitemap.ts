@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 import { projects } from '../data/projects';
 import { allCredentials } from '../data/credentials';
 
-const siteUrl = 'https://arfat-phi.vercel.app';
+import {siteUrl} from '../lib/site';
 const locales = ['ar', 'en'] as const;
 
 function languageAlternates(path: string) {
