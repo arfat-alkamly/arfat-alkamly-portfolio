@@ -10,16 +10,43 @@ const localeCookieOptions={
  secure:process.env.NODE_ENV==='production',
 };
 
-function localeRequestHeaders(request:NextRequest,locale:Locale){
- request.cookies.set('portfolio-locale',locale);
- const headers=new Headers(request.headers);
- headers.set('cookie',request.cookies.toString());
- headers.set('x-portfolio-locale',locale);
- return headers;
+function securityContext(request:NextRequest){
+ const requestHeaders=new Headers(request.headers);
+ let policy:string|undefined;
+ if(process.env.NODE_ENV==='production'){
+  const nonce=btoa(crypto.randomUUID());
+  policy=[
+   "default-src 'self'",
+   "base-uri 'self'",
+   "object-src 'none'",
+   "frame-ancestors 'none'",
+   "frame-src 'self' https://www.credly.com https://credly.com",
+   "form-action 'self'",
+   `script-src 'self' https://cdn.credly.com 'nonce-${nonce}' 'strict-dynamic'`,
+   "style-src 'self' 'unsafe-inline' https://cdn.credly.com https://www.credly.com",
+   "img-src 'self' data: blob: https:",
+   "font-src 'self' data: https:",
+   "connect-src 'self' https://www.credly.com https://api.credly.com https://cdn.credly.com",
+   "media-src 'self' blob:",
+   "worker-src 'self' blob:",
+   "manifest-src 'self'",
+   "upgrade-insecure-requests",
+  ].join('; ');
+  requestHeaders.set('x-nonce',nonce);
+  requestHeaders.set('Content-Security-Policy',policy);
+ }
+ return {requestHeaders,policy};
 }
 
 export function middleware(request:NextRequest){
  const {pathname}=request.nextUrl;
+
+ // Canonical public entry point: redirect the exact root to the Arabic locale.
+ if(pathname==='/'){
+  const target=request.nextUrl.clone();
+  target.pathname='/ar';
+  return NextResponse.redirect(target,308);
+ }
 
  if(pathname.startsWith('/_next')||pathname.startsWith('/api/')||pathname==='/api'||pathname.includes('.')||pathname.startsWith('/.well-known')){
   return NextResponse.next();
@@ -29,25 +56,30 @@ export function middleware(request:NextRequest){
  const first=segments[1];
 
  // Explicit locale URLs (/ar/... and /en/...) are internally rewritten
- // while forwarding the selected locale to the server-rendered layout.
+ // to the existing route tree while preserving the visitor's language.
  if(LOCALES.includes(first as Locale)){
   const locale=first as Locale;
   const rest='/'+segments.slice(2).filter(Boolean).join('/');
   const target=request.nextUrl.clone();
   target.pathname=rest==='/'?'/':rest;
-  const requestHeaders=localeRequestHeaders(request,locale);
+  request.cookies.set('portfolio-locale',locale);
+  const {requestHeaders,policy}=securityContext(request);
   const response=NextResponse.rewrite(target,{request:{headers:requestHeaders}});
   response.cookies.set('portfolio-locale',locale,localeCookieOptions);
+  if(policy)response.headers.set('Content-Security-Policy',policy);
   return response;
  }
 
- // Keep internal links on the same URL instead of issuing a redirect to a
- // locale-prefixed route, while preserving the selected locale on the request.
+ // Keep internal links on the same URL instead of issuing a redirect
+ // to /ar/... or /en/... on every click. This avoids an extra navigation
+ // round-trip while retaining the locale in the cookie.
  const saved=request.cookies.get('portfolio-locale')?.value;
  const locale:Locale=saved==='en'?'en':'ar';
- const requestHeaders=localeRequestHeaders(request,locale);
- const response=NextResponse.next({request:{headers:requestHeaders}});
+ request.cookies.set('portfolio-locale',locale);
+ const {requestHeaders,policy}=securityContext(request);
+ const response=NextResponse.rewrite(request.nextUrl,{request:{headers:requestHeaders}});
  response.cookies.set('portfolio-locale',locale,localeCookieOptions);
+ if(policy)response.headers.set('Content-Security-Policy',policy);
  return response;
 }
 
