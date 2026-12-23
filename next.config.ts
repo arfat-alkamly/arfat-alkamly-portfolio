@@ -20,15 +20,6 @@ const nextConfig: NextConfig = {
     cpus: 1,
     workerThreads: false,
   },
-  async redirects() {
-    return [
-      {
-        source: '/',
-        destination: '/ar',
-        permanent: true,
-      },
-    ];
-  },
   async headers() {
     return [
       {
