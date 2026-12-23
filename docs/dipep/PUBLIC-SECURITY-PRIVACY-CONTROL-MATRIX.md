@@ -163,9 +163,9 @@ Before deciding, compare:
 
 ### Implementation follow-up
 
-- PR #59 proposes production-only `__Host-` cookie names for the contact session and Google OAuth transaction cookies, while preserving local HTTP development names. It changes all read/write/clear call sites consistently.
-- PR #59 is a proposed code change, not a verified control. TypeScript/build/security smoke CI and a Preview Google OAuth round-trip plus Set-Cookie inspection are required before acceptance.
-- The Redis contact audit retention and Formspree data-processing questions remain unresolved; PR #59 does not change them.
+- The production-only `__Host-` cookie naming change from PR #59 is present in the central integration source for the contact session and Google OAuth transaction cookies; local HTTP development retains unprefixed names. All read/write/clear call sites use the shared helper. Source-inspected; Preview Set-Cookie and OAuth round-trip verification remain pending.
+- The OAuth callback redirect-origin hardening and callback-configuration preflight are present in `app/api/auth/google/callback/route.ts`. The configured callback origin is used for the final redirect, production requires HTTPS, and invalid configuration is rejected before token exchange or session creation. Source-inspected only; provider/browser/Host-header verification remains pending.
+- The Redis contact audit now stores hashed account/IP identifiers and timestamp, with a 30-day key-level expiry refreshed on writes. Existing records, external Redis consumers/access controls, and Formspree data-processing/disclosure questions remain unresolved.
 
 ## 6. Priority verification backlog
 
