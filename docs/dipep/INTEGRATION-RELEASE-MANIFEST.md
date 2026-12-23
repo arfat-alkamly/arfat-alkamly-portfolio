@@ -249,3 +249,9 @@ This is a source-map finding only. No tests, CI, Preview, or deployment were run
 - The localized credential page passes its resolved locale to `credentialsJsonLd`.
 
 **Verification status:** source-level call-site and field checks only. No structured-data validator, search-engine test, build, test suite, CI, Preview, browser verification, or deployment was run.
+
+
+## Crawler scope refinement
+
+- Updated `robots.ts` to disallow crawler discovery of the `/api` path while retaining the public-site allow rule and sitemap/host declarations.
+- This is a crawler directive only, not an access-control or API security boundary. API authorization, rate limiting, and server-side controls remain independently required.
