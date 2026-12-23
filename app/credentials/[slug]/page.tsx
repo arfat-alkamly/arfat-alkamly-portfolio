@@ -28,7 +28,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       type: 'article',
       title: en ? credential.titleEn : credential.titleAr,
       description: en ? credential.summaryEn : credential.summaryAr,
+      url: 'https://arfat-phi.vercel.app/' + locale + '/credentials/' + slug,
       images: [{ url: imageUrl, alt: en ? credential.titleEn : credential.titleAr }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: en ? credential.titleEn : credential.titleAr,
+      description: en ? credential.summaryEn : credential.summaryAr,
+      images: [imageUrl],
     },
   };
 }
