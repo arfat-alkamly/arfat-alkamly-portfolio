@@ -6,7 +6,7 @@ import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
 import {localizedAlternates} from '../lib/seo';
 import {personJsonLd} from '../lib/structured-data';
-const siteUrl='https://arfat-phi.vercel.app';
+import {siteUrl} from '../lib/site';
 
 export async function generateMetadata():Promise<Metadata>{
  const locale=(await cookies()).get('portfolio-locale')?.value==='en'?'en':'ar';
