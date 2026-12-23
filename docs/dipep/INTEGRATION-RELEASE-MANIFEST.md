@@ -219,3 +219,9 @@ This is a source-map finding only. No tests, CI, Preview, or deployment were run
 - Corrected the Arabic project-detail object separator discovered during source review before proceeding. This was a source-level correction only; no build or test was run.
 
 **Verification status:** source-level slug coverage and field-presence checks only. All nine projects now have Arabic/English detail, research-brief, and evidence-status entries. This does not establish runtime correctness or verify that external links remain live. No tests, build, CI, Preview, or deployment were run.
+
+
+## Institutional profile wording safeguard
+
+- Replaced the decorative `EST. DIGITAL INITIATIVE` label in the EduNivora profile with `COLLABORATIVE INITIATIVE`.
+- This avoids implying an establishment date or formal registration status that the public profile does not document. The equal co-founder presentation and the three linked organization repositories remain unchanged.
