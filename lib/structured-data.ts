@@ -17,29 +17,39 @@ const person = {
   ],
 };
 
-export function credentialsJsonLd() {
+export function credentialsJsonLd(locale: 'ar' | 'en' = 'ar') {
+  const en = locale === 'en';
   return {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: 'Digital Credentials of Arfat Alkamli',
+    name: en ? 'Digital Credentials of Arfat Alkamli' : 'الشهادات والاعتمادات الرقمية لعرفات الكاملي',
+    description: en
+      ? 'Professional digital badges and completed workshop certificates, with issuer and verification details where available.'
+      : 'الشارات المهنية الرقمية وشهادات الورش المكتملة، مع بيانات الجهات المانحة والتحقق عند توفرها.',
+    inLanguage: locale,
     numberOfItems: allCredentials.length,
     itemListElement: allCredentials.map((credential, index) => ({
       '@type': 'ListItem',
       position: index + 1,
       item: {
         '@type': 'EducationalOccupationalCredential',
-        name: credential.titleEn,
-        description: credential.summaryEn,
+        name: en ? credential.titleEn : credential.titleAr,
+        description: en ? credential.summaryEn : credential.summaryAr,
         identifier: credential.badgeId ?? credential.credentialCode,
-        dateCreated: credential.dateEn,
-        credentialCategory: credential.kind === 'professional' ? 'Digital badge' : 'Workshop completion certificate',
+        dateCreated: Number.isNaN(new Date(credential.dateEn).getTime())
+          ? undefined
+          : new Date(credential.dateEn).toISOString().slice(0, 10),
+        credentialCategory: credential.kind === 'professional'
+          ? (en ? 'Digital badge' : 'شارة رقمية')
+          : (en ? 'Workshop completion certificate' : 'شهادة إتمام ورشة'),
         recognizedBy: {
           '@type': 'Organization',
-          name: credential.issuerEn,
+          name: en ? credential.issuerEn : credential.issuerAr,
         },
-        url: `${siteUrl}/ar/credentials/${credential.slug}`,
+        url: `${siteUrl}/${locale}/credentials/${credential.slug}`,
+        inLanguage: locale,
         ...(credential.verifyUrl ? { sameAs: credential.verifyUrl } : {}),
-        ...(credential.skills ? { competencyRequired: credential.skills } : {}),
+        ...(en && credential.skills ? { competencyRequired: credential.skills } : {}),
         about: person,
       },
     })),
