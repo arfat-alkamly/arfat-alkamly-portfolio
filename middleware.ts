@@ -88,7 +88,7 @@ export function middleware(request:NextRequest){
  const locale:Locale=saved==='en'?'en':'ar';
  request.cookies.set('portfolio-locale',locale);
  const {requestHeaders,policy}=securityContext(request);
- const response=NextResponse.rewrite(request.nextUrl,{request:{headers:requestHeaders}});
+ const response=NextResponse.next({request:{headers:requestHeaders}});
  response.cookies.set('portfolio-locale',locale,localeCookieOptions);
  if(policy)response.headers.set('Content-Security-Policy',policy);
  return response;
