@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const description = en
     ? 'Explore structured cybersecurity lab tracks for network defense, penetration testing, digital forensics, malware analysis, application security, cryptography, cloud security, and AI security.'
     : 'معامل الأمن السيبراني التطبيقية: اختبار أمن الويب، Active Directory، تحليل حركة الشبكة، أمن الشبكات اللاسلكية، وتحليل البرمجيات الخبيثة ضمن بيئات معزولة ومصرح بها.';
-  return {title,description,alternates:localizedAlternates('/labs',en?'en':'ar'),openGraph:{type:'website',title,description,url:'https://arfat-phi.vercel.app/'+(en?'en':'ar')+'/labs'},twitter:{card:'summary_large_image',title,description}};
+  return {title,description,alternates:localizedAlternates('/labs',en?'en':'ar'),openGraph:{type:'website',title,description,url:'https://arfat-phi.vercel.app/'+(en?'en':'ar')+'/labs',images:[{url:'/opengraph-image',width:1200,height:630,alt:title}]},twitter:{card:'summary_large_image',title,description,images:['/opengraph-image']}};
 }
 
 export default async function LabsPage() {
