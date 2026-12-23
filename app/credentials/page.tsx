@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function CredentialsPage() {
   const locale = (await cookies()).get('portfolio-locale')?.value === 'en' ? 'en' : 'ar';
-  const structuredData = credentialsJsonLd();
+  const structuredData = credentialsJsonLd(locale);
   return (
     <>
       <Script
