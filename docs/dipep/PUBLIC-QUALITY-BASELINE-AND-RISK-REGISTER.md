@@ -152,3 +152,12 @@ Documentation-only:
 ## 10. Status
 
 **S0-02: Measured baseline established, not complete.** One 50-page crawl and one 20-result Lighthouse sample provide an actionable baseline. Repeatability, remaining 23 URLs, Preview validation, INP evidence, and the reproducible-install decision remain open.
+
+
+### Additional contact-boundary risks — 2026-12-24
+
+| ID | Risk | Impact | Priority | Evidence / action |
+|---|---|---|---|---|
+| R-11 | Contact API has no source-enforced streamed body ceiling when Content-Length is absent or inaccurate | Multipart parsing may consume more resources than the declared 12 KB check intends; actual exposure depends partly on platform limits | Medium | Add bounded body handling or document a verified platform cap; test chunked/malformed requests |
+| R-12 | Per-IP throttling relies on x-real-ip / x-forwarded-for trust behavior | Spoofable forwarding identity could weaken the per-IP limit; account/global limits remain separate | Medium | Verify Vercel header sanitization in Preview and test spoofed client headers |
+| R-13 | Formspree endpoint silently falls back when FORMSPREE_FORM_ID is missing | Messages may be routed to an unintended configured-in-source endpoint instead of failing closed | Medium | Owner confirms endpoint; decide explicit production env requirement |
