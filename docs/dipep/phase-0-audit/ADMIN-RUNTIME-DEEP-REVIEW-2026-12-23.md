@@ -147,3 +147,23 @@ This review used read-only GitHub source/history, Vercel deployment metadata/log
 - modify the production `portfolio` branch.
 
 **Phase 0 is not closed by this report.** The findings must be triaged, source-level fixes tested on isolated branches, and runtime/data checks completed with explicit authorization.
+
+
+## 9. Public-site-to-admin scope traceability
+
+**Finding SCOPE-01 — Content model breadth needs explicit public-site traceability before acceptance.**
+
+The admin domain currently declares 14 content types: profile, education, experience, project, product, credential, skill, research, lab, contribution, publication, organization, award and achievement. The admin workspace configuration marks Profile, Engineering, Research, All Content, Review & Publishing and Activity as available; System Operations is planned/disabled. These views currently reuse a generic content manager for several groups rather than proving a complete, dedicated workflow for every type.
+
+The committed public-site integration audit lists the currently implemented public source families as projects, project details, skills, labs, credentials, research, About/profile and organizations. It also records that the database currently has no profile, education, experience or organization rows, and that the public site does not yet read from Neon. Product, contribution, publication, award and achievement do not appear as separate current public data families in that inventory.
+
+This is not proof that these content types are invalid: some may be explicitly required by the approved DIPEP product specification or may be future public capabilities. However, the current admin implementation does not yet show a complete traceability chain from each type/workspace to an approved public-site requirement, page/section, field contract, bilingual presentation and acceptance test.
+
+**Required correction before declaring the admin scope complete:**
+1. Build a traceability matrix: approved site requirement → public route/section → content type → admin workflow → API/schema contract → Arabic/English acceptance test.
+2. Keep types with no approved current or planned public-site requirement marked PLANNED or DEFERRED, not AVAILABLE, until their public-site requirement is implemented and accepted.
+3. Do not add new admin navigation or specialized CRUD screens merely because a type exists in the schema.
+4. Complete the public website requirements first, then derive final admin navigation and management workflows from the accepted public-site inventory, as directed by the owner.
+5. Keep shared generic infrastructure only where it is demonstrably required by the approved content model; do not interpret a generic manager screen as completion of all type-specific editing workflows.
+
+**Governance reconciliation:** ADMIN_COMPLETE_IMPLEMENTATION_PLAN.md version 2.1 states that administration-branch implementation was authorized on 2026-12-23. The later owner direction in the project conversation explicitly prioritizes completing the public website requirements before designing admin functions that do not yet exist on the site. Treat this as a scope/approval reconciliation item. The master DIPEP plan remains authoritative; this review does not authorize additional admin feature work or a change to the public branch.
