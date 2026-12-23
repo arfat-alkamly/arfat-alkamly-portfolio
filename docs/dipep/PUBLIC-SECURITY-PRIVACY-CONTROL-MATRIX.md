@@ -213,3 +213,31 @@ This dated addendum supersedes earlier source-state observations in this documen
 
 ### Assessment boundary
 This is a focused source-level hardening update, not a penetration test or ASVS compliance claim. No tests, typecheck, build, CI, Preview, browser session, or production operation was run. Re-review the configured redirect URI and Set-Cookie behavior during the scheduled verification stage.
+
+## Contact API request-boundary and configuration review — 2026-12-24
+
+This is a source-level review of the current integration versions of `app/api/contact/route.ts` and `lib/google-auth.ts`. It identifies verification requirements; it does not establish an exploitable vulnerability.
+
+### Findings requiring controlled verification or remediation
+
+1. **Request body size is checked using Content-Length only.** The route rejects a declared content length above 12,000 bytes, but if the header is absent or inaccurate the source proceeds directly to `request.formData()` without an independent streamed-byte ceiling. The field-level message limit (4,000 characters) is applied only after multipart parsing. This leaves request parsing/resource bounds dependent on the hosting platform and upstream request handling. Before release, implement a bounded body read or demonstrate an enforced platform-level cap; retain multipart parsing and the existing field limits. Verify oversized, missing-length, malformed-boundary, and chunked requests in isolated tests.
+
+2. **Per-IP throttling depends on proxy-provided headers.** The route takes the first `x-real-ip` value, then falls back to the first `x-forwarded-for` value. Account and global limits are separate, but the per-IP control is only meaningful if the deployed platform reliably overwrites or sanitizes these headers. Verify the exact Vercel request-header contract in Preview and test that client-supplied forwarding headers cannot select an arbitrary rate-limit identity. Do not assume this from source inspection.
+
+3. **Formspree endpoint has a silent fallback.** When `FORMSPREE_FORM_ID` is absent, the route uses a hard-coded form identifier. This may preserve the existing deployment, but it also means a missing production configuration does not fail closed. Confirm the intended owner-controlled endpoint and deployment configuration; then decide whether production should require an explicit environment variable. No endpoint or environment value was changed.
+
+### Existing controls retained in source
+- Same-origin validation precedes contact processing.
+- A valid signed session is required; submitted email must match the verified account.
+- Name, subject, and message lengths are checked.
+- Account, IP, and global Redis limits are applied before forwarding.
+- Formspree forwarding uses a timeout and does not expose provider response bodies.
+- New audit records store hashed account/IP identifiers, timestamp, bounded list length, and a key-level expiry.
+
+### Required verification evidence
+- Enforced request byte ceiling under absent/incorrect Content-Length and chunked transfer.
+- Vercel Preview proof of trusted client IP header behavior and rate-limit isolation.
+- Owner confirmation of Formspree endpoint and explicit production configuration policy.
+- Negative-path tests for malformed form data, Redis failure, provider timeout/failure, and all rate-limit dimensions.
+
+**Disposition:** no application code changed in this review. Keep these items open in S0-03; do not mark contact security complete until the evidence above is recorded.
