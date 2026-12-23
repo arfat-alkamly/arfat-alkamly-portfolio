@@ -288,3 +288,11 @@ This is a source-map finding only. No tests, CI, Preview, or deployment were run
 - EduNivora repository visibility was checked: `AcademicOS` is public, while `almanar-college-portal` and `yemen-universities-student-system` are private. The public institutional page now labels each accurately and removes dead-end repository links for the private products while preserving the public AcademicOS link and organization link.
 
 **Verification status:** GitHub repository metadata, README/source listings, and integration source checks only. The three missing portfolio project identities remain unresolved; do not fabricate them. No external repository was changed. No build, tests, CI, Preview, browser verification, or deployment was run.
+
+
+## Historical project inclusion constraints — clarified from prior owner decisions
+
+- The owner previously accepted removal of **Waynah**, **Manar Schedule System**, and **Student Management System** from the ARFAT ALKAMALI personal portfolio. Do not reintroduce these as personal-project cards.
+- An older `PROJECTS.md` document in the profile repository lists Student Management System and three planned concepts (AI-Powered Threat Detection, Cloud-Native SIEM Dashboard, Mobile App Security Assessment Framework). That older document is not approval to restore deleted entries or to promote planned concepts into current project cards.
+- The current nine project records and 5/3/1 category distribution are intentional after the prior removals. A later 12-project target (5 cybersecurity, 4 software, 3 academic) is recorded, but the identities and evidence for the three additional projects are not available in the retrieved approved context. Do not add the previously removed projects or invent substitutes.
+- Current project-card work remains focused on accurate details and evidence for the nine existing entries. The target-count gap is an owner-content decision, not a reason to fabricate cards.
