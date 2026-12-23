@@ -125,3 +125,32 @@ Documentation-only:
 ## 10. Status
 
 **S0-04: Initial source map drafted.** The active projects, credentials and labs source files are identified. Legacy labs and skills duplication require deeper import/content comparison. Research, organization, profile and home content still require claim-level provenance mapping. This task remains in progress until those gaps are resolved and the owner approves the canonical source map.
+
+
+## 11. Current source-map reconciliation — 2026-12-24
+
+This dated reconciliation supersedes the initial source observations and discovery-gap wording above where they conflict. It is based on the current integration-branch imports and source files, not on the older baseline snapshot.
+
+| Family | Current source and observed state | Remaining source-of-truth work |
+|---|---|---|
+| Projects | `data/projects.ts` holds nine stable project records. Arabic detail copy remains in `app/projects/[slug]/page.tsx`; English detail copy remains in `app/projects/[slug]/ProjectDetailEnglish.tsx`. CV selection and CV-specific role copy remain in `app/cv/page.tsx`. | Claim-level evidence and owner review for route-local descriptions; decide whether CV role copy remains a curated view or becomes a separate presentation contract. |
+| Credentials | `data/credentials.ts` is the typed bilingual source for 17 current records (9 professional badges and 8 workshop records). It feeds the credentials experience and structured data; CV derives its professional badge subset from it. | Maintain verification URLs, document links, issuer attribution, asset checksums and locale completeness. |
+| Skills | `data/skills-directory.ts` is the active bilingual Skills explorer source: 44 entries per locale across seven matching domains. | Keep the CV's three curated skill groups distinct. `data/skills.ts` is legacy and is not the active Skills page source. |
+| Labs | `data/labs-directory.ts` is the active base/Arabic source; `data/labs-directory.en.ts` contains English labels and detailed locale content. The active route imports the former and both locale explorers consume the appropriate data. There are 17 current lab IDs. | Preserve stable IDs and compare all bilingual safety, workflow and output fields during any future extraction. `data/labs.ts` remains legacy/unreferenced in inspected route imports; do not merge/delete by assumption. |
+| Research | `data/research-proposals.ts` exports `researchPrograms` and `researchProgramsEnglish`, with 13 paired proposal IDs consumed by the locale-specific research views and localized structured data. | Continue to distinguish proposals from published research; attach references/results only when real evidence exists. |
+| EduNivora | Bilingual organization profile remains in `app/organizations/edunivora/page.tsx`, with route-local presentation and repository visibility handling. | Owner-review organizational wording, roles, product descriptions, repository visibility and all quantitative/legal claims before extracting records. |
+| Profile, Home and CV | Narrative and identity facts remain distributed across About, Home and CV components. CV has three curated inline skill groups, four selected project slugs, and CV-specific role summaries. | Complete claim-level provenance and distinguish shared identity facts from intentionally curated page narratives. |
+
+### 11.1 Confirmed legacy-source distinction
+
+- `data/skills.ts` is not the active Skills explorer source; the current explorer imports `data/skills-directory.ts`. The CV currently owns a separate curated skill summary in `app/cv/page.tsx`.
+- `data/labs.ts` is not imported by the active Labs route; `app/labs/page.tsx` imports `data/labs-directory.ts`.
+- Both legacy files remain untouched pending a complete reference scan and owner disposition.
+
+### 11.2 Current readiness assessment
+
+**Completed at source level:** active source files and primary consumers identified for projects, credentials, skills, labs and research; bilingual skill and research data centralized; English lab locale data separated; CV credentials now derive from the credential source.
+
+**Still incomplete:** project detail copy remains split by locale; organization/profile/home/CV content is still route-local; claim-level provenance is not complete; media attribution/licensing and visibility inventory is not complete; owner approval of factual records is pending.
+
+This reconciliation does not authorize database schema creation, CMS implementation, source deletion, or migration. The conceptual target model is recorded separately in `CMS-CONTENT-MODEL-AND-MIGRATION-MAP.md` as a draft.
