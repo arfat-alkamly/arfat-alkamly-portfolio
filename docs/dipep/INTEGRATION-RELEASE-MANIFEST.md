@@ -448,3 +448,15 @@ This is a source-map finding only. No tests, CI, Preview, or deployment were run
 - Invalid callback configuration now exits through the existing failure response path before any authenticated session can be created.
 - Change commit: `7296628f29ccbcb525484c89ff7f8270450646c2`.
 - Source-level only. No tests, typecheck, build, CI, Preview, OAuth provider round-trip, browser, or production verification was run.
+## Canonical site-origin configuration — 2026-12-24
+
+**Change-impact review**
+- Added `lib/site.ts` as the single source for the public canonical origin.
+- Updated `app/layout.tsx`, `lib/structured-data.ts`, `app/sitemap.ts`, `app/robots.ts`, and `app/llms.txt/route.ts` to import the shared `siteUrl` constant.
+- Preserves the current public origin (`https://arfat-phi.vercel.app`) and therefore does not intentionally change canonical URLs, sitemap locations, robots host, or discovery links.
+- Reduces the risk that a future approved domain change updates only some SEO/discovery surfaces.
+- No routes, content records, environment variables, DNS, Vercel settings, database, or CMS behavior changed.
+
+**Source-level verification:** pending immediate re-fetch of all six files. No tests, typecheck, build, CI, Preview, browser, or search-engine validation was run.
+
+**Release posture:** central integration branch only; no merge to `portfolio` and no deployment.
