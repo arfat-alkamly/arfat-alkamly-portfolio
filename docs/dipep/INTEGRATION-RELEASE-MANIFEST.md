@@ -573,3 +573,12 @@ A live GitHub contents-API spot-check was performed for 14 file destinations ref
 This confirms file-path existence and branch availability at the time of inspection, not the accuracy/completeness of each page's claims, runtime behavior, release status, or security quality. Directory links, the CryptoLab-Pro live demo, and all other external destinations were not part of this spot-check. No source repository was modified.
 
 **Release status:** external source verification only; no portfolio application code changed. No tests/build/CI/Preview/browser or production deployment was run.
+
+
+### Project-card image coverage — resolved scope check — 2026-12-24
+
+A first-pass check compared all 9 project slugs against the photo path pattern and flagged the absence of `aegis-titan.jpg`. Follow-up inspection of both active project explorers established that this was a false positive: AEGIS-TITAN is intentionally rendered as the featured project and explicitly excluded from the photographic archive list (`projects.filter(p => p.slug !== 'aegis-titan')`). The archive therefore contains exactly 8 projects, and the `public/projects/photos/` directory contains exactly the 8 corresponding photographs. All 8 archive slugs have matching image files; there is no missing project-card photograph in the current source design.
+
+The featured AEGIS-TITAN visual uses the dedicated `public/projects/project-artwork.svg` sprite through the `artworkCells` mapping, rather than the photographic archive pipeline. The photo provenance file states that the 8 archive images are editorial Unsplash photographs selected to match each project's subject, not screenshots of the actual project interfaces and not AI-generated artwork. Preserve that distinction in captions and CMS provenance fields.
+
+**Correction to preliminary finding:** the missing `aegis-titan.jpg` path is intentional and requires no code or asset change. No fallback or replacement was added.
