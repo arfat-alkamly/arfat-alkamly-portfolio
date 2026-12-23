@@ -22,6 +22,13 @@ function authResult(status:'success'|'failed'){
 
 export async function GET(request:NextRequest){
  const failure=()=>authResult('failed');
+ // Reject invalid callback configuration before exchanging a code or creating a session.
+ try{
+  const configured=process.env.GOOGLE_REDIRECT_URI;
+  if(!configured)return failure();
+  const callback=new URL(configured);
+  if(process.env.NODE_ENV==='production'&&callback.protocol!=='https:')return failure();
+ }catch{return failure();}
  try{
   const {searchParams}=new URL(request.url),code=searchParams.get('code'),state=searchParams.get('state');
   const jar=request.cookies,expectedState=jar.get(authCookieName('google_oauth_state'))?.value,nonce=jar.get(authCookieName('google_oauth_nonce'))?.value,verifier=jar.get(authCookieName('google_oauth_verifier'))?.value;
