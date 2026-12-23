@@ -25,6 +25,7 @@ Combine the public SEO corrections with CSP nonce/security middleware on top of 
 8. Add the factual `/llms.txt` App Router endpoint.
 9. Add runtime smoke coverage for root redirect, `/llms.txt`, `robots.txt`, localized XML sitemap routes/alternates, Arabic and English home metadata, six localized project/credential/organization detail routes, CSP directives/nonces, locale cookie, and same-origin API protections.
 10. Extend bounded Next.js server readiness to five minutes, detect early server exit, and print logs on readiness failure. The previous CI log showed the server reporting Ready only after its old readiness loop had exhausted its attempts.
+11. Ensure mobile navigation uses a single non-wrapping horizontally scrollable row at the mobile breakpoint, preventing links from wrapping out of the intended swipe-navigation pattern.
 
 ## Source-level reconciliation
 
@@ -38,11 +39,11 @@ Combine the public SEO corrections with CSP nonce/security middleware on top of 
 
 ## Verification state
 
-The latest source-code commit with the corrected middleware and full canonical/Open Graph/Twitter metadata checks across the sitemap is `6e4c9c2086ddd7ae37fcf0db5de3ebb655a6e134`.
+The latest source-code commit with the corrected middleware, full sitemap metadata checks, social-image validation, and mobile navigation adjustment is `bf5972198858316ebaa4a7fd493857bbc21514d6`.
 
-- GitHub Actions Portfolio CI run `51333022659`: **success**. Dependency installation, TypeScript validation, Next.js production build, and runtime smoke suite all passed.
-- GitHub Actions Portfolio build run `51333022566`: **success**.
-- GitHub Actions Security checks run `51333022555`: **success**. Dependency vulnerability audit and Gitleaks secret scan both passed.
+- GitHub Actions Portfolio CI run `51333578458`: **success**. Dependency installation, TypeScript validation, Next.js production build, and runtime smoke suite all passed.
+- GitHub Actions Portfolio build run `51333578419`: **success**.
+- GitHub Actions Security checks run `51333578425`: **success**. Dependency vulnerability audit and Gitleaks secret scan both passed.
 - The production build generated all 53 static pages and included `/llms.txt`, `/opengraph-image`, `/robots.txt`, `/sitemap.xml`, and Middleware.
 - Runtime smoke assertions passed:
   - Direct root returns HTTP 308 to `/ar`.
