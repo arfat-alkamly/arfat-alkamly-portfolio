@@ -2,7 +2,7 @@ import {NextRequest,NextResponse} from 'next/server';
 import {createHash} from 'node:crypto';
 import {getSession,rate,redis,sameOrigin} from '@/lib/google-auth';
 
-const MAX_CONTACT_BODY_BYTES=12000;
+const MAX_CONTACT_BODY_BYTES=24000;
 class RequestBodyTooLargeError extends Error{}
 
 async function readBoundedFormData(request:NextRequest,maxBytes:number){
