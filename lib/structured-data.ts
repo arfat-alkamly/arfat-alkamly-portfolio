@@ -2,20 +2,39 @@ import { allCredentials } from '../data/credentials';
 import type { ResearchProposal } from '../data/research-proposals';
 
 const siteUrl = 'https://arfat-phi.vercel.app';
-const person = {
-  '@type': 'Person',
-  name: 'Arfat Alkamli',
-  alternateName: 'عرفات الكاملي',
-  jobTitle: 'Cybersecurity & Networks Student',
-  description: 'Cybersecurity and Networks student and independent technology project developer focused on defensive security, networking, and practical software projects.',
-  url: siteUrl,
-  sameAs: [
-    'https://github.com/arfat-alkamly',
-    'https://www.linkedin.com/in/arfat-alkamly-399676409',
-    'https://www.credly.com/users/arfat-alkamly',
-    'https://orcid.org/0009-0008-1348-5146',
-  ],
-};
+export function personJsonLd(locale: 'ar' | 'en' = 'ar') {
+  const en = locale === 'en';
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: en ? 'Arfat Alkamli' : 'عرفات الكاملي',
+    alternateName: en ? 'عرفات الكاملي' : 'Arfat Alkamli',
+    jobTitle: 'Cybersecurity & Networks Student',
+    description: en
+      ? 'Cybersecurity and Networks student and independent technology project developer focused on defensive security, networking, and practical software projects.'
+      : 'طالب أمن سيبراني وشبكات ومطوّر مشاريع تقنية مستقل، يركز على الأمن الدفاعي والشبكات وتطوير البرمجيات والتعلم التطبيقي.',
+    url: siteUrl,
+    email: 'mailto:alkamlyrfat@gmail.com',
+    sameAs: [
+      'https://github.com/arfat-alkamly',
+      'https://www.linkedin.com/in/arfat-alkamly-399676409',
+      'https://www.credly.com/users/arfat-alkamly',
+      'https://orcid.org/0009-0008-1348-5146',
+    ],
+    knowsAbout: [
+      'Cybersecurity',
+      'Cybersecurity and Networks',
+      'Defensive Security',
+      'Network Security',
+      'Software Development',
+      'Digital Forensics Fundamentals',
+      'Cryptography',
+      'Python',
+      'Cloud Computing Fundamentals',
+    ],
+    inLanguage: locale,
+  };
+}
 
 export function credentialsJsonLd(locale: 'ar' | 'en' = 'ar') {
   const en = locale === 'en';
@@ -50,7 +69,7 @@ export function credentialsJsonLd(locale: 'ar' | 'en' = 'ar') {
         inLanguage: locale,
         ...(credential.verifyUrl ? { sameAs: credential.verifyUrl } : {}),
         ...(en && credential.skills ? { competencyRequired: credential.skills } : {}),
-        about: person,
+        about: personJsonLd(locale),
       },
     })),
   };
@@ -67,7 +86,7 @@ export function projectJsonLd(
     description: project.summary,
     url: `${siteUrl}/${locale}/projects/${project.slug}`,
     inLanguage: locale,
-    author: person,
+    author: personJsonLd(locale),
     keywords: project.stack,
     ...(project.repository ? { codeRepository: project.repository } : {}),
   };
