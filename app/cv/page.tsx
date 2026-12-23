@@ -104,7 +104,7 @@ export default async function CVPage(){
      <h1>{isArabic?'عرفات الكاملي':'Arfat Alkamli'}</h1>
      <h2>{t.role}</h2>
     </div>
-    <div className={styles.contact} aria-label={isArabic?'قنوات التواصل المهنية':'Professional contact channels'}>
+    <div className={styles.contact} role="group" aria-label={isArabic?'قنوات التواصل المهنية':'Professional contact channels'}>
      <a href="mailto:alkamlyrfat@gmail.com">alkamlyrfat@gmail.com</a>
      <a href="https://www.linkedin.com/in/arfat-alkamly-399676409" target="_blank" rel="noreferrer">LinkedIn / arfat-alkamly</a>
      <a href="https://github.com/arfat-alkamly" target="_blank" rel="noreferrer">GitHub / arfat-alkamly</a>
