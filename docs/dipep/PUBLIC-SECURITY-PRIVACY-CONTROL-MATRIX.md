@@ -288,3 +288,8 @@ Assessment boundary: source and account-configuration review only. No secret val
 - The shared Redis helper now exposes the parsed result as unknown; the rate-limit helper accepts only a positive integer JSON number or a positive decimal-integer string. Null, booleans, objects, empty strings, malformed numeric strings, non-integers, and non-positive values throw and fail closed.
 - Source commit: 09f9a00ac8d630a271fa7830d824b7298c5493bf.
 - Upstash runtime response shape and failure handling remain unverified.
+### Atomic contact-audit retention — 2026-12-24
+- Replaced three independent Redis commands (LPUSH, LTRIM, EXPIRE) with one Lua EVAL operation. Each successful audit write now appends the minimized record, enforces the 200-entry list cap, and refreshes the 30-day key expiry atomically.
+- This prevents a partial command sequence from leaving a newly written audit key without its intended trim/expiry due to an intermediate request failure.
+- Source commit: 978daefe4268eb944ca00cb16af67de6483250f1.
+- No live Redis operation or test was run.
