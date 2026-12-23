@@ -1970,8 +1970,8 @@ body:has(.cv-print-route) .site-footer{display:none}
   gap:8px;
   flex-wrap:wrap;
 }
-.credential-directory-index{
-  color:#658093;
+ .credential-directory-index{
+  color:#475569;
   font:800 8px/1.5 ui-monospace,SFMono-Regular,monospace;
   letter-spacing:.1em;
 }
@@ -2005,7 +2005,7 @@ body:has(.cv-print-route) .site-footer{display:none}
   display:-webkit-box;
   margin:0;
   overflow:hidden;
-  color:#4b667a;
+  color:#334155;
   font-size:11px;
   line-height:1.65;
   -webkit-box-orient:vertical;
@@ -2016,7 +2016,7 @@ body:has(.cv-print-route) .site-footer{display:none}
   flex-wrap:wrap;
   gap:5px 16px;
   margin-top:7px;
-  color:#5b7487;
+  color:#334155;
   font-size:10px;
   line-height:1.5;
 }
@@ -2047,7 +2047,7 @@ body:has(.cv-print-route) .site-footer{display:none}
   border:1px solid #e0ebf1;
   border-radius:5px;
   background:#f7fafc;
-  color:#526f83;
+  color:#334155;
   font-size:8px;
   line-height:1.4;
   text-overflow:ellipsis;
@@ -2496,7 +2496,7 @@ body:has(.cv-print-route) .site-footer{display:none}
 }
 
 .credential-directory-filters button{display:inline-flex;align-items:center;gap:8px}
-.credential-directory-filters button small{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:6px;background:#edf4f8;color:#49677a;font:750 9px/1 ui-monospace,SFMono-Regular,monospace}
+.credential-directory-filters button small{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:6px;background:#edf4f8;color:#334155;font:750 9px/1 ui-monospace,SFMono-Regular,monospace}
 .credential-directory-filters button.is-active small{background:rgba(255,255,255,.2);color:inherit}
 @media(max-width:520px){.credential-directory-filters button{gap:6px;padding-inline:10px}.credential-directory-filters button small{min-width:18px;height:18px}}
 
