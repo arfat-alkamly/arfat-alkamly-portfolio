@@ -1,7 +1,7 @@
 import { allCredentials } from '../data/credentials';
 import type { ResearchProposal } from '../data/research-proposals';
 
-const siteUrl = 'https://arfat-phi.vercel.app';
+import {siteUrl} from './site';
 export function personJsonLd(locale: 'ar' | 'en' = 'ar') {
   const en = locale === 'en';
   return {
