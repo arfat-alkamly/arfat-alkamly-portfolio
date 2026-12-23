@@ -53,3 +53,23 @@ Per the current execution instruction, this assembly step does not initiate addi
 - No application-code change was merged to `portfolio` in this work. PR #55 changed only the GitHub Actions build trigger on `portfolio`; the latest Vercel production deployment remains on its previously recorded commit.
 - The integration branch contains the same #55 workflow adjustment so the final candidate has the complete intended CI configuration.
 - No new tests were run during this assembly, per the current execution instruction.
+
+## Reconciliation with the latest production baseline
+
+The current `portfolio` head is `4703b81eff6bd33e253997979e92299f55516487` (PR #45). PR #45 is the authoritative SEO + CSP integration. Older PRs #39, #40, #43, and #44 are overlapping/superseded sources and must not be merged independently.
+
+A source-content comparison against the current `portfolio` branch confirms exact matching content for these core integration files:
+- `middleware.ts`
+- `app/layout.tsx`
+- `next.config.ts`
+- `package.json`
+- `.github/workflows/portfolio-ci.yml`
+- `.github/workflows/security.yml`
+- `scripts/security-smoke.mjs`
+- `app/llms.txt/route.ts`
+
+This confirms that the integration branch already contains the current production implementation for those eight critical security/SEO files. The branches still have divergent commit ancestry (integration is ahead by 45 and behind by 2 relative to `portfolio`), and the GitHub comparison reports 22 changed paths overall. Do not force-merge or rebase blindly. Remaining path-level reconciliation must preserve the feature changes already assembled in this branch.
+
+The older open PRs #24 and #26 are broad, overlapping historical branches. They are not automatically included: their changes must be evaluated against the current integrated source and retained only when they add still-missing, non-conflicting value. PRs #39/#40/#43/#44 are superseded by #45 and must not be reintroduced separately.
+
+No new tests were run as part of this reconciliation note. The current production deployment remains the existing READY deployment on `portfolio`; this integration branch is not deployed.
