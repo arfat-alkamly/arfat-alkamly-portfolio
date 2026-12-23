@@ -80,10 +80,15 @@ try {
       if (response.status === 200) {
         assert.ok(canonical, 'Sitemap route must expose canonical metadata: ' + pathname);
         assert.equal(new URL(canonical[1], base).pathname, pathname, 'Canonical URL must match sitemap route: ' + pathname);
+        const ogUrl = html.match(/<meta[^>]+property="og:url"[^>]+content="([^"]+)"/i);
+        assert.ok(ogUrl, 'Open Graph URL missing: ' + pathname);
+        assert.equal(new URL(ogUrl[1], base).pathname, pathname, 'Open Graph URL must match sitemap route: ' + pathname);
         assert.match(html, /property="og:title"/i, 'Open Graph title missing: ' + pathname);
-        assert.match(html, /property="og:url"/i, 'Open Graph URL missing: ' + pathname);
+        assert.match(html, /property="og:description"/i, 'Open Graph description missing: ' + pathname);
         assert.match(html, /property="og:image"/i, 'Open Graph image missing: ' + pathname);
         assert.match(html, /name="twitter:card"/i, 'Twitter card missing: ' + pathname);
+        assert.match(html, /name="twitter:title"/i, 'Twitter title missing: ' + pathname);
+        assert.match(html, /name="twitter:description"/i, 'Twitter description missing: ' + pathname);
         assert.match(html, /name="twitter:image"/i, 'Twitter image missing: ' + pathname);
       }
       return { pathname, status: response.status };
