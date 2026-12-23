@@ -10,11 +10,11 @@ Status: Initial source comparison only; no merge, deployment, or runtime validat
 | Branch | Head SHA | Ahead of portfolio | Behind portfolio | Initial interpretation |
 |---|---|---:|---:|---|
 | `feat/admin-platform-foundation` | `5a4b6eb2ac3ea842cb06c4b03f133677375153df` | 163 | 0 | Admin foundation workstream; not present in `portfolio` tree. |
-| `feat/admin-vercel-runtime` | `796a64e1e68f609a23b332f263fef2c3064c763a` | 324 | 0 | Later admin runtime workstream; Vercel + Neon development documented. |
+| `feat/admin-vercel-runtime` | `796a64e1e68f609a23b332f263fef2c3064c763a` | 172 | 11 behind `feat/admin-platform-foundation` | Later admin runtime workstream; Vercel + Neon development documented. The two admin branches are diverged, not a simple linear progression. |
 | `ee/security-ci-foundation` | `53ba95f8d04a3bbb26ff94b46a2fb37cf514acf7` | 55 | 0 | DIPEP engineering architecture, execution, security and traceability documentation. |
 | `seo-indexability-hardening-2026-12` | `cb3849ea6e38c852e57a49f906a9cb7cbeba29c1` | Not compared in this pass | Not compared | Existing SEO branch requires review before reuse. |
 
-All three compared branches share the current `portfolio` commit as their merge base and report zero commits behind. This is ancestry information, not a statement that they are safe to merge.
+`feat/admin-platform-foundation` and `feat/admin-vercel-runtime` each descend from the `portfolio` baseline, but the two admin branches have diverged: comparing foundation → Vercel reports 172 commits ahead and 11 behind. Do not merge either branch wholesale or assume the Vercel branch contains all foundation commits. This is ancestry information, not a statement that either branch is safe to merge.
 
 ## 2. Admin implementation evidence found in source
 
@@ -56,7 +56,17 @@ These are conflicting historical statements. Before any import, overwrite, migra
 - Unit tests, E2E, typecheck, build and security workflows: not executed in this pass.
 - Latest push workflow lookup for admin branch head returned no runs in the queried event filter; this is not proof that no other workflow events exist.
 
-## 6. Required next audit actions
+## 6. Corrected branch comparison evidence
+
+The GitHub compare API returned:
+- `portfolio` → `feat/admin-platform-foundation`: 163 ahead, 0 behind.
+- `feat/admin-platform-foundation` → `feat/admin-vercel-runtime`: 172 ahead, 11 behind; branches are diverged.
+- `portfolio` → `ee/security-ci-foundation`: 55 ahead, 0 behind.
+- `portfolio` → this preparation branch: 3 ahead, 0 behind at the time of comparison.
+
+The earlier 324-ahead/0-behind estimate for `feat/admin-vercel-runtime` was incorrect. The 11 commits unique to `feat/admin-platform-foundation` require review before any integration decision.
+
+## 7. Required next audit actions
 
 1. Compare the full `feat/admin-platform-foundation` → `feat/admin-vercel-runtime` delta to identify runtime migration changes and any regressions.
 2. Read the latest `ADMIN_COMPLETE_IMPLEMENTATION_PLAN.md`, `MASTER_PLAN.md`, `EXECUTION_REGISTERS.md`, `REQUIREMENTS_TRACEABILITY_AND_VERIFICATION_MATRIX.md`, and security threat model.
@@ -67,6 +77,6 @@ These are conflicting historical statements. Before any import, overwrite, migra
 7. Reconcile the Vercel hosting decision and storage decision through explicit ADRs.
 8. Only after the above, publish a traceable Phase 1 execution plan.
 
-## 7. Safety boundary
+## 8. Safety boundary
 
 No files on `portfolio` were changed. No merge, deployment, Neon mutation, credential change, or production configuration change was performed. This report and the decision record exist only on the Phase 0 preparation branch.
