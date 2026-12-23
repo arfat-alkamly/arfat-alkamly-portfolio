@@ -1,4 +1,4 @@
-const siteUrl = 'https://arfat-phi.vercel.app';
+import {siteUrl} from '../../lib/site';
 
 const content = `# Arfat Alkamli
 
