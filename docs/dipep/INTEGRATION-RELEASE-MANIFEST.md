@@ -176,3 +176,14 @@ This is a source-map finding only. No tests, CI, Preview, or deployment were run
 - Existing evidence and research-brief maps remain unchanged; the Arabic/English evidence lists currently share the same five evidence-backed project keys.
 
 **Verification status:** source-level key coverage only. No tests, build, CI, Preview, or deployment were run.
+
+
+## CV credential source consolidation — integrated
+
+- Replaced the duplicated hard-coded credential list in `app/cv/page.tsx` with records from `professionalCredentials` in `data/credentials.ts`.
+- The CV now derives credential titles, issuer labels, and Credly badge identifiers from the same canonical records used by the credentials directory.
+- Kept the CV's curated skill groups and selected-project list independent; these are editorial selections rather than mirrors of the full skills or projects directories.
+- Preserved the existing concise issuer presentation for Cisco/Splunk and Cisco/OpenEDG while sourcing the underlying issuer values from the canonical data.
+- The CV's badge URLs continue to use the canonical badge identifiers; no IDs remain hard-coded in the CV page.
+
+**Verification status:** source-level import and duplication check only. No tests, build, CI, Preview, or deployment were run.
