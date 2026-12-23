@@ -1,4 +1,5 @@
 import './labs-theme.css';
+import {siteUrl} from '../../lib/site';
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import LabsExplorer from './LabsExplorer';
@@ -12,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const description = en
     ? 'Explore practical cybersecurity labs for network defense, penetration testing, forensics, malware analysis, application security, cloud, and AI.'
     : 'مسارات تطبيقية في أمن الويب والشبكات والتحقيق الرقمي وتحليل البرمجيات الخبيثة ضمن بيئات اختبار معزولة ومصرح بها.';
-  return {title,description,alternates:localizedAlternates('/labs',en?'en':'ar'),openGraph:{type:'website',title,description,url:'https://arfat-phi.vercel.app/'+(en?'en':'ar')+'/labs',images:[{url:'/opengraph-image',width:1200,height:630,alt:title}]},twitter:{card:'summary_large_image',title,description,images:['/opengraph-image']}};
+  return {title,description,alternates:localizedAlternates('/labs',en?'en':'ar'),openGraph:{type:'website',title,description,url:siteUrl+'/'+(en?'en':'ar')+'/labs',images:[{url:'/opengraph-image',width:1200,height:630,alt:title}]},twitter:{card:'summary_large_image',title,description,images:['/opengraph-image']}};
 }
 
 export default async function LabsPage() {
