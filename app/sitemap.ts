@@ -14,8 +14,28 @@ function languageAlternates(path: string) {
   };
 }
 
+function safeLastModified(value?: string): Date | undefined {
+  if (!value) return undefined;
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? undefined : parsed;
+}
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  const routes = ['', '/about', '/cv', '/skills', '/projects', '/labs', '/research', '/credentials', '/organizations/edunivora', '/contact'];
+  // Only canonical, publicly accessible pages belong here. Content collections
+  // without individual routes (skills, labs and research) are indexed through
+  // their server-rendered directory pages, not fabricated detail URLs.
+  const routes = [
+    '',
+    '/about',
+    '/cv',
+    '/skills',
+    '/projects',
+    '/labs',
+    '/research',
+    '/credentials',
+    '/organizations/edunivora',
+    '/contact',
+  ];
 
   const staticPages = routes.flatMap((route) =>
     locales.map((locale) => ({
@@ -32,6 +52,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       alternates: { languages: languageAlternates(`/projects/${project.slug}`) },
       changeFrequency: 'monthly' as const,
       priority: 0.65,
+      ...(safeLastModified(project.updatedAt)
+        ? { lastModified: safeLastModified(project.updatedAt) }
+        : {}),
     })),
   );
 
