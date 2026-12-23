@@ -399,3 +399,22 @@ This is a source-map finding only. No tests, CI, Preview, or deployment were run
 - GitHub compare: integration is 101 commits ahead and 2 commits behind `portfolio`; status remains `diverged`, with 43 paths in the comparison. The production-side divergence must be reconciled deliberately; no merge, rebase or force update is authorized by this snapshot.
 - Re-fetched verification confirmed the CMS draft, current source inventory, updated portability contract, manifest entry and CV semantic group are present on the central integration branch.
 - No tests, typecheck, build, CI, Preview, browser review or deployment was run. Integration remains an unverified candidate; production has not been changed by this work.
+
+## OAuth callback redirect-origin hardening — integrated 2026-12-24
+
+**Change-impact review**
+- File changed: app/api/auth/google/callback/route.ts.
+- Consumers: Google OAuth callback success and failure paths; the contact route, session format, OAuth state/nonce/PKCE validation, and provider token exchange are unchanged.
+- Replaced redirects derived from the incoming request.url with a destination derived from the configured GOOGLE_REDIRECT_URI origin.
+- Production rejects a missing/invalid callback configuration or a non-HTTPS callback URL and returns a generic 503 JSON response instead of redirecting to an origin derived from the request host.
+- OAuth transaction cookies are cleared on both success and failure responses.
+- Change commit: eb9db99f71bcde73e86aeb6cfb11766f0a73e66a.
+
+**Security-matrix reconciliation**
+- Updated docs/dipep/PUBLIC-SECURITY-PRIVACY-CONTROL-MATRIX.md to reflect the already-integrated production-only __Host- cookie naming and contact-audit data minimization.
+- New contact audit entries store hashed account/IP identifiers and a timestamp, with a 30-day key-level expiry refreshed on writes. Existing records and external consumers remain unverified; expiry is not per-record TTL.
+- The Formspree processor/privacy review remains open.
+
+**Verification status:** source-level review only. No tests, typecheck, build, CI, Preview, OAuth round-trip, browser navigation, or production operation was run. Cookie emission, configured redirect behavior, and Host-header resistance require later Preview verification.
+
+**Release posture:** central integration branch only. No merge to portfolio and no deployment.
