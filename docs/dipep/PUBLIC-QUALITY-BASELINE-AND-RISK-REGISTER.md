@@ -175,3 +175,6 @@ The Vercel project inventory reported no project-specific environment variables 
 | R-18 | Listed integration Preview is stale relative to current integration source | Vercel Preview is at 60139db181a5db0cc35fb186d09f4336db6a6b23, while integration is 25 commits ahead; it cannot verify current code | High | Do not treat existing Preview as evidence for latest source; follow the explicit no-Preview pause and later verify a current approved revision |
 
 | R-19 | Integration branch has diverged from portfolio | Current compare shows integration 190 commits ahead and 2 behind portfolio; blind merge/rebase risks losing or reintroducing changes | High | Preserve the integration branch; reconcile the two portfolio-side commits and all changed paths before any release merge |
+
+
+| R-20 | Signed-session email validator used doubled regex escapes | Valid Google-authenticated sessions could be rejected by `getSession()`; whitespace validation did not match the intended rule | Medium | Corrected `lib/google-auth.ts` in commit `51e91148b57260b2367316d496f90d1e53164641`; source re-fetch confirms the intended expression. Runtime session acceptance/rejection remains untested under the current verification pause |
