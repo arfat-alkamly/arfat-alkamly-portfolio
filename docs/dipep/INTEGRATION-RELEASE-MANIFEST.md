@@ -622,3 +622,19 @@ Documentation commits:
 - Risk register: `b78eb0e046cbbf4a51a7a77c4e6d89a5f8f04f45`
 
 No application code, secrets, environment variables, Vercel settings, or external provider configuration changed. No tests/build/typecheck/CI/Preview/browser or deployment was run. S0-03 remains open.
+
+
+### Bounded contact request parsing — implementation follow-up — 2026-12-24
+
+After reviewing the Content-Length-only guard, added an actual streamed-byte ceiling in `app/api/contact/route.ts`:
+- 12,000-byte hard limit measured while reading the request stream.
+- Reader cancellation and HTTP 413 when actual streamed bytes exceed the limit.
+- Explicit accepted content-type checks and HTTP 400 for unsupported/malformed form payloads.
+- Existing Content-Length precheck retained only as an early rejection.
+
+Implementation commit: `4f1c21957c7808339fc307be0afced614c712ab9`.
+Documentation follow-ups:
+- Security matrix: `cd3b673264b4e21c1a105ecee45b4cb9b305ec01`.
+- Risk register: `5dd4919f4a3950e843ce6dd8dc33702be2e58342`.
+
+Source re-fetch confirms the implementation. This is not yet runtime-verified: valid browser multipart, missing/inaccurate Content-Length, chunked oversized requests, malformed boundaries, and platform interaction remain required tests. Per-IP proxy-header trust and the Formspree fallback remain open. No tests/build/typecheck/CI/Preview/browser or deployment was run.
