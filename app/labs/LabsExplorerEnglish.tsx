@@ -102,6 +102,18 @@ export default function LabsExplorer({ labs, filters }: { labs: LabRecord[]; fil
           event.preventDefault(); first.focus();
         }
       }
+      if (['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) {
+        const tabs = Array.from(modal?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? []);
+        const currentIndex = tabs.indexOf(document.activeElement as HTMLButtonElement);
+        if (currentIndex >= 0 && tabs.length) {
+          event.preventDefault();
+          const nextIndex = event.key === 'Home' ? 0
+            : event.key === 'End' ? tabs.length - 1
+            : (currentIndex + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+          tabs[nextIndex].focus();
+          tabs[nextIndex].click();
+        }
+      }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => {
@@ -219,7 +231,7 @@ export default function LabsExplorer({ labs, filters }: { labs: LabRecord[]; fil
         <label className="lx-search"><Search/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search labs or tools..." aria-label="Search laboratories"/></label>
         <div className="lx-category" role="group" aria-label="Filter by category">{categories.map(c=><button key={c} type="button" className={category===c?'active':''} aria-pressed={category===c} onClick={()=>{setCategory(c);setSelected('');setActiveBranch(null)}}>{c}</button>)}</div>
       </div>
-      <div className="lx-lab-grid">
+      <div className="lx-lab-grid" aria-live="polite" aria-relevant="additions text">
         {visible.map(lab=>{const Icon=iconMap[lab.icon] ?? Shield;return <button key={lab.id} type="button" className={'lx-lab-card'+(selected===lab.id?' active':'')} aria-pressed={selected===lab.id} onClick={()=>{setSelected(lab.id);openBranch('scope')}} aria-haspopup="dialog">
           <div className="lx-card-top"><i className="lx-card-icon"><Icon/></i><span className="lx-card-number">LAB / {String(labs.findIndex(x=>x.id===lab.id)+1).padStart(2,'0')}</span></div>
           <h3>{lab.name}</h3><span className="en">{lab.en}</span><p>{lab.summary}</p>
