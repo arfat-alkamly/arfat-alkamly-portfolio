@@ -220,7 +220,7 @@ This is a source-level review of the current integration versions of `app/api/co
 
 ### Findings requiring controlled verification or remediation
 
-1. **Request body size is checked using Content-Length only.** The route rejects a declared content length above 12,000 bytes, but if the header is absent or inaccurate the source proceeds directly to `request.formData()` without an independent streamed-byte ceiling. The field-level message limit (4,000 characters) is applied only after multipart parsing. This leaves request parsing/resource bounds dependent on the hosting platform and upstream request handling. Before release, implement a bounded body read or demonstrate an enforced platform-level cap; retain multipart parsing and the existing field limits. Verify oversized, missing-length, malformed-boundary, and chunked requests in isolated tests.
+1. **Historical finding — request body size (resolved in source, runtime verification pending).** The initial Content-Length-only guard was superseded by a 24,000-byte streamed-body ceiling in `app/api/contact/route.ts`. The implementation counts actual bytes before multipart parsing and returns HTTP 413 when the limit is exceeded. Runtime behavior for browser-generated multipart, missing/inaccurate Content-Length, chunked requests, and malformed boundaries remains unverified.
 
 2. **Per-IP throttling depends on proxy-provided headers.** The route takes the first `x-real-ip` value, then falls back to the first `x-forwarded-for` value. Account and global limits are separate, but the per-IP control is only meaningful if the deployed platform reliably overwrites or sanitizes these headers. Verify the exact Vercel request-header contract in Preview and test that client-supplied forwarding headers cannot select an arbitrary rate-limit identity. Do not assume this from source inspection.
 
@@ -236,7 +236,7 @@ This is a source-level review of the current integration versions of `app/api/co
 
 ### Required verification evidence
 - Enforced request byte ceiling under absent/incorrect Content-Length and chunked transfer.
-- Vercel Preview proof of trusted client IP header behavior and rate-limit isolation.
+- If an upstream proxy is introduced in front of Vercel, verify the preserved client-IP header and rate-limit isolation; direct Vercel header behavior is documented.
 - Owner confirmation of Formspree endpoint and explicit production configuration policy.
 - Negative-path tests for malformed form data, Redis failure, provider timeout/failure, and all rate-limit dimensions.
 
@@ -249,7 +249,7 @@ Follow-up to the contact-boundary review: `app/api/contact/route.ts` now defines
 
 Source-level re-fetch confirmed the stream reader, byte counter, limit constant, cancellation path, and status handling in commit `4f1c21957c7808339fc307be0afced614c712ab9`.
 
-**Still unverified:** runtime behavior for browser-generated multipart boundaries, chunked requests, oversized streams, malformed multipart payloads, and interaction with the Vercel request-body ceiling. Keep R-11 open as implementation-pending-verification; do not claim the request boundary is security-tested. The trusted proxy IP header and Formspree fallback findings remain open.
+**Still unverified:** runtime behavior for browser-generated multipart boundaries, chunked requests, oversized streams, malformed multipart payloads, and interaction with the Vercel request-body ceiling. Keep R-11 open as implementation-pending-verification; do not claim the request boundary is security-tested. Only the upstream-proxy client-IP scenario and the Formspree fallback decision remain open.
 
 ## Authentication, outbound trust, and Vercel platform review — 2026-12-24
 
