@@ -7,9 +7,11 @@ import {ArrowUpRight, Fingerprint, ShieldCheck} from 'lucide-react';
 
 export async function generateMetadata(): Promise<Metadata> {
   const en = (await cookies()).get('portfolio-locale')?.value === 'en';
-  return en
-    ? { title: 'Cybersecurity Research', description: 'Independent research concepts in cybersecurity engineering, defensive systems, AI security, digital forensics, and secure software.', alternates: localizedAlternates('/research','en') }
-    : { title: 'الأبحاث والدراسات الأمنية', description: 'الهوية البحثية والمقترحات العلمية في الأمن السيبراني، الذكاء الاصطناعي، هندسة الدفاع والتحقيق الرقمي.', alternates: localizedAlternates('/research','ar') };
+  const title = en ? 'Cybersecurity Research' : 'الأبحاث والدراسات الأمنية';
+  const description = en
+    ? 'Independent research concepts in cybersecurity engineering, defensive systems, AI security, digital forensics, and secure software.'
+    : 'الهوية البحثية والمقترحات العلمية في الأمن السيبراني، الذكاء الاصطناعي، هندسة الدفاع والتحقيق الرقمي.';
+  return {title,description,alternates:localizedAlternates('/research',en?'en':'ar'),openGraph:{type:'website',title,description,url:'https://arfat-phi.vercel.app/'+(en?'en':'ar')+'/research'},twitter:{card:'summary_large_image',title,description}};
 }
 
 const researchPrograms=[
