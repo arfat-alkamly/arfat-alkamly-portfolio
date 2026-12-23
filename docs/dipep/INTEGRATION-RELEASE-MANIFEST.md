@@ -206,3 +206,16 @@ This is a source-map finding only. No tests, CI, Preview, or deployment were run
 - The comparison reports 29 changed paths across application code, workflow configuration, source data, and DIPEP documentation.
 - This confirms that the integration candidate must not be merged into `portfolio` using a blind merge, rebase, or force update. The two production-side commits must be individually inspected and reconciled against the current central branch before any release operation.
 - No production merge, release, or deployment was attempted.
+
+
+## Project profile evidence and validation refinement — integrated
+
+- Completed a field-level source review of the nine project records in `data/projects.ts`.
+- Confirmed all nine slugs have matching locale-specific detail records, research briefs, and evidence-status records in both Arabic and English.
+- Added explicit evidence-status descriptions for the four profiles without a public repository link in the project catalogue: Virtual Pentesting Lab, Network Security Projects, Cybersecurity Portfolio, and Tourism Platform. These records do not invent URLs or claim public artifacts that are not linked.
+- Refined the validation text for those four profiles to describe review criteria and the artifacts needed to substantiate results, rather than implying that specific test runs or outputs have already been completed.
+- Preserved the existing repository links and evidence descriptions for AcademicOS, CryptoLab-Pro, CyberKey Suite Enterprise, and Vulnerability Research Lab.
+- Kept AEGIS-TITAN's public profile intentionally high-level; no internal modules, implementation details, or sensitive project material were exposed.
+- Corrected the Arabic project-detail object separator discovered during source review before proceeding. This was a source-level correction only; no build or test was run.
+
+**Verification status:** source-level slug coverage and field-presence checks only. All nine projects now have Arabic/English detail, research-brief, and evidence-status entries. This does not establish runtime correctness or verify that external links remain live. No tests, build, CI, Preview, or deployment were run.
