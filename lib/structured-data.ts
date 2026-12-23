@@ -61,3 +61,31 @@ export function projectJsonLd(
     ...(project.repository ? { codeRepository: project.repository } : {}),
   };
 }
+
+
+import type { ResearchProposal } from '../data/research-proposals';
+
+export function researchJsonLd(items: ResearchProposal[], locale: 'ar' | 'en' = 'ar') {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: locale === 'ar' ? 'مقترحات أبحاث الأمن السيبراني' : 'Cybersecurity research proposals',
+    numberOfItems: items.length,
+    itemListElement: items.map((item, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      item: {
+        '@type': 'CreativeWork',
+        genre: 'Cybersecurity research proposal',
+        name: item.title,
+        description: item.summary,
+        author: person,
+        inLanguage: locale,
+        isPartOf: { '@type': 'ResearchProject', name: 'Independent Cybersecurity Research Program' },
+        creativeWorkStatus: item.status,
+        keywords: item.tags,
+        url: `${siteUrl}/${locale}/research#proposal-${item.id}`,
+      },
+    })),
+  };
+}
