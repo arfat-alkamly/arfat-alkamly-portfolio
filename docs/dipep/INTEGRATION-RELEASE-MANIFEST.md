@@ -425,3 +425,15 @@ This is a source-map finding only. No tests, CI, Preview, or deployment were run
 - The ledger maps public claim families to source locations, evidence types, disclosure rules, and unresolved review items. It separates repository presence from implementation, demonstration, validation, and production readiness.
 - The ledger is source-mapped only, not owner-approved and not proof of independent verification. It does not expose private evidence or implement CMS/database functionality.
 - No application behavior, database, CMS, dependency, workflow, environment, production setting, or deployment was changed in this documentation unit.
+## Canonical localized Person structured data — 2026-12-24
+
+**Change-impact review**
+- Added `personJsonLd(locale)` in `lib/structured-data.ts` as the single source for the public Person entity.
+- `app/layout.tsx` now consumes the shared locale-aware Person factory instead of maintaining a separate inline Person object.
+- Credential, project, and research JSON-LD now reference the same localized Person definition.
+- Preserved the existing public identity, contact email, profile links, and knowledge-area labels; localized the name, alternate name, and description for Arabic/English output.
+- No route paths, page copy, project records, credential records, or runtime interaction behavior were intentionally changed.
+
+**Source-level verification:** fetched the updated layout and structured-data files; confirmed one Person factory is exported and used by layout, credentials, projects, and research. No test, typecheck, build, CI, Preview, browser, or search-engine validation was run.
+
+**Release posture:** central integration branch only; no merge to `portfolio` and no deployment.
