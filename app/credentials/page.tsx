@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
     ? 'Browse professional credentials and completed workshops. Open each record for its certificate, details, acquired skills, and verification.'
     : 'تصفح الشهادات المهنية والورش المكتملة، وافتح كل سجل لمشاهدة الوثيقة والتفاصيل والمهارات وبيانات التحقق.';
   const url = 'https://arfat-phi.vercel.app/' + locale + '/credentials';
-  return {title,description,alternates:localizedAlternates('/credentials',locale),openGraph:{type:'website',title,description,url},twitter:{card:'summary_large_image',title,description}};
+  return {title,description,alternates:localizedAlternates('/credentials',locale),openGraph:{type:'website',title,description,url,images:[{url:'/opengraph-image',width:1200,height:630,alt:title}]},twitter:{card:'summary_large_image',title,description,images:['/opengraph-image']}};
 }
 
 export default async function CredentialsPage() {
