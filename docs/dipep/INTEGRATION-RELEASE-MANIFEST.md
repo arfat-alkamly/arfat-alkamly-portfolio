@@ -687,3 +687,13 @@ During the continued trust-boundary review, source inspection identified a malfo
 - Static scan of the related auth/contact/middleware/config files found no other corresponding malformed escapes; the escaped dot in the middleware matcher is intentional string syntax.
 - No tests, build, typecheck, CI, Preview, browser, OAuth flow, or live session verification was performed.
 - No Vercel settings, environment variables, secrets, production deployment, or DNS were changed.
+
+
+## Contact session lifecycle and logout handling — 2026-12-24
+
+Reviewed the session-status and logout endpoints alongside the client contact form. The API returns session status with no-store caching and clears the correct production `__Host-` cookie (or local cookie name) only after same-origin validation. The client logout handler previously treated any completed HTTP response as success; it now checks `response.ok`, preserves the authenticated UI state when the request fails, and displays a localized error rather than falsely claiming the account was disconnected.
+
+- Source commit: `814e85fb9c36ab88b481a29190bb5a4a8ddd4988`.
+- Re-fetched the UI and API source after the change.
+- The signed session remains stateless and cannot be revoked server-side before its 30-minute expiry; browser cookie clearing is the current logout mechanism.
+- No browser, cookie, OAuth, expiry, cross-origin, test, build, typecheck, CI, Preview, or production verification was run.
