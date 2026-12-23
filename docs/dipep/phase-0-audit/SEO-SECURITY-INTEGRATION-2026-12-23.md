@@ -16,7 +16,7 @@ Combine the public SEO corrections with CSP nonce/security middleware on top of 
 ## Integrated changes
 
 1. Preserve per-request CSP nonce generation and CSP directives from the security work.
-2. Add exact-root HTTP 308 redirect to `/ar` through `next.config.ts` redirects, which run before Middleware and avoid interfering with locale rewrites.
+2. Add exact-root HTTP 308 redirect to `/ar` in Middleware, with an explicit internal-rewrite marker so `/ar` can rewrite to `/` without being redirected back.
 3. Preserve locale-prefixed `/ar/*` and `/en/*` internal rewrites and locale cookie behavior.
 4. Preserve the latest `portfolio` changes to localized navigation and project/credential detail links.
 5. Preserve existing `next.config.ts` image formats and `htmlLimitedBots` while adding `poweredByHeader: false` and security response headers.
@@ -28,8 +28,8 @@ Combine the public SEO corrections with CSP nonce/security middleware on top of 
 
 ## Source-level reconciliation
 
-- Middleware retains the security branch's `securityContext()`, nonce generation, locale cookie handling, and internal rewrites. The root redirect is configured in `next.config.ts`, not in Middleware, to avoid an internal rewrite loop on `/ar`.
-- The first smoke run exposed a real loop when the redirect was placed in Middleware: `/ar` was internally rewritten to `/`, where the root redirect sent it back to `/ar`. The redirect was moved to Next.js config redirects, which execute before Middleware.
+- Middleware retains the security branch's `securityContext()`, nonce generation, locale cookie handling, and internal rewrites. A direct `/` visit receives 308 to `/ar`. When `/ar` is internally rewritten to `/`, a request marker identifies that internal pass; it continues with `NextResponse.next()` and re-establishes a matching CSP nonce/header instead of redirecting.
+- Two runtime experiments exposed redirect-loop behavior: placing the root redirect in Middleware without a marker caused `/ar` to loop; moving it to `next.config.ts` redirects also caused a loop because the redirect rule was re-applied to the internal rewrite destination. The final approach keeps the redirect in Middleware but distinguishes the internal rewrite pass.
 - `/llms.txt` contains a dot and is intentionally excluded by the middleware matcher, so it reaches its App Router route without locale rewriting.
 - `next.config.ts` retains `images.formats` and `htmlLimitedBots` from the latest production base while adding the security settings.
 - Root `app/layout.tsx` reads the nonce from request headers and applies it to the JSON-LD script.
@@ -37,7 +37,7 @@ Combine the public SEO corrections with CSP nonce/security middleware on top of 
 
 ## Verification state
 
-- Source-level branch comparison and targeted checks confirm the current production base is retained, the middleware preserves nonce/security and locale rewrite logic, the layout emits the nonce, and the Next.js config preserves image/crawler settings while owning the root redirect.
+- Source-level branch comparison and targeted checks confirm the current production base is retained, the middleware preserves nonce/security and locale rewrite logic while distinguishing internal locale rewrites, the layout emits the nonce, and the Next.js config preserves image/crawler settings.
 - First combined CI run: TypeScript and production build passed; the extended runtime smoke suite reached the test script and correctly received HTTP 308 for `/`, but its first assertion compared the full absolute Location host. Next.js normalized the host from `127.0.0.1` to `localhost`, while preserving the required `/ar` path.\n- Corrected the test to assert the redirect pathname rather than an implementation-dependent host string. A fresh CI run for the corrected head is pending.
 - The root 308 status was observed in the first runtime smoke attempt. The subsequent location-path assertion was corrected; the full smoke suite has not yet completed successfully.
 - Previous standalone SEO CI passed TypeScript and production build.
