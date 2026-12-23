@@ -37,7 +37,7 @@ Combine the public SEO corrections with CSP nonce/security middleware on top of 
 
 ## Verification state
 
-- Source-level branch comparison and targeted checks confirm the current production base is retained, the middleware includes both nonce/security and root redirect logic, the layout emits the nonce, and the Next.js config preserves image/crawler settings.
+- Source-level branch comparison and targeted checks confirm the current production base is retained, the middleware preserves nonce/security and locale rewrite logic, the layout emits the nonce, and the Next.js config preserves image/crawler settings while owning the root redirect.
 - First combined CI run: TypeScript and production build passed; the extended runtime smoke suite reached the test script and correctly received HTTP 308 for `/`, but its first assertion compared the full absolute Location host. Next.js normalized the host from `127.0.0.1` to `localhost`, while preserving the required `/ar` path.\n- Corrected the test to assert the redirect pathname rather than an implementation-dependent host string. A fresh CI run for the corrected head is pending.
 - The root 308 status was observed in the first runtime smoke attempt. The subsequent location-path assertion was corrected; the full smoke suite has not yet completed successfully.
 - Previous standalone SEO CI passed TypeScript and production build.
