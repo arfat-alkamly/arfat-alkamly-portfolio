@@ -159,3 +159,20 @@ This is a source-map finding only. No tests, CI, Preview, or deployment were run
 - The old `data/skills.ts` flat catalogue remains legacy/unreferenced by the active explorer. It is not merged into the canonical directory because its broader technology inventory does not represent the same curated skill claims.
 
 **Verification status:** source-level inspection only. The shared imports are present, the previous inline domain arrays are absent from both explorers, and the source records 44 entries per locale. No tests, build, CI, Preview, or deployment were run, in accordance with the current implementation-only instruction.
+
+
+## Project detail locale coverage — integrated
+
+- Reviewed the nine project slugs defined by `data/projects.ts`.
+- The English project detail copy already provided dedicated entries for all nine slugs.
+- The Arabic detail map previously contained five dedicated entries and relied on generic fallbacks for four projects.
+- Added dedicated Arabic overview, purpose, architecture, and contribution copy for:
+  - `virtual-pentesting-lab`
+  - `network-security-projects`
+  - `cybersecurity-portfolio`
+  - `tourism-platform`
+- Source-level comparison now confirms all nine project slugs have corresponding Arabic detail records and all nine have English detail records.
+- No additional project records were created. The current code-defined project catalogue remains nine entries; any larger target count requires verified project source material and must not be fabricated.
+- Existing evidence and research-brief maps remain unchanged; the Arabic/English evidence lists currently share the same five evidence-backed project keys.
+
+**Verification status:** source-level key coverage only. No tests, build, CI, Preview, or deployment were run.
