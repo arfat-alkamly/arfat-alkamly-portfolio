@@ -130,3 +130,17 @@ A direct source comparison was performed between the pre-refactor integration ve
 - PR #61 is the only accepted contribution from the temporary research-content branch; it has been squashed into the central integration branch.
 - The temporary branch `refactor/research-content-source-2026-12` is historical and must not receive further work. The GitHub connector available in this workspace does not expose a branch-deletion operation, so its remote deletion is not claimed.
 - All subsequent public-site implementation work proceeds on `integration/dipep-public-site-2026-12` only. Historical branches are review inputs, not parallel workspaces.
+
+
+## Next implementation unit — Skills content reconciliation
+
+Source inspection on the central integration branch confirms:
+- The Arabic Skills explorer contains 44 skill records across seven domains.
+- The English Skills explorer contains 44 corresponding records across the same seven domains.
+- Both localized explorers currently maintain separate copies of their domain/skill content.
+- `data/skills.ts` is a separate legacy flat catalogue and is not the active Skills explorer source.
+- The CV maintains a distinct, curated bilingual skills summary; it is intentionally not the same dataset as the 44-item interactive directory.
+
+**Next action:** reconcile the Arabic/English explorer records field by field into one bilingual canonical source while preserving all 44 entries, domain grouping, proficiency levels, descriptions, evidence links, filters, and localized presentation. Keep the CV summary separate unless an explicit content mapping demonstrates that a shared subset is accurate. Do not replace the active directory with the legacy flat catalogue.
+
+This is a source-map finding only. No tests, CI, Preview, or deployment were run.
