@@ -32,7 +32,7 @@ This branch is the single assembly point for the selected DIPEP public-website w
 | #52 | Unique project SEO metadata | Merged into integration |
 | #53 | Accessibility corrections | Merged into integration |
 | #54 | Credential image optimization | Merged into integration |
-| #55 | Avoid duplicate PR builds | Merged into integration |
+| #55 | Avoid duplicate PR builds | Merged to `portfolio`; same workflow change mirrored into integration |
 | #56 | Localized SEO descriptions | Merged into integration |
 | #59 | Host-prefixed authentication cookies | Merged into integration | Preview OAuth round-trip and Set-Cookie verification remain outstanding |
 
@@ -47,7 +47,9 @@ Per the current execution instruction, this assembly step does not initiate addi
 ## Current snapshot
 
 - Integration branch created from `portfolio` baseline `a2d5b71665fc88e3b69d418a09ea0da4d8e46478`.
-- PRs #47–#60 listed above have been merged into this branch (12 PRs total).
+- PRs #47–#54, #56–#60 were merged into this branch (13? no: 12 PRs).
+- PR #55 was merged to `portfolio` before its base was retargeted; its only change was the duplicate-build workflow trigger. That exact workflow change has now been mirrored into this integration branch as commit `e997448e4752c3e541b08be9122fcd562066cbec`.
 - The combined branch now contains the selected documentation, SEO, accessibility, image-delivery, CI, and authentication-cookie changes.
-- Production branch and production deployment have not been changed.
+- No application-code change was merged to `portfolio` in this work. PR #55 changed only the GitHub Actions build trigger on `portfolio`; the latest Vercel production deployment remains on its previously recorded commit.
+- The integration branch contains the same #55 workflow adjustment so the final candidate has the complete intended CI configuration.
 - No new tests were run during this assembly, per the current execution instruction.
