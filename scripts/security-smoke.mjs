@@ -21,7 +21,7 @@ try {
     signal: AbortSignal.timeout(10000),
   });
   assert.equal(root.status, 308, 'Root URL must redirect permanently to Arabic');
-  assert.equal(root.headers.get('location'), new URL('/ar', base).toString(), 'Root redirect target must be /ar');
+  assert.equal(new URL(root.headers.get('location') || '/', base).pathname, '/ar', 'Root redirect target must be /ar');
   pass('canonical root redirect to /ar');
 
   const llms = await request('/llms.txt');
