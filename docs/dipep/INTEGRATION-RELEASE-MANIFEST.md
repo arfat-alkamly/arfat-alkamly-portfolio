@@ -638,3 +638,6 @@ Documentation follow-ups:
 - Risk register: `5dd4919f4a3950e843ce6dd8dc33702be2e58342`.
 
 Source re-fetch confirms the implementation. This is not yet runtime-verified: valid browser multipart, missing/inaccurate Content-Length, chunked oversized requests, malformed boundaries, and platform interaction remain required tests. Per-IP proxy-header trust and the Formspree fallback remain open. No tests/build/typecheck/CI/Preview/browser or deployment was run.
+
+
+Follow-up robustness refinement: stream cancellation is now guarded so a cancellation error cannot replace the intended oversized-body exception/HTTP 413 path. Source commit: `60139db181a5db0cc35fb186d09f4336db6a6b23`. This remains untested at runtime.
