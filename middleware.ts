@@ -21,6 +21,13 @@ function localeRequestHeaders(request:NextRequest,locale:Locale){
 export function middleware(request:NextRequest){
  const {pathname}=request.nextUrl;
 
+ // The canonical root is Arabic; keep locale selection explicit and crawlable.
+ if(pathname==='/'){
+  const target=request.nextUrl.clone();
+  target.pathname='/ar';
+  return NextResponse.redirect(target,308);
+ }
+
  if(pathname.startsWith('/_next')||pathname.startsWith('/api/')||pathname==='/api'||pathname.includes('.')||pathname.startsWith('/.well-known')){
   return NextResponse.next();
  }
