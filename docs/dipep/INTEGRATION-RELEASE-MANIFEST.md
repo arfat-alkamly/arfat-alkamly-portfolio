@@ -321,3 +321,16 @@ This is a source-map finding only. No tests, CI, Preview, or deployment were run
 - A reverse comparison (`integration` → `portfolio`) confirms the two production-side commits change only `.github/workflows/build.yml`; its blob SHA is `3fdf5686465a97f985e0045a76221356c1ac8169` on both branches. No production-only application source path was identified in this comparison.
 - This supersedes earlier ahead-count snapshots in this manifest. It does not remove the need for deliberate release reconciliation or authorize merge/rebase/force update.
 - The current integration HEAD includes the responsive navigation and language-control refinement recorded above. No tests, build, CI, Preview, deployment, or production operation was run.
+
+
+## English profile tabs accessibility alignment — integrated 2026-12-24
+
+**Change-impact review**
+- File changed: `app/about/AboutTabsEnglish.tsx` only.
+- Consumers: the English About/Profile page; Arabic tab markup was already using one stable panel ID per tab and was not changed.
+- Updated each English tab's `aria-controls` to reference its matching `about-panel-{id}` panel, and updated the active panel ID to match the selected tab. The panel's `aria-labelledby` now references the selected tab through the same stable ID convention.
+- This aligns the English tab-to-panel relationships with the Arabic implementation and the expected one-to-one tab/panel semantics. No tab content, order, keyboard handling, styling, routes, or data records changed.
+
+**Source-level verification:** the English component was fetched before the change; the exact old tab/panel markup was matched and replaced. The resulting commit is `00d36b64a5e6bf0c0d8713b7bb56928be8fae5ed`. Runtime screen-reader and keyboard verification remains pending. No tests, build, CI, Preview, browser review, or deployment was run.
+
+**Release posture:** central integration branch only. No production merge or deployment.
