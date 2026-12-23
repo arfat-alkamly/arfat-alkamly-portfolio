@@ -161,6 +161,12 @@ Before deciding, compare:
 - Public claims about ownership, institutional roles, certification, deployment, and project maturity must be traceable to owner-provided facts or public evidence.
 - Responsible-disclosure contact instructions must not promise response times or bounty terms that have not been approved.
 
+### Implementation follow-up
+
+- PR #59 proposes production-only `__Host-` cookie names for the contact session and Google OAuth transaction cookies, while preserving local HTTP development names. It changes all read/write/clear call sites consistently.
+- PR #59 is a proposed code change, not a verified control. TypeScript/build/security smoke CI and a Preview Google OAuth round-trip plus Set-Cookie inspection are required before acceptance.
+- The Redis contact audit retention and Formspree data-processing questions remain unresolved; PR #59 does not change them.
+
 ## 6. Priority verification backlog
 
 | ID | Action | Priority | Completion evidence |
