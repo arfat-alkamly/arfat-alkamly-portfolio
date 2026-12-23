@@ -673,5 +673,6 @@ The rate helper now rejects null, undefined, empty, non-integer, and non-positiv
 - No live Redis operation or test was run.
 ### Deployment/source revision drift — read-only comparison — 2026-12-24
 - Vercel's latest listed Production deployment uses commit 4703b81eff6bd33e253997979e92299f55516487. GitHub comparison confirms the current portfolio branch is 17 commits ahead of that deployed revision.
-- Vercel's latest listed Preview for integration/dipep-public-site-2026-12 uses commit 60139db181a5db0cc35fb186d09f4336db6a6b23. GitHub comparison confirms the current integration branch is 23 commits ahead of that Preview revision.
+- Vercel's latest listed Preview for integration/dipep-public-site-2026-12 uses commit 60139db181a5db0cc35fb186d09f4336db6a6b23. GitHub comparison confirms the current integration branch is 25 commits ahead of that Preview revision.
 - Therefore neither listed deployment represents the latest integration source; the Preview must not be treated as validation of the current code. No Preview was opened or tested, and no deployment or alias was promoted.
+Current branch comparison at final source review: integration is 190 commits ahead and 2 commits behind portfolio (diverged; merge base remains a2d5b71665fc88e3b69d418a09ea0da4d8e46478). Do not merge/rebase/force-update without explicit reconciliation of the two portfolio-side commits and the full integration diff.
