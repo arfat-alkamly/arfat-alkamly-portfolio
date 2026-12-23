@@ -75,13 +75,24 @@ try {
     const results = await Promise.all(batch.map(async (location) => {
       const pathname = new URL(location).pathname;
       const response = await request(pathname);
+      const html = response.status === 200 ? await response.text() : '';
+      const canonical = html.match(/<link[^>]+rel="canonical"[^>]+href="([^"]+)"/i);
+      if (response.status === 200) {
+        assert.ok(canonical, 'Sitemap route must expose canonical metadata: ' + pathname);
+        assert.equal(new URL(canonical[1], base).pathname, pathname, 'Canonical URL must match sitemap route: ' + pathname);
+        assert.match(html, /property="og:title"/i, 'Open Graph title missing: ' + pathname);
+        assert.match(html, /property="og:url"/i, 'Open Graph URL missing: ' + pathname);
+        assert.match(html, /property="og:image"/i, 'Open Graph image missing: ' + pathname);
+        assert.match(html, /name="twitter:card"/i, 'Twitter card missing: ' + pathname);
+        assert.match(html, /name="twitter:image"/i, 'Twitter image missing: ' + pathname);
+      }
       return { pathname, status: response.status };
     }));
     for (const result of results) {
       assert.equal(result.status, 200, 'Sitemap route must return HTTP 200: ' + result.pathname);
     }
   }
-  pass('all ' + sitemapLocations.length + ' sitemap routes return HTTP 200');
+  pass('all ' + sitemapLocations.length + ' sitemap routes return HTTP 200 with matching canonical and social metadata');
   pass('localized XML sitemap routes and language alternates');
 
   const page = await request('/ar');
