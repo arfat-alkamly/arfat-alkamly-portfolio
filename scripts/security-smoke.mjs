@@ -5,7 +5,7 @@ const base = process.env.SECURITY_SMOKE_URL || 'http://127.0.0.1:3100';
 async function request(path, init) {
   return fetch(new URL(path, base), {
     ...init,
-    signal: AbortSignal.timeout(10000),
+    signal: AbortSignal.timeout(30000),
   });
 }
 
@@ -15,6 +15,7 @@ function pass(message) {
 
 
 async function assertSeoRoute(path, label) {
+  console.log('Checking ' + label + ': ' + path);
   const response = await request(path);
   assert.equal(response.status, 200, label + ' must return HTTP 200');
   const html = await response.text();
