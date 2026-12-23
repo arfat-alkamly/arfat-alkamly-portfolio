@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import {siteUrl} from '../lib/site';
 import {cookies} from 'next/headers';
 import HomePageEnglish from './HomePageEnglish';
 import Image from 'next/image';
@@ -12,7 +13,7 @@ export async function generateMetadata():Promise<Metadata>{
  const locale=en?'en':'ar';
  const title=en?'Cybersecurity & Software Portfolio':'الملف المهني | عرفات الكاملي';
  const description=en?'Arfat Alkamli — Cybersecurity and Networks student focused on defensive security, security research, software engineering, and practical technical projects.':'الملف المهني لعرفات الكاملي، طالب الأمن السيبراني والشبكات، المهتم بالأمن الدفاعي والبحث الأمني وهندسة البرمجيات والمشاريع التقنية.';
- const url='https://arfat-phi.vercel.app/'+locale;
+ const url=siteUrl+'/'+locale;
  return {title,description,alternates:localizedAlternates('/',locale),openGraph:{type:'website',title,description,url,images:[{url:'/opengraph-image',width:1200,height:630,alt:title}]},twitter:{card:'summary_large_image',title,description,images:['/opengraph-image']}};
 }
 
