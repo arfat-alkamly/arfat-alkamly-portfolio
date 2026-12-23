@@ -9,9 +9,13 @@ import styles from './contact.module.css';
 
 export async function generateMetadata(): Promise<Metadata> {
  const en = (await cookies()).get('portfolio-locale')?.value === 'en';
- return en
-  ? { title:'Professional Contact', description:'Connect with Arfat Alkamli about cybersecurity engineering, security research, technical projects, and professional collaboration.', alternates:localizedAlternates('/contact','en') }
-  : { title:'التواصل المهني', description:'تواصل مع عرفات الكاملي بشأن هندسة الأمن السيبراني والبحث الأمني والمشاريع التقنية والتعاون المهني.', alternates:localizedAlternates('/contact','ar') };
+ const title = en ? 'Professional Contact' : 'التواصل المهني';
+ const description = en
+  ? 'Connect with Arfat Alkamli about cybersecurity engineering, security research, technical projects, and professional collaboration.'
+  : 'تواصل مع عرفات الكاملي بشأن هندسة الأمن السيبراني والبحث الأمني والمشاريع التقنية والتعاون المهني.';
+ const locale = en ? 'en' : 'ar';
+ const url = 'https://arfat-phi.vercel.app/' + locale + '/contact';
+ return {title,description,alternates:localizedAlternates('/contact',locale),openGraph:{type:'website',title,description,url,images:[{url:'/opengraph-image',width:1200,height:630,alt:title}]},twitter:{card:'summary_large_image',title,description,images:['/opengraph-image']}};
 }
 
 const channels=[
