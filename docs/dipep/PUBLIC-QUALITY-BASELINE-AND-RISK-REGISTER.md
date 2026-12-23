@@ -1,0 +1,154 @@
+# DIPEP — Measured Quality Baseline & Risk Register
+
+**Task:** S0-02  
+**Assessment date:** 2026-12-23 (UTC, audit timestamps)  
+**Source baseline:** `portfolio` at `a2d5b71665fc88e3b69d418a09ea0da4d8e46478`  
+**Production deployment observed:** `4703b81eff6bd33e253997979e92299f55516487`  
+**Production project:** Vercel project `arfat`  
+**Assessment scope:** Public website only  
+**Status:** One completed site audit and one 20-result Lighthouse sample; repeatability and full route coverage remain pending
+
+## 1. Evidence classification
+
+| Evidence label | Meaning |
+|---|---|
+| Source-inspected | Read from the baseline repository; runtime behavior not inferred |
+| CI-verified | A GitHub Actions workflow completed successfully for the named PR commit |
+| Preview-sampled | Retrieved from a Vercel Preview deployment |
+| Production-observed | Retrieved from the current public deployment or production domain |
+| Measured | Captured from a specific OpenSEO/Lighthouse audit with date and scope |
+| Pending | Not yet evidenced |
+
+Do not convert a source inspection into a security or production claim. Do not treat a single Lighthouse run as a stable long-term performance trend.
+
+## 2. Deployment identity and branch drift
+
+At the time of inspection:
+- Production Vercel deployment state: **READY**.
+- Production deployment commit: `4703b81eff6bd33e253997979e92299f55516487`.
+- Production branch: `portfolio`.
+- Repository `portfolio` baseline HEAD: `a2d5b71665fc88e3b69d418a09ea0da4d8e46478`.
+
+The public production deployment is therefore behind the inspected branch baseline. This record does not authorize alias promotion or production deployment. Every change proposed in the engineering PRs remains separate from production until reviewed and explicitly released.
+
+## 3. Completed OpenSEO crawl
+
+Audit:
+- Audit ID: `5d61d54d-0805-45e7-9d77-68567da86443`.
+- Start URL: `https://arfat-phi.vercel.app/ar`.
+- Pages crawled: **50 / 73**.
+- URLs not crawled: **23**, because the crawl stopped at the configured/account page limit.
+- Lighthouse sample: **20 results** — 10 mobile and 10 desktop.
+- Lighthouse failures: **0**.
+
+### Crawl issue summary
+
+| Finding | Count | Severity |
+|---|---:|---|
+| Duplicate meta descriptions | 8 pages | Warning |
+| Thin content | 1 page | Warning |
+| Meta descriptions too long | 3 pages | Info |
+| Meta descriptions too short | 2 pages | Info |
+| Title too long | 1 page | Info |
+| Crawl stopped at page limit | 1 | Warning |
+
+The audit did not report missing page titles, broken internal links, or images missing alt text in the crawled sample. This is not proof that the 23 uncrawled URLs or every interaction are defect-free.
+
+### Specific SEO findings
+
+- Eight English project detail pages shared a generic meta description. A targeted fix reuses project-specific English summaries through a single metadata helper.
+- Arabic Labs description: 163 characters.
+- English Labs description: 191 characters.
+- Arabic CryptoLab-Pro description: 191 characters.
+- Arabic Python Essentials 1 description: 69 characters.
+- Arabic AEGIS-TITAN title: 61 characters.
+- English AEGIS-TITAN description: 67 characters.
+
+Targeted PRs #52 and #56 address these metadata issues. Their fixes are not considered verified until the updated branch passes CI and a Preview crawl confirms the rendered metadata.
+
+## 4. Lighthouse baseline
+
+One completed Lighthouse audit sampled 10 priority pages on mobile and desktop. Scores below are ranges across those sampled pages, not whole-site scores.
+
+| Metric | Mobile sample | Desktop sample |
+|---|---:|---:|
+| Performance score | 97–99 | 99–100 |
+| Accessibility score | 92–100 | 92–100 |
+| Best Practices score | 96–100 | 96–100 |
+| SEO score | 100 | 100 |
+| LCP | 1.83–2.59 s | 0.41–0.64 s |
+| CLS | 0–0.0032 | 0–0.0023 |
+| INP | Not returned by this lab run | Not returned by this lab run |
+
+### Page-specific accessibility findings
+
+- `/ar/credentials`: 92 mobile / 92 desktop. Findings included a prohibited ARIA attribute on decorative Cisco artwork and low-contrast directory labels.
+- `/ar/cv`: 92 mobile / 92 desktop. Findings included low-contrast eyebrow text and undersized contact-link targets.
+- `/ar`: 100 mobile / 100 desktop, with an accessible-name mismatch on the ORCID link.
+- `/ar/about`, `/ar/contact`, `/ar/labs`, and `/ar/organizations/edunivora`: 96 mobile accessibility scores, each with color-contrast findings.
+
+PR #53 addresses the first three page-specific findings. It does not yet address all remaining 96-score pages; those should be handled as a coordinated contrast pass after Preview validation.
+
+### Performance opportunities
+
+- Credentials directory previews are delivered through raw local PNG `img` elements. Lighthouse estimated image-delivery savings of approximately **2.3–2.7 MiB** on the credentials page, with several original preview files around 400 KiB.
+- PR #54 changes the directory previews to Next.js Image with responsive sizing. It must be checked visually and remeasured on Preview before acceptance.
+- Lighthouse also reported unused global CSS and render-blocking CSS. The current page scores are already high, so CSS splitting must be measured carefully to avoid broad regressions.
+- Back/forward cache warnings referenced `Cache-Control: no-store` on the main resource and a JavaScript request. Lighthouse marked these findings as not actionable in its result. Do not weaken security/session cache controls without a separate cache/security review.
+
+## 5. CI baseline
+
+Repository workflows inspected:
+- `.github/workflows/portfolio-ci.yml`: TypeScript validation, production build, and runtime `scripts/security-smoke.mjs`.
+- `.github/workflows/security.yml`: dependency audit and Gitleaks.
+- `.github/workflows/build.yml`: production-branch build.
+
+Observed CI outcomes:
+- PR #52 initial source revision: security and Portfolio CI completed successfully; latest metadata refinement is undergoing a new run.
+- PR #53: Security checks and both existing Portfolio CI jobs completed successfully.
+- PR #54: Security checks and both existing Portfolio CI jobs completed successfully.
+- PR #56: security workflow completed successfully; full Portfolio CI is still in progress at the time of this record.
+
+The existing `build.yml` and `portfolio-ci.yml` both triggered build work on pull requests. PR #55 removes the duplicate PR trigger from `build.yml`, retaining its production-branch push build. Confirm event behavior after merge.
+
+The baseline repository has no root lockfile. Current workflows use `npm install`, so dependency resolution is not yet fully reproducible. Do not switch to `npm ci` until a reviewed lockfile is generated and committed.
+
+## 6. Preview availability
+
+During this assessment, Vercel returned a `build-rate-limit` error for new Preview deployments. No Preview deployment was created for PRs #52–#56 at the time of inspection. GitHub Actions results are available independently, but they do not replace Preview verification.
+
+Do not bypass this limitation by promoting a branch to production or changing deployment settings without review. Retry Preview builds when the Vercel build limit permits.
+
+## 7. Risk register
+
+| ID | Risk | Impact | Priority | Evidence / action |
+|---|---|---|---|---|
+| R-01 | Production deployment is behind the inspected `portfolio` HEAD | Production may not include recent branch fixes | High | Record exact deployment SHA; release only after reviewed integration |
+| R-02 | 23 sitemap URLs were not crawled | SEO defects may exist outside the 50-page sample | Medium | Re-run crawl with a larger budget or targeted subfolder audits |
+| R-03 | Preview build-rate limit blocks visual verification | UI and metadata fixes cannot be accepted from CI alone | High | Retry Vercel Preview when build capacity returns |
+| R-04 | No root lockfile; `npm install` in CI | Dependency graph can drift | High | Generate/review lockfile, then migrate to `npm ci` |
+| R-05 | Accessibility contrast issues remain on multiple routes | Reduced readability and WCAG conformance | Medium | Fix credentials/CV/home first; then coordinated contrast pass for About/Contact/Labs/EduNivora |
+| R-06 | Large credential preview PNGs | Extra data use and slower image delivery | Medium | Validate PR #54 optimized responses and visual output |
+| R-07 | Duplicate project SEO descriptions | Reduced page-specific search relevance | Medium | Validate PR #52 and #56 metadata in Preview |
+| R-08 | OAuth/contact controls only source-inspected | Negative-path weaknesses may remain undetected | High | Controlled integration tests under S0-03 |
+| R-09 | One Lighthouse run only | Scores may reflect run-to-run variation | Medium | Complete two additional controlled runs on priority pages |
+| R-10 | INP absent from lab result | Field responsiveness not measured | Medium | Use privacy-reviewed field data or suitable interaction test; do not infer INP from LCP |
+
+## 8. Required next verification
+
+1. Complete two additional controlled Lighthouse runs on the agreed priority pages and record run variance.
+2. Re-run SEO crawl with sufficient page budget or targeted subfolder audits for the 23 omitted URLs.
+3. Obtain Preview deployments for PRs #52–#56 and validate localized metadata, accessibility, image delivery, and responsive layout.
+4. Complete S0-03 OAuth/contact negative-path tests and owner decision on Google sign-in.
+5. Complete the lockfile/reproducible-install decision in S0-06.
+6. Reconcile the production deployment SHA with the reviewed release commit before any production promotion.
+
+## 9. Change impact and rollback
+
+Documentation-only:
+- No application code, dependencies, workflows, Vercel settings, environment variables, DNS, Neon, or production behavior changed.
+- Rollback: revert this document-only commit/PR.
+
+## 10. Status
+
+**S0-02: Measured baseline established, not complete.** One 50-page crawl and one 20-result Lighthouse sample provide an actionable baseline. Repeatability, remaining 23 URLs, Preview validation, INP evidence, and the reproducible-install decision remain open.
