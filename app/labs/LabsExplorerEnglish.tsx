@@ -107,9 +107,11 @@ export default function LabsExplorer({ labs, filters }: { labs: LabRecord[]; fil
         const currentIndex = tabs.indexOf(document.activeElement as HTMLButtonElement);
         if (currentIndex >= 0 && tabs.length) {
           event.preventDefault();
+          const isRtl = modal ? window.getComputedStyle(modal).direction === 'rtl' : false;
+          const direction = event.key === 'ArrowRight' ? (isRtl ? -1 : 1) : -1 * (isRtl ? -1 : 1);
           const nextIndex = event.key === 'Home' ? 0
             : event.key === 'End' ? tabs.length - 1
-            : (currentIndex + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+            : (currentIndex + direction + tabs.length) % tabs.length;
           tabs[nextIndex].focus();
           tabs[nextIndex].click();
         }
