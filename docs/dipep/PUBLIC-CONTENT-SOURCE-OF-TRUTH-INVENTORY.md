@@ -154,3 +154,12 @@ This dated reconciliation supersedes the initial source observations and discove
 **Still incomplete:** project detail copy remains split by locale; organization/profile/home/CV content is still route-local; claim-level provenance is not complete; media attribution/licensing and visibility inventory is not complete; owner approval of factual records is pending.
 
 This reconciliation does not authorize database schema creation, CMS implementation, source deletion, or migration. The conceptual target model is recorded separately in `CMS-CONTENT-MODEL-AND-MIGRATION-MAP.md` as a draft.
+
+## 12. Provenance and attribution ledger — 2026-12-24
+
+- Added `docs/dipep/PROVENANCE-AND-ATTRIBUTION-LEDGER.md` as the initial S1.3 source-mapped ledger.
+- The ledger distinguishes owner-provided, repository-observed, issuer-verifiable, public-profile-linked, source-described, pending-owner-review, and restricted claims.
+- It maps current public content families to their canonical source files and records disclosure boundaries for projects, credentials, skills, labs, research proposals, EduNivora, contact processing, and media.
+- It explicitly distinguishes repository presence from implementation, live demonstration, validation, maturity, and production readiness.
+- The current nine-project catalogue and unresolved three-record gap against the 12-project target are retained; no substitute projects are invented.
+- Status: source-mapped draft only. Owner review, project-by-project evidence attachment, issuer verification, and disclosure decisions remain open.
