@@ -502,3 +502,27 @@ This is a source-map finding only. No tests, CI, Preview, or deployment were run
 **Source-level verification:** re-fetched the updated Arabic renderer from the central integration branch; confirmed both external-link patterns now include `noopener noreferrer` and no reviewed `target="_blank" rel="noreferrer"` pattern remains. Commit: `8e8d33c43d4c8a172f6871518361fce914f704dc`. No tests, typecheck, build, CI, Preview, or browser verification was run.
 
 **Release posture:** central integration branch only. No production merge or deployment.
+
+
+## Credential media pipeline and lifecycle source review — 2026-12-24
+
+**Files reviewed:** `components/CredentialsCenter.tsx`, `components/CredentialsDirectory.tsx`, `app/credentials/[slug]/page.tsx`, `data/credentials.ts`, `next.config.ts`, and the relevant credential image rules in `app/globals.css`.
+
+**Active rendering path**
+- The credentials index route renders `CredentialsCenter`, which renders `CredentialsDirectory`; directory thumbnails use `next/image` with `fill` and a responsive `sizes` declaration.
+- Credential detail pages use `next/image` with explicit intrinsic dimensions, responsive `sizes`, quality 85, and a single primary document image. The image is linked to its full-size local source in a new tab with `noopener noreferrer`.
+- The shared CSS gives the directory thumbnail parent a positioned, bounded frame and constrains the image with `object-fit: contain`; the detail image is also contained and height-limited. This is compatible with the current Next Image rendering contract at source level.
+- The 17 canonical credential records continue to separate 9 professional badges from 8 SHIRAA workshop certificates. Their image paths are local public assets; professional PDF documents are separate external raw-GitHub URLs and Credly verification URLs are separate issuer destinations.
+- `next.config.ts` retains Next Image optimization formats (WebP/AVIF) and does not introduce broad remote image host allowances.
+
+**Legacy-path observations**
+- `app/credentials/ShiraaWorkshops.tsx` contains a parallel hard-coded eight-workshop gallery using raw `img` elements and a separate data array. The active credentials index/detail routes reviewed above instead consume the canonical `data/credentials.ts` records through `CredentialsCenter` and the dynamic detail route.
+- `app/credentials/CertificatePreview.tsx` is another raw-`img` preview component and is not imported by the active credential detail route, which directly uses `next/image`.
+- These files are legacy-path candidates, not deleted in this unit. A repository-wide import/dependency proof and owner-approved cleanup should precede deletion; keeping them untouched avoids removing a potentially external or historical consumer prematurely.
+
+**Lifecycle and portability considerations**
+- The current content model distinguishes the local preview image from the downloadable PDF and issuer verification URL, which should remain separate asset/reference roles in the future CMS model.
+- The raw-GitHub PDF base points to a named branch (`public-certificates-upload`), so document availability depends on that external branch and repository remaining public and stable. This is a portability dependency to capture in the future asset migration plan; no URLs were changed.
+- The 17 local image paths were previously checked against the integration source asset directories. This review confirms the current active data/rendering contract, but does not re-fetch image bytes, inspect image dimensions/metadata, verify remote PDFs, or validate runtime delivery.
+
+**Change impact and release status:** documentation-only review. No image assets, data records, URLs, components, CSS, dependencies, image configuration, tests, CI, Preview, or deployment were changed or run. No legacy files were deleted. Integration remains unverified; production remains untouched.
