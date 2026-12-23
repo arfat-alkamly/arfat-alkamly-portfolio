@@ -198,3 +198,11 @@ This is a source-map finding only. No tests, CI, Preview, or deployment were run
 - The contact delivery payload to Formspree remains unchanged; this change affects only the secondary Redis audit record.
 
 **Verification status:** source-level inspection and repository-wide key-usage search only. No live Redis inspection, tests, build, CI, Preview, or deployment was performed. Existing audit entries were not deleted.
+
+
+## Latest integration-to-production divergence snapshot
+
+- Latest GitHub compare against `portfolio`: integration is **61 commits ahead and 2 commits behind**, with a merge base of `a2d5b71665fc88e3b69d418a09ea0da4d8e46478`.
+- The comparison reports 29 changed paths across application code, workflow configuration, source data, and DIPEP documentation.
+- This confirms that the integration candidate must not be merged into `portfolio` using a blind merge, rebase, or force update. The two production-side commits must be individually inspected and reconciled against the current central branch before any release operation.
+- No production merge, release, or deployment was attempted.
