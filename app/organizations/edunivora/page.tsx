@@ -1,4 +1,5 @@
 import type {Metadata} from 'next';
+import {siteUrl} from '../../../lib/site';
 import Image from 'next/image';
 import Link from 'next/link';
 import {cookies} from 'next/headers';
@@ -12,7 +13,7 @@ export async function generateMetadata():Promise<Metadata>{
  const description=en
   ?'EduNivora is a collaborative education and technology initiative building digital products and institutional solutions.'
   :'EduNivora مبادرة مؤسسية مشتركة في التعليم والتقنية، تعمل على تطوير منتجات رقمية وحلول مؤسسية.';
- const url='https://arfat-phi.vercel.app/'+locale+'/organizations/edunivora';
+ const url=siteUrl+'/'+locale+'/organizations/edunivora';
  return {
   title,
   description,
