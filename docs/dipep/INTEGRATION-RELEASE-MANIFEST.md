@@ -97,7 +97,7 @@ The remaining architectural value is narrower:
 
 ## Current source-of-truth observations
 
-- Skills: `app/skills/SkillsExplorer.tsx` and `app/skills/SkillsExplorerEnglish.tsx` each hold their own localized skill-domain content. `data/skills.ts` is a separate legacy flat catalogue and is not the active Skills page source. The CV also has a separate curated skill summary. These are distinct content views, not yet one canonical dataset; do not replace one with another without a field-level reconciliation.
+- Skills: the active Arabic and English Skills explorers now consume the shared bilingual source `data/skills-directory.ts` (44 records per locale across seven matching domains). The legacy flat catalogue `data/skills.ts` remains separate and is not used to overwrite the curated explorer. The CV retains its own intentionally curated skills summary; it is not mechanically generated from the 44-item directory.
 - Labs: `data/labs-directory.ts` is the active shared dataset consumed by both locale explorers. The older `data/labs.ts` should be treated as legacy until import usage is confirmed.
 - Research: both locale pages now consume `data/research-proposals.ts`, containing 13 Arabic and 13 English records. Proposal-specific locale-aware ItemList JSON-LD and stable proposal anchors are present. Source-level preservation was checked; runtime/build verification remains pending.
 
@@ -144,3 +144,18 @@ Source inspection on the central integration branch confirms:
 **Next action:** reconcile the Arabic/English explorer records field by field into one bilingual canonical source while preserving all 44 entries, domain grouping, proficiency levels, descriptions, evidence links, filters, and localized presentation. Keep the CV summary separate unless an explicit content mapping demonstrates that a shared subset is accurate. Do not replace the active directory with the legacy flat catalogue.
 
 This is a source-map finding only. No tests, CI, Preview, or deployment were run.
+
+
+## Skills directory source consolidation — integrated
+
+**Central branch:** `integration/dipep-public-site-2026-12`  
+**Source module:** `data/skills-directory.ts`
+
+- Moved the existing Arabic and English domain/skill records into one shared bilingual data module.
+- Updated `app/skills/SkillsExplorer.tsx` and `app/skills/SkillsExplorerEnglish.tsx` to consume the canonical locale datasets.
+- Preserved 44 Arabic records and 44 English records across the same seven domain IDs: engineering, cyber-defense, security-testing, networking, systems, data, and research.
+- Kept localized labels, descriptions, proficiency levels, skill notes, filtering labels, evidence links, interaction behavior, and visual presentation in their respective locale components.
+- Kept the CV's three-group curated competency summary separate; it serves a different editorial purpose and should not be expanded automatically to all directory records.
+- The old `data/skills.ts` flat catalogue remains legacy/unreferenced by the active explorer. It is not merged into the canonical directory because its broader technology inventory does not represent the same curated skill claims.
+
+**Verification status:** source-level inspection only. The shared imports are present, the previous inline domain arrays are absent from both explorers, and the source records 44 entries per locale. No tests, build, CI, Preview, or deployment were run, in accordance with the current implementation-only instruction.
