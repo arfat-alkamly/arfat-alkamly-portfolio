@@ -49,7 +49,7 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
   if (!p) return {};
   if(en) {
     const englishCopy = getProjectSeoCopy(slug);
-    const title = englishCopy?.label ? p.name+' — '+englishCopy.label : p.name+' | Project Profile';
+    const title = p.name+' | Project Profile';
     const description = englishCopy?.summary ?? 'Project profile, contribution, technologies, and current development scope.';
     return {title,description,alternates:localizedAlternates('/projects/'+slug,'en'),openGraph:{title:title+' | Arfat Alkamli',description,type:'article',url:'https://arfat-phi.vercel.app/en/projects/'+slug,images:[{url:'/opengraph-image',width:1200,height:630,alt:p.name}]},twitter:{card:'summary_large_image',title:title+' | Arfat Alkamli',description,images:['/opengraph-image']}};
   }
