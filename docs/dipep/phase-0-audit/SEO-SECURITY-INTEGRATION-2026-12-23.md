@@ -23,7 +23,7 @@ Combine the public SEO corrections with CSP nonce/security middleware on top of 
 6. Upgrade Next.js to 15.5.31 and PostCSS to the security branch's patched version range; add the PostCSS override.
 7. Port page-specific canonical, Open Graph, and Twitter metadata.
 8. Add the factual `/llms.txt` App Router endpoint.
-9. Add runtime smoke coverage for root redirect, `/llms.txt`, Arabic canonical/social metadata, CSP directives/nonces, locale cookie, English route, and same-origin API protections.
+9. Add runtime smoke coverage for root redirect, `/llms.txt`, Arabic and English canonical/social metadata and images, CSP directives/nonces, locale cookie, and same-origin API protections.
 10. Extend bounded Next.js server readiness to five minutes, detect early server exit, and print logs on readiness failure. The previous CI log showed the server reporting Ready only after its old readiness loop had exhausted its attempts.
 
 ## Source-level reconciliation
@@ -37,20 +37,31 @@ Combine the public SEO corrections with CSP nonce/security middleware on top of 
 
 ## Verification state
 
-- Source-level branch comparison and targeted checks confirm the current production base is retained, the middleware preserves nonce/security and locale rewrite logic while distinguishing internal locale rewrites, the layout emits the nonce, and the Next.js config preserves image/crawler settings.
-- First combined CI run: TypeScript and production build passed; the extended runtime smoke suite reached the test script and correctly received HTTP 308 for `/`, but its first assertion compared the full absolute Location host. Next.js normalized the host from `127.0.0.1` to `localhost`, while preserving the required `/ar` path.\n- Corrected the test to assert the redirect pathname rather than an implementation-dependent host string. A fresh CI run for the corrected head is pending.
-- The root 308 status was observed in the first runtime smoke attempt. The subsequent location-path assertion was corrected; the full smoke suite has not yet completed successfully.
-- Previous standalone SEO CI passed TypeScript and production build.
-- Previous security CI passed TypeScript/build and dependency/secret checks, but its runtime smoke test failed because its readiness loop expired before the Next.js server reported Ready. The new integration adjusts that bounded wait and improves diagnostics.
+The latest source-code commit with the expanded Arabic/English metadata assertions is `cc378b11235437c55c7fb241ef953e2c6a16aeac`.
+
+- GitHub Actions Portfolio CI run `51329760356`: **success**. Dependency installation, TypeScript validation, Next.js production build, and runtime smoke suite all passed.
+- GitHub Actions Portfolio build run `51329760426`: **success**.
+- GitHub Actions Security checks run `51329760368`: **success**. Dependency vulnerability audit and Gitleaks secret scan both passed.
+- The production build generated all 53 static pages and included `/llms.txt`, `/opengraph-image`, `/robots.txt`, `/sitemap.xml`, and Middleware.
+- Runtime smoke assertions passed:
+  - Direct root returns HTTP 308 to `/ar`.
+  - `/llms.txt` returns HTTP 200 and plain-text content.
+  - `/ar` returns HTTP 200 with canonical URL, Open Graph title/URL/image, and Twitter card/image.
+  - `/en` returns HTTP 200 with its own canonical URL, Open Graph title/URL/image, and Twitter card/image.
+  - CSP directives are present; all 23 rendered script elements carry a nonce.
+  - Production locale cookie is Secure.
+  - English and Arabic responses receive different per-response CSP nonces.
+  - Session endpoint returns 200 with no-store behavior.
+  - Logout and contact endpoints reject requests without same-origin protection.
+- A non-failing Node.js `punycode` deprecation warning appears in the test logs; it did not fail CI.
+- The Vercel checks for both public and admin projects are blocked by the team's daily deployment API quota. This is not a source build failure. No latest Preview deployment or protected-preview HTTP/browser inspection is claimed.
 
 ## Deferred checks
 
-- Confirm latest integration-branch TypeScript and production build.
-- Confirm runtime smoke suite passes end-to-end, including CSP nonce, root redirect, and `/llms.txt`.
-- Review remaining overlap with PR #39 and PR #40 before considering merge.
-- Inspect protected Vercel Preview when quota/access permits.
-- Continue the DIPEP responsive, accessibility, performance, and CMS integration test plan in its planned phases.
-
+- Obtain a fresh Vercel Preview after the deployment API quota resets and inspect the actual HTTP response headers and rendered metadata.
+- Complete the protected-preview route check and validate the 72 sitemap URLs against HTTP status.
+- Run responsive, accessibility, performance, and full visual regression checks in their planned DIPEP phases.
+- Review PR #45 as the single integration candidate; do not merge PR #39, #40, #43, or #44 independently.
 ## Change control
 
 - No merge to `portfolio`.
