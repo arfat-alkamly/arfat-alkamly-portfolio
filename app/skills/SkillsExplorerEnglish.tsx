@@ -1,5 +1,5 @@
 "use client";
-import {useMemo,useState} from 'react';
+import {useEffect,useMemo,useState} from 'react';
 import Link from 'next/link';
 import {ArrowUpRight,Braces,Code2,Database,Network,Search,ShieldCheck,Workflow,Layers3,FileSearch,Activity,ChevronDown,ScanSearch,Server,BookOpenCheck} from 'lucide-react';
 import type {LucideIcon} from 'lucide-react';
@@ -54,6 +54,7 @@ export default function SkillsExplorerEnglish({locale='en'}:{locale?:'ar'|'en'})
  const visible=useMemo(()=>domains.map(d=>({...d,skills:d.skills.filter(s=>(s.name+' '+s.note+' '+d.title).toLowerCase().includes(query.trim().toLowerCase()))})).filter(d=>(active==='all'||d.id===active)&&d.skills.length>0),[active,query]);
  const total=domains.reduce((n,d)=>n+d.skills.length,0),practical=domains.reduce((n,d)=>n+d.skills.filter(s=>s.level==='Practical use').length,0);
  const visibleSkillCount=visible.reduce((n,d)=>n+d.skills.length,0);
+ useEffect(()=>{if(query.trim())setExpanded(visible.map(domain=>domain.id));},[query,visible]);
  const toggle=(id:string)=>setExpanded(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]);
  return <main className="content-page skills-page sk-page" dir="ltr">
   <div className="sk-topline"><span>CAPABILITY MAP / 2026</span><span>ARFAT ALKAMLI <i/> TECHNICAL PROFILE</span></div>
