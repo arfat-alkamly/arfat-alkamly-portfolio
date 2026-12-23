@@ -1,0 +1,248 @@
+# DIPEP — Stage 0/1 Execution Backlog & Evidence Baseline
+
+**Status:** Active planning and baseline execution record  
+**Plan authority:** `PUBLIC-WEBSITE-ENGINEERING-EXCELLENCE-PLAN.md` (PR #47)  
+**Scope:** Public website only  
+**Baseline branch:** `portfolio`  
+**Baseline commit:** `a2d5b71665fc88e3b69d418a09ea0da4d8e46478`  
+**Working branch:** `docs/dipep-stage0-1-execution-backlog`  
+**Prepared:** 2026-12-24  
+**Production changes:** None  
+**Implementation status:** No application-code changes in this record
+
+---
+
+## 1. Governance and execution boundary
+
+This backlog operationalizes Stage 0 and Stage 1 of the approved public-website plan. It does not change the plan's sequence:
+
+`Public Website → Admin & CMS → Full Integration`
+
+All tasks must follow Planning → Design → Execution → Experiment/Test. Before any code change, the task owner must record affected routes/files, consumers, data contracts, locale parity, security/performance/accessibility impact, dependencies, rollback, and acceptance evidence.
+
+This branch is based on the plan branch `docs/dipep-public-website-plan-v4-2026-12`, not on `portfolio`. PR #47 remains a separate, open documentation PR. No merge into `portfolio`, production deployment, Vercel project-setting change, environment change, DNS change, Neon write, or migration is authorized by this record.
+
+Admin/CMS implementation and its Vercel configuration are explicitly out of scope. The known `dipep-admin` Preview root-directory error is recorded as an unrelated project configuration issue and is not to be changed in this public-site workstream.
+
+## 2. Verified baseline snapshot
+
+### 2.1 Repository and platform
+
+| Item | Observed evidence |
+|---|---|
+| Repository | `arfat-alkamly/arfat-alkamly-portfolio` |
+| Production branch | `portfolio` |
+| Baseline SHA | `a2d5b71665fc88e3b69d418a09ea0da4d8e46478` |
+| Framework | Next.js 15.5.31 |
+| UI runtime | React 19.1.2 |
+| Language | TypeScript 5.8.3 |
+| CSS | Tailwind CSS 3.4.17 is installed; route/component CSS files also exist |
+| Hosting | Vercel project `arfat` |
+| Root package scripts | `dev`, `build`, `start`, `typecheck` |
+| Root lockfile | No root package lockfile found in the baseline repository tree |
+| Test tooling | No Playwright/Vitest/Jest configuration or root test script found in the baseline tree |
+| CI workflows | `.github/workflows/build.yml`, `portfolio-ci.yml`, `security.yml` |
+
+### 2.2 Public route inventory
+
+The App Router contains the following route families at the baseline commit. Locale-prefixed public URLs are mediated by `middleware.ts`; verify each localized route in a real browser before declaring route parity.
+
+- Home: `/`
+- About: `/about`
+- CV: `/cv`
+- Skills: `/skills`
+- Projects directory and detail: `/projects`, `/projects/[slug]`
+- Labs: `/labs`
+- Research: `/research`
+- Credentials directory and detail: `/credentials`, `/credentials/[slug]`
+- Organization: `/organizations/edunivora`
+- Contact: `/contact`
+- AEGIS-TITAN route family: `/aegis-titan`, `/architecture`, `/modules`, `/operations`, `/roadmap`
+- Machine discovery: `/llms.txt`, `/sitemap.xml`, `/robots.txt`
+- API surfaces: Google OAuth start/callback/session and contact submission
+
+The route inventory is a source-tree inventory, not proof that every URL renders correctly or is included in the sitemap.
+
+### 2.3 Current architecture and content sources
+
+| Concern | Current source/evidence | Baseline note |
+|---|---|---|
+| Global shell | `app/layout.tsx` | Owns locale-aware metadata, html lang/dir, shared header/footer and Person JSON-LD |
+| Navigation | `components/SiteHeader.tsx`, `components/SiteFooter.tsx` | Header route list is centralized in the component; localized URL prefix is generated there |
+| Locale routing | `middleware.ts` | Arabic/English URL rewrite and locale cookie behavior; requires route-level browser verification |
+| Home | `app/page.tsx`, `app/HomePageEnglish.tsx` | Separate Arabic and English page implementations |
+| Projects | `data/projects.ts` | Typed project records and project lifecycle map |
+| Credentials | `data/credentials.ts` | Typed bilingual credential records, issuer, date, assets and optional verification links |
+| Skills | `data/skills.ts` | Grouped skill arrays |
+| Labs | `data/labs.ts`, `data/labs-directory.ts` | Two related sources; relationship and ownership must be traced before consolidation |
+| SEO helpers | `lib/seo.ts`, `lib/structured-data.ts` | Locale alternates and project/credential JSON-LD helpers |
+| Sitemap/robots | `app/sitemap.ts`, `app/robots.ts` | Sitemap currently composes static pages, project pages and credential pages |
+| AI discovery | `app/llms.txt/route.ts` | Text route contains public route inventory and disclosure guidance |
+| Contact/OAuth | `app/api/auth/*`, `app/api/contact/route.ts`, `lib/google-auth.ts` | Public OAuth and authenticated contact flow; requires security/privacy review |
+| Security | `middleware.ts`, `next.config.ts`, `scripts/security-smoke.mjs` | CSP and security headers exist; verify deployed behavior and exceptions |
+
+### 2.4 CI and verification baseline
+
+- The `build.yml` workflow installs dependencies and runs `npm run build`.
+- The `portfolio-ci.yml` workflow runs `npm run typecheck`, `npm run build`, and `scripts/security-smoke.mjs` against a started Next.js server.
+- The `security.yml` workflow runs `npm audit --audit-level=high` and Gitleaks.
+- Both `build.yml` and `portfolio-ci.yml` define build-related CI for pull requests to `portfolio`; workflow consolidation should be considered only after trigger/coverage comparison.
+- The package scripts do not currently expose dedicated `lint` or `test` commands.
+- No root lockfile was found; the workflows currently use `npm install`, not `npm ci`.
+- On PR #47's head commit, GitHub check runs reported success for: build, validate, Dependency vulnerability audit, Git history and working-tree secret scan, and Vercel Preview Comments.
+- The same commit's Vercel status showed the `arfat` public-site Preview as READY. The separate `dipep-admin` Preview failed because its configured Root Directory `apps/admin` does not exist in this branch. This is outside the current public-site scope.
+
+### 2.5 Security and privacy surfaces identified by code inspection
+
+- `middleware.ts` builds a production CSP with a nonce and explicit third-party origins (Credly); static/API paths are excluded from locale middleware matching.
+- `next.config.ts` configures HSTS, nosniff, frame denial, Referrer-Policy and Permissions-Policy.
+- Google OAuth routes use state, nonce and PKCE verifier cookies; callback validates state and ID token before setting a session.
+- Contact POST requires same-origin validation and an authenticated session, validates fields, applies account/IP/global rate limits, and forwards to Formspree. An audit event is attempted through Redis.
+- The contact page offers direct contact channels in addition to the Google-authenticated form.
+- Whether Google login is necessary for the public contact experience remains an explicit product/privacy decision; do not remove or expand it before that decision.
+- This is code inspection only. It is not a penetration test, ASVS verification, or proof of production configuration.
+
+### 2.6 Baseline unknowns — do not infer
+
+The following remain unmeasured or unverified in this record:
+
+- Production deployment SHA and exact deployment serving the production domain.
+- Production Lighthouse/PSI and CrUX field metrics.
+- LCP, INP, CLS and route-level performance distribution.
+- Full route-by-route status, language parity, link integrity and visual regressions on mobile/tablet/desktop.
+- Manual WCAG 2.2 AA keyboard and assistive-technology review.
+- Deployed response-header/CSP behavior across representative routes and APIs.
+- Whether every project/credential/lab record has complete, owner-approved provenance.
+- Whether sitemap coverage matches all intended public routes, including AEGIS-TITAN detail routes.
+- Whether any duplicate/unused content sources are safe to consolidate.
+
+---
+
+## 3. Stage 0 work packages and PR sequence
+
+### S0-01 — Route, component, data and dependency inventory
+**Status:** Source inventory started; browser verification pending.  
+**Files:** Documentation only initially; evidence sources include `app/**`, `components/**`, `data/**`, `lib/**`, `middleware.ts`, `app/sitemap.ts`.  
+**Impact:** No runtime impact.  
+**Acceptance:** Complete route matrix for AR/EN; route-to-page-to-component-to-data map; identify shared vs duplicated components; identify external origins and media sources; mark each finding as code-inspected or browser-verified.  
+**Rollback:** Revert documentation-only PR.
+
+### S0-02 — Quality baseline and risk register
+**Status:** Partial baseline captured above; live measurements pending.  
+**Files:** Documentation; no production changes.  
+**Impact:** No runtime impact.  
+**Acceptance:** Capture build/typecheck/smoke/secret/dependency check results; run a controlled browser route matrix; record measured performance separately from code inspection; classify each issue by severity, impact, reproduction, evidence and owner.  
+**Blocker:** Production domain/deployment mapping and Lighthouse runs require access to the relevant Vercel deployment context and a consistent browser measurement environment.
+
+### S0-03 — Public security/privacy control matrix
+**Status:** Surface inventory started; control verification pending.  
+**Files:** Documentation initially; later code tasks only after review.  
+**Impact:** No runtime impact for the assessment.  
+**Acceptance:** Map applicable OWASP ASVS 5.0.0 controls to public routes/APIs; document evidence and exclusions; review OAuth/session/cookies, contact abuse controls, CSP, third-party origins, redirects and external links; record decision on contact Google sign-in; define public disclosure boundaries.  
+**Rollback:** Documentation-only revert; no control changes in this task.
+
+### S0-04 — Public content contracts and source-of-truth map
+**Status:** Source map started; contract design pending.  
+**Files:** Documentation first; possible later bounded changes in `data/**` and `lib/**`.  
+**Impact:** Contract changes can affect projects, credentials, labs, sitemap and detail pages. Do not edit data types until all consumers are mapped.  
+**Acceptance:** Define only existing public content families; stable IDs/slugs; AR/EN required fields; optional fields; status/visibility semantics; asset references; attribution; compatibility and URL preservation. Map `labs.ts` and `labs-directory.ts` before any consolidation.  
+**Exclusions:** No database schema, CMS API, CRUD, migration or speculative entities.
+
+### S0-05 — CMS migration and lock-in exit contract
+**Status:** Not yet drafted.  
+**Files:** Documentation only.  
+**Impact:** No runtime impact.  
+**Acceptance:** Specify how current static TypeScript data maps to a future provider-neutral content contract; versioning and adapter boundaries; export format; stable public URLs; media portability; rollback to static source; no Neon dependency in public runtime during this stage.
+
+### S0-06 — CI/CD guardrail design
+**Status:** Existing workflows inspected; improvement backlog pending.  
+**Files:** Initially `.github/workflows/**`, `package.json`, and test scripts only after impact review.  
+**Impact:** CI runtime/cost and PR merge feedback; no production runtime impact.  
+**Acceptance:** One unambiguous validation path for typecheck/build/security smoke; dependency installation reproducibility; route/link/metadata/schema checks where deterministic; no production secrets or external writes; documented manual checks. Avoid duplicating existing checks.
+
+### Stage 0 exit gate
+Do not declare Stage 0 complete until S0-01 through S0-06 have reviewed evidence, explicit limitations, and approved Stage 1 acceptance criteria. Performance targets remain goals, not measured results.
+
+---
+
+## 4. Stage 1 work packages and bounded implementation candidates
+
+The following are implementation candidates, not permission to rewrite architecture broadly. Each requires a fresh change-impact analysis immediately before coding.
+
+### S1-01 — Shared shell and navigation integrity
+**Likely files:** `components/SiteHeader.tsx`, `components/SiteFooter.tsx`, `app/layout.tsx`, `components/LanguageStyles.css`, targeted global styles.  
+**Risk:** Locale middleware, active-link matching, prefetch, responsive nav and accessibility regressions.  
+**Parallelism:** Exclusive ownership of shared shell files; no other parallel task may edit these files.  
+**Acceptance:** AR/EN navigation parity; correct current-page semantics; keyboard/touch usability; no horizontal overflow at agreed breakpoints; locale switch preserves route where equivalent; no redirect/rewrite loops.
+
+### S1-02 — Content source-of-truth and contracts
+**Likely files:** `data/projects.ts`, `data/credentials.ts`, `data/skills.ts`, `data/labs.ts`, `data/labs-directory.ts`, selected `lib/**`.  
+**Risk:** High blast radius due to page, detail, sitemap and JSON-LD consumers.  
+**Parallelism:** One contract owner; content consumers may review but must not independently change shared types.  
+**Acceptance:** Every public content family has one documented authoritative source; no content is deleted or merged without proof; existing URLs/slugs remain stable; bilingual fields remain complete.
+
+### S1-03 — Provenance and attribution ledger
+**Likely files:** New documentation under `docs/dipep/`; optionally typed internal metadata only after contract approval.  
+**Risk:** Public factual claims and private/internal evidence leakage.  
+**Parallelism:** Can proceed in parallel with S1-01 if it remains documentation-only and uses no shared source files.  
+**Acceptance:** Claims about ownership, role, issuer, date, status, institution and project maturity map to an owner-provided fact or evidence source; internal evidence locations are not rendered publicly; uncertain claims are flagged for owner review, not silently rewritten.
+
+### S1-04 — SEO and machine-discovery reconciliation
+**Likely files:** `app/layout.tsx`, route `page.tsx` metadata, `lib/seo.ts`, `lib/structured-data.ts`, `app/sitemap.ts`, `app/robots.ts`, `app/llms.txt/route.ts`.  
+**Risk:** Canonical/hreflang conflicts, locale cookie variance, URL changes and structured-data mismatch.  
+**Parallelism:** Separate from S1-01 only after metadata ownership is agreed; avoid simultaneous edits to `app/layout.tsx`.  
+**Acceptance:** Page-specific canonical, hreflang and OG values match actual rendered locale and URL; sitemap contains only valid intended canonical pages; JSON-LD describes visible page content; `llms.txt` route inventory matches the public route map.
+
+### S1-05 — Architecture decisions and maintainability
+**Likely files:** New ADRs under `docs/dipep/adr/`; implementation files only if a specific high-value seam is proven.  
+**Risk:** Over-abstraction and unnecessary rewrites.  
+**Parallelism:** Documentation can run alongside S1-03.  
+**Acceptance:** Consequential decisions have short ADRs with context, options, decision, consequences and rollback; no speculative CMS or database abstraction is introduced.
+
+### Stage 1 exit gate
+Shared shell, content sources/contracts, provenance rules, SEO and structured data must be reviewed across both locales. No critical regression may remain. Stage 2 begins only after Stage 1 evidence and route-level acceptance plans are accepted.
+
+---
+
+## 5. Parallel team ownership and conflict controls
+
+| Workstream | Primary responsibility | File ownership boundary |
+|---|---|---|
+| Architecture & route inventory | Map dependencies and contracts | Documentation until approved |
+| UI shell / navigation | Locale and shared-shell integrity | `SiteHeader`, `SiteFooter`, layout and related styles exclusively |
+| Security & privacy | ASVS subset, OAuth/contact/CSP review | Security assessment docs; no security code changes without separate task |
+| Content integrity | Data source and bilingual contract review | `data/**` exclusively when implementation is approved |
+| SEO & discovery | Metadata, sitemap, JSON-LD, llms | SEO files and route metadata with explicit ownership |
+| QA / DevOps | CI, route checks, browser and performance evidence | Workflow/test files exclusively |
+
+Rules:
+1. No two parallel tasks may edit the same file.
+2. Shared contracts are agreed before consumers are changed.
+3. Every PR lists owned files and prohibited overlap.
+4. Cross-locale behavior is a required acceptance dimension.
+5. Each completed unit receives focused tests; full integration/regression occurs at the Stage 3 gate.
+6. A successful build is not proof of visual, accessibility, security or production correctness.
+
+## 6. Immediate next actions
+
+1. Complete S0-01 route-to-component-to-data mapping from the recursive tree and verify public route behavior in the Preview.
+2. Complete S0-02 reproducible baseline, including current production deployment identity and three controlled Lighthouse runs on the priority pages.
+3. Complete S0-03 control matrix and owner decision record for Google sign-in on Contact.
+4. Draft S0-04 and S0-05 contracts from existing data, without changing runtime sources.
+5. Review workflow overlap and dependency reproducibility before proposing CI changes.
+6. Submit Stage 0 evidence for review before starting Stage 1 code changes.
+
+---
+
+## 7. Evidence discipline
+
+Use these labels consistently:
+
+- **Code-inspected:** Source was read; behavior not executed.
+- **CI-verified:** A named automated check passed on a specified commit.
+- **Preview-verified:** A specified Preview URL and route were tested.
+- **Production-verified:** The actual production domain and serving deployment were identified and tested.
+- **Measured:** A metric was collected with reproducible conditions.
+- **Owner-approved:** The owner explicitly accepted the decision or deliverable.
+
+Never substitute one label for another.
