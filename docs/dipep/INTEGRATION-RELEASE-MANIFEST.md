@@ -47,7 +47,7 @@ Per the current execution instruction, this assembly step does not initiate addi
 ## Current snapshot
 
 - Integration branch created from `portfolio` baseline `a2d5b71665fc88e3b69d418a09ea0da4d8e46478`.
-- PRs #47–#54, #56–#60 were merged into this branch (13? no: 12 PRs).
+- 13 PRs (#47–#54 and #56–#60) were merged into this branch. PR #55's workflow-only change was mirrored separately.
 - PR #55 was merged to `portfolio` before its base was retargeted; its only change was the duplicate-build workflow trigger. That exact workflow change has now been mirrored into this integration branch as commit `e997448e4752c3e541b08be9122fcd562066cbec`.
 - The combined branch now contains the selected documentation, SEO, accessibility, image-delivery, CI, and authentication-cookie changes.
 - No application-code change was merged to `portfolio` in this work. PR #55 changed only the GitHub Actions build trigger on `portfolio`; the latest Vercel production deployment remains on its previously recorded commit.
