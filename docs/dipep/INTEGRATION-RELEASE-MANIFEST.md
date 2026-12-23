@@ -526,3 +526,18 @@ This is a source-map finding only. No tests, CI, Preview, or deployment were run
 - The 17 local image paths were previously checked against the integration source asset directories. This review confirms the current active data/rendering contract, but does not re-fetch image bytes, inspect image dimensions/metadata, verify remote PDFs, or validate runtime delivery.
 
 **Change impact and release status:** documentation-only review. No image assets, data records, URLs, components, CSS, dependencies, image configuration, tests, CI, Preview, or deployment were changed or run. No legacy files were deleted. Integration remains unverified; production remains untouched.
+
+
+## External-link opener isolation consistency — active profile and institutional routes — 2026-12-24
+
+**Change-impact review**
+- Updated `app/cv/page.tsx` (7 links), `app/about/AboutTabs.tsx` (1 link), `app/about/AboutTabsEnglish.tsx` (1 link), and `app/organizations/edunivora/page.tsx` (5 links).
+- Every reviewed external link using `target="_blank"` now explicitly pairs it with `rel="noopener noreferrer"`, matching the existing convention in Home, Research, English project details, and credential detail pages.
+- Destinations, link labels, locale behavior, private-repository visibility handling, content, and page layout are unchanged. The update does not alter same-tab navigation or internal Next.js links.
+- This is explicit opener isolation and consistency hardening. Because modern browsers generally imply `noopener` for `noreferrer`, this is not presented as a confirmed exploitable vulnerability.
+
+**Source-level verification:** re-fetched all four updated files from the central integration branch. Confirmed 7, 1, 1, and 5 updated links respectively and zero remaining reviewed `target="_blank" rel="noreferrer"` patterns in those files. Commits: `c2d2a2dfd41fb0a8fe5ca057212fe66f31cb2017`, `9a8f5a37cbb6f0e26293b89caacc83126f0887a2`, `d993e5c22312f58284fe8ba497cbcc16910263fa`, `551ba6a1bb0950af4c0684dcdfa9023abba57229`.
+
+**Scope note:** separate legacy/non-entrypoint candidates `app/credentials/ShiraaWorkshops.tsx` and other components were not modified merely because a repository search surfaced them. Their import graph should be established before cleanup or further changes.
+
+**Verification and release status:** source-level only. No tests, typecheck, build, CI, Preview, browser review, or deployment was run. Central integration branch only; production remains untouched.
