@@ -470,3 +470,22 @@ This is a source-map finding only. No tests, CI, Preview, or deployment were run
 - Preserved locale paths, page slugs, titles, descriptions, image references, and existing canonical/hreflang alternates.
 - No visible content, route behavior, external service, DNS, Vercel setting, or production domain was changed.
 - Source-level re-fetch completed across 19 files: the canonical origin literal exists only in `lib/site.ts`; all 12 route-level metadata consumers and the five discovery/structured-data consumers import the shared value. The current origin and locale-specific URL paths were preserved in source. No tests, typecheck, build, CI, Preview, browser, or search-engine validation was run.
+
+## Middleware, CSP, and localized metadata source review — 2026-12-24
+
+**Files reviewed:** `middleware.ts`, `next.config.ts`, `lib/seo.ts`, `lib/site.ts`, `app/layout.tsx`, and the Home, About, Projects, Skills, Labs, Research, Credentials, and Contact route metadata consumers.
+
+**Source findings**
+- Locale routing explicitly rewrites `/ar/*` and `/en/*` to the existing route tree, sets the locale cookie, and passes an internal locale marker to prevent the root rewrite from redirecting back into a loop.
+- Locale cookie attributes are scoped to `/`, use `SameSite=Lax`, and become `Secure` in production. The cookie is a presentation preference, not an authentication credential.
+- Production CSP creates a per-request nonce, passes it through the request headers, and sets the CSP response header. The root layout reads the nonce and applies it to its inline Person JSON-LD script. The policy blocks objects, restricts base/form/frame behavior, and does not enable `unsafe-eval`.
+- Baseline response security headers remain configured in `next.config.ts`, including HSTS, nosniff, frame denial, Referrer-Policy, and Permissions-Policy.
+- `localizedAlternates()` generates locale-specific canonical, Arabic/English hreflang, and Arabic x-default paths. Root `metadataBase` is set from the shared `siteUrl`; route Open Graph URLs use the same canonical origin.
+- The reviewed source does not justify changing middleware, CSP, locale routing, or metadata behavior in this unit. Avoid speculative edits to security-sensitive routing and nonce handling.
+
+**Open verification items**
+- No browser or Preview verification was run for direct locale entry, locale switching, CSP violations, nonce propagation to framework/third-party scripts, or credential embeds.
+- `style-src 'unsafe-inline'` remains an explicit compatibility allowance in the current policy and should be assessed against actual style requirements before any tightening.
+- The review is limited to source and does not establish runtime security or full route-wide metadata correctness.
+
+**Change impact and release status:** documentation-only update to this manifest. No application source, routes, cookies, CSP, headers, dependencies, environment, tests, CI, Preview, or deployment were changed or run. Integration remains unverified and production remains untouched.
