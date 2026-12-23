@@ -671,3 +671,7 @@ The rate helper now rejects null, undefined, empty, non-integer, and non-positiv
 - This prevents a partial command sequence from leaving a newly written audit key without its intended trim/expiry due to an intermediate request failure.
 - Source commit: 978daefe4268eb944ca00cb16af67de6483250f1.
 - No live Redis operation or test was run.
+### Deployment/source revision drift — read-only comparison — 2026-12-24
+- Vercel's latest listed Production deployment uses commit 4703b81eff6bd33e253997979e92299f55516487. GitHub comparison confirms the current portfolio branch is 17 commits ahead of that deployed revision.
+- Vercel's latest listed Preview for integration/dipep-public-site-2026-12 uses commit 60139db181a5db0cc35fb186d09f4336db6a6b23. GitHub comparison confirms the current integration branch is 23 commits ahead of that Preview revision.
+- Therefore neither listed deployment represents the latest integration source; the Preview must not be treated as validation of the current code. No Preview was opened or tested, and no deployment or alias was promoted.
