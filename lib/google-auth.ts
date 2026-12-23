@@ -1,5 +1,6 @@
 import {createHmac,createHash,randomBytes,createPublicKey,timingSafeEqual,verify as verifySignature} from 'node:crypto';
 import {cookies} from 'next/headers';
+import {siteUrl} from '@/lib/site';
 import {NextRequest,NextResponse} from 'next/server';
 const b64=(v:Buffer|string)=>Buffer.from(v).toString('base64url');
 const secret=()=>process.env.AUTH_SESSION_SECRET||'';
@@ -11,7 +12,7 @@ export function configuredGoogleRedirectUri(){
   const callback=new URL(raw);
   if(callback.pathname!==GOOGLE_CALLBACK_PATH||callback.search||callback.hash||callback.username||callback.password)return null;
   if(process.env.NODE_ENV==='production'){
-   const canonical=new URL('https://arfat-phi.vercel.app');
+   const canonical=new URL(siteUrl);
    if(callback.protocol!=='https:'||callback.origin!==canonical.origin)return null;
   }else{
    const local=callback.protocol==='http:'&&['localhost','127.0.0.1','[::1]'].includes(callback.hostname);
