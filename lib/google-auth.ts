@@ -17,8 +17,11 @@ export async function redis(command:string[]){
 }
 export async function rate(key:string,limit:number,seconds:number){
  const script="local n=redis.call('INCR',KEYS[1]); if n==1 then redis.call('EXPIRE',KEYS[1],ARGV[1]); end; return n";
- const n=Number(await redis(['EVAL',script,'1',key,String(seconds)]));
- return Number.isSafeInteger(n)&&n<=limit;
+ const result=await redis(['EVAL',script,'1',key,String(seconds)]);
+ if(result===null||result===undefined||result==='')throw new Error('تعذر التحقق من حد الطلبات.');
+ const n=Number(result);
+ if(!Number.isSafeInteger(n)||n<1)throw new Error('استجابة حد الطلبات غير صالحة.');
+ return n<=limit;
 }
 export async function setSession(email:string,name:string){
  const s=secret();if(s.length<32)throw new Error('AUTH_SESSION_SECRET غير مضبوط أو قصير.');
