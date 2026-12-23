@@ -541,3 +541,21 @@ This is a source-map finding only. No tests, CI, Preview, or deployment were run
 **Scope note:** separate legacy/non-entrypoint candidates `app/credentials/ShiraaWorkshops.tsx` and other components were not modified merely because a repository search surfaced them. Their import graph should be established before cleanup or further changes.
 
 **Verification and release status:** source-level only. No tests, typecheck, build, CI, Preview, browser review, or deployment was run. Central integration branch only; production remains untouched.
+
+
+## Project evidence and bilingual link parity review — 2026-12-24
+
+**Files reviewed:** `data/projects.ts`, `app/projects/[slug]/page.tsx`, and `app/projects/[slug]/ProjectDetailEnglish.tsx`.
+
+**Source-level coverage findings**
+- The active project catalogue contains 9 stable slugs. Both Arabic and English evidence maps contain exactly the same 9 keys: no project is missing evidence-map coverage and neither locale has an orphan evidence entry.
+- The four projects with explicit repository/source evidence have matching link counts across locales: AcademicOS (8), CyberKey Suite Enterprise (5), CryptoLab-Pro (6), and Vulnerability Research Lab (3). Other projects intentionally have no explicit evidence-link list in these maps; their project-level repository link remains separately conditional on the project record.
+- Both locale renderers use the same link key (`link.url`), open external evidence in a new tab, and explicitly set `rel="noopener noreferrer"`. Project repository links use the same isolation attributes.
+- The four explicit evidence descriptions preserve important scope distinctions, including educational cryptography implementations and the DVWA intentionally vulnerable training target. These distinctions should not be removed during CMS migration or copy editing.
+
+**Limits and follow-up**
+- This is a structural parity review, not a live HTTP check. It does not establish that every GitHub path, branch, or external demo URL currently resolves, nor that repository contents remain unchanged.
+- A future link-integrity pass should verify each external destination and record its last-checked date and provenance in the source ledger/CMS model. Do not automatically rewrite branch names or remove links based only on a failed transient request.
+- No project names, slugs, content, URLs, evidence levels, or link targets were changed in this unit.
+
+**Change impact and release status:** documentation-only. No application source, project data, routes, tests, CI, Preview, browser, or deployment were changed or run. Integration remains unverified; production remains untouched.
