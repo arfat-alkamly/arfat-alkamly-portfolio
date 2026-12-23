@@ -245,8 +245,37 @@ This is a source-level review of the current integration versions of `app/api/co
 
 ## Contact request body ceiling implementation — 2026-12-24
 
-Follow-up to the contact-boundary review: `app/api/contact/route.ts` now defines a 12,000-byte maximum and reads the request body through a stream reader, counting actual bytes before multipart/form-data parsing. It cancels the reader and returns HTTP 413 when the stream exceeds the limit. Missing/unsupported content types and malformed form parsing return HTTP 400. The existing Content-Length precheck remains as an early rejection, not as the sole size control.
+Follow-up to the contact-boundary review: `app/api/contact/route.ts` now defines a 24,000-byte maximum and reads the request body through a stream reader, counting actual bytes before multipart/form-data parsing. It cancels the reader and returns HTTP 413 when the stream exceeds the limit. Missing/unsupported content types and malformed form parsing return HTTP 400. The existing Content-Length precheck remains as an early rejection, not as the sole size control.
 
 Source-level re-fetch confirmed the stream reader, byte counter, limit constant, cancellation path, and status handling in commit `4f1c21957c7808339fc307be0afced614c712ab9`.
 
 **Still unverified:** runtime behavior for browser-generated multipart boundaries, chunked requests, oversized streams, malformed multipart payloads, and interaction with the Vercel request-body ceiling. Keep R-11 open as implementation-pending-verification; do not claim the request boundary is security-tested. The trusted proxy IP header and Formspree fallback findings remain open.
+
+## Authentication, outbound trust, and Vercel platform review — 2026-12-24
+
+### Session and OAuth source hardening
+- lib/google-auth.ts now rejects oversized session cookies, anything other than exactly two token segments, malformed/non-object payloads, invalid email/name types, non-integer expiry, expired sessions, and expiry windows exceeding the intended 30 minutes. Commit: e9dffc9d963fbfbf31ed85e090ffa351e64e2c46.
+- Google OAuth initiation and callback responses now set no-store/no-cache and no-referrer headers. Commits: ccb1fb8c648c8b1a0ca4b4f0ccf0227e5056d8f4, 649dfac3257e350d0bb15db70dbe50bda0c78a6a.
+- Google token exchange, Google JWKS retrieval, Redis REST calls, and Formspree message forwarding reject HTTP redirects. Redis REST endpoint configuration must use HTTPS and cannot embed URL credentials. Commits: a2afa86fb03e8416a7dcf81a2bc41b0d37017655, 055e8d77204dd5f1320f610b9da23215c39a2251, 28594925ee47b8b5cfb42240fed758d06f17f6c5.
+- The contact request body ceiling is 24,000 bytes, measured from the actual stream before multipart parsing. The increase from 12,000 to 24,000 accommodates valid UTF-8/Unicode message content under the existing 4,000-character field limit while preserving a finite cap. Commit: 236b472d07539d9deac38b4482b1bb89372b7044.
+
+### Vercel account/project evidence (read-only)
+- Team plan reported as Hobby; project arfat, Next.js, Node runtime configured as 26.x, default function region iad1.
+- Project-specific environment-variable inventory returned an empty list and zero hidden production variables. No values were decrypted. This does not conclusively exclude shared environment-variable linkage; the required names/targets still need reconciliation.
+- The code references GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REDIRECT_URI, AUTH_SESSION_SECRET, UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN, and optional FORMSPREE_FORM_ID (the current source has a fallback form identifier).
+- Project has no custom Firewall configuration; Vercel reports the default firewall applies. SSO deployment protection is enabled for all deployments except custom domains. The verified custom domain listed for the project is arfat-phi.vercel.app.
+- Read-only deployment history showed Production on branch portfolio at commit 4703b81eff6bd33e253997979e92299f55516487. It also showed an automatically generated READY Preview for integration/dipep-public-site-2026-12 at commit 60139db181a5db0cc35fb186d09f4336db6a6b23. No Preview was manually created, opened, or tested in this review; the record appears from Git-linked Vercel automation after branch pushes. No Vercel settings were changed.
+- GitHub Actions CI uses Node 20, while the Vercel project reports Node 26.x. This runtime parity difference remains open.
+
+### Vercel request-header trust
+Vercel's request-header documentation states that it overwrites incoming x-forwarded-for rather than forwarding a client-supplied value, and that x-real-ip is identical to it. This supports the current IP rate-limit identity when traffic reaches Vercel directly. If a separate proxy is later placed in front of Vercel, the trust chain must be reviewed; Vercel documents x-vercel-forwarded-for as the preserved alternative when x-forwarded-for may be overwritten by an upstream proxy. No client-IP code change was made.
+
+### Remaining release gates
+- Reconcile Vercel environment-variable names and Production/Preview targets, including any shared variables, without exposing secret values.
+- Confirm whether automatic Preview deployments should be suppressed during the no-Preview verification pause.
+- Verify OAuth round-trip, cookie attributes, session expiry/rejection, valid/oversized/malformed multipart bodies, Redis HTTPS/redirect rejection, and Formspree failure behavior in the authorized test stage.
+- Decide whether production should require explicit FORMSPREE_FORM_ID instead of relying on the source fallback.
+- Align Node runtime policy between Vercel and CI.
+- Confirm whether default Vercel Firewall coverage is sufficient; no custom WAF rules were configured or changed.
+
+Assessment boundary: source and account-configuration review only. No secret values were retrieved, no environment values or Vercel settings were changed, and no tests, build, CI, Preview browser validation, or production deployment were run.
