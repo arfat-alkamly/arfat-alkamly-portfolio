@@ -54,6 +54,67 @@ The following are review domains, not a control-by-control compliance declaratio
 | Supply chain | npm dependencies, GitHub security workflow | Existing CI workflow inspected | Verify current audit run, lockfile/reproducibility, transitive dependency policy |
 | External services | Google OAuth, Formspree, Redis, Credly | Source/config references inspected | Data flow, processor terms, secrets handling, outage behavior and minimum CSP origins |
 
+## 3.1 Selected OWASP ASVS 5.0.0 requirements
+
+**Pinned standard:** OWASP ASVS `v5.0.0`, stable release. Requirement identifiers below use the version-qualified form recommended by OWASP. This is a tailored public-site subset, not a complete ASVS checklist or certification.
+
+| Requirement | Public-site applicability | Current evidence / status |
+|---|---|---|
+| `v5.0.0-2.2.1` | Validate contact input against defined field formats, lengths and business limits | Code-inspected in `app/api/contact/route.ts`; boundary and malformed-payload tests pending |
+| `v5.0.0-2.2.2` | Enforce validation at the trusted server layer, not only in the browser | Code-inspected; negative-path tests pending |
+| `v5.0.0-2.4.1` | Protect contact submission from excessive automated calls | Account/IP/global Redis rate limits code-inspected; bypass, proxy trust and distributed-failure tests pending |
+| `v5.0.0-3.3.1` | Set Secure on authentication/session cookies in production | Cookie configuration code-inspected; Preview/production Set-Cookie attributes require direct header evidence |
+| `v5.0.0-3.3.2` | Set SameSite according to cookie purpose | `Lax` is code-inspected on OAuth and contact-session cookies; browser flow tests pending |
+| `v5.0.0-3.3.3` | Prefer `__Host-` cookie names where applicable | Current cookie names are not `__Host-` prefixed. Record as a hardening gap for a separate compatibility-reviewed change; do not silently rename cookies |
+| `v5.0.0-3.3.4` | Keep session and OAuth transaction cookies HttpOnly | Code-inspected; browser cookie verification pending |
+| `v5.0.0-3.4.1` | HSTS on public responses | `next.config.ts` code-inspected; selected Preview response sampled |
+| `v5.0.0-3.4.3` | CSP with explicit trust boundaries and nonce/hash protection | Nonce-based CSP code-inspected; selected Preview response sampled; test redirects, errors and API response behavior |
+| `v5.0.0-3.4.4` | Prevent MIME sniffing | `X-Content-Type-Options: nosniff` code-inspected; selected Preview response sampled |
+| `v5.0.0-3.4.5` | Control Referer leakage | `Referrer-Policy: strict-origin-when-cross-origin` code-inspected; selected Preview response sampled |
+| `v5.0.0-3.4.6` | Prevent unintended framing | CSP `frame-ancestors 'none'` code-inspected; selected Preview response sampled |
+| `v5.0.0-3.5.1` | Validate same-origin requests for sensitive browser-triggered functionality | Shared `sameOrigin` helper and contact/session use code-inspected; forged/missing Origin tests pending |
+| `v5.0.0-3.5.3` | Use unsafe HTTP methods for sensitive state changes | Contact mutation is POST-only by route export; method matrix tests pending |
+| `v5.0.0-4.1.1` | Return matching Content-Type for API responses | NextResponse JSON usage code-inspected; success/error response matrix pending |
+| `v5.0.0-7.2.1` | Verify session tokens at a trusted backend | Session verification is server-side in `lib/google-auth.ts`; invalid/expired/tampered token tests pending |
+| `v5.0.0-7.2.2` | Use dynamically generated session tokens rather than static keys as tokens | Session construction code-inspected; token entropy, rotation and signature tests pending |
+| `v5.0.0-7.2.4` | Establish a new session after authentication | Current flow creates a signed session cookie after Google ID-token validation; renewal/old-session behavior tests pending |
+| `v5.0.0-7.4.1` | Prevent further use after session termination | Session expiry/clearing behavior requires explicit logout, expiry and replay tests |
+| `v5.0.0-8.3.1` | Enforce authorization at the trusted service layer | Contact API checks server-side session before forwarding; unauthorized request tests pending |
+| `v5.0.0-10.1.2` | Bind OAuth authorization response to the initiating browser transaction | Random state, nonce and PKCE verifier cookies are code-inspected; cross-session/replay tests pending |
+| `v5.0.0-10.2.1` | Protect authorization-code flow against browser-based request forgery | State check and PKCE S256 code-inspected; negative tests pending |
+| `v5.0.0-10.5.1` | Reject ID-token replay using the request nonce | Nonce comparison in ID-token validation code-inspected; replay tests pending |
+| `v5.0.0-10.5.3` | Validate configured issuer identity | Google issuer allowlist code-inspected; invalid issuer test pending |
+| `v5.0.0-10.5.4` | Validate ID-token audience for this client | `aud` and optional `azp` checks code-inspected; wrong-audience tests pending |
+| `v5.0.0-13.3.1` | Store backend integration secrets outside source/build artifacts | Source inspection found environment-variable access, not embedded secret literals; Vercel environment access/rotation evidence pending |
+| `v5.0.0-14.2.1` | Keep secrets and session tokens out of URLs | OAuth uses query parameters for protocol code/state; ensure no application secret/session token is placed in URLs; inspect redirect and logging paths |
+| `v5.0.0-14.2.2` | Prevent sensitive server data from being cached | Session endpoint and OAuth token fetch use `no-store`; verify every authenticated/error response and intermediary behavior |
+| `v5.0.0-14.2.3` | Avoid sending sensitive data to untrusted parties | Contact messages are forwarded to Formspree and an audit record is written to Redis; processor, retention and privacy review required |
+| `v5.0.0-14.3.2` | Prevent browser caching of sensitive authenticated responses | Session response uses `Cache-Control: no-store`; verify all auth/contact response paths |
+| `v5.0.0-16.2.5` | Protect sensitive values in security logs | Contact audit record currently includes email, subject and an IP-derived value; review minimization, access controls and retention before claiming compliance |
+| `v5.0.0-16.5.1` | Return safe generic errors without exposing internal details | Partial source inspection; force dependency and malformed-input errors in controlled tests |
+| `v5.0.0-16.5.3` | Fail safely when validation or dependencies fail | Contact flow has dependency timeouts and an audit-write failure isolation path; failure-mode tests pending |
+
+### Conditional or not applicable in the current public scope
+
+- `v5.0.0-2.3.3` transaction atomicity: no public database-backed business transaction is currently identified.
+- `v5.0.0-8.2.2` object-level authorization: no public user-owned object API is currently identified; revisit if public user data or CMS APIs are introduced.
+- `v5.0.0-10.2.2` OAuth mix-up protection for multiple authorization servers: current source uses Google as the single configured identity provider; revisit if another IdP is added.
+- `v5.0.0-3.7.2` external redirect allowlist: current callback failure redirect is fixed to the local Contact route; re-check if a return-url parameter is introduced.
+- Password-specific ASVS requirements are not directly applicable to a first-party password form because this site delegates sign-in to Google. The relying-party OIDC requirements remain applicable.
+
+### Explicit security/privacy gaps for owner decision
+
+1. Current auth/session cookie names are not `__Host-` prefixed. Determine whether to adopt the prefix with production/local-development compatibility tests.
+2. The Redis contact audit record includes email, subject and IP-derived data, and is bounded by list length rather than a documented time-based retention policy. Define minimization, access, and retention.
+3. Formspree is a third-party processor for contact submissions. Confirm its data handling and disclosure language before considering the contact flow privacy-reviewed.
+4. Google sign-in necessity remains an owner product/privacy decision; no change is made by this assessment.
+
+**Official standard source:** OWASP ASVS 5.0.0, pinned release and English requirement chapters:
+- `https://github.com/OWASP/ASVS/tree/v5.0.0/5.0/en`
+- OAuth/OIDC: `https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x19-V10-OAuth-and-OIDC.md`
+- Web frontend: `https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x12-V3-Web-Frontend-Security.md`
+- Session management: `https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x16-V7-Session-Management.md`
+
 ## 4. Preview sampling evidence
 
 The following routes were retrieved from the public-site Vercel Preview for commit `95e92eefc779806e2136ceeed930346a116d3a9d`. Each returned HTTP 200, with the expected document language/direction and canonical path in the returned HTML:
