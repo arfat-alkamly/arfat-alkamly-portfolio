@@ -1,7 +1,27 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {authCookieName,setSession,verifyGoogleIdToken} from '@/lib/google-auth';
+
+function authResult(status:'success'|'failed'){
+ const configured=process.env.GOOGLE_REDIRECT_URI;
+ let response:NextResponse;
+ try{
+  if(!configured)throw new Error('Missing OAuth callback configuration');
+  const callback=new URL(configured);
+  if(process.env.NODE_ENV==='production'&&callback.protocol!=='https:')throw new Error('OAuth callback must use HTTPS');
+  const destination=new URL('/contact',callback.origin);
+  destination.searchParams.set('auth',status);
+  response=NextResponse.redirect(destination);
+ }catch{
+  response=NextResponse.json({error:'إعداد تسجيل الدخول غير صالح.'},{status:503});
+ }
+ for(const key of ['google_oauth_state','google_oauth_nonce','google_oauth_verifier']){
+  response.cookies.set(authCookieName(key),'',{httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'lax',path:'/',maxAge:0});
+ }
+ return response;
+}
+
 export async function GET(request:NextRequest){
- const failure=()=>{const response=NextResponse.redirect(new URL('/contact?auth=failed',request.url));for(const key of ['google_oauth_state','google_oauth_nonce','google_oauth_verifier'])response.cookies.set(authCookieName(key),'',{httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'lax',path:'/',maxAge:0});return response;};
+ const failure=()=>authResult('failed');
  try{
   const {searchParams}=new URL(request.url),code=searchParams.get('code'),state=searchParams.get('state');
   const jar=request.cookies,expectedState=jar.get(authCookieName('google_oauth_state'))?.value,nonce=jar.get(authCookieName('google_oauth_nonce'))?.value,verifier=jar.get(authCookieName('google_oauth_verifier'))?.value;
@@ -14,8 +34,6 @@ export async function GET(request:NextRequest){
   const tokens=await tokenResponse.json();if(typeof tokens.id_token!=='string')return failure();
   const user=await verifyGoogleIdToken(tokens.id_token,nonce);
   await setSession(user.email,user.name);
-  const response=NextResponse.redirect(new URL('/contact?auth=success',request.url));
-  for(const key of ['google_oauth_state','google_oauth_nonce','google_oauth_verifier'])response.cookies.delete(authCookieName(key));
-  return response;
+  return authResult('success');
  }catch{return failure();}
 }
