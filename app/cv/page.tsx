@@ -1,4 +1,5 @@
 import type {Metadata} from 'next';
+import {siteUrl} from '../../lib/site';
 import {cookies} from 'next/headers';
 import {projects,type Project} from '../../data/projects';
 import {professionalCredentials} from '../../data/credentials';
@@ -6,7 +7,7 @@ import CVPrintToolbar from './CVPrintToolbar';
 import styles from './cv.module.css';
 import {localizedAlternates} from '../../lib/seo';
 
-const siteUrl='https://arfat-phi.vercel.app';
+
 const orcid='0009-0008-1348-5146';
 const credentials = professionalCredentials
  .filter(credential => Boolean(credential.badgeId))
