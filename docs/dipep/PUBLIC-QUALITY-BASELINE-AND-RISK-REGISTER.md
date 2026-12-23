@@ -169,3 +169,5 @@ Documentation-only:
 ### Vercel and authentication configuration findings — 2026-12-24
 
 The Vercel project inventory reported no project-specific environment variables and zero hidden production variables; shared-variable linkage was not conclusively established. This is a high-priority configuration reconciliation item, not proof that production secrets are absent. The project reports Node 26.x while GitHub Actions uses Node 20. A read-only deployment history also shows Git integration automatically generating a READY Preview for the integration branch, despite the current pause on manual Preview verification; no deployment was created or opened by this review. Project custom Firewall is unconfigured and Vercel reports that the default firewall applies; SSO protection is enabled except on custom domains.
+
+| R-17 | Redis rate-limit counter response has not been exercised against the live Upstash REST API | A malformed/null response must fail closed rather than permit a contact request | Medium | Source now rejects null/empty/non-integer/non-positive counters in 0ef6a99; verify expected numeric response and outage behavior in isolated tests |
