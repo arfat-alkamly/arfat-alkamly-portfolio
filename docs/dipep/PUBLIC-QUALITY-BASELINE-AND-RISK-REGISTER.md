@@ -123,7 +123,7 @@ Do not bypass this limitation by promoting a branch to production or changing de
 
 | ID | Risk | Impact | Priority | Evidence / action |
 |---|---|---|---|---|
-| R-01 | Production deployment is behind the inspected `portfolio` HEAD | Production may not include recent branch fixes | High | Record exact deployment SHA; release only after reviewed integration |
+| R-01 | Production deployment is behind the current `portfolio` branch HEAD | Vercel Production is at 4703b81eff6bd33e253997979e92299f55516487; GitHub comparison shows portfolio is 17 commits ahead | High | Reconcile deployed SHA with reviewed release commit; no promotion until final verification and owner approval |
 | R-02 | 23 sitemap URLs were not crawled | SEO defects may exist outside the 50-page sample | Medium | Re-run crawl with a larger budget or targeted subfolder audits |
 | R-03 | Preview build-rate limit blocks visual verification | UI and metadata fixes cannot be accepted from CI alone | High | Retry Vercel Preview when build capacity returns |
 | R-04 | No root lockfile; `npm install` in CI | Dependency graph can drift | High | Generate/review lockfile, then migrate to `npm ci` |
@@ -171,3 +171,5 @@ Documentation-only:
 The Vercel project inventory reported no project-specific environment variables and zero hidden production variables; shared-variable linkage was not conclusively established. This is a high-priority configuration reconciliation item, not proof that production secrets are absent. The project reports Node 26.x while GitHub Actions uses Node 20. A read-only deployment history also shows Git integration automatically generating a READY Preview for the integration branch, despite the current pause on manual Preview verification; no deployment was created or opened by this review. Project custom Firewall is unconfigured and Vercel reports that the default firewall applies; SSO protection is enabled except on custom domains.
 
 | R-17 | Redis rate-limit counter response has not been exercised against the live Upstash REST API | A malformed/null response must fail closed rather than permit a contact request | Medium | Source now rejects null/empty/non-integer/non-positive counters in 0ef6a99; verify expected numeric response and outage behavior in isolated tests |
+
+| R-18 | Listed integration Preview is stale relative to current integration source | Vercel Preview is at 60139db181a5db0cc35fb186d09f4336db6a6b23, while integration is 23 commits ahead; it cannot verify current code | High | Do not treat existing Preview as evidence for latest source; follow the explicit no-Preview pause and later verify a current approved revision |
