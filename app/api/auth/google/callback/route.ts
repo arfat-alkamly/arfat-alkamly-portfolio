@@ -14,6 +14,9 @@ function authResult(status:'success'|'failed'){
  }catch{
   response=NextResponse.json({error:'إعداد تسجيل الدخول غير صالح.'},{status:503});
  }
+ response.headers.set('Cache-Control','no-store, max-age=0');
+ response.headers.set('Pragma','no-cache');
+ response.headers.set('Referrer-Policy','no-referrer');
  for(const key of ['google_oauth_state','google_oauth_nonce','google_oauth_verifier']){
   response.cookies.set(authCookieName(key),'',{httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'lax',path:'/',maxAge:0});
  }
