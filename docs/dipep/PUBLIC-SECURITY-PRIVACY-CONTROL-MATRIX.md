@@ -279,3 +279,8 @@ Vercel's request-header documentation states that it overwrites incoming x-forwa
 - Confirm whether default Vercel Firewall coverage is sufficient; no custom WAF rules were configured or changed.
 
 Assessment boundary: source and account-configuration review only. No secret values were retrieved, no environment values or Vercel settings were changed, and no tests, build, CI, Preview browser validation, or production deployment were run.
+### Redis rate-limit response validation — 2026-12-24
+- The rate helper now rejects null, undefined, empty, non-integer, and non-positive Redis counter results instead of coercing null to zero and treating the request as allowed.
+- This preserves fail-closed behavior: an invalid counter response propagates to the contact handler's service-unavailable path rather than bypassing the account/IP/global limits.
+- Source commit: 0ef6a99e3f5cda88705ca175048d86eca728afa5.
+- Runtime behavior against Upstash remains unverified.
