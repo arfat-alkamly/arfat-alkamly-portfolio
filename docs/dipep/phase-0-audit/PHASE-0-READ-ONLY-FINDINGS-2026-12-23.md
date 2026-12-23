@@ -85,3 +85,43 @@ This is a documentation state that must be reconciled with the branch-specific a
 ## 8. Safety boundary
 
 This addendum records source and historical CI evidence only. No edits were made to `portfolio`; no PR was merged; no Vercel setting, deployment, domain, DNS, Neon schema/data, credential, Auth-provider setting, or production configuration was changed.
+
+
+## 9. Additional public-site source review
+
+Files inspected on `portfolio`:
+- `middleware.ts`
+- `app/page.tsx`
+- `app/layout.tsx`
+- `app/cv/page.tsx`
+- `app/sitemap.ts`
+- `app/robots.ts`
+- `lib/seo.ts`
+- `lib/structured-data.ts`
+- `.github/workflows/build.yml`
+- `.github/workflows/portfolio-ci.yml`
+
+Findings:
+1. The middleware internally rewrites explicit `/ar/... ` and `/en/...` URLs to unprefixed Next.js routes and forwards the selected locale through `portfolio-locale` cookie/request headers. It does not implement a permanent redirect from `/` to `/ar`; unprefixed paths use the saved cookie and default to Arabic.
+2. Page metadata and root layout read locale from cookies. The homepage English title is `Cybersecurity & Software Portfolio` and omits the official personal name. The root layout's English identity remains the shorter `Arfat Alkamli`, while the approved planning identity is `Arfat Abdullah Hussein AlKamli`.
+3. The root layout emits a Person JSON-LD object, but its `name` is Arabic and `alternateName` is the shorter `Arfat Alkamli`; this needs a controlled identity reconciliation, not blind replacement of issuer data.
+4. `lib/structured-data.ts` currently emits `CreativeWork` for project detail data and `EducationalOccupationalCredential` for credentials in a list. Per-detail page JSON-LD must be checked separately before deciding the exact remediation.
+5. `app/sitemap.ts` generates the bilingual static route set and project/credential detail routes from local data. It is not connected to the admin database or publication lifecycle.
+6. `app/robots.ts` allows all paths and references the current Vercel sitemap. The production tree has no `llms.txt` route/file.
+7. Root CI workflows use Node.js 20 and `npm install`; there is no root lockfile in `portfolio`. The root package declares Next.js 15.5.28 and React 19.1.2. Reproducible root builds and runtime parity need attention.
+8. These source observations do not replace HTTP response testing, visual navigation/contrast inspection, Lighthouse, Core Web Vitals, Google Search Console, or live deployment verification.
+
+## 10. Current-head CI evidence refinement
+
+The admin branch HEAD `796a64e1e68f609a23b332f263fef2c3064c763a` was queried directly for both push and pull_request workflow runs; neither query returned runs. The successful CI suite listed in Section 3 belongs to earlier commit `7c5a775050281328102895bdd702697343804477`. Do not mark current HEAD as CI-verified on the basis of those earlier runs.
+
+## 11. Updated Phase 0 open items
+
+- Complete public route-by-route metadata and structured-data inspection.
+- Inspect the remaining navigation components/styles and perform contrast/keyboard checks.
+- Inspect all eight admin migrations and compare SQL DDL with Drizzle declarations, beyond the committed compatibility summary.
+- Inspect full owner authentication and API authorization paths, including token claims, session restoration, CSRF/origin policy and rate limiting.
+- Verify current Vercel Preview status for the exact admin HEAD and public production deployment commit.
+- Obtain owner-provided Google Search Console access/evidence and settle the exact .com label before domain migration planning.
+- Reconcile the 60 database rows against a canonical source manifest/hash without writes.
+- Review the 11 commits unique to `feat/admin-platform-foundation` and any relevant open PRs before integration planning.
