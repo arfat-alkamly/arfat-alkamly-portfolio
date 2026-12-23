@@ -117,3 +117,8 @@ Changes in this branch:
 - Reused the current site's existing author identity record and retained each proposal's title, summary, question, method, expected outcome, tags, and status.
 
 Source-level review confirms the old inline arrays were removed from both page modules, both locale pages import their canonical data arrays, and both structured-data calls and anchors are present. This is not a build or runtime verification. Do not merge or deploy until the user resumes verification and the complete integration candidate is reviewed.
+
+
+### Content-preservation evidence for the research refactor
+
+A direct source comparison was performed between the pre-refactor integration versions and the new shared data module. The extracted Arabic array is byte-for-byte identical after removing only the declaration prefix; the same is true for the English array. Both sides contain exactly 13 records. This is source-content preservation evidence only; no compiler, build, automated test, browser, or Preview run was started.
