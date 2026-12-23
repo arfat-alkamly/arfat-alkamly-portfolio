@@ -676,3 +676,14 @@ The rate helper now rejects null, undefined, empty, non-integer, and non-positiv
 - Vercel's latest listed Preview for integration/dipep-public-site-2026-12 uses commit 60139db181a5db0cc35fb186d09f4336db6a6b23. GitHub comparison confirms the current integration branch is 25 commits ahead of that Preview revision.
 - Therefore neither listed deployment represents the latest integration source; the Preview must not be treated as validation of the current code. No Preview was opened or tested, and no deployment or alias was promoted.
 Current branch comparison at final source review: integration is 190 commits ahead and 2 commits behind portfolio (diverged; merge base remains a2d5b71665fc88e3b69d418a09ea0da4d8e46478). Do not merge/rebase/force-update without explicit reconciliation of the two portfolio-side commits and the full integration diff.
+
+
+## Signed-session email validation correction — 2026-12-24
+
+During the continued trust-boundary review, source inspection identified a malformed regular-expression escape in `getSession()` within `lib/google-auth.ts`. The doubled escapes did not implement the intended whitespace and literal-dot checks. Corrected the session email validator to use the standard single-escaped expression; the Google ID-token claim validator already used the intended form.
+
+- Code commit on `integration/dipep-public-site-2026-12`: `51e91148b57260b2367316d496f90d1e53164641`.
+- Post-change source re-fetch confirmed the corrected expression.
+- Static scan of the related auth/contact/middleware/config files found no other corresponding malformed escapes; the escaped dot in the middleware matcher is intentional string syntax.
+- No tests, build, typecheck, CI, Preview, browser, OAuth flow, or live session verification was performed.
+- No Vercel settings, environment variables, secrets, production deployment, or DNS were changed.
