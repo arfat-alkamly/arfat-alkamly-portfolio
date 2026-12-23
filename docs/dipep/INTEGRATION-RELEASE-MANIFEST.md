@@ -611,7 +611,7 @@ The active credential directory uses a 148px desktop grid column and a 100px mob
 
 Reviewed the integration source for `app/api/contact/route.ts` and `lib/google-auth.ts` without running tests or changing runtime behavior. Recorded three open verification items in the security matrix and risk register:
 
-- The 12 KB request guard currently relies on declared Content-Length before multipart parsing; an independent streamed-body ceiling is not visible in this route.
+- Historical finding (superseded): the request guard initially relied on Content-Length only. A streamed-byte ceiling was subsequently implemented and later increased to 24,000 bytes; see the later bounded-request sections below.
 - Per-IP throttling trusts `x-real-ip` then `x-forwarded-for`; deployed proxy sanitization must be verified rather than assumed.
 - Formspree uses a hard-coded fallback form identifier when `FORMSPREE_FORM_ID` is absent; owner must confirm whether production should fail closed.
 
@@ -627,7 +627,7 @@ No application code, secrets, environment variables, Vercel settings, or externa
 ### Bounded contact request parsing — implementation follow-up — 2026-12-24
 
 After reviewing the Content-Length-only guard, added an actual streamed-byte ceiling in `app/api/contact/route.ts`:
-- 12,000-byte hard limit measured while reading the request stream.
+- Initial implementation used a 12,000-byte hard limit measured while reading the request stream; superseded by the 24,000-byte limit documented below.
 - Reader cancellation and HTTP 413 when actual streamed bytes exceed the limit.
 - Explicit accepted content-type checks and HTTP 400 for unsupported/malformed form payloads.
 - Existing Content-Length precheck retained only as an early rejection.
