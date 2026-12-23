@@ -293,3 +293,14 @@ Assessment boundary: source and account-configuration review only. No secret val
 - This prevents a partial command sequence from leaving a newly written audit key without its intended trim/expiry due to an intermediate request failure.
 - Source commit: 978daefe4268eb944ca00cb16af67de6483250f1.
 - No live Redis operation or test was run.
+
+## Signed-session email validator correction — 2026-12-24
+
+A focused source review found that the email regular expression inside `getSession()` had doubled backslash escapes. In a JavaScript regular-expression literal, this changed the intended whitespace and dot matching semantics and could reject ordinary valid account addresses while failing to exclude whitespace as intended. Corrected the expression to the same conventional email-shape check already used by the Google ID-token claim validator.
+
+- Application source: `lib/google-auth.ts`
+- Source commit: `51e91148b57260b2367316d496f90d1e53164641`
+- Re-fetched source confirms the session validator now uses single regex escapes.
+- A static scan of the authentication, contact, middleware, and Next configuration files found no other matching doubled-escape patterns in the auth/contact paths; the one match in middleware is the intentional escaped-dot sequence inside the route-matcher string.
+
+**Verification boundary:** no test, build, typecheck, CI, Preview, browser, OAuth round-trip, or live session check was run. Treat the correction as source-reviewed, not runtime-verified. The OAuth/session verification gate remains open.
