@@ -3,70 +3,13 @@ import {useEffect,useMemo,useState} from 'react';
 import Link from 'next/link';
 import {ArrowUpLeft,Braces,Code2,Database,Network,Search,ShieldCheck,Workflow,Layers3,FileSearch,Activity,ChevronDown,ScanSearch,Server,BookOpenCheck} from 'lucide-react';
 import type {LucideIcon} from 'lucide-react';
+import {skillDomainsAr,type ArabicSkillLevel,type SkillIconKey} from '../../data/skills-directory';
 
-type Level='تطبيق عملي'|'ممارسة جيدة'|'معرفة وتطبيق';
+type Level=ArabicSkillLevel;
 type Skill={name:string;level:Level;note:string};
-type Domain={id:string;title:string;en:string;description:string;Icon:LucideIcon;skills:Skill[]};
-const domains:Domain[]=[
-{id:'engineering',title:'البرمجة وهندسة البرمجيات',en:'SOFTWARE ENGINEERING',description:'تطوير تطبيقات وأدوات عملية، من منطق البرنامج إلى الواجهات وربط البيانات.',Icon:Code2,skills:[
-{name:'Python',level:'تطبيق عملي',note:'بناء أدوات وأتمتة ومنطق الأنظمة الأمنية'},
-{name:'C#',level:'تطبيق عملي',note:'تطوير تطبيقات سطح المكتب والمنطق البرمجي'},
-{name:'Dart & Flutter',level:'تطبيق عملي',note:'تطوير تطبيقات متعددة المنصات'},
-{name:'JavaScript',level:'تطبيق عملي',note:'التفاعل البرمجي وتطوير الواجهات'},
-{name:'HTML5 & CSS3',level:'تطبيق عملي',note:'بناء الواجهات وتنظيم تجربة الاستخدام'},
-{name:'Java',level:'ممارسة جيدة',note:'البرمجة كائنية التوجه وتطبيقات Java'},
-{name:'Tauri',level:'تطبيق عملي',note:'تغليف تطبيقات سطح المكتب بواجهات ويب'},
-{name:'Git & GitHub',level:'تطبيق عملي',note:'إدارة الإصدارات والمستودعات والتعاون البرمجي'}
-]},
-{id:'cyber-defense',title:'الدفاع السيبراني ومراكز العمليات',en:'CYBER DEFENSE & SOC',description:'مراقبة الأنظمة والشبكات، تحليل التنبيهات والمؤشرات، وفهم دورة الاستجابة للحوادث.',Icon:ShieldCheck,skills:[
-{name:'SOC Operations',level:'تطبيق عملي',note:'مفاهيم ومهام المراقبة والتحليل الأمني'},
-{name:'Threat Detection',level:'تطبيق عملي',note:'اكتشاف السلوكيات والمؤشرات غير الطبيعية'},
-{name:'Network Security',level:'تطبيق عملي',note:'تحليل حركة الشبكة ومبادئ الحماية'},
-{name:'DFIR',level:'تطبيق عملي',note:'التحقيق الرقمي والاستجابة للحوادث'},
-{name:'Incident Response',level:'ممارسة جيدة',note:'تحليل الحادث وتوثيق خطوات المعالجة'},
-{name:'Malware Analysis',level:'ممارسة جيدة',note:'فحص السلوك والمؤشرات ضمن بيئات آمنة'},
-{name:'Cryptography',level:'تطبيق عملي',note:'المفاهيم والخوارزميات والتطبيقات التشفيرية'}
-]},
-{id:'security-testing',title:'اختبار الأمن وتحليل الشيفرات',en:'SECURITY TESTING & CODE REVIEW',description:'فحص التطبيقات والمستودعات البرمجية وتقييم نقاط الضعف ضمن نطاق مصرح به.',Icon:ScanSearch,skills:[
-{name:'تحليل الثغرات البرمجية',level:'تطبيق عملي',note:'قراءة الشيفرات وتحديد الأنماط والمخاطر'},
-{name:'تحليل المستودعات مفتوحة المصدر',level:'تطبيق عملي',note:'مراجعة بنية المشروع والاعتماديات ومسارات التنفيذ'},
-{name:'اختبار الاختراق',level:'تطبيق عملي',note:'اختبارات تعليمية وعملية ضمن نطاق مصرح به'},
-{name:'تحليل أمن التطبيقات',level:'تطبيق عملي',note:'مراجعة الإدخال والصلاحيات والتعامل مع البيانات'},
-{name:'Burp Suite',level:'معرفة وتطبيق',note:'التعرف على اعتراض وتحليل طلبات الويب'},
-{name:'Nmap',level:'معرفة وتطبيق',note:'استكشاف الشبكات والخدمات'}
-]},
-{id:'networking',title:'الشبكات والاتصالات',en:'NETWORKING & COMMUNICATIONS',description:'فهم بنية الشبكات والبروتوكولات وتحليل الاتصال بين الأنظمة والأجهزة.',Icon:Network,skills:[
-{name:'Cisco Networking',level:'تطبيق عملي',note:'مفاهيم الشبكات والتهيئة والتحليل'},
-{name:'TCP/IP & OSI',level:'تطبيق عملي',note:'فهم الطبقات والبروتوكولات ومسارات الاتصال'},
-{name:'Wireshark',level:'تطبيق عملي',note:'التقاط الحزم وتحليل حركة الشبكة'},
-{name:'Network Troubleshooting',level:'تطبيق عملي',note:'تتبع المشكلات وتحليل الاتصال'},
-{name:'Network Monitoring',level:'تطبيق عملي',note:'مراقبة الاتصالات ومؤشرات السلوك'},
-{name:'DNS · DHCP · IP Addressing',level:'معرفة وتطبيق',note:'خدمات الشبكات والعنونة وإدارة الاتصال'}
-]},
-{id:'systems',title:'الأنظمة والبيئات والبنية التحتية',en:'SYSTEMS & INFRASTRUCTURE',description:'إدارة بيئات التشغيل والعمل على الأنظمة الافتراضية وأدوات التطوير.',Icon:Server,skills:[
-{name:'Kali Linux',level:'تطبيق عملي',note:'بيئة العمل والتحليل الأمني'},
-{name:'Linux',level:'تطبيق عملي',note:'سطر الأوامر وإدارة الملفات والعمليات'},
-{name:'Windows',level:'تطبيق عملي',note:'بيئة التشغيل وإدارة التطبيقات'},
-{name:'VMware',level:'تطبيق عملي',note:'إنشاء وإدارة البيئات الافتراضية'},
-{name:'VS Code',level:'تطبيق عملي',note:'بيئة تطوير وتهيئة المشاريع'},
-{name:'Virtualization',level:'تطبيق عملي',note:'عزل الأنظمة وتجهيز مختبرات الاختبار'},
-{name:'Cloud Computing',level:'معرفة وتطبيق',note:'المفاهيم الأساسية للبنية والخدمات السحابية'}
-]},
-{id:'data',title:'قواعد البيانات وهندسة البيانات',en:'DATABASES & DATA',description:'تصميم قواعد البيانات وكتابة الاستعلامات وربط البيانات بالتطبيقات.',Icon:Database,skills:[
-{name:'SQL',level:'تطبيق عملي',note:'الاستعلامات وإدارة البيانات العلائقية'},
-{name:'PL/SQL',level:'تطبيق عملي',note:'الإجراءات والكتل البرمجية داخل Oracle'},
-{name:'Oracle Database',level:'تطبيق عملي',note:'إدارة قواعد البيانات وتنفيذ العمليات'},
-{name:'SQLite',level:'تطبيق عملي',note:'التخزين المحلي وربط البيانات بالتطبيقات'},
-{name:'Relational Database Design',level:'تطبيق عملي',note:'الجداول والعلاقات والمفاتيح والتطبيع'}
-]},
-{id:'research',title:'التحليل التقني والبحث والتطوير',en:'TECHNICAL ANALYSIS & R&D',description:'تحويل المشكلات والبيانات إلى نتائج قابلة للفحص والتوثيق والتحسين.',Icon:Workflow,skills:[
-{name:'تحليل السجلات والمؤشرات',level:'تطبيق عملي',note:'ربط الأحداث واستخراج مؤشرات ذات دلالة'},
-{name:'توثيق الأدلة التقنية',level:'تطبيق عملي',note:'تنظيم النتائج وسياق الفحص ومخرجاته'},
-{name:'تحليل الأنظمة',level:'تطبيق عملي',note:'فهم المكونات والاعتماديات وتدفق البيانات'},
-{name:'البحث التقني التطبيقي',level:'معرفة وتطبيق',note:'استكشاف الحلول ومقارنة الأساليب التقنية'},
-{name:'AI for Cybersecurity',level:'معرفة وتطبيق',note:'تطبيقات الذكاء الاصطناعي في التحليل الأمني'}
-]}
-];
+type Domain={id:string;title:string;en:string;description:string;icon:SkillIconKey;Icon:LucideIcon;skills:Skill[]};
+const domainIcons:Record<SkillIconKey,LucideIcon>={code:Code2,shield:ShieldCheck,scan:ScanSearch,network:Network,server:Server,database:Database,workflow:Workflow};
+const domains:Domain[]=skillDomainsAr.map(domain=>({...domain,Icon:domainIcons[domain.icon]}));
 const filters=[['all','الكل (44)'],['engineering','البرمجة'],['cyber-defense','الدفاع وSOC'],['security-testing','اختبار الأمن'],['networking','الشبكات'],['systems','الأنظمة'],['data','قواعد البيانات'],['research','التحليل والبحث']];
 const evidenceByDomain:Record<string,{label:string;href:string;note:string}[]> = {
  engineering:[
