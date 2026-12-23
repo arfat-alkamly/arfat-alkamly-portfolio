@@ -357,3 +357,16 @@ This is a source-map finding only. No tests, CI, Preview, or deployment were run
 - The compare lists the known integration application/documentation changes plus the two production-side commits. The production-side workflow file remains part of the divergence and must be reconciled deliberately; this snapshot does not authorize merge, rebase, force update, or deployment.
 - The two latest app changes were re-fetched from the central branch after writing. Source-level checks confirm the English tab IDs and `aria-controls` now match, and contact errors use assertive announcements while success/informational notices remain polite. The manifest contains both change records.
 - No tests, typecheck, build, CI, Preview, browser review, accessibility tooling, or deployment was run. The branch remains an unverified integration candidate.
+
+
+## CV contact-channel semantics — integrated 2026-12-24
+
+**Change-impact review**
+- File changed: `app/cv/page.tsx` only.
+- Consumers: the bilingual CV route. The contact links, destinations, locale-specific accessible label, and visual styling are unchanged.
+- Added `role="group"` to the labelled contact-channel container so its existing accessible name is exposed as a semantic group to assistive technology.
+- No project data, credentials, metadata, or print layout changed.
+
+**Source-level verification:** the exact existing contact container was fetched and matched before the one-attribute semantic update. Change commit: `295fcc93b5b7955c8b73c4f4e56e61c716b32a1e`. Runtime accessibility verification remains pending. No tests, typecheck, build, CI, Preview, browser review, or deployment was run.
+
+**Release posture:** central integration branch only. No production merge or deployment.
