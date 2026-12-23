@@ -334,3 +334,16 @@ This is a source-map finding only. No tests, CI, Preview, or deployment were run
 **Source-level verification:** the English component was fetched before the change; the exact old tab/panel markup was matched and replaced. The resulting commit is `00d36b64a5e6bf0c0d8713b7bb56928be8fae5ed`. Runtime screen-reader and keyboard verification remains pending. No tests, build, CI, Preview, browser review, or deployment was run.
 
 **Release posture:** central integration branch only. No production merge or deployment.
+
+
+## Contact form error announcement refinement — integrated 2026-12-24
+
+**Change-impact review**
+- File changed: `components/ContactForm.tsx` only.
+- Consumers: shared contact form in Arabic and English; request handling, authentication, validation, FormData fields, and API contracts are unchanged.
+- Error notices now use `role="alert"` with an assertive live announcement so failed submissions are announced promptly to assistive technology. Success and informational notices retain the existing polite `role="status"` behavior.
+- The change does not alter visible copy, status transitions, network requests, or message delivery.
+
+**Source-level verification:** exact notice markup was fetched and matched before replacement. Change commit: `0abdf1390a474dcc36dd7bdab5e848f0bd7f2d2c`. Runtime announcement behavior remains pending assistive-technology verification. No tests, build, CI, Preview, browser review, or deployment was run.
+
+**Release posture:** central integration branch only. No production merge or deployment.
