@@ -21,15 +21,16 @@ Combine the public SEO corrections with CSP nonce/security middleware on top of 
 4. Preserve the latest `portfolio` changes to localized navigation and project/credential detail links.
 5. Preserve existing `next.config.ts` image formats and `htmlLimitedBots` while adding `poweredByHeader: false` and security response headers.
 6. Upgrade Next.js to 15.5.31 and PostCSS to the security branch's patched version range; add the PostCSS override.
-7. Port page-specific canonical, Open Graph, and Twitter metadata.
+7. Port page-specific canonical, Open Graph, and Twitter metadata across all existing public sections; complete EduNivora's previously missing social URLs/images.
 8. Add the factual `/llms.txt` App Router endpoint.
-9. Add runtime smoke coverage for root redirect, `/llms.txt`, Arabic and English canonical/social metadata and images, CSP directives/nonces, locale cookie, and same-origin API protections.
+9. Add runtime smoke coverage for root redirect, `/llms.txt`, Arabic and English home metadata, six localized project/credential/organization detail routes, CSP directives/nonces, locale cookie, and same-origin API protections.
 10. Extend bounded Next.js server readiness to five minutes, detect early server exit, and print logs on readiness failure. The previous CI log showed the server reporting Ready only after its old readiness loop had exhausted its attempts.
 
 ## Source-level reconciliation
 
-- Middleware retains the security branch's `securityContext()`, nonce generation, locale cookie handling, and internal rewrites. A direct `/` visit receives 308 to `/ar`. When `/ar` is internally rewritten to `/`, a request marker identifies that internal pass; it continues with `NextResponse.next()` and re-establishes a matching CSP nonce/header instead of redirecting.
+- Middleware retains the security branch's `securityContext()`, nonce generation, locale cookie handling, and internal rewrites. A direct `/` visit receives 308 to `/ar`. When `/ar` is internally rewritten to `/`, a request marker identifies that internal pass; it continues with `NextResponse.next()` and re-establishes a matching CSP nonce/header instead of redirecting. The default non-locale branch also uses `NextResponse.next()` rather than rewriting a URL to itself, preventing a self-rewrite loop on nested detail routes.
 - Two runtime experiments exposed redirect-loop behavior: placing the root redirect in Middleware without a marker caused `/ar` to loop; moving it to `next.config.ts` redirects also caused a loop because the redirect rule was re-applied to the internal rewrite destination. The final approach keeps the redirect in Middleware but distinguishes the internal rewrite pass.
+- A broader smoke test then exposed a self-rewrite in the default Middleware branch, which was using `NextResponse.rewrite(request.nextUrl)` after locale routing. Restoring `NextResponse.next()` fixed the nested route timeout without removing CSP headers.
 - `/llms.txt` contains a dot and is intentionally excluded by the middleware matcher, so it reaches its App Router route without locale rewriting.
 - `next.config.ts` retains `images.formats` and `htmlLimitedBots` from the latest production base while adding the security settings.
 - Root `app/layout.tsx` reads the nonce from request headers and applies it to the JSON-LD script.
@@ -37,28 +38,31 @@ Combine the public SEO corrections with CSP nonce/security middleware on top of 
 
 ## Verification state
 
-The latest source-code commit with the expanded Arabic/English metadata assertions is `cc378b11235437c55c7fb241ef953e2c6a16aeac`.
+The latest source-code commit with the corrected middleware and expanded localized route assertions is `1334c58f0edcde4b4c34ba2e76ae91b56552bc3b`.
 
-- GitHub Actions Portfolio CI run `51329760356`: **success**. Dependency installation, TypeScript validation, Next.js production build, and runtime smoke suite all passed.
-- GitHub Actions Portfolio build run `51329760426`: **success**.
-- GitHub Actions Security checks run `51329760368`: **success**. Dependency vulnerability audit and Gitleaks secret scan both passed.
+- GitHub Actions Portfolio CI run `51331033926`: **success**. Dependency installation, TypeScript validation, Next.js production build, and runtime smoke suite all passed.
+- GitHub Actions Portfolio build run `51331033834`: **success**.
+- GitHub Actions Security checks run `51331034059`: **success**. Dependency vulnerability audit and Gitleaks secret scan both passed.
 - The production build generated all 53 static pages and included `/llms.txt`, `/opengraph-image`, `/robots.txt`, `/sitemap.xml`, and Middleware.
 - Runtime smoke assertions passed:
   - Direct root returns HTTP 308 to `/ar`.
   - `/llms.txt` returns HTTP 200 and plain-text content.
   - `/ar` returns HTTP 200 with canonical URL, Open Graph title/URL/image, and Twitter card/image.
   - `/en` returns HTTP 200 with its own canonical URL, Open Graph title/URL/image, and Twitter card/image.
-  - CSP directives are present; all 23 rendered script elements carry a nonce.
+  - Arabic and English project detail routes for `aegis-titan` pass canonical, Open Graph, and Twitter metadata assertions.
+  - Arabic and English credential detail routes for `network-defense` pass canonical, Open Graph, and Twitter metadata assertions.
+  - Arabic and English EduNivora organization routes pass canonical, Open Graph, and Twitter metadata assertions.
+  - CSP directives are present; all 23 rendered script elements on the Arabic home response carry a nonce.
   - Production locale cookie is Secure.
-  - English and Arabic responses receive different per-response CSP nonces.
+  - English and Arabic home responses receive different per-response CSP nonces.
   - Session endpoint returns 200 with no-store behavior.
   - Logout and contact endpoints reject requests without same-origin protection.
 - A non-failing Node.js `punycode` deprecation warning appears in the test logs; it did not fail CI.
-- The Vercel checks for both public and admin projects are blocked by the team's daily deployment API quota. This is not a source build failure. No latest Preview deployment or protected-preview HTTP/browser inspection is claimed.
+- Vercel checks for both public and admin projects remain blocked by the team's daily deployment API quota. This is not a source build failure. No latest Preview deployment or protected-preview HTTP/browser inspection is claimed.
 
 ## Deferred checks
 
-- Obtain a fresh Vercel Preview after the deployment API quota resets and inspect the actual HTTP response headers and rendered metadata.
+- Obtain a fresh Vercel Preview after the deployment API quota resets and inspect actual HTTP response headers and rendered metadata.
 - Complete the protected-preview route check and validate the 72 sitemap URLs against HTTP status.
 - Run responsive, accessibility, performance, and full visual regression checks in their planned DIPEP phases.
 - Review PR #45 as the single integration candidate; do not merge PR #39, #40, #43, or #44 independently.
