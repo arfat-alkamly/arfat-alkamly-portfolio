@@ -1,5 +1,5 @@
 import type {Metadata,Viewport} from 'next';
-import {cookies} from 'next/headers';
+import {cookies,headers} from 'next/headers';
 import './globals.css';
 import '../components/LanguageStyles.css';
 import SiteHeader from '../components/SiteHeader';
@@ -28,6 +28,8 @@ export async function generateMetadata():Promise<Metadata>{
 export const viewport:Viewport={width:'device-width',initialScale:1,themeColor:'#EAF6FC'};
 export default async function RootLayout({children}:{children:React.ReactNode}){
  const cookieStore=await cookies();
+ const requestHeaders=await headers();
+ const nonce=requestHeaders.get('x-nonce')||undefined;
  const locale=cookieStore.get('portfolio-locale')?.value==='en'?'en':'ar';
- return <html lang={locale} dir={locale==='ar'?'rtl':'ltr'}><body><SiteHeader locale={locale}/>{children}<SiteFooter locale={locale}/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(personJsonLd).replace(/</g,'\\u003c')}} /></body></html>;
+ return <html lang={locale} dir={locale==='ar'?'rtl':'ltr'}><body><SiteHeader locale={locale}/>{children}<SiteFooter locale={locale}/><script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(personJsonLd).replace(/</g,'\\u003c')}} /></body></html>;
 }
