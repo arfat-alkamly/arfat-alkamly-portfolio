@@ -90,3 +90,9 @@ These branches require separate comparison against `portfolio`; their contents a
 
 ## 8. Exit criteria for Phase 0
 Phase 0 is complete only when the current production source and relevant sibling branches are reconciled, key architecture decisions are documented, all unknowns are explicitly listed, and a traceable Phase 1 implementation plan is approved.
+
+## 9. Additional read-only findings recorded
+- See [PHASE-0-READ-ONLY-FINDINGS-2026-12-23.md](./PHASE-0-READ-ONLY-FINDINGS-2026-12-23.md) for corrected branch divergence, admin CI run evidence, database and public-integration findings, and safety boundaries.
+- The comparison between `feat/admin-platform-foundation` and `feat/admin-vercel-runtime` is diverged (172 ahead / 11 behind), correcting the earlier preliminary estimate.
+- Current admin branch HEAD is `796a64e1e68f609a23b332f263fef2c3064c763a`; the cited successful CI runs are for `7c5a775050281328102895bdd702697343804477`, not the current HEAD.
+- The current audit package is still a read-only evidence package; it does not close Phase 0 or authorize implementation, merge, deployment, domain purchase, provider changes, or database mutation.
