@@ -442,3 +442,9 @@ This is a source-map finding only. No tests, CI, Preview, or deployment were run
 - Added the list-level `inLanguage` property so the collection and each nested proposal explicitly declare the selected locale.
 - Source-only change in `lib/structured-data.ts`; no proposal records, visible page copy, routes, or proposal status values were changed.
 - No tests, typecheck, build, CI, Preview, browser, or search-engine rich-result validation was run.
+### OAuth callback configuration preflight correction — 2026-12-24
+- A follow-up source review identified that `setSession()` ran before `authResult()` validated the configured callback origin. With an invalid production callback configuration, the response could report failure after a session had already been issued.
+- Updated the callback handler to validate the presence and URL syntax of `GOOGLE_REDIRECT_URI`, and require HTTPS in production, before code exchange or session creation.
+- Invalid callback configuration now exits through the existing failure response path before any authenticated session can be created.
+- Change commit: `7296628f29ccbcb525484c89ff7f8270450646c2`.
+- Source-level only. No tests, typecheck, build, CI, Preview, OAuth provider round-trip, browser, or production verification was run.
