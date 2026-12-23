@@ -304,3 +304,15 @@ A focused source review found that the email regular expression inside `getSessi
 - A static scan of the authentication, contact, middleware, and Next configuration files found no other matching doubled-escape patterns in the auth/contact paths; the one match in middleware is the intentional escaped-dot sequence inside the route-matcher string.
 
 **Verification boundary:** no test, build, typecheck, CI, Preview, browser, OAuth round-trip, or live session check was run. Treat the correction as source-reviewed, not runtime-verified. The OAuth/session verification gate remains open.
+
+
+## Contact session lifecycle review — 2026-12-24
+
+A source-level pass over `app/api/auth/session/route.ts`, `components/ContactForm.tsx`, and `lib/google-auth.ts` confirms:
+
+- Session status is read through a no-store endpoint and returns only the authenticated flag plus the verified email/name.
+- Logout is a same-origin-protected DELETE and clears the environment-appropriate session cookie using the same `__Host-` name, `Secure`, `HttpOnly`, `SameSite=Lax`, and root path contract used at issuance.
+- The client previously treated any resolved fetch as successful logout, including non-2xx responses. It now checks `response.ok`; on failure it keeps the user state and reports the failure instead of presenting a false success.
+- Source commit: `814e85fb9c36ab88b481a29190bb5a4a8ddd4988`.
+
+**Limits:** no cookie round-trip, browser logout, expired-session, cross-origin DELETE, or OAuth flow was exercised. The stateless signed session remains valid until expiry unless the browser successfully clears its cookie; no server-side revocation store is implemented. This is an architectural property, not a newly confirmed vulnerability.
