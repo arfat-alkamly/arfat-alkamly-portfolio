@@ -23,18 +23,18 @@ This branch is the single assembly point for the selected DIPEP public-website w
 |---|---|---|---|
 | #47 | Approved public-site engineering plan | Merged into integration | Merge commit `3381e8b5f2f40c77b5f03785f0f36577127690ac` |
 | #48 | Stage 0/1 execution backlog | Open | Retains its dependency on #47; not yet in integration |
-| #49 | Security and privacy controls | Open | Documentation dependency chain |
-| #50 | CMS portability and exit contract | Open | Documentation dependency chain |
-| #51 | Content source-of-truth map | Open | Documentation dependency chain |
-| #57 | Route/component/data map | Open | Documentation dependency chain |
-| #58 | Measured baseline and risk register | Open | Documentation dependency chain |
-| #60 | Live Stage 0 evidence update | Open | Depends on the baseline documentation chain |
-| #52 | Unique project SEO metadata | Open | Code change; CI previously reported successful |
-| #53 | Accessibility corrections | Open | Code change; CI previously reported successful |
-| #54 | Credential image optimization | Open | Code change; CI previously reported successful |
-| #55 | Avoid duplicate PR builds | Open | CI change; CI previously reported successful |
-| #56 | Localized SEO descriptions | Open | Code change; CI previously reported successful |
-| #59 | Host-prefixed authentication cookies | Open | Security change; CI previously reported successful; Preview OAuth verification remains outstanding |
+| #49 | Security and privacy controls | Merged into integration |
+| #50 | CMS portability and exit contract | Merged into integration |
+| #51 | Content source-of-truth map | Merged into integration |
+| #57 | Route/component/data map | Merged into integration |
+| #58 | Measured baseline and risk register | Merged into integration |
+| #60 | Live Stage 0 evidence update | Merged into integration |
+| #52 | Unique project SEO metadata | Merged into integration |
+| #53 | Accessibility corrections | Merged into integration |
+| #54 | Credential image optimization | Merged into integration |
+| #55 | Avoid duplicate PR builds | Merged into integration |
+| #56 | Localized SEO descriptions | Merged into integration |
+| #59 | Host-prefixed authentication cookies | Merged into integration | Preview OAuth round-trip and Set-Cookie verification remain outstanding |
 
 ## Vercel capacity constraint
 
@@ -47,6 +47,7 @@ Per the current execution instruction, this assembly step does not initiate addi
 ## Current snapshot
 
 - Integration branch created from `portfolio` baseline `a2d5b71665fc88e3b69d418a09ea0da4d8e46478`.
-- PR #47 is the only item currently merged into this branch.
-- No application code from PRs #52–#56 or #59 has been merged into this branch yet.
+- PRs #47–#60 listed above have been merged into this branch (12 PRs total).
+- The combined branch now contains the selected documentation, SEO, accessibility, image-delivery, CI, and authentication-cookie changes.
 - Production branch and production deployment have not been changed.
+- No new tests were run during this assembly, per the current execution instruction.
