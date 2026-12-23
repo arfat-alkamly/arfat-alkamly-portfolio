@@ -284,3 +284,7 @@ Assessment boundary: source and account-configuration review only. No secret val
 - This preserves fail-closed behavior: an invalid counter response propagates to the contact handler's service-unavailable path rather than bypassing the account/IP/global limits.
 - Source commit: 0ef6a99e3f5cda88705ca175048d86eca728afa5.
 - Runtime behavior against Upstash remains unverified.
+### Strict Redis counter type validation — 2026-12-24
+- The shared Redis helper now exposes the parsed result as unknown; the rate-limit helper accepts only a positive integer JSON number or a positive decimal-integer string. Null, booleans, objects, empty strings, malformed numeric strings, non-integers, and non-positive values throw and fail closed.
+- Source commit: 09f9a00ac8d630a271fa7830d824b7298c5493bf.
+- Upstash runtime response shape and failure handling remain unverified.
