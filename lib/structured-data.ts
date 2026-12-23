@@ -1,4 +1,5 @@
 import { allCredentials } from '../data/credentials';
+import type { ResearchProposal } from '../data/research-proposals';
 
 const siteUrl = 'https://arfat-phi.vercel.app';
 const person = {
@@ -62,8 +63,6 @@ export function projectJsonLd(
   };
 }
 
-
-import type { ResearchProposal } from '../data/research-proposals';
 
 export function researchJsonLd(items: ResearchProposal[], locale: 'ar' | 'en' = 'ar') {
   return {
