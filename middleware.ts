@@ -46,7 +46,10 @@ export function middleware(request:NextRequest){
  // continue to the root page instead of entering a redirect loop.
  if(pathname==='/'){
   if(request.headers.get('x-portfolio-internal-locale-rewrite')==='1'){
-   return NextResponse.next();
+   const {requestHeaders,policy}=securityContext(request);
+   const response=NextResponse.next({request:{headers:requestHeaders}});
+   if(policy)response.headers.set('Content-Security-Policy',policy);
+   return response;
   }
   const target=request.nextUrl.clone();
   target.pathname='/ar';
