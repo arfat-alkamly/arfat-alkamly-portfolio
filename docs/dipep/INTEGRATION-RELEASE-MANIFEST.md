@@ -605,3 +605,20 @@ The active credential directory uses a 148px desktop grid column and a 100px mob
 **Impact:** one image hint in `components/CredentialsDirectory.tsx`; no image files, credential data, layout dimensions, routes, or accessibility labels changed. The file was re-fetched and the new declaration confirmed. The shared stylesheet was re-fetched and confirms the 100px mobile / 148px desktop dimensions.
 
 **Limits:** source-level only; no browser srcset/network inspection, visual verification, Lighthouse, tests, build, CI, Preview, or deployment was run. Actual image-transfer or performance gains are not measured.
+
+
+## Contact API security-boundary review — 2026-12-24
+
+Reviewed the integration source for `app/api/contact/route.ts` and `lib/google-auth.ts` without running tests or changing runtime behavior. Recorded three open verification items in the security matrix and risk register:
+
+- The 12 KB request guard currently relies on declared Content-Length before multipart parsing; an independent streamed-body ceiling is not visible in this route.
+- Per-IP throttling trusts `x-real-ip` then `x-forwarded-for`; deployed proxy sanitization must be verified rather than assumed.
+- Formspree uses a hard-coded fallback form identifier when `FORMSPREE_FORM_ID` is absent; owner must confirm whether production should fail closed.
+
+These are open engineering risks/assumptions, not confirmed exploitable vulnerabilities. Existing account/global rate limits, session validation, same-origin check, field limits, provider timeout, and minimized audit payload remain present in source.
+
+Documentation commits:
+- Security matrix: `cd55eaa4857bb37eac1b3bd4359ede80d9f29f87`
+- Risk register: `b78eb0e046cbbf4a51a7a77c4e6d89a5f8f04f45`
+
+No application code, secrets, environment variables, Vercel settings, or external provider configuration changed. No tests/build/typecheck/CI/Preview/browser or deployment was run. S0-03 remains open.
