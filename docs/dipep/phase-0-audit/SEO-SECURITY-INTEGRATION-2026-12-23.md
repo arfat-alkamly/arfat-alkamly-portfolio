@@ -10,7 +10,7 @@ Combine the public SEO corrections with CSP nonce/security middleware on top of 
 - Security source: PR #40, branch `security/csp-nonce-clean-2026-12`, head `7348304e9bead3bda8ae90d74b59e0e0d3eda27e`. That branch was two commits behind the current production base.
 - Integration branch: `integration/seo-security-current-base-2026-12`, created directly from the current `portfolio` branch.
 - SEO source: PR #43, branch `fix/public-seo-metadata-2026-12`. Its page metadata and `/llms.txt` route were ported onto this current-base branch.
-- Current-base comparison: 19 commits ahead, 0 behind. The latest base changes to locale-aware navigation and detail links are retained.
+- Current-base comparison: no commits are missing from `portfolio`. The latest base changes to locale-aware navigation and detail links are retained.
 - Earlier intermediate branch `integration/seo-security-reconciliation-2026-12` was based on the older security head and is superseded. Do not use it for review or merge.
 
 ## Integrated changes
