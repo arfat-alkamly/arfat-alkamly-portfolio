@@ -469,4 +469,4 @@ This is a source-map finding only. No tests, CI, Preview, or deployment were run
 - These route metadata URLs now derive from the same canonical origin used by the root metadata, JSON-LD, sitemap, robots policy, and `llms.txt`.
 - Preserved locale paths, page slugs, titles, descriptions, image references, and existing canonical/hreflang alternates.
 - No visible content, route behavior, external service, DNS, Vercel setting, or production domain was changed.
-- Source-level verification is pending immediate re-fetch. No tests, typecheck, build, CI, Preview, browser, or search-engine validation was run.
+- Source-level re-fetch completed across 19 files: the canonical origin literal exists only in `lib/site.ts`; all 12 route-level metadata consumers and the five discovery/structured-data consumers import the shared value. The current origin and locale-specific URL paths were preserved in source. No tests, typecheck, build, CI, Preview, browser, or search-engine validation was run.
