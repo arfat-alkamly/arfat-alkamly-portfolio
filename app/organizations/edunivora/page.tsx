@@ -11,7 +11,7 @@ export async function generateMetadata():Promise<Metadata>{
  const description=en?'EduNivora is a collaborative education and technology initiative building digital products and institutional solutions.':'EduNivora مبادرة مؤسسية مشتركة في التعليم والتقنية، تعمل على تطوير منتجات رقمية وحلول مؤسسية.';
  const locale=en?'en':'ar';
  const url='https://arfat-phi.vercel.app/'+locale+'/organizations/edunivora';
- return {title,description,alternates:localizedAlternates('/organizations/edunivora',locale),openGraph:{type:'website',title,description,url},twitter:{card:'summary_large_image',title,description}};
+ return {title,description,alternates:localizedAlternates('/organizations/edunivora',locale),openGraph:{type:'website',title,description,url,images:[{url:'/opengraph-image',width:1200,height:630,alt:title}]},twitter:{card:'summary_large_image',title,description,images:['/opengraph-image']}};
 }
 const products=[
  {id:'01',name:'AcademicOS',kind:'ACADEMIC PRODUCTIVITY',ar:'منصة إنتاجية أكاديمية تساعد على تنظيم التجربة الدراسية والأعمال الأكاديمية.',en:'An academic productivity platform designed to support the organization of study and academic workflows.',repo:'https://github.com/EduNivora/AcademicOS',mark:'AOS',className:'academic'},
