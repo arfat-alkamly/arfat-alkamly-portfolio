@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const description = en
     ? 'Independent research concepts in cybersecurity engineering, defensive systems, AI security, digital forensics, and secure software.'
     : 'الهوية البحثية والمقترحات العلمية في الأمن السيبراني، الذكاء الاصطناعي، هندسة الدفاع والتحقيق الرقمي.';
-  return {title,description,alternates:localizedAlternates('/research',en?'en':'ar'),openGraph:{type:'website',title,description,url:'https://arfat-phi.vercel.app/'+(en?'en':'ar')+'/research'},twitter:{card:'summary_large_image',title,description}};
+  return {title,description,alternates:localizedAlternates('/research',en?'en':'ar'),openGraph:{type:'website',title,description,url:'https://arfat-phi.vercel.app/'+(en?'en':'ar')+'/research',images:[{url:'/opengraph-image',width:1200,height:630,alt:title}]},twitter:{card:'summary_large_image',title,description,images:['/opengraph-image']}};
 }
 
 const researchPrograms=[
