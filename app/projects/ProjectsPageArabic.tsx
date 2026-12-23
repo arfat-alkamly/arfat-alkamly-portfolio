@@ -89,7 +89,7 @@ export default function ProjectsPage({projects,filters,locale}:ProjectsPageProps
         {visible.map((p,i)=>{
           const meta=categoryMeta[p.category];
           return <Link className="project-directory-row" key={p.slug} href={'/'+locale+'/projects/'+p.slug}>
-            <div className="project-directory-visual" aria-hidden="true"><span className="project-directory-photo"><Image src={projectPhotoSrc(p.slug)} alt="" fill sizes="(max-width:520px) 136px, (max-width:760px) 146px, 156px" /></span><span className="project-directory-visual-index">{String(i+1).padStart(2,'0')}</span><small>{meta.label}</small></div>
+            <div className="project-directory-visual" aria-hidden="true"><span className="project-directory-photo"><Image src={projectPhotoSrc(p.slug)} alt="" fill sizes="(max-width:520px) 106px, (max-width:760px) 148px, 184px" /></span><span className="project-directory-visual-index">{String(i+1).padStart(2,'0')}</span><small>{meta.label}</small></div>
             <div className="project-directory-content">
               <div className="project-directory-topline"><span className="project-directory-category">{meta.name}</span><span className="project-directory-status"><i/>{projectLifecycle[p.slug]?.labelAr??p.status}</span></div>
               <h3>{p.name}</h3><b className="project-directory-label">{p.label}</b><p>{p.summary}</p>
