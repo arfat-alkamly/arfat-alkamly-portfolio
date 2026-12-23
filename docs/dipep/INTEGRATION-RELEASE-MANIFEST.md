@@ -641,3 +641,21 @@ Source re-fetch confirms the implementation. This is not yet runtime-verified: v
 
 
 Follow-up robustness refinement: stream cancellation is now guarded so a cancellation error cannot replace the intended oversized-body exception/HTTP 413 path. Source commit: `60139db181a5db0cc35fb186d09f4336db6a6b23`. This remains untested at runtime.
+
+## Trust-boundary and authentication hardening — 2026-12-24
+
+### Implemented on integration
+- Strict signed-session parsing and 30-minute expiry-window enforcement: e9dffc9d963fbfbf31ed85e090ffa351e64e2c46.
+- OAuth initiation and callback responses use Cache-Control: no-store, Pragma: no-cache, and Referrer-Policy: no-referrer: ccb1fb8c648c8b1a0ca4b4f0ccf0227e5056d8f4, 649dfac3257e350d0bb15db70dbe50bda0c78a6a.
+- Redis REST endpoint requires HTTPS, rejects URL credentials and redirects; Google JWKS/token requests and Formspree forwarding reject redirects: a2afa86fb03e8416a7dcf81a2bc41b0d37017655, 055e8d77204dd5f1320f610b9da23215c39a2251, 28594925ee47b8b5cfb42240fed758d06f17f6c5.
+- Contact request stream ceiling is 24,000 bytes to preserve bounded parsing while accommodating valid Unicode content under existing field limits: 236b472d07539d9deac38b4482b1bb89372b7044.
+
+### Read-only Vercel observations
+- Project arfat reports Node 26.x, Hobby plan, no custom Firewall configuration (default applies), and SSO protection enabled for deployments except custom domains.
+- Project-specific environment inventory returned no variables and zero hidden production variables. Shared environment-variable linkage remains unconfirmed; no secret values were decrypted.
+- Latest listed Production deployment is from portfolio at 4703b81eff6bd33e253997979e92299f55516487.
+- Vercel Git integration has automatically generated a READY Preview for the integration branch at 60139db181a5db0cc35fb186d09f4336db6a6b23. This review did not manually create, open, or test that Preview. No Vercel settings were changed.
+- Vercel documentation confirms direct-platform x-forwarded-for overwrite behavior and x-real-ip equivalence. The previous generic IP-spoofing concern is narrowed to deployments with an additional upstream proxy.
+
+### Remaining gates
+Environment inventory and targets, automatic Preview policy, Formspree endpoint ownership, Node 20/26 runtime parity, OAuth/session negative-path verification, and the sufficiency of default Vercel Firewall coverage remain open. No tests/build/typecheck/CI/browser/Preview/production validation was run; no secrets or platform settings were changed.
