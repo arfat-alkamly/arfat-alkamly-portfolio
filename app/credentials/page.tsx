@@ -8,13 +8,12 @@ import { credentialsJsonLd } from '../../lib/structured-data';
 export async function generateMetadata(): Promise<Metadata> {
   const locale = (await cookies()).get('portfolio-locale')?.value === 'en' ? 'en' : 'ar';
   const en = locale === 'en';
-  return {
-    title: en ? 'Professional Credentials Center' : 'مركز الشهادات والاعتمادات الرقمية',
-    description: en
-      ? 'Browse professional credentials and completed workshops. Open each record for its certificate, details, acquired skills, and verification.'
-      : 'تصفح الشهادات المهنية والورش المكتملة، وافتح كل سجل لمشاهدة الوثيقة والتفاصيل والمهارات وبيانات التحقق.',
-    alternates: localizedAlternates('/credentials', locale),
-  };
+  const title = en ? 'Professional Credentials Center' : 'مركز الشهادات والاعتمادات الرقمية';
+  const description = en
+    ? 'Browse professional credentials and completed workshops. Open each record for its certificate, details, acquired skills, and verification.'
+    : 'تصفح الشهادات المهنية والورش المكتملة، وافتح كل سجل لمشاهدة الوثيقة والتفاصيل والمهارات وبيانات التحقق.';
+  const url = 'https://arfat-phi.vercel.app/' + locale + '/credentials';
+  return {title,description,alternates:localizedAlternates('/credentials',locale),openGraph:{type:'website',title,description,url},twitter:{card:'summary_large_image',title,description}};
 }
 
 export default async function CredentialsPage() {
