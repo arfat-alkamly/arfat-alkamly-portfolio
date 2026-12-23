@@ -311,3 +311,13 @@ This is a source-map finding only. No tests, CI, Preview, or deployment were run
 **Source-level verification:** re-fetched both updated files from the central integration branch. Confirmed `role="group"` and its localized accessible name on the language selector; confirmed mobile `flex-wrap:nowrap`, `overflow-x:auto`, `min-width:0`, and non-shrinking, non-wrapping navigation links. No tests, build, CI, Preview, browser review, or deployment was run. Keyboard scrolling, actual viewport behavior, and screen-reader announcement remain pending runtime verification.
 
 **Release posture:** integration branch only. No changes to `portfolio`, no production merge, and no deployment.
+
+
+## Latest branch reconciliation snapshot — 2026-12-24 (after responsive navigation update)
+
+- Integration HEAD: `ffaf5cad1fcd05618aceab2dfc6f7b5537a76cbd`.
+- Production `portfolio` HEAD: `678d08d63287b6a21aa5ca96af72a0f2638839d1`.
+- GitHub compare reports the integration branch is 89 commits ahead and 2 commits behind, with the same merge base `a2d5b71665fc88e3b69d418a09ea0da4d8e46478`.
+- A reverse comparison (`integration` → `portfolio`) confirms the two production-side commits change only `.github/workflows/build.yml`; its blob SHA is `3fdf5686465a97f985e0045a76221356c1ac8169` on both branches. No production-only application source path was identified in this comparison.
+- This supersedes earlier ahead-count snapshots in this manifest. It does not remove the need for deliberate release reconciliation or authorize merge/rebase/force update.
+- The current integration HEAD includes the responsive navigation and language-control refinement recorded above. No tests, build, CI, Preview, deployment, or production operation was run.
