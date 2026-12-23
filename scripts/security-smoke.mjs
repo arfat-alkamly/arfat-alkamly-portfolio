@@ -48,6 +48,28 @@ try {
   assert.match(llmsBody, /Arfat Alkamli/i, 'llms.txt must identify the site');
   pass('llms.txt discovery endpoint');
 
+  const robots = await request('/robots.txt');
+  assert.equal(robots.status, 200, 'robots.txt must be available');
+  const robotsBody = await robots.text();
+  assert.match(robotsBody, /Sitemap:\s*https:\/\/arfat-phi\.vercel\.app\/sitemap\.xml/i, 'robots.txt must advertise the XML sitemap');
+  pass('robots.txt sitemap discovery');
+
+  const sitemap = await request('/sitemap.xml');
+  assert.equal(sitemap.status, 200, 'XML sitemap must be available');
+  assert.match(sitemap.headers.get('content-type') || '', /xml/i, 'Sitemap must use an XML content type');
+  const sitemapBody = await sitemap.text();
+  for (const route of [
+    'https://arfat-phi.vercel.app/ar',
+    'https://arfat-phi.vercel.app/en',
+    'https://arfat-phi.vercel.app/ar/projects/aegis-titan',
+    'https://arfat-phi.vercel.app/en/credentials/network-defense',
+    'https://arfat-phi.vercel.app/ar/organizations/edunivora',
+  ]) {
+    assert.ok(sitemapBody.includes(route), 'Sitemap must include ' + route);
+  }
+  assert.match(sitemapBody, /x-default/i, 'Sitemap must include x-default language alternates');
+  pass('localized XML sitemap routes and language alternates');
+
   const page = await request('/ar');
   console.log('GET /ar -> ' + page.status);
   assert.equal(page.status, 200, 'Arabic home route must return HTTP 200');
