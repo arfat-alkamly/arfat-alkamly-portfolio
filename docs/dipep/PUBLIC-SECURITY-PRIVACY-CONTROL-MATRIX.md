@@ -241,3 +241,12 @@ This is a source-level review of the current integration versions of `app/api/co
 - Negative-path tests for malformed form data, Redis failure, provider timeout/failure, and all rate-limit dimensions.
 
 **Disposition:** no application code changed in this review. Keep these items open in S0-03; do not mark contact security complete until the evidence above is recorded.
+
+
+## Contact request body ceiling implementation — 2026-12-24
+
+Follow-up to the contact-boundary review: `app/api/contact/route.ts` now defines a 12,000-byte maximum and reads the request body through a stream reader, counting actual bytes before multipart/form-data parsing. It cancels the reader and returns HTTP 413 when the stream exceeds the limit. Missing/unsupported content types and malformed form parsing return HTTP 400. The existing Content-Length precheck remains as an early rejection, not as the sole size control.
+
+Source-level re-fetch confirmed the stream reader, byte counter, limit constant, cancellation path, and status handling in commit `4f1c21957c7808339fc307be0afced614c712ab9`.
+
+**Still unverified:** runtime behavior for browser-generated multipart boundaries, chunked requests, oversized streams, malformed multipart payloads, and interaction with the Vercel request-body ceiling. Keep R-11 open as implementation-pending-verification; do not claim the request boundary is security-tested. The trusted proxy IP header and Formspree fallback findings remain open.
