@@ -13,13 +13,15 @@ export async function redis(command:string[]){
  if(url.protocol!=='https:'||url.username||url.password)throw new Error('عنوان مخزن الحماية غير آمن.');
  const r=await fetch(url,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(command),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(5000)});
  if(!r.ok)throw new Error('تعذر الوصول إلى مخزن الحماية.');
- const d=await r.json();if(d.error)throw new Error('تعذر تنفيذ عملية الحماية.');return d.result as string|null;
+ const d=await r.json();if(d.error)throw new Error('تعذر تنفيذ عملية الحماية.');return d.result as unknown;
 }
 export async function rate(key:string,limit:number,seconds:number){
  const script="local n=redis.call('INCR',KEYS[1]); if n==1 then redis.call('EXPIRE',KEYS[1],ARGV[1]); end; return n";
  const result=await redis(['EVAL',script,'1',key,String(seconds)]);
- if(result===null||result===undefined||result==='')throw new Error('تعذر التحقق من حد الطلبات.');
- const n=Number(result);
+ let n:number;
+ if(typeof result==='number')n=result;
+ else if(typeof result==='string'&&/^[1-9][0-9]*$/.test(result))n=Number(result);
+ else throw new Error('استجابة حد الطلبات غير صالحة.');
  if(!Number.isSafeInteger(n)||n<1)throw new Error('استجابة حد الطلبات غير صالحة.');
  return n<=limit;
 }
