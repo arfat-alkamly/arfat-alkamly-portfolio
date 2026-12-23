@@ -596,3 +596,12 @@ The featured AEGIS-TITAN visual uses the dedicated `public/projects/project-artw
 **Source-level confirmation:** both updated files were re-fetched after the commits and the new sizes declaration was present. The shared CSS dimensions were re-fetched and matched all three declared breakpoints.
 
 **Limits:** no browser network inspection, generated srcset inspection, visual regression, Lighthouse, build, tests, CI, Preview, or deployment was run. The correction aligns the browser's requested image candidate sizing with authored CSS; actual transfer-size or LCP improvement remains unmeasured.
+
+
+## Credential-directory thumbnail responsive sizing correction — 2026-12-24
+
+The active credential directory uses a 148px desktop grid column and a 100px mobile grid column (at the stylesheet's mobile breakpoint). Its previous Next Image `sizes` value advertised 110px mobile and 148px otherwise. Updated the declaration to `sizes="(max-width: 760px) 100px, 148px"` to align the responsive source-size hint with the authored grid dimensions.
+
+**Impact:** one image hint in `components/CredentialsDirectory.tsx`; no image files, credential data, layout dimensions, routes, or accessibility labels changed. The file was re-fetched and the new declaration confirmed. The shared stylesheet was re-fetched and confirms the 100px mobile / 148px desktop dimensions.
+
+**Limits:** source-level only; no browser srcset/network inspection, visual verification, Lighthouse, tests, build, CI, Preview, or deployment was run. Actual image-transfer or performance gains are not measured.
