@@ -73,3 +73,31 @@ This confirms that the integration branch already contains the current productio
 The older open PRs #24 and #26 are broad, overlapping historical branches. They are not automatically included: their changes must be evaluated against the current integrated source and retained only when they add still-missing, non-conflicting value. PRs #39/#40/#43/#44 are superseded by #45 and must not be reintroduced separately.
 
 No new tests were run as part of this reconciliation note. The current production deployment remains the existing READY deployment on `portfolio`; this integration branch is not deployed.
+
+
+## Detailed legacy PR disposition — #24 and #26
+
+### PR #24 — credentials archive and mobile navigation
+
+Source-level comparison against the integration branch reports five legacy paths. The current integration has since moved the credentials page to `CredentialsCenter`, so the old `CertificatePreview.tsx` and legacy credentials page components are not the active rendering path. The contrast/accessibility work overlaps with PR #53, and certificate image delivery was independently modernized in PR #54. The old PR's active-navigation `scrollIntoView` effect is not copied: the current header already owns locale and document-direction synchronization, and automatic scrolling needs a dedicated UX review before reintroduction.
+
+**Disposition:** do not merge PR #24. No remaining change from it is currently approved for direct port. Reassess active-nav centering only if mobile navigation evidence shows a real usability gap.
+
+### PR #26 — technical SEO and OPSEC
+
+This branch contains 30 changed paths against its old merge base and must not be treated as a safe patch set. The current integration already contains the shared 17-lab directory and bilingual explorers (`app/labs/page.tsx` imports `data/labs-directory.ts`), plus the accessible topic selector and session-persistent topic behavior in `components/ContactForm.tsx`. Its older page/layout/SEO changes overlap with the newer production reconciliation in PR #45 and the current `lib/seo.ts`, `app/robots.ts`, `app/sitemap.ts`, and `lib/structured-data.ts` implementations.
+
+The remaining architectural value is narrower:
+- Research proposals are still embedded separately in the Arabic and English research page modules. PR #26's move toward explicit proposal data and research-specific structured data is a candidate for a fresh, carefully scoped refactor.
+- The old PR's identity/job-title strings and author metadata must not be copied; they need to follow the current approved public identity and truthful role wording.
+- No whole-PR merge, cherry-pick, or direct replacement of current SEO/security files is authorized by this reconciliation.
+
+**Disposition:** do not merge PR #26. Extract only independently reviewed research-content/data improvements into a new branch based on the current integration head. Keep the current production SEO/CSP implementation authoritative.
+
+## Current source-of-truth observations
+
+- Skills: `app/skills/SkillsExplorer.tsx` and `app/skills/SkillsExplorerEnglish.tsx` each hold their own localized skill-domain content. `data/skills.ts` is a separate legacy flat catalogue and is not the active Skills page source. The CV also has a separate curated skill summary. These are distinct content views, not yet one canonical dataset; do not replace one with another without a field-level reconciliation.
+- Labs: `data/labs-directory.ts` is the active shared dataset consumed by both locale explorers. The older `data/labs.ts` should be treated as legacy until import usage is confirmed.
+- Research: Arabic proposals remain inline in `app/research/page.tsx`; English proposals remain inline in `app/research/ResearchPageEnglish.tsx`. The current `lib/structured-data.ts` does not yet expose research-proposal JSON-LD. A future refactor must preserve all 13 proposals in both locales, their statuses, and the explicit distinction between proposals and published research.
+
+No tests were run for this source-level reconciliation. No application changes were made to `portfolio`, no Preview was deployed, and no production release was performed.
