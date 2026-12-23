@@ -13,6 +13,22 @@ function pass(message) {
   console.log('PASS: ' + message);
 }
 
+
+async function assertSeoRoute(path, label) {
+  const response = await request(path);
+  assert.equal(response.status, 200, label + ' must return HTTP 200');
+  const html = await response.text();
+  const canonical = html.match(/<link[^>]+rel="canonical"[^>]+href="([^"]+)"/i);
+  assert.ok(canonical, label + ' must expose a canonical URL');
+  assert.equal(new URL(canonical[1], base).pathname, path, label + ' canonical URL must match its localized route');
+  assert.match(html, /property="og:title"/i, label + ' must expose Open Graph title');
+  assert.match(html, /property="og:url"/i, label + ' must expose Open Graph URL');
+  assert.match(html, /property="og:image"/i, label + ' must expose Open Graph image');
+  assert.match(html, /name="twitter:card"/i, label + ' must expose Twitter card metadata');
+  assert.match(html, /name="twitter:image"/i, label + ' must expose Twitter image');
+  pass(label + ' canonical and social metadata');
+}
+
 try {
   console.log('Security smoke target: ' + base);
 
@@ -93,6 +109,13 @@ try {
   const nonceEn = englishCsp.match(/'nonce-([^']+)'/)?.[1];
   assert.ok(nonceAr && nonceEn && nonceAr !== nonceEn, 'Each response must receive a fresh CSP nonce');
   pass('English route and per-response nonce rotation');
+
+  await assertSeoRoute('/ar/projects/aegis-titan', 'Arabic project detail');
+  await assertSeoRoute('/en/projects/aegis-titan', 'English project detail');
+  await assertSeoRoute('/ar/credentials/network-defense', 'Arabic credential detail');
+  await assertSeoRoute('/en/credentials/network-defense', 'English credential detail');
+  await assertSeoRoute('/ar/organizations/edunivora', 'Arabic organization profile');
+  await assertSeoRoute('/en/organizations/edunivora', 'English organization profile');
 
   const session = await request('/api/auth/session');
   console.log('GET /api/auth/session -> ' + session.status);
