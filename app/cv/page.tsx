@@ -107,10 +107,10 @@ export default async function CVPage(){
     </div>
     <div className={styles.contact} role="group" aria-label={isArabic?'قنوات التواصل المهنية':'Professional contact channels'}>
      <a href="mailto:alkamlyrfat@gmail.com">alkamlyrfat@gmail.com</a>
-     <a href="https://www.linkedin.com/in/arfat-alkamly-399676409" target="_blank" rel="noreferrer">LinkedIn / arfat-alkamly</a>
-     <a href="https://github.com/arfat-alkamly" target="_blank" rel="noreferrer">GitHub / arfat-alkamly</a>
-     <a href={`https://orcid.org/${orcid}`} target="_blank" rel="noreferrer">ORCID / {orcid}</a>
-     <a href={siteUrl} target="_blank" rel="noreferrer">arfat-phi.vercel.app</a>
+     <a href="https://www.linkedin.com/in/arfat-alkamly-399676409" target="_blank" rel="noopener noreferrer">LinkedIn / arfat-alkamly</a>
+     <a href="https://github.com/arfat-alkamly" target="_blank" rel="noopener noreferrer">GitHub / arfat-alkamly</a>
+     <a href={`https://orcid.org/${orcid}`} target="_blank" rel="noopener noreferrer">ORCID / {orcid}</a>
+     <a href={siteUrl} target="_blank" rel="noopener noreferrer">arfat-phi.vercel.app</a>
      <span>{t.location}</span>
     </div>
    </header>
@@ -140,7 +140,7 @@ export default async function CVPage(){
       </div>
       <div className={styles.projectLinks}>
        <a href={`${siteUrl}/${locale}/projects/${project.slug}`}>{isArabic?'عرض ملف المشروع':'View project'}</a>
-       {project.repository&&<a href={project.repository} target="_blank" rel="noreferrer">{isArabic?'مستودع GitHub':'GitHub repository'}</a>}
+       {project.repository&&<a href={project.repository} target="_blank" rel="noopener noreferrer">{isArabic?'مستودع GitHub':'GitHub repository'}</a>}
       </div>
       <p>{t.projectRole[project.slug as keyof typeof t.projectRole]}</p>
       <p className={styles.stack}><b>{t.stackLabel}:</b> {project.stack.join(' · ')}</p>
@@ -153,7 +153,7 @@ export default async function CVPage(){
     <ul className={styles.certifications}>
      {credentials.map(credential=><li key={credential.id}>
       <span><strong>{credential.name}</strong><small>{credential.issuer}</small></span>
-      <a href={`https://www.credly.com/badges/${credential.id}/public_url`} target="_blank" rel="noreferrer">{t.verify}</a>
+      <a href={`https://www.credly.com/badges/${credential.id}/public_url`} target="_blank" rel="noopener noreferrer">{t.verify}</a>
      </li>)}
     </ul>
    </section>
@@ -163,7 +163,7 @@ export default async function CVPage(){
     <div className={styles.education}>
      <p>{t.educationLine}</p>
      <p>{t.leadership}</p>
-     <p><a href="https://t.me/USF_CS_manar_CYS_3" target="_blank" rel="noreferrer">{isArabic?'القناة العلمية الرسمية':'Scientific committee channel'}</a></p>
+     <p><a href="https://t.me/USF_CS_manar_CYS_3" target="_blank" rel="noopener noreferrer">{isArabic?'القناة العلمية الرسمية':'Scientific committee channel'}</a></p>
     </div>
     <div className={styles.academicFocus}>
      <h3>{t.academicFocus}</h3>
