@@ -255,3 +255,11 @@ This is a source-map finding only. No tests, CI, Preview, or deployment were run
 
 - Updated `robots.ts` to disallow crawler discovery of the `/api` path while retaining the public-site allow rule and sitemap/host declarations.
 - This is a crawler directive only, not an access-control or API security boundary. API authorization, rate limiting, and server-side controls remain independently required.
+
+
+## Production divergence recheck — 2026-12-24
+
+- Latest GitHub comparison reports `integration/dipep-public-site-2026-12` is 78 commits ahead of `portfolio` and 2 commits behind; branches remain diverged from merge base `a2d5b71665fc88e3b69d418a09ea0da4d8e46478`.
+- The production-only comparison lists only `.github/workflows/build.yml`. Its file blob SHA is identical on both branches (`3fdf5686465a97f985e0045a76221356c1ac8169`), so no unique production-side file content was found in this comparison.
+- This does not justify a blind merge, rebase, or force update. Preserve the central integration branch and resolve divergence only during the planned release-integration stage after verification and owner approval.
+- No production merge, deployment, test, build, CI, or Preview operation was performed.
