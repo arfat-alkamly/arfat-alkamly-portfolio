@@ -13,7 +13,15 @@ export default function ContactForm({locale='ar'}:{locale?:'ar'|'en'}){
  useEffect(()=>{try{const saved=sessionStorage.getItem(TOPIC_STORAGE_KEY);const selected=topics.find(item=>item.value===saved);if(selected){setTopic(selected.value);setSubject(en?selected.label:selected.arLabel);}}catch{}},[en]);
  useEffect(()=>{void refresh();const params=new URLSearchParams(window.location.search);if(params.get('auth')==='failed')setNotice(en?'Google account verification failed. Please try again.':'تعذر تأكيد حساب Google. حاول مرة أخرى.');if(params.has('auth'))window.history.replaceState({},'',window.location.pathname);},[en]);
  function chooseTopic(value:string){const selected=topics.find(item=>item.value===value);setTopic(value);setSubject(selected?(en?selected.label:selected.arLabel):'');try{sessionStorage.setItem(TOPIC_STORAGE_KEY,value);}catch{}}
- async function logout(){await fetch('/api/auth/session',{method:'DELETE'});setUser(null);setNotice(en?'Account disconnected.':'تم فصل الحساب.');}
+ async function logout(){
+  try{
+   const response=await fetch('/api/auth/session',{method:'DELETE'});
+   if(!response.ok)throw new Error('Session could not be cleared.');
+   setUser(null);setStatus('idle');setNotice(en?'Account disconnected.':'تم فصل الحساب.');
+  }catch{
+   setStatus('error');setNotice(en?'Unable to disconnect the account. Please try again.':'تعذر فصل الحساب. حاول مرة أخرى.');
+  }
+ }
  async function submit(event:FormEvent<HTMLFormElement>){
   event.preventDefault();if(!user||status==='sending')return;
   const form=event.currentTarget;setStatus('sending');setNotice('');
