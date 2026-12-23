@@ -225,3 +225,16 @@ This is a source-map finding only. No tests, CI, Preview, or deployment were run
 
 - Replaced the decorative `EST. DIGITAL INITIATIVE` label in the EduNivora profile with `COLLABORATIVE INITIATIVE`.
 - This avoids implying an establishment date or formal registration status that the public profile does not document. The equal co-founder presentation and the three linked organization repositories remain unchanged.
+
+
+## Credentials and bilingual labs refinement — integrated
+
+- Replaced the Cisco-branded mark in the shared credentials-center hero with a neutral credential symbol. The directory contains multiple issuers, including Cisco digital badges and SHIRAA workshop certificates; the former Cisco-only mark incorrectly suggested the whole center belonged to one issuer.
+- Audited all 17 credential records: 9 professional records have distinct badge IDs; 8 workshop records have distinct certificate codes. No duplicate slugs, badge IDs, or workshop codes were found. Required bilingual titles, issuer/program fields, dates, summaries, descriptions, and image paths are populated.
+- Compared all 17 referenced certificate image paths against the integration branch's `public/certificates/previews` and `public/certificates/shiraa-2026` directories. All 17 referenced images exist in source (9 professional previews and 8 workshop images).
+- Replaced repeated generic English lab details with project-specific English content for all 17 lab records: goal, environment, objectives, workflow, safety boundary, and expected outputs. English category/title/summary mappings and status translations were checked for full ID/category/status coverage.
+- The Arabic and English lab explorers continue to use the shared `data/labs-directory.ts` records; the English explorer applies locale-specific detail records at presentation time. No lab count or Arabic source content was changed.
+- Reviewed the English project archive component: project-card summaries and labels use its English copy map, and lifecycle labels use the English label field. No change was needed there.
+- The EduNivora page still presents two co-founders equally and links the three organization repositories; the ambiguous establishment-style label had already been replaced in the preceding update.
+
+**Verification status:** source-level checks and GitHub directory listings only. Certificate image paths exist in the integration branch; this does not verify image rendering or external Credly availability. All 17 lab IDs have English detail records and all observed status/category mappings are covered. No tests, build, CI, Preview, browser review, or deployment were run.
