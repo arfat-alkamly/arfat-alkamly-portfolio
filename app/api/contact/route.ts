@@ -56,7 +56,7 @@ export async function POST(request:NextRequest){
   if(!accountOk||!ipOk||!globalOk)return NextResponse.json({error:'تم بلوغ حد الإرسال المسموح. حاول لاحقًا.'},{status:429});
   const formId=process.env.FORMSPREE_FORM_ID||'myeenwaq';
   if(!/^[a-zA-Z0-9]+$/.test(formId))return NextResponse.json({error:'إعداد استقبال الرسائل غير صالح.'},{status:503});
-  const response=await fetch('https://formspree.io/f/'+formId,{method:'POST',headers:{Accept:'application/json','Content-Type':'application/json'},body:JSON.stringify({name,email,_replyto:session.email,_subject:subject,message}),cache:'no-store',signal:AbortSignal.timeout(10000)});
+  const response=await fetch('https://formspree.io/f/'+formId,{method:'POST',headers:{Accept:'application/json','Content-Type':'application/json'},body:JSON.stringify({name,email,_replyto:session.email,_subject:subject,message}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(10000)});
   if(!response.ok)return NextResponse.json({error:'لم يتم قبول الرسالة. حاول لاحقًا.'},{status:502});
   try{
    await redis(['LPUSH','contact:audit',JSON.stringify({account:emailKey,at:new Date().toISOString(),ip:ipKey})]);
