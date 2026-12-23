@@ -41,12 +41,6 @@ function securityContext(request:NextRequest){
 export function middleware(request:NextRequest){
  const {pathname}=request.nextUrl;
 
- // Canonical public entry point: redirect the exact root to the Arabic locale.
- if(pathname==='/'){
-  const target=request.nextUrl.clone();
-  target.pathname='/ar';
-  return NextResponse.redirect(target,308);
- }
 
  if(pathname.startsWith('/_next')||pathname.startsWith('/api/')||pathname==='/api'||pathname.includes('.')||pathname.startsWith('/.well-known')){
   return NextResponse.next();
