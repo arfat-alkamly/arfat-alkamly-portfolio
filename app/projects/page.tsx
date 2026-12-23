@@ -5,5 +5,10 @@ import ProjectsExplorerEnglish from './ProjectsExplorerEnglish';
 import type {Metadata} from 'next';
 import {localizedAlternates} from '../../lib/seo';
 import {projects,projectFilters} from '../../data/projects';
-export async function generateMetadata():Promise<Metadata>{const en=(await cookies()).get('portfolio-locale')?.value==='en';return en?{title:'Engineering Projects',description:'Selected cybersecurity, software engineering, and academic projects with technical context, documented contributions, and available evidence.',alternates:localizedAlternates('/projects','en')}:{title:'المشاريع الهندسية والتقنية',description:'مجموعة من المشاريع الشخصية والأكاديمية والتعاونية في الأمن السيبراني وهندسة البرمجيات، مع توضيح التقنيات والمساهمات والأدلة المتاحة.',alternates:localizedAlternates('/projects','ar')}}
+export async function generateMetadata():Promise<Metadata>{
+ const en=(await cookies()).get('portfolio-locale')?.value==='en';
+ const title=en?'Engineering Projects':'المشاريع الهندسية والتقنية';
+ const description=en?'Selected cybersecurity, software engineering, and academic projects with technical context, documented contributions, and available evidence.':'مجموعة من المشاريع الشخصية والأكاديمية والتعاونية في الأمن السيبراني وهندسة البرمجيات، مع توضيح التقنيات والمساهمات والأدلة المتاحة.';
+ return {title,description,alternates:localizedAlternates('/projects',en?'en':'ar'),openGraph:{type:'website',title,description,url:'https://arfat-phi.vercel.app/'+(en?'en':'ar')+'/projects',images:[{url:'/opengraph-image',width:1200,height:630,alt:title}]},twitter:{card:'summary_large_image',title,description,images:['/opengraph-image']}};
+}
 export default async function ProjectsPage(){const en=(await cookies()).get('portfolio-locale')?.value==='en';return en?<ProjectsExplorerEnglish projects={projects} filters={projectFilters} locale="en"/>:<ProjectsPageArabic projects={projects} filters={projectFilters} locale="ar"/>}
