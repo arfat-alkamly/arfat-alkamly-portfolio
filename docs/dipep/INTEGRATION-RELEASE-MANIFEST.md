@@ -347,3 +347,13 @@ This is a source-map finding only. No tests, CI, Preview, or deployment were run
 **Source-level verification:** exact notice markup was fetched and matched before replacement. Change commit: `0abdf1390a474dcc36dd7bdab5e848f0bd7f2d2c`. Runtime announcement behavior remains pending assistive-technology verification. No tests, build, CI, Preview, browser review, or deployment was run.
 
 **Release posture:** central integration branch only. No production merge or deployment.
+
+
+## Integration reconciliation snapshot after accessibility refinements — 2026-12-24
+
+- Latest central integration commit: `b578febcd4af3322c0124f99419e87d54c3f21d0` (manifest update).
+- Latest app-source commits in this work: `00d36b64a5e6bf0c0d8713b7bb56928be8fae5ed` (English profile tab relationships) and `0abdf1390a474dcc36dd7bdab5e848f0bd7f2d2c` (contact error announcements).
+- GitHub compare reports integration is 94 commits ahead and 2 commits behind `portfolio`; status remains `diverged`.
+- The compare lists the known integration application/documentation changes plus the two production-side commits. The production-side workflow file remains part of the divergence and must be reconciled deliberately; this snapshot does not authorize merge, rebase, force update, or deployment.
+- The two latest app changes were re-fetched from the central branch after writing. Source-level checks confirm the English tab IDs and `aria-controls` now match, and contact errors use assertive announcements while success/informational notices remain polite. The manifest contains both change records.
+- No tests, typecheck, build, CI, Preview, browser review, accessibility tooling, or deployment was run. The branch remains an unverified integration candidate.
