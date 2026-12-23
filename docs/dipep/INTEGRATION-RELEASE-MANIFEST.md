@@ -418,3 +418,10 @@ This is a source-map finding only. No tests, CI, Preview, or deployment were run
 **Verification status:** source-level review only. No tests, typecheck, build, CI, Preview, OAuth round-trip, browser navigation, or production operation was run. Cookie emission, configured redirect behavior, and Host-header resistance require later Preview verification.
 
 **Release posture:** central integration branch only. No merge to portfolio and no deployment.
+## Provenance & Attribution Ledger — initial S1.3 deliverable — 2026-12-24
+
+- Added `docs/dipep/PROVENANCE-AND-ATTRIBUTION-LEDGER.md` (commit `f43f2e3977925a69862a9738a60cca5f9a2c09f6`).
+- Updated `docs/dipep/PUBLIC-CONTENT-SOURCE-OF-TRUTH-INVENTORY.md` to reference the ledger and clarify evidence classes and remaining owner-review work.
+- The ledger maps public claim families to source locations, evidence types, disclosure rules, and unresolved review items. It separates repository presence from implementation, demonstration, validation, and production readiness.
+- The ledger is source-mapped only, not owner-approved and not proof of independent verification. It does not expose private evidence or implement CMS/database functionality.
+- No application behavior, database, CMS, dependency, workflow, environment, production setting, or deployment was changed in this documentation unit.
