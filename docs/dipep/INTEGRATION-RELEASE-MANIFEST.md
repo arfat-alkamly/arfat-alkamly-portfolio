@@ -464,3 +464,9 @@ This is a source-map finding only. No tests, CI, Preview, or deployment were run
 - Replaced the stale Section 5 wording that described PR #59 as merely proposed with the current integration-source state for production `__Host-` cookies, OAuth callback-origin/preflight hardening, and minimized contact audit records.
 - Kept runtime verification, historical Redis records/external consumers, and Formspree processor review explicitly open.
 - Documentation-only update to `docs/dipep/PUBLIC-SECURITY-PRIVACY-CONTROL-MATRIX.md`; no application behavior changed.
+### Route metadata canonical-origin reconciliation — 2026-12-24
+- Extended the shared `lib/site.ts` origin to route-level Open Graph metadata across Home, About, CV, Projects (index and detail), Skills, Labs, Research, Credentials (index and detail), Contact, and EduNivora.
+- These route metadata URLs now derive from the same canonical origin used by the root metadata, JSON-LD, sitemap, robots policy, and `llms.txt`.
+- Preserved locale paths, page slugs, titles, descriptions, image references, and existing canonical/hreflang alternates.
+- No visible content, route behavior, external service, DNS, Vercel setting, or production domain was changed.
+- Source-level verification is pending immediate re-fetch. No tests, typecheck, build, CI, Preview, browser, or search-engine validation was run.
