@@ -238,3 +238,14 @@ This is a source-map finding only. No tests, CI, Preview, or deployment were run
 - The EduNivora page still presents two co-founders equally and links the three organization repositories; the ambiguous establishment-style label had already been replaced in the preceding update.
 
 **Verification status:** source-level checks and GitHub directory listings only. Certificate image paths exist in the integration branch; this does not verify image rendering or external Credly availability. All 17 lab IDs have English detail records and all observed status/category mappings are covered. No tests, build, CI, Preview, browser review, or deployment were run.
+
+
+## Localized structured-data corrections — integrated
+
+- Credential-center JSON-LD now accepts the active locale and localizes the ItemList name/description, each credential title/summary, issuer, credential category, canonical item URL, and `inLanguage`.
+- Credential issue-date strings are converted to ISO date values before being emitted as `dateCreated`; all 17 current date strings were source-checked as parseable. English-only competency labels are omitted from Arabic JSON-LD rather than leaking untranslated values.
+- English project-detail JSON-LD now receives the English project title/summary from the page's localized copy map instead of reusing the Arabic summary from the shared project catalogue.
+- Arabic project JSON-LD continues to use the Arabic catalogue summary. Research JSON-LD was reviewed and already receives locale-matched Arabic/English proposal datasets and locale-specific URLs.
+- The localized credential page passes its resolved locale to `credentialsJsonLd`.
+
+**Verification status:** source-level call-site and field checks only. No structured-data validator, search-engine test, build, test suite, CI, Preview, browser verification, or deployment was run.
