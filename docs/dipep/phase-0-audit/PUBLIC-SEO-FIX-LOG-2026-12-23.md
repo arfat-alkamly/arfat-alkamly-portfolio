@@ -2,51 +2,68 @@
 
 ## Scope
 
-Read-only audit findings were translated into a separate fix branch. The production branch `portfolio` was not modified. No production deployment, database write, environment-variable change, or DNS change was performed.
+Read-only audit findings were translated into an isolated fix branch. The production branch `portfolio` was not modified. No production deployment, database write, environment-variable change, or DNS change was performed.
 
-## Changes implemented on this branch
+## Changes implemented
 
 | Finding | Change | State |
 |---|---|---|
-| `/llms.txt` returned 404 | Added an App Router text route at `app/llms.txt/route.ts` with a concise, factual site index and discovery links | Implemented; route included in successful Next.js build; HTTP response still needs preview access |
-| Root `/` did not issue the approved Arabic canonical redirect | Middleware now returns HTTP 308 to `/ar` for the exact root path | Implemented; HTTP redirect behavior not yet externally verified |
-| Twitter metadata inherited generic homepage values | Added page-specific Twitter title and description to home, about, CV, skills, projects index, project details, labs, research, credentials index/details, contact, and EduNivora | Implemented; compile passed; rendered metadata still needs preview access |
-| Open Graph metadata did not consistently identify the page URL | Added page-specific title/description and explicit URLs on the affected page metadata | Implemented; compile passed; rendered metadata still needs preview access |
+| `/llms.txt` returned 404 | Added an App Router text route at `app/llms.txt/route.ts` with a concise, factual site index, discovery links, explicit plain-text content type, cache policy, and `nosniff` | Implemented; route appears in a successful build manifest; HTTP response still awaits authorized preview access |
+| Root `/` did not issue the approved Arabic canonical redirect | Middleware returns HTTP 308 to `/ar` for the exact root path | Implemented; redirect response has not been externally inspected |
+| Twitter metadata inherited generic homepage values | Added locale-aware page titles/descriptions and explicit social images across home, about, CV, skills, projects index/details, labs, research, credentials index/details, contact, and EduNivora | Implemented in source; full latest-commit build still pending |
+| Open Graph metadata did not consistently identify the page URL | Added page-specific title, description, canonical page URL, and an explicit image for each affected page; credential details use their own certificate image | Implemented in source; full latest-commit build still pending |
+| Nested metadata could replace parent social-image defaults | Explicitly supplied Open Graph and Twitter images in page-level metadata objects rather than relying on parent layout inheritance | Source-reviewed across all 12 metadata-bearing route files |
+
+## Source-level review
+
+- `localizedAlternates()` builds locale-specific canonical URLs and `ar`, `en`, and `x-default` language alternates.
+- The root redirect is limited to the exact `/` path.
+- Middleware matcher excludes dotted paths, so `/llms.txt` bypasses locale rewriting and reaches its App Router route.
+- The about-page portrait image path is already used by the existing page UI.
+- The shared social preview image route exists at `app/opengraph-image.tsx`.
+- The sitemap continues to enumerate the existing localized pages, project details, and credential details; no invented content types or new public sections were added.
 
 ## Branch and baseline
 
 - Base branch: `portfolio`
 - Base commit: `1498ccb4a7bbfe13e59ef1becdbe2587064cca5a`
 - Fix branch: `fix/public-seo-metadata-2026-12`
-- Branch HEAD when this verification was recorded: `c7fffae56325a82aec887bcc17bc064f086b0d74`
-- The fix branch is 15 commits ahead and 0 behind the base.
+- Latest source commit at this record: `03c3b312820dd03d071a85b9a5dc17ac95004464`
+- Branch comparison: 25 commits ahead, 0 behind the base.
+- Changed source scope remains limited to 13 public-site files plus this log.
 
-## Verification results
+## Build and deployment evidence
 
-### Public Vercel project — `arfat`
+### Successful Preview builds
 
-- Deployment ID: `dpl_EhAq2zrGyn76vrtZgPqPBg8jbhJT`
-- Preview URL: `https://arfat-m1yax34dh-arfat-alkamly.vercel.app`
-- Branch alias: `https://arfat-git-fix-public-seo-metadata-2026-12-arfat-alkamly.vercel.app`
-- Deployment state: `READY`.
-- Build log reports `Compiled successfully in 4.1s` and `Build Completed in /vercel/output [34s]`.
-- Build route manifest includes `/llms.txt`, `/robots.txt`, and `/sitemap.xml`.
-- GitHub combined status for the public `arfat` deployment is `success`.
-- External preview fetch attempts returned `login_required` for all tested paths because Vercel Deployment Protection is enabled. Therefore the HTTP 308, text content type/body, page metadata, and route rendering are NOT claimed as verified.
+- Earlier public Preview `dpl_EhAq2zrGyn76vrtZgPqPBg8jbhJT` reached `READY`; its build log reported successful compilation and included `/llms.txt`, `/robots.txt`, and `/sitemap.xml` in the route manifest.
+- Preview `dpl_5KXXuUM8eAifHttH76cBLqsxHR8t` reached `READY` for commit `1a60a0932cd9d9b7feabcb3b47295eba85000a91`. Its log reports Next.js compilation in 4.7 seconds, lint/type validation, and generation of all 53 static pages.
+- Important scope limit: the latter deployment predates the final social-image additions to project detail and projects index. It does not validate the latest branch HEAD.
 
-### Separate admin Vercel project — `dipep-admin`
+### Latest commit checks
 
-- Its deployment for this branch failed during build-container initialization with `NOW_SANDBOX_WORKER_ROOTDIR_NOT_EXIST`: configured Root Directory `apps/admin` does not exist in this public-site branch.
-- This is a separate Vercel project and not a failure of the public `arfat` build. The admin project's settings and source were not changed as part of this SEO task.
-- Do not treat the admin deployment failure as a regression introduced in the public site; it reflects that this branch is based on `portfolio`, which does not contain `apps/admin`.
+- GitHub combined status for latest source commit `03c3b312820dd03d071a85b9a5dc17ac95004464` reports Vercel checks as failed with a Vercel `build-rate-limit` target. This is a deployment quota/rate-limit result, not a reported TypeScript or Next.js compilation error.
+- Therefore the latest source changes have been reviewed and written, but a successful build for the exact latest HEAD is not yet claimed.
+
+### Protected Preview access
+
+- External preview fetches returned `login_required` because Vercel Deployment Protection is enabled.
+- The browser-based inspection could not be started because the TinyFish wallet balance was insufficient.
+- Therefore HTTP 308, `Location: /ar`, `/llms.txt` HTTP status/content type/body, and rendered metadata values remain unverified. No claim is made that all 72 sitemap URLs return HTTP 200.
+
+## Separate admin project
+
+- The `dipep-admin` Vercel project failed for this public-site branch because its configured Root Directory is `apps/admin`, which is absent from the `portfolio` base branch.
+- This is a separate project configuration/source mismatch, not a failure of the public `arfat` Next.js build. No admin project settings or source were changed in this task.
 
 ## Deferred verification
 
-- Obtain authorized access to the protected Preview, then validate root HTTP 308 and `Location: /ar`.
+- Build the exact latest branch HEAD after the Vercel build quota permits.
+- Obtain authorized access to the protected Preview and validate root HTTP 308 and `Location: /ar`.
 - Confirm `/llms.txt` returns HTTP 200 and `text/plain; charset=utf-8`.
-- Inspect page-level canonical, Open Graph, and Twitter tags in Arabic and English.
-- Validate all 72 sitemap routes against HTTP status and rendered page metadata on the Preview.
-- Run responsive, accessibility, interaction, and performance checks at the appropriate project phase.
+- Inspect canonical, Open Graph, and Twitter tags in both Arabic and English.
+- Validate all 72 sitemap URLs against HTTP status and rendered metadata.
+- Run responsive, accessibility, interaction, and performance checks in the appropriate DIPEP phase.
 
 ## Change control
 
