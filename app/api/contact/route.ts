@@ -20,7 +20,7 @@ async function readBoundedFormData(request:NextRequest,maxBytes:number){
    if(!value)continue;
    size+=value.byteLength;
    if(size>maxBytes){
-    await reader.cancel();
+    try{await reader.cancel();}catch{/* The stream may already be closed. */}
     throw new RequestBodyTooLargeError();
    }
    chunks.push(value);
