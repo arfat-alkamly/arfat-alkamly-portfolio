@@ -272,3 +272,19 @@ This is a source-map finding only. No tests, CI, Preview, or deployment were run
 - Source-level coverage check: 17/17 lab IDs have English labels and detailed records; every Arabic category and status currently used by the dataset has an English mapping. No lab records were added or removed.
 - This is a content-ownership refactor; no UI redesign or behavior change was intended.
 - No build, tests, CI, Preview, or browser verification was run.
+
+
+## Portfolio project-count reconciliation and repository candidate review — 2026-12-24
+
+- The previously defined portfolio target is 12 projects: 5 cybersecurity, 4 software development, and 3 academic projects.
+- Current `data/projects.ts` contains 9 records: 5 cybersecurity, 3 software, and 1 academic. Three records remain unaccounted for (one software and two academic). No placeholder records or invented descriptions were added.
+- Reviewed the owner's current GitHub repository list for plausible missing entries:
+  - `manar-schedule-system` is a fork of `Alosimi-Education-Technology/almanar-college-portal`, which is already represented in the EduNivora institutional profile; do not count it as a separate personal project without confirmed distinct ownership/contribution.
+  - `bandit-enhanced` currently contains only a minimal README and no substantive project source in its repository root; insufficient evidence for a portfolio project.
+  - `java` is a private tourism website repository corresponding to the existing Tourism Platform entry, not a distinct missing project.
+  - `AcademicOS.` and `AcadmicOS` are minimal duplicate-name repository stubs, not additional projects.
+  - The private `cyber-security-portfolio` and `arfat-alkamly-sec-hub` repositories were not used as public project evidence.
+- Security observation outside this portfolio repository: the public `manar-schedule-system` fork contains a committed `.wwebjs_auth/session` directory and `.wwebjs_cache` artifact; its current `.gitignore` does not exclude these paths. This may expose WhatsApp Web session material. No session files were opened or copied. The fork was not linked from the portfolio and was not modified. Owner action is needed to revoke the linked session, remove sensitive artifacts from repository history, and prevent recommit.
+- EduNivora repository visibility was checked: `AcademicOS` is public, while `almanar-college-portal` and `yemen-universities-student-system` are private. The public institutional page now labels each accurately and removes dead-end repository links for the private products while preserving the public AcademicOS link and organization link.
+
+**Verification status:** GitHub repository metadata, README/source listings, and integration source checks only. The three missing portfolio project identities remain unresolved; do not fabricate them. No external repository was changed. No build, tests, CI, Preview, browser verification, or deployment was run.
