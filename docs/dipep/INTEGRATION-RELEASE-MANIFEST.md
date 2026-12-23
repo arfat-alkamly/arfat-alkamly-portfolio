@@ -263,3 +263,12 @@ This is a source-map finding only. No tests, CI, Preview, or deployment were run
 - The production-only comparison lists only `.github/workflows/build.yml`. Its file blob SHA is identical on both branches (`3fdf5686465a97f985e0045a76221356c1ac8169`), so no unique production-side file content was found in this comparison.
 - This does not justify a blind merge, rebase, or force update. Preserve the central integration branch and resolve divergence only during the planned release-integration stage after verification and owner approval.
 - No production merge, deployment, test, build, CI, or Preview operation was performed.
+
+
+## Labs locale data separation — integrated
+
+- Extracted English lab categories, titles/summaries, and the 17 lab-specific detail records from the English UI component into `data/labs-directory.en.ts`.
+- The English explorer now imports locale data and focuses on filtering, interaction, and presentation; the Arabic dataset remains in `data/labs-directory.ts`.
+- Source-level coverage check: 17/17 lab IDs have English labels and detailed records; every Arabic category and status currently used by the dataset has an English mapping. No lab records were added or removed.
+- This is a content-ownership refactor; no UI redesign or behavior change was intended.
+- No build, tests, CI, Preview, or browser verification was run.
