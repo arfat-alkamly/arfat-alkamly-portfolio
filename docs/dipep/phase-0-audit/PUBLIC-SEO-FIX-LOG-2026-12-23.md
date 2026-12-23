@@ -28,9 +28,9 @@ Read-only audit findings were translated into an isolated fix branch. The produc
 - Base branch: `portfolio`
 - Base commit: `1498ccb4a7bbfe13e59ef1becdbe2587064cca5a`
 - Fix branch: `fix/public-seo-metadata-2026-12`
-- Latest source commit at this record: `03c3b312820dd03d071a85b9a5dc17ac95004464`
-- Branch comparison: 25 commits ahead, 0 behind the base.
-- Changed source scope remains limited to 13 public-site files plus this log.
+- Latest source-code commit: `03c3b312820dd03d071a85b9a5dc17ac95004464`\n- Latest branch commit (documentation update): pending this commit
+- Branch comparison: 26 commits ahead, 0 behind the base.
+- Changed source scope remains limited to 14 public-site files plus this log.
 
 ## Build and deployment evidence
 
