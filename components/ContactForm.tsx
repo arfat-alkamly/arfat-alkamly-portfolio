@@ -34,6 +34,6 @@ export default function ContactForm({locale='ar'}:{locale?:'ar'|'en'}){
    <label className="form-honeypot" aria-hidden="true">{en?'Leave this field empty':'اترك هذا الحقل فارغًا'}<input name="website" tabIndex={-1} autoComplete="off"/></label>
    <button className="button-primary" type="submit" disabled={status==='sending'}>{status==='sending'?(en?'Sending message…':'جارٍ إرسال الرسالة…'):(en?'Send message':'إرسال الرسالة')}</button>
   </form>}
-  {notice&&<p className={status==='success'?'form-success':'form-error'} role="status" aria-live="polite">{notice}</p>}
+  {notice&&<p className={status==='success'?'form-success':'form-error'} role={status==='error'?'alert':'status'} aria-live={status==='error'?'assertive':'polite'}>{notice}</p>}
  </div>;
 }
