@@ -2,7 +2,7 @@ import Link from 'next/link';
 import '../projects.css';
 import Image from 'next/image';
 import {cookies} from 'next/headers';
-import ProjectDetailEnglish from './ProjectDetailEnglish';
+import ProjectDetailEnglish, {getProjectSeoCopy} from './ProjectDetailEnglish';
 import {localizedAlternates} from '../../../lib/seo';
 import {notFound} from 'next/navigation';
 import {ArrowLeft,ArrowUpRight} from 'lucide-react';
@@ -47,7 +47,12 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
   const {slug}=await params;
   const p=projects.find(x=>x.slug===slug);
   if (!p) return {};
-  if(en) return {title: p.name+' | Project Profile',description:slug==='aegis-titan'?'Independent engineering project profile and professional direction.':'Project overview, architecture, technology stack, contribution, project status, and available technical evidence.',alternates:localizedAlternates('/projects/'+slug,'en'),openGraph:{title:p.name+' | Arfat Alkamli',description:'Project case study and engineering documentation.',type:'article',url:'https://arfat-phi.vercel.app/en/projects/'+slug,images:[{url:'/opengraph-image',width:1200,height:630,alt:p.name}]},twitter:{card:'summary_large_image',title:p.name+' | Arfat Alkamli',description:'Project case study and engineering documentation.',images:['/opengraph-image']}};
+  if(en) {
+    const englishCopy = getProjectSeoCopy(slug);
+    const title = englishCopy?.label ? p.name+' — '+englishCopy.label : p.name+' | Project Profile';
+    const description = englishCopy?.summary ?? 'Project profile, contribution, technologies, and current development scope.';
+    return {title,description,alternates:localizedAlternates('/projects/'+slug,'en'),openGraph:{title:title+' | Arfat Alkamli',description,type:'article',url:'https://arfat-phi.vercel.app/en/projects/'+slug,images:[{url:'/opengraph-image',width:1200,height:630,alt:p.name}]},twitter:{card:'summary_large_image',title:title+' | Arfat Alkamli',description,images:['/opengraph-image']}};
+  }
   if (slug === 'aegis-titan') {
     const title='AEGIS-TITAN — Independent Engineering Project';
     const description='مشروع هندسي مستقل طويل الأمد، يُعرض من خلال اتجاهه المهني ومنهجيته العامة.';
