@@ -230,13 +230,13 @@ export default function LabsExplorer({ labs, filters }: { labs: LabRecord[]; fil
     </section>
 
     {current&&selectedBranch&&<div className="lx-modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)closeBranch()}}>
-      <section ref={modalRef} className="lx-modal" role="dialog" tabIndex={-1} aria-modal="true" aria-labelledby="lx-modal-heading">
+      <section ref={modalRef} className="lx-modal" role="dialog" tabIndex={-1} aria-modal="true" aria-labelledby="lx-modal-heading" aria-describedby="lx-modal-description">
         <header className="lx-modal-head">
           <div className="lx-modal-title"><i><CurrentIcon/></i><div><small>ENGINEERING LAB / {String(index).padStart(2,'0')}</small><h2 id="lx-modal-heading">{current.name}</h2></div></div>
           <button type="button" className="lx-modal-close" data-modal-close onClick={closeBranch} aria-label="إغلاق النافذة"><X/></button>
         </header>
         <div className="lx-modal-body">
-          <p className="lx-modal-intro">{current.summary}</p>
+          <p id="lx-modal-description" className="lx-modal-intro">{current.summary}</p>
           <div className="lx-modal-tabs" role="tablist" aria-label="تفاصيل الفرع">
             <button type="button" role="tab" id="lx-tab-overview" aria-controls="lx-panel-overview" aria-selected={panel==='overview'} tabIndex={panel==='overview'?0:-1} className={panel==='overview'?'active':''} onClick={()=>setPanel('overview')}>النظرة الفنية</button>
             <button type="button" role="tab" id="lx-tab-method" aria-controls="lx-panel-method" aria-selected={panel==='method'} tabIndex={panel==='method'?0:-1} className={panel==='method'?'active':''} onClick={()=>setPanel('method')}>منهجية العمل</button>
