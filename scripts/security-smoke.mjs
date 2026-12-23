@@ -69,6 +69,7 @@ try {
   }
   assert.match(sitemapBody, /x-default/i, 'Sitemap must include x-default language alternates');
   const sitemapLocations = [...sitemapBody.matchAll(/<loc>([^<]+)<\/loc>/gi)].map((match) => match[1]);
+  const socialImagePaths = new Set();
   assert.ok(sitemapLocations.length >= 70, 'Sitemap should contain the expected public route inventory');
   for (let index = 0; index < sitemapLocations.length; index += 8) {
     const batch = sitemapLocations.slice(index, index + 8);
@@ -85,7 +86,9 @@ try {
         assert.equal(new URL(ogUrl[1], base).pathname, pathname, 'Open Graph URL must match sitemap route: ' + pathname);
         assert.match(html, /property="og:title"/i, 'Open Graph title missing: ' + pathname);
         assert.match(html, /property="og:description"/i, 'Open Graph description missing: ' + pathname);
-        assert.match(html, /property="og:image"/i, 'Open Graph image missing: ' + pathname);
+        const ogImage = html.match(/<meta[^>]+property="og:image"[^>]+content="([^"]+)"/i);
+        assert.ok(ogImage, 'Open Graph image missing: ' + pathname);
+        socialImagePaths.add(new URL(ogImage[1], base).pathname);
         assert.match(html, /name="twitter:card"/i, 'Twitter card missing: ' + pathname);
         assert.match(html, /name="twitter:title"/i, 'Twitter title missing: ' + pathname);
         assert.match(html, /name="twitter:description"/i, 'Twitter description missing: ' + pathname);
@@ -98,6 +101,12 @@ try {
     }
   }
   pass('all ' + sitemapLocations.length + ' sitemap routes return HTTP 200 with matching canonical and social metadata');
+  for (const imagePath of socialImagePaths) {
+    const imageResponse = await request(imagePath);
+    assert.equal(imageResponse.status, 200, 'Social preview image must return HTTP 200: ' + imagePath);
+    assert.match(imageResponse.headers.get('content-type') || '', /^image\//i, 'Social preview must return an image content type: ' + imagePath);
+  }
+  pass('all ' + socialImagePaths.size + ' unique Open Graph image assets return HTTP 200');
   pass('localized XML sitemap routes and language alternates');
 
   const page = await request('/ar');
