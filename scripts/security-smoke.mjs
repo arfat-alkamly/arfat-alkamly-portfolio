@@ -16,10 +16,29 @@ function pass(message) {
 try {
   console.log('Security smoke target: ' + base);
 
+  const root = await fetch(new URL('/', base), {
+    redirect: 'manual',
+    signal: AbortSignal.timeout(10000),
+  });
+  assert.equal(root.status, 308, 'Root URL must redirect permanently to Arabic');
+  assert.equal(root.headers.get('location'), new URL('/ar', base).toString(), 'Root redirect target must be /ar');
+  pass('canonical root redirect to /ar');
+
+  const llms = await request('/llms.txt');
+  assert.equal(llms.status, 200, 'llms.txt must be available');
+  assert.match(llms.headers.get('content-type') || '', /text\/plain/i, 'llms.txt must use a plain-text content type');
+  const llmsBody = await llms.text();
+  assert.match(llmsBody, /Arfat Alkamli/i, 'llms.txt must identify the site');
+  pass('llms.txt discovery endpoint');
+
   const page = await request('/ar');
   console.log('GET /ar -> ' + page.status);
   assert.equal(page.status, 200, 'Arabic home route must return HTTP 200');
   const html = await page.text();
+  assert.match(html, /<link[^>]+rel="canonical"[^>]+href="[^"]*\/ar"/i, 'Arabic page must expose its canonical URL');
+  assert.match(html, /property="og:title"/i, 'Arabic page must expose Open Graph title');
+  assert.match(html, /property="og:url"/i, 'Arabic page must expose Open Graph URL');
+  assert.match(html, /name="twitter:card"/i, 'Arabic page must expose Twitter card metadata');
   const csp = page.headers.get('content-security-policy') || '';
   assert.match(csp, /script-src[^;]*'nonce-[^']+'/, 'CSP must include a per-request script nonce');
   assert.match(csp, /object-src 'none'/, 'CSP must block plugin objects');
