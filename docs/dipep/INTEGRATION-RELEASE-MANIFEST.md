@@ -370,3 +370,22 @@ This is a source-map finding only. No tests, CI, Preview, or deployment were run
 **Source-level verification:** the exact existing contact container was fetched and matched before the one-attribute semantic update. Change commit: `295fcc93b5b7955c8b73c4f4e56e61c716b32a1e`. Runtime accessibility verification remains pending. No tests, typecheck, build, CI, Preview, browser review, or deployment was run.
 
 **Release posture:** central integration branch only. No production merge or deployment.
+
+
+## CV and future CMS content-model preparation — integrated 2026-12-24
+
+### CV accessibility
+- `app/cv/page.tsx`: the contact-channel container now exposes its existing locale-specific accessible name as a semantic `role="group"`.
+- Source commit: `295fcc93b5b7955c8b73c4f4e56e61c716b32a1e`.
+
+### CMS source-of-truth reconciliation
+- Added `docs/dipep/CMS-CONTENT-MODEL-AND-MIGRATION-MAP.md` as a provider-neutral conceptual draft based on current active sources and consumers. It defines stable content identity, immutable revisions, explicit AR/EN payloads, typed family fields, assets/provenance/audit boundaries, public-reader adapter boundary, migration gates and deferred decisions.
+- Updated `docs/dipep/PUBLIC-CONTENT-SOURCE-OF-TRUTH-INVENTORY.md` with a dated reconciliation: projects (9), credentials (17), skills (44 per locale across 7 domains), labs (17), research proposals (13 paired IDs), and route-local organization/profile/home/CV content. Explicitly distinguishes legacy `data/skills.ts` and `data/labs.ts` from active sources.
+- Updated `docs/dipep/CMS-MIGRATION-LOCK-IN-EXIT-CONTRACT.md` with the same current-source correction and revised pre-implementation gates.
+- These updates supersede outdated initial inventory notes where they conflict; they do not create a final SQL schema or authorize CMS implementation.
+
+### Change-impact and release status
+- Application behavior changed only in the CV semantic grouping described above; CMS changes are documentation-only.
+- No database, CMS, API, auth, environment, dependency, or production configuration was changed.
+- No tests, typecheck, build, CI, Preview, browser review or deployment was run.
+- All changes remain on `integration/dipep-public-site-2026-12`; no production merge or deployment.
