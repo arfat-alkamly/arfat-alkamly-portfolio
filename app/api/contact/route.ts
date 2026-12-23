@@ -21,7 +21,11 @@ export async function POST(request:NextRequest){
   if(!/^[a-zA-Z0-9]+$/.test(formId))return NextResponse.json({error:'إعداد استقبال الرسائل غير صالح.'},{status:503});
   const response=await fetch('https://formspree.io/f/'+formId,{method:'POST',headers:{Accept:'application/json','Content-Type':'application/json'},body:JSON.stringify({name,email,_replyto:session.email,_subject:subject,message}),cache:'no-store',signal:AbortSignal.timeout(10000)});
   if(!response.ok)return NextResponse.json({error:'لم يتم قبول الرسالة. حاول لاحقًا.'},{status:502});
-  try{await redis(['LPUSH','contact:audit',JSON.stringify({email:session.email,at:new Date().toISOString(),subject:subject.slice(0,120),ip:ipKey})]);await redis(['LTRIM','contact:audit','0','199']);}catch{/* audit failure must not turn a delivered message into a retry */}
+  try{
+   await redis(['LPUSH','contact:audit',JSON.stringify({account:emailKey,at:new Date().toISOString(),ip:ipKey})]);
+   await redis(['LTRIM','contact:audit','0','199']);
+   await redis(['EXPIRE','contact:audit','2592000']);
+  }catch{/* audit failure must not turn a delivered message into a retry */}
   return NextResponse.json({ok:true});
  }catch{return NextResponse.json({error:'خدمة إرسال الرسائل غير متاحة حاليًا.'},{status:503});}
 }
