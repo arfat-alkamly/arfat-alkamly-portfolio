@@ -6,8 +6,20 @@ import './edunivora.css';
 import {localizedAlternates} from '../../../lib/seo';
 
 export async function generateMetadata():Promise<Metadata>{
- const en=(await cookies()).get('portfolio-locale')?.value==='en';
- return en?{title:'EduNivora | Education & Technology',description:'EduNivora is a collaborative education and technology initiative building digital products and institutional solutions.',alternates:localizedAlternates('/organizations/edunivora','en'),openGraph:{title:'EduNivora | Education & Technology',description:'Building thoughtful digital solutions for education and institutions.'}}:{title:'EduNivora | التعليم والتقنية',description:'EduNivora مبادرة مؤسسية مشتركة في التعليم والتقنية، تعمل على تطوير منتجات رقمية وحلول مؤسسية.',alternates:localizedAlternates('/organizations/edunivora','ar'),openGraph:{title:'EduNivora | التعليم والتقنية',description:'حلول رقمية مدروسة للتعليم والمؤسسات.'}};
+ const locale=(await cookies()).get('portfolio-locale')?.value==='en'?'en':'ar';
+ const en=locale==='en';
+ const title=en?'EduNivora | Education & Technology':'EduNivora | التعليم والتقنية';
+ const description=en
+  ?'EduNivora is a collaborative education and technology initiative building digital products and institutional solutions.'
+  :'EduNivora مبادرة مؤسسية مشتركة في التعليم والتقنية، تعمل على تطوير منتجات رقمية وحلول مؤسسية.';
+ const url='https://arfat-phi.vercel.app/'+locale+'/organizations/edunivora';
+ return {
+  title,
+  description,
+  alternates:localizedAlternates('/organizations/edunivora',locale),
+  openGraph:{type:'website',title,description,url,images:[{url:'/opengraph-image',width:1200,height:630,alt:title}]},
+  twitter:{card:'summary_large_image',title,description,images:['/opengraph-image']}
+ };
 }
 const products=[
  {id:'01',name:'AcademicOS',kind:'ACADEMIC PRODUCTIVITY',ar:'منصة إنتاجية أكاديمية تساعد على تنظيم التجربة الدراسية والأعمال الأكاديمية.',en:'An academic productivity platform designed to support the organization of study and academic workflows.',repo:'https://github.com/EduNivora/AcademicOS',mark:'AOS',className:'academic'},

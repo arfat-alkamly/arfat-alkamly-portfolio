@@ -47,7 +47,7 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
   const {slug}=await params;
   const p=projects.find(x=>x.slug===slug);
   if (!p) return {};
-  if(en) return {title: p.name+' | Project Profile',description:slug==='aegis-titan'?'Independent engineering project profile and professional direction.':'Project overview, architecture, technology stack, contribution, project status, and available technical evidence.',alternates:localizedAlternates('/projects/'+slug,'en'),openGraph:{title:p.name+' | Arfat Alkamli',description:'Project case study and engineering documentation.',type:'article'}};
+  if(en) return {title: p.name+' | Project Profile',description:slug==='aegis-titan'?'Independent engineering project profile and professional direction.':'Project overview, architecture, technology stack, contribution, project status, and available technical evidence.',alternates:localizedAlternates('/projects/'+slug,'en'),openGraph:{title:p.name+' | Arfat Alkamli',description:'Project case study and engineering documentation.',type:'article',url:'https://arfat-phi.vercel.app/en/projects/'+slug,images:[{url:'/opengraph-image',width:1200,height:630,alt:p.name}]},twitter:{card:'summary_large_image',title:p.name+' | Arfat Alkamli',description:'Project case study and engineering documentation.',images:['/opengraph-image']}};
   if (slug === 'aegis-titan') {
     const title='AEGIS-TITAN — Independent Engineering Project';
     const description='مشروع هندسي مستقل طويل الأمد، يُعرض من خلال اتجاهه المهني ومنهجيته العامة.';
@@ -55,11 +55,11 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
       title,
       description,
       alternates:localizedAlternates('/projects/aegis-titan','ar'),
-      openGraph:{title,description,type:'article',url:'https://arfat-phi.vercel.app/ar/projects/aegis-titan'},
-      twitter:{card:'summary_large_image',title,description}
+      openGraph:{title,description,type:'article',url:'https://arfat-phi.vercel.app/ar/projects/aegis-titan',images:[{url:'/opengraph-image',width:1200,height:630,alt:title}]},
+      twitter:{card:'summary_large_image',title,description,images:['/opengraph-image']}
     };
   }
-  return {title:p.name,description:p.summary,alternates:localizedAlternates('/projects/'+slug,'ar'),openGraph:{title:p.name,description:p.summary,type:'article'}};
+  return {title:p.name,description:p.summary,alternates:localizedAlternates('/projects/'+slug,'ar'),openGraph:{title:p.name,description:p.summary,type:'article',url:'https://arfat-phi.vercel.app/ar/projects/'+slug,images:[{url:'/opengraph-image',width:1200,height:630,alt:p.name}]},twitter:{card:'summary_large_image',title:p.name,description:p.summary,images:['/opengraph-image']}};
 }
 async function ProjectPageArabic({params,locale}:{params:Promise<{slug:string}>;locale:'ar'}) {
  const {slug}=await params;
