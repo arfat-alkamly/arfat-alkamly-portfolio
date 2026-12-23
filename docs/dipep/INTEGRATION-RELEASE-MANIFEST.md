@@ -296,3 +296,18 @@ This is a source-map finding only. No tests, CI, Preview, or deployment were run
 - An older `PROJECTS.md` document in the profile repository lists Student Management System and three planned concepts (AI-Powered Threat Detection, Cloud-Native SIEM Dashboard, Mobile App Security Assessment Framework). That older document is not approval to restore deleted entries or to promote planned concepts into current project cards.
 - The current nine project records and 5/3/1 category distribution are intentional after the prior removals. A later 12-project target (5 cybersecurity, 4 software, 3 academic) is recorded, but the identities and evidence for the three additional projects are not available in the retrieved approved context. Do not add the previously removed projects or invent substitutes.
 - Current project-card work remains focused on accurate details and evidence for the nine existing entries. The target-count gap is an owner-content decision, not a reason to fabricate cards.
+
+
+## Responsive navigation and language-control refinement — integrated 2026-12-24
+
+**Change-impact review**
+- Files changed: `components/SiteHeader.tsx` and `components/LanguageStyles.css`.
+- Consumers: the shared public-site header across Arabic and English routes; no route data, content records, APIs, authentication, or persistence changed.
+- Locale behavior: the server-resolved locale remains authoritative; language links continue to preserve the current route path.
+- Accessibility impact: the language selector now exposes an explicit named group to assistive technology.
+- Responsive impact: at widths up to 760px, the nine navigation links now remain in a single non-shrinking row inside the horizontally scrollable navigation region. This corrects the previous cascade in which the global `flex-wrap:wrap` declaration remained active despite `white-space:nowrap`, so the mobile navigation could wrap instead of reliably scrolling as intended.
+- Scroll behavior is constrained to the navigation region with horizontal overscroll containment and a visible thin scrollbar where supported. No new menu interaction or hidden navigation state was introduced.
+
+**Source-level verification:** re-fetched both updated files from the central integration branch. Confirmed `role="group"` and its localized accessible name on the language selector; confirmed mobile `flex-wrap:nowrap`, `overflow-x:auto`, `min-width:0`, and non-shrinking, non-wrapping navigation links. No tests, build, CI, Preview, browser review, or deployment was run. Keyboard scrolling, actual viewport behavior, and screen-reader announcement remain pending runtime verification.
+
+**Release posture:** integration branch only. No changes to `portfolio`, no production merge, and no deployment.
