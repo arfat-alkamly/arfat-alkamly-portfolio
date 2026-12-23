@@ -59,9 +59,8 @@ export async function POST(request:NextRequest){
   const response=await fetch('https://formspree.io/f/'+formId,{method:'POST',headers:{Accept:'application/json','Content-Type':'application/json'},body:JSON.stringify({name,email,_replyto:session.email,_subject:subject,message}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(10000)});
   if(!response.ok)return NextResponse.json({error:'لم يتم قبول الرسالة. حاول لاحقًا.'},{status:502});
   try{
-   await redis(['LPUSH','contact:audit',JSON.stringify({account:emailKey,at:new Date().toISOString(),ip:ipKey})]);
-   await redis(['LTRIM','contact:audit','0','199']);
-   await redis(['EXPIRE','contact:audit','2592000']);
+   const auditScript="redis.call('LPUSH',KEYS[1],ARGV[1]); redis.call('LTRIM',KEYS[1],0,199); redis.call('EXPIRE',KEYS[1],2592000); return 1";
+   await redis(['EVAL',auditScript,'1','contact:audit',JSON.stringify({account:emailKey,at:new Date().toISOString(),ip:ipKey})]);
   }catch{/* audit failure must not turn a delivered message into a retry */}
   return NextResponse.json({ok:true});
  }catch{return NextResponse.json({error:'خدمة إرسال الرسائل غير متاحة حاليًا.'},{status:503});}
