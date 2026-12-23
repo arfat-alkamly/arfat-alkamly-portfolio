@@ -7,7 +7,14 @@ import { projects } from '../data/projects';
 import './home.css';
 import type {Metadata} from 'next';
 import {localizedAlternates} from '../lib/seo';
-export async function generateMetadata():Promise<Metadata>{const en=(await cookies()).get('portfolio-locale')?.value==='en';return en?{title:'Cybersecurity & Software Portfolio',description:'Arfat Alkamli — Cybersecurity and Networks student focused on defensive security, security research, software engineering, and practical technical projects.',alternates:localizedAlternates('/','en')}:{title:'الملف المهني | عرفات الكاملي',description:'الملف المهني لعرفات الكاملي، طالب الأمن السيبراني والشبكات، المهتم بالأمن الدفاعي والبحث الأمني وهندسة البرمجيات والمشاريع التقنية.',alternates:localizedAlternates('/','ar')}}
+export async function generateMetadata():Promise<Metadata>{
+ const en=(await cookies()).get('portfolio-locale')?.value==='en';
+ const locale=en?'en':'ar';
+ const title=en?'Cybersecurity & Software Portfolio':'الملف المهني | عرفات الكاملي';
+ const description=en?'Arfat Alkamli — Cybersecurity and Networks student focused on defensive security, security research, software engineering, and practical technical projects.':'الملف المهني لعرفات الكاملي، طالب الأمن السيبراني والشبكات، المهتم بالأمن الدفاعي والبحث الأمني وهندسة البرمجيات والمشاريع التقنية.';
+ const url='https://arfat-phi.vercel.app/'+locale;
+ return {title,description,alternates:localizedAlternates('/',locale),openGraph:{type:'website',title,description,url,images:[{url:'/opengraph-image',width:1200,height:630,alt:title}]},twitter:{card:'summary_large_image',title,description,images:['/opengraph-image']}};
+}
 
 const disciplines = [
   { icon: Fingerprint, number: '01', title: 'البحث الأمني', text: 'مراجعة أمن التطبيقات، تحليل السلوك، دراسة الثغرات، وكتابة الملاحظات الفنية بصورة قابلة للتحقق.' },
