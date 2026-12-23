@@ -88,6 +88,20 @@ export default function LabsExplorer({ labs, filters }: { labs: LabRecord[]; fil
           event.preventDefault(); first.focus();
         }
       }
+      if (['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) {
+        const tabs = Array.from(modal?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? []);
+        const currentIndex = tabs.indexOf(document.activeElement as HTMLButtonElement);
+        if (currentIndex >= 0 && tabs.length) {
+          event.preventDefault();
+          const isRtl = modal ? window.getComputedStyle(modal).direction === 'rtl' : false;
+          const direction = event.key === 'ArrowRight' ? (isRtl ? -1 : 1) : -1 * (isRtl ? -1 : 1);
+          const nextIndex = event.key === 'Home' ? 0
+            : event.key === 'End' ? tabs.length - 1
+            : (currentIndex + direction + tabs.length) % tabs.length;
+          tabs[nextIndex].focus();
+          tabs[nextIndex].click();
+        }
+      }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => {
@@ -205,7 +219,7 @@ export default function LabsExplorer({ labs, filters }: { labs: LabRecord[]; fil
         <label className="lx-search"><Search/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="ابحث عن معمل أو أداة..." aria-label="البحث في المعامل"/></label>
         <div className="lx-category" role="group" aria-label="تصفية حسب التصنيف">{categories.map(c=><button key={c} type="button" className={category===c?'active':''} aria-pressed={category===c} onClick={()=>{setCategory(c);setSelected('');setActiveBranch(null)}}>{c}</button>)}</div>
       </div>
-      <div className="lx-lab-grid">
+      <div className="lx-lab-grid" aria-live="polite" aria-relevant="additions text">
         {visible.map(lab=>{const Icon=iconMap[lab.icon] ?? Shield;return <button key={lab.id} type="button" className={'lx-lab-card'+(selected===lab.id?' active':'')} aria-pressed={selected===lab.id} onClick={()=>{setSelected(lab.id);openBranch('scope')}} aria-haspopup="dialog">
           <div className="lx-card-top"><i className="lx-card-icon"><Icon/></i><span className="lx-card-number">LAB / {String(labs.findIndex(x=>x.id===lab.id)+1).padStart(2,'0')}</span></div>
           <h3>{lab.name}</h3><span className="en">{lab.en}</span><p>{lab.summary}</p>
@@ -216,13 +230,13 @@ export default function LabsExplorer({ labs, filters }: { labs: LabRecord[]; fil
     </section>
 
     {current&&selectedBranch&&<div className="lx-modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)closeBranch()}}>
-      <section ref={modalRef} className="lx-modal" role="dialog" tabIndex={-1} aria-modal="true" aria-labelledby="lx-modal-heading">
+      <section ref={modalRef} className="lx-modal" role="dialog" tabIndex={-1} aria-modal="true" aria-labelledby="lx-modal-heading" aria-describedby="lx-modal-description">
         <header className="lx-modal-head">
           <div className="lx-modal-title"><i><CurrentIcon/></i><div><small>ENGINEERING LAB / {String(index).padStart(2,'0')}</small><h2 id="lx-modal-heading">{current.name}</h2></div></div>
           <button type="button" className="lx-modal-close" data-modal-close onClick={closeBranch} aria-label="إغلاق النافذة"><X/></button>
         </header>
         <div className="lx-modal-body">
-          <p className="lx-modal-intro">{current.summary}</p>
+          <p id="lx-modal-description" className="lx-modal-intro">{current.summary}</p>
           <div className="lx-modal-tabs" role="tablist" aria-label="تفاصيل الفرع">
             <button type="button" role="tab" id="lx-tab-overview" aria-controls="lx-panel-overview" aria-selected={panel==='overview'} tabIndex={panel==='overview'?0:-1} className={panel==='overview'?'active':''} onClick={()=>setPanel('overview')}>النظرة الفنية</button>
             <button type="button" role="tab" id="lx-tab-method" aria-controls="lx-panel-method" aria-selected={panel==='method'} tabIndex={panel==='method'?0:-1} className={panel==='method'?'active':''} onClick={()=>setPanel('method')}>منهجية العمل</button>
