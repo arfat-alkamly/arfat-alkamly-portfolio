@@ -316,3 +316,21 @@ A source-level pass over `app/api/auth/session/route.ts`, `components/ContactFor
 - Source commit: `814e85fb9c36ab88b481a29190bb5a4a8ddd4988`.
 
 **Limits:** no cookie round-trip, browser logout, expired-session, cross-origin DELETE, or OAuth flow was exercised. The stateless signed session remains valid until expiry unless the browser successfully clears its cookie; no server-side revocation store is implemented. This is an architectural property, not a newly confirmed vulnerability.
+
+
+## Canonical Google OAuth redirect constraint — 2026-12-24
+
+The OAuth start and callback handlers now share `configuredGoogleRedirectUri()` from `lib/google-auth.ts`.
+
+- Requires the exact callback path `/api/auth/google/callback`.
+- Rejects URL credentials, query strings and fragments.
+- In production, requires HTTPS and an origin equal to the canonical `siteUrl`.
+- In local non-production use, permits HTTPS or HTTP loopback only.
+- OAuth initiation, callback preflight, token exchange and post-callback return destination now use the same validated configuration.
+
+Source commits:
+- `lib/google-auth.ts`: `e4f0f4bead036241ded3c7eac56936807ecee859`
+- OAuth initiation: `6fdbb604ada519f60068ea818cd89208c923c26b`
+- OAuth callback: `37e90f3c38ebd1d2e743b655be11b5a649069563`
+
+**Verification boundary:** source-only. No valid/invalid configuration matrix, Google OAuth round-trip, local development login, browser redirect, Preview or production behavior was tested. A future canonical-domain change must update `lib/site.ts` and the registered Google OAuth redirect URI together.
