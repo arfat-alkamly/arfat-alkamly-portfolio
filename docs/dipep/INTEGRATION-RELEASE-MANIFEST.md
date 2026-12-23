@@ -460,3 +460,7 @@ This is a source-map finding only. No tests, CI, Preview, or deployment were run
 **Source-level verification:** pending immediate re-fetch of all six files. No tests, typecheck, build, CI, Preview, browser, or search-engine validation was run.
 
 **Release posture:** central integration branch only; no merge to `portfolio` and no deployment.
+### Security matrix historical-status reconciliation
+- Replaced the stale Section 5 wording that described PR #59 as merely proposed with the current integration-source state for production `__Host-` cookies, OAuth callback-origin/preflight hardening, and minimized contact audit records.
+- Kept runtime verification, historical Redis records/external consumers, and Formspree processor review explicitly open.
+- Documentation-only update to `docs/dipep/PUBLIC-SECURITY-PRIVACY-CONTROL-MATRIX.md`; no application behavior changed.
