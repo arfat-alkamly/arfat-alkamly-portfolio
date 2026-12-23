@@ -10,12 +10,13 @@ This branch is the single assembly point for the selected DIPEP public-website w
 
 ## Integration rules
 
-1. Keep feature work isolated in its own pull request until it is ready to be incorporated.
-2. Incorporate each approved PR into this branch in a recorded order; preserve its source PR and commit references.
-3. Resolve overlapping changes against the combined branch, not independently against stale snapshots of `portfolio`.
-4. Do not merge this branch into `portfolio` or deploy it to production until the owner authorizes release.
-5. Do not treat GitHub Actions success as a substitute for a future unified Preview review.
-6. No Vercel plan upgrade, paid build purchase, DNS change, environment change, or production operation is authorized by this manifest.
+1. `integration/dipep-public-site-2026-12` is the sole active working and assembly branch for the public-site program.
+2. Do not create additional feature or workstream branches. Make coordinated, scoped changes directly on the central integration branch; use existing historical branches only as read-only sources for review.
+3. Before bringing in any historical change, compare it with the current implementation and record one disposition: needed, already present, superseded, unnecessary, or conflicting. Do not import a whole PR when only a small independent part is still useful.
+4. Preserve source PR/commit references and record each accepted integration in this manifest. Resolve overlaps against the current central branch, never against stale snapshots of `portfolio`.
+5. Do not merge this branch into `portfolio` or deploy it to production until the owner authorizes release and the unified candidate has passed the agreed verification.
+6. Do not run tests, CI, Preview builds, or deployments during the current implementation-only period unless the owner explicitly resumes verification.
+7. No Vercel plan upgrade, paid build purchase, DNS change, environment change, or production operation is authorized by this manifest.
 
 ## Current assembly record
 
@@ -92,22 +93,22 @@ The remaining architectural value is narrower:
 - The old PR's identity/job-title strings and author metadata must not be copied; they need to follow the current approved public identity and truthful role wording.
 - No whole-PR merge, cherry-pick, or direct replacement of current SEO/security files is authorized by this reconciliation.
 
-**Disposition:** do not merge PR #26. Extract only independently reviewed research-content/data improvements into a new branch based on the current integration head. Keep the current production SEO/CSP implementation authoritative.
+**Disposition:** do not merge PR #26. Any independently useful research-content/data improvement must be reconciled directly on the central integration branch, without creating another branch. Keep the current production SEO/CSP implementation authoritative.
 
 ## Current source-of-truth observations
 
 - Skills: `app/skills/SkillsExplorer.tsx` and `app/skills/SkillsExplorerEnglish.tsx` each hold their own localized skill-domain content. `data/skills.ts` is a separate legacy flat catalogue and is not the active Skills page source. The CV also has a separate curated skill summary. These are distinct content views, not yet one canonical dataset; do not replace one with another without a field-level reconciliation.
 - Labs: `data/labs-directory.ts` is the active shared dataset consumed by both locale explorers. The older `data/labs.ts` should be treated as legacy until import usage is confirmed.
-- Research: Arabic proposals remain inline in `app/research/page.tsx`; English proposals remain inline in `app/research/ResearchPageEnglish.tsx`. The current `lib/structured-data.ts` does not yet expose research-proposal JSON-LD. A future refactor must preserve all 13 proposals in both locales, their statuses, and the explicit distinction between proposals and published research.
+- Research: both locale pages now consume `data/research-proposals.ts`, containing 13 Arabic and 13 English records. Proposal-specific locale-aware ItemList JSON-LD and stable proposal anchors are present. Source-level preservation was checked; runtime/build verification remains pending.
 
 No tests were run for this source-level reconciliation. No application changes were made to `portfolio`, no Preview was deployed, and no production release was performed.
 
 
-## Research content source refactor — active feature branch
+## Research content source refactor — integrated into central branch
 
-**Branch:** `refactor/research-content-source-2026-12`  
-**Base:** current DIPEP integration branch after the legacy PR reconciliation note.  
-**Status:** source-level implementation assembled; no tests or CI initiated; not merged and not deployed.
+**Source PR:** #61 (`refactor/research-content-source-2026-12` → `integration/dipep-public-site-2026-12`)  
+**Merge commit:** `7c85d6da5204d6f24927b3e81b17cfbd4d09c81a`  
+**Status:** merged into the central integration branch only; no tests, CI, Preview, or deployment initiated.
 
 Changes in this branch:
 - Added `data/research-proposals.ts` as the shared bilingual source for all 13 Arabic and 13 English proposal records.
@@ -116,9 +117,16 @@ Changes in this branch:
 - Added locale-aware ItemList JSON-LD that describes each entry as a cybersecurity research proposal / CreativeWork, not as a published scholarly article.
 - Reused the current site's existing author identity record and retained each proposal's title, summary, question, method, expected outcome, tags, and status.
 
-Source-level review confirms the old inline arrays were removed from both page modules, both locale pages import their canonical data arrays, and both structured-data calls and anchors are present. This is not a build or runtime verification. Do not merge or deploy until the user resumes verification and the complete integration candidate is reviewed.
+Source-level review confirms the old inline arrays were removed from both page modules, both locale pages import their canonical data arrays, and both structured-data calls and anchors are present. This is not a build or runtime verification. Do not merge to `portfolio` or deploy until the user resumes verification and the complete integration candidate is reviewed.
 
 
 ### Content-preservation evidence for the research refactor
 
 A direct source comparison was performed between the pre-refactor integration versions and the new shared data module. The extracted Arabic array is byte-for-byte identical after removing only the declaration prefix; the same is true for the English array. Both sides contain exactly 13 records. This is source-content preservation evidence only; no compiler, build, automated test, browser, or Preview run was started.
+
+
+## Historical branch consolidation and active-branch policy
+
+- PR #61 is the only accepted contribution from the temporary research-content branch; it has been squashed into the central integration branch.
+- The temporary branch `refactor/research-content-source-2026-12` is historical and must not receive further work. The GitHub connector available in this workspace does not expose a branch-deletion operation, so its remote deletion is not claimed.
+- All subsequent public-site implementation work proceeds on `integration/dipep-public-site-2026-12` only. Historical branches are review inputs, not parallel workspaces.
