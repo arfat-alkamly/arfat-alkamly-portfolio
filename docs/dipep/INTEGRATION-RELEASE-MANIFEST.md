@@ -389,3 +389,13 @@ This is a source-map finding only. No tests, CI, Preview, or deployment were run
 - No database, CMS, API, auth, environment, dependency, or production configuration was changed.
 - No tests, typecheck, build, CI, Preview, browser review or deployment was run.
 - All changes remain on `integration/dipep-public-site-2026-12`; no production merge or deployment.
+
+
+## Integration reconciliation snapshot — CMS model draft and CV semantics — 2026-12-24
+
+- Latest central integration commit before this snapshot: `0d03cbaf8561d070612e8039ba5b400df32ad6a4`.
+- Latest application-source change in this continuation: `295fcc93b5b7955c8b73c4f4e56e61c716b32a1e` (CV contact channels semantic group).
+- Latest documentation addition: `CMS-CONTENT-MODEL-AND-MIGRATION-MAP.md`; current source map and CMS portability contract have dated reconciliations.
+- GitHub compare: integration is 101 commits ahead and 2 commits behind `portfolio`; status remains `diverged`, with 43 paths in the comparison. The production-side divergence must be reconciled deliberately; no merge, rebase or force update is authorized by this snapshot.
+- Re-fetched verification confirmed the CMS draft, current source inventory, updated portability contract, manifest entry and CV semantic group are present on the central integration branch.
+- No tests, typecheck, build, CI, Preview, browser review or deployment was run. Integration remains an unverified candidate; production has not been changed by this work.
