@@ -43,6 +43,18 @@ const researchBriefs:Record<string,{problem:string;question?:string;objectives:s
 
 'tourism-platform':{problem:'Tourism content needs a structured web interface that presents information clearly and supports navigation between related pages.',question:'How can a web platform organize tourism content into connected pages and a clear browsing experience?',objectives:['Apply frontend web-development fundamentals','Organize tourism content into connected pages','Improve readability and browsing experience'],scope:['HTML5, CSS3, and JavaScript','Page structure and visual styling','Basic frontend interactions according to the available project description'],method:['Structure content with HTML','Style layouts with CSS','Add interaction with JavaScript'],validation:'The platform presents tourism content through connected pages and uses frontend web technologies to build the browsing experience.',limitations:'Academic work. Booking, maps, or external integrations are not assumed without evidence.',roadmap:['Add verified screenshots and interface notes','Test responsiveness and accessibility','Publish a repository with clear run instructions']}
 };
+const seoDescriptions:Record<string,string> = {
+  'aegis-titan':'Independent engineering project focused on disciplined development, clear direction, and ongoing refinement.',
+  'academic-os':'Flutter academic workspace for tasks, courses, schedules, exams, GPA tools, reminders, and student support.',
+  'cryptolab-pro':'An Arabic cryptography platform with classical ciphers, AES-256-GCM file encryption, SHA-256 fingerprints, and HMAC authentication.',
+  'crypto-master-enterprise':'Python desktop tool for cipher experiments, cryptographic demonstrations, entropy analysis, and benchmarking.',
+};
+
+export function getProjectSeoCopy(slug:string) {
+  const entry = copy[slug];
+  return entry ? { label: entry.label, summary: seoDescriptions[slug] ?? entry.summary } : null;
+}
+
 export default function ProjectDetailEnglish({slug}:{slug:string}) {
  const p=projects.find(x=>x.slug===slug);
  if(!p) notFound();
