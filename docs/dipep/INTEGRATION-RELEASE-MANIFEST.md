@@ -659,3 +659,5 @@ Follow-up robustness refinement: stream cancellation is now guarded so a cancell
 
 ### Remaining gates
 Environment inventory and targets, automatic Preview policy, Formspree endpoint ownership, Node 20/26 runtime parity, OAuth/session negative-path verification, and the sufficiency of default Vercel Firewall coverage remain open. No tests/build/typecheck/CI/browser/Preview/production validation was run; no secrets or platform settings were changed.
+### Redis rate-limit response validation — 2026-12-24
+The rate helper now rejects null, undefined, empty, non-integer, and non-positive Redis counter results rather than coercing null to zero and treating the request as allowed. Invalid counter responses propagate to the contact handler's service-unavailable path, preserving fail-closed behavior. Source commit: 0ef6a99e3f5cda88705ca175048d86eca728afa5. Runtime behavior against Upstash remains unverified.
