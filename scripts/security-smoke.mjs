@@ -68,6 +68,20 @@ try {
     assert.ok(sitemapBody.includes(route), 'Sitemap must include ' + route);
   }
   assert.match(sitemapBody, /x-default/i, 'Sitemap must include x-default language alternates');
+  const sitemapLocations = [...sitemapBody.matchAll(/<loc>([^<]+)<\/loc>/gi)].map((match) => match[1]);
+  assert.ok(sitemapLocations.length >= 70, 'Sitemap should contain the expected public route inventory');
+  for (let index = 0; index < sitemapLocations.length; index += 8) {
+    const batch = sitemapLocations.slice(index, index + 8);
+    const results = await Promise.all(batch.map(async (location) => {
+      const pathname = new URL(location).pathname;
+      const response = await request(pathname);
+      return { pathname, status: response.status };
+    }));
+    for (const result of results) {
+      assert.equal(result.status, 200, 'Sitemap route must return HTTP 200: ' + result.pathname);
+    }
+  }
+  pass('all ' + sitemapLocations.length + ' sitemap routes return HTTP 200');
   pass('localized XML sitemap routes and language alternates');
 
   const page = await request('/ar');
