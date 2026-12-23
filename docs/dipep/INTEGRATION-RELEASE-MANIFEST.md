@@ -697,3 +697,32 @@ Reviewed the session-status and logout endpoints alongside the client contact fo
 - Re-fetched the UI and API source after the change.
 - The signed session remains stateless and cannot be revoked server-side before its 30-minute expiry; browser cookie clearing is the current logout mechanism.
 - No browser, cookie, OAuth, expiry, cross-origin, test, build, typecheck, CI, Preview, or production verification was run.
+
+
+## OAuth redirect trust boundary and Vercel configuration reconciliation — 2026-12-24
+
+### OAuth callback URL constraint
+
+A source review found that the prior callback preflight enforced HTTPS in production but accepted any HTTPS origin. A shared `configuredGoogleRedirectUri()` validator now constrains the URL to the exact `/api/auth/google/callback` path, rejects credentials/query/fragment, requires the canonical `siteUrl` origin over HTTPS in production, and permits HTTPS or HTTP loopback only in local non-production mode. OAuth start, callback preflight, token exchange and return redirect all use the shared validated value.
+
+Commits:
+- `e4f0f4bead036241ded3c7eac56936807ecee859` — shared validator and canonical origin reuse.
+- `6fdbb604ada519f60068ea818cd89208c923c26b` — OAuth initiation uses validated redirect.
+- `37e90f3c38ebd1d2e743b655be11b5a649069563` — callback uses validated redirect.
+
+No OAuth/browser/runtime tests were run. A future canonical-domain migration must update `lib/site.ts` and Google OAuth client configuration together.
+
+### Vercel environment inventory — read-only, non-decrypting
+
+Repeated the project environment inventory with explicit team scope:
+- Project: `arfat` (`prj_sSHfnVWqj2d71JgAjNJt424DJ3fw`).
+- Production inventory: empty `envs`, `hiddenProductionEnvCount: 0`.
+- Preview inventory filtered to `integration/dipep-public-site-2026-12`: empty `envs`.
+- Custom environments: none.
+- No values were decrypted, added, edited or deleted.
+
+The available Vercel connector exposes retrieval of a shared environment variable only when its ID is already known; it does not expose a team shared-variable listing. Therefore shared environment-variable attachment and runtime availability remain **unknown**. Do not conclude that production secrets are absent. Owner must reconcile required variables in the Vercel dashboard without sharing secret values in chat.
+
+### Runtime / CI parity
+
+Project configuration reports Node `26.x`; the inspected GitHub Actions workflows pin Node `20`. Existing workflow push filters do not run on the integration branch, and PR validation is configured for PRs targeting `portfolio`. No workflow was triggered or modified during this pause. Align the Node major and add an approved integration validation gate in the later test/CI phase.
