@@ -23,7 +23,7 @@ Combine the public SEO corrections with CSP nonce/security middleware on top of 
 6. Upgrade Next.js to 15.5.31 and PostCSS to the security branch's patched version range; add the PostCSS override.
 7. Port page-specific canonical, Open Graph, and Twitter metadata across all existing public sections; complete EduNivora's previously missing social URLs/images.
 8. Add the factual `/llms.txt` App Router endpoint.
-9. Add runtime smoke coverage for root redirect, `/llms.txt`, Arabic and English home metadata, six localized project/credential/organization detail routes, CSP directives/nonces, locale cookie, and same-origin API protections.
+9. Add runtime smoke coverage for root redirect, `/llms.txt`, `robots.txt`, localized XML sitemap routes/alternates, Arabic and English home metadata, six localized project/credential/organization detail routes, CSP directives/nonces, locale cookie, and same-origin API protections.
 10. Extend bounded Next.js server readiness to five minutes, detect early server exit, and print logs on readiness failure. The previous CI log showed the server reporting Ready only after its old readiness loop had exhausted its attempts.
 
 ## Source-level reconciliation
@@ -38,11 +38,11 @@ Combine the public SEO corrections with CSP nonce/security middleware on top of 
 
 ## Verification state
 
-The latest source-code commit with the corrected middleware and expanded localized route assertions is `1334c58f0edcde4b4c34ba2e76ae91b56552bc3b`.
+The latest source-code commit with the corrected middleware and expanded crawler/detail-route assertions is `9cba295400be868eb2a447e224701e0170ef73b1`.
 
-- GitHub Actions Portfolio CI run `51331033926`: **success**. Dependency installation, TypeScript validation, Next.js production build, and runtime smoke suite all passed.
-- GitHub Actions Portfolio build run `51331033834`: **success**.
-- GitHub Actions Security checks run `51331034059`: **success**. Dependency vulnerability audit and Gitleaks secret scan both passed.
+- GitHub Actions Portfolio CI run `51331477943`: **success**. Dependency installation, TypeScript validation, Next.js production build, and runtime smoke suite all passed.
+- GitHub Actions Portfolio build run `51331477955`: **success**.
+- GitHub Actions Security checks run `51331477929`: **success**. Dependency vulnerability audit and Gitleaks secret scan both passed.
 - The production build generated all 53 static pages and included `/llms.txt`, `/opengraph-image`, `/robots.txt`, `/sitemap.xml`, and Middleware.
 - Runtime smoke assertions passed:
   - Direct root returns HTTP 308 to `/ar`.
