@@ -44,7 +44,7 @@ export async function getSession(){
   const p=JSON.parse(Buffer.from(payload,'base64url').toString());
   const now=Math.floor(Date.now()/1000);
   if(!p||typeof p!=='object'||Array.isArray(p)
-   ||typeof p.email!=='string'||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(p.email)
+   ||typeof p.email!=='string'||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email)
    ||typeof p.name!=='string'
    ||!Number.isSafeInteger(p.exp)||p.exp<=now||p.exp-now>1800)return null;
   return {email:p.email.toLowerCase(),name:p.name};
