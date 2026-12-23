@@ -38,7 +38,9 @@ try {
   assert.match(html, /<link[^>]+rel="canonical"[^>]+href="[^"]*\/ar"/i, 'Arabic page must expose its canonical URL');
   assert.match(html, /property="og:title"/i, 'Arabic page must expose Open Graph title');
   assert.match(html, /property="og:url"/i, 'Arabic page must expose Open Graph URL');
+  assert.match(html, /property="og:image"/i, 'Arabic page must expose an Open Graph image');
   assert.match(html, /name="twitter:card"/i, 'Arabic page must expose Twitter card metadata');
+  assert.match(html, /name="twitter:image"/i, 'Arabic page must expose a Twitter image');
   const csp = page.headers.get('content-security-policy') || '';
   assert.match(csp, /script-src[^;]*'nonce-[^']+'/, 'CSP must include a per-request script nonce');
   assert.match(csp, /object-src 'none'/, 'CSP must block plugin objects');
@@ -78,6 +80,13 @@ try {
 
   const englishPage = await request('/en');
   assert.equal(englishPage.status, 200, 'English home route must return HTTP 200');
+  const englishHtml = await englishPage.text();
+  assert.match(englishHtml, /<link[^>]+rel="canonical"[^>]+href="[^"]*\/en"/i, 'English page must expose its canonical URL');
+  assert.match(englishHtml, /property="og:title"/i, 'English page must expose Open Graph title');
+  assert.match(englishHtml, /property="og:url"/i, 'English page must expose Open Graph URL');
+  assert.match(englishHtml, /property="og:image"/i, 'English page must expose an Open Graph image');
+  assert.match(englishHtml, /name="twitter:card"/i, 'English page must expose Twitter card metadata');
+  assert.match(englishHtml, /name="twitter:image"/i, 'English page must expose a Twitter image');
   const englishCsp = englishPage.headers.get('content-security-policy') || '';
   assert.match(englishCsp, /script-src[^;]*'nonce-[^']+'/, 'English route must include a CSP nonce');
   const nonceAr = csp.match(/'nonce-([^']+)'/)?.[1];
