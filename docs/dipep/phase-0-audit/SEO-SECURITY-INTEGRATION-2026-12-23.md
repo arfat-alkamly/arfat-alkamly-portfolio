@@ -39,11 +39,11 @@ Combine the public SEO corrections with CSP nonce/security middleware on top of 
 
 ## Verification state
 
-The latest source-code commit with the corrected middleware, full sitemap metadata checks, social-image validation, and mobile navigation adjustment is `bf5972198858316ebaa4a7fd493857bbc21514d6`.
+The latest source-code commit with the corrected middleware, full sitemap metadata/i18n checks, social-image validation, and mobile navigation adjustment is `0faa85b63fba26a9056e1fa79f3b73d0af1ff850`.
 
-- GitHub Actions Portfolio CI run `51333578458`: **success**. Dependency installation, TypeScript validation, Next.js production build, and runtime smoke suite all passed.
-- GitHub Actions Portfolio build run `51333578419`: **success**.
-- GitHub Actions Security checks run `51333578425`: **success**. Dependency vulnerability audit and Gitleaks secret scan both passed.
+- GitHub Actions Portfolio CI run `51333962295`: **success**. Dependency installation, TypeScript validation, Next.js production build, and runtime smoke suite all passed.
+- GitHub Actions Portfolio build run `51333961921`: **success**.
+- GitHub Actions Security checks run `51333961940`: **success**. Dependency vulnerability audit and Gitleaks secret scan both passed.
 - The production build generated all 53 static pages and included `/llms.txt`, `/opengraph-image`, `/robots.txt`, `/sitemap.xml`, and Middleware.
 - Runtime smoke assertions passed:
   - Direct root returns HTTP 308 to `/ar`.
