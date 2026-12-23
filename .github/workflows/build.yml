@@ -3,8 +3,6 @@ name: Portfolio CI
 on:
   push:
     branches: [portfolio]
-  pull_request:
-    branches: [portfolio]
 
 jobs:
   build:
