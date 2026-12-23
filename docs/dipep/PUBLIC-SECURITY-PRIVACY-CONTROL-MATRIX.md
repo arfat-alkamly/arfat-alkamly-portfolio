@@ -65,7 +65,7 @@ The following are review domains, not a control-by-control compliance declaratio
 | `v5.0.0-2.4.1` | Protect contact submission from excessive automated calls | Account/IP/global Redis rate limits code-inspected; bypass, proxy trust and distributed-failure tests pending |
 | `v5.0.0-3.3.1` | Set Secure on authentication/session cookies in production | Cookie configuration code-inspected; Preview/production Set-Cookie attributes require direct header evidence |
 | `v5.0.0-3.3.2` | Set SameSite according to cookie purpose | `Lax` is code-inspected on OAuth and contact-session cookies; browser flow tests pending |
-| `v5.0.0-3.3.3` | Prefer `__Host-` cookie names where applicable | Current cookie names are not `__Host-` prefixed. Record as a hardening gap for a separate compatibility-reviewed change; do not silently rename cookies |
+| `v5.0.0-3.3.3` | Prefer `__Host-` cookie names where applicable | Production-only `__Host-` naming is present in `lib/google-auth.ts` and applied to session/OAuth transaction cookies; code-inspected on the integration branch. Preview Set-Cookie verification remains pending |
 | `v5.0.0-3.3.4` | Keep session and OAuth transaction cookies HttpOnly | Code-inspected; browser cookie verification pending |
 | `v5.0.0-3.4.1` | HSTS on public responses | `next.config.ts` code-inspected; selected Preview response sampled |
 | `v5.0.0-3.4.3` | CSP with explicit trust boundaries and nonce/hash protection | Nonce-based CSP code-inspected; selected Preview response sampled; test redirects, errors and API response behavior |
@@ -90,7 +90,7 @@ The following are review domains, not a control-by-control compliance declaratio
 | `v5.0.0-14.2.2` | Prevent sensitive server data from being cached | Session endpoint and OAuth token fetch use `no-store`; verify every authenticated/error response and intermediary behavior |
 | `v5.0.0-14.2.3` | Avoid sending sensitive data to untrusted parties | Contact messages are forwarded to Formspree and an audit record is written to Redis; processor, retention and privacy review required |
 | `v5.0.0-14.3.2` | Prevent browser caching of sensitive authenticated responses | Session response uses `Cache-Control: no-store`; verify all auth/contact response paths |
-| `v5.0.0-16.2.5` | Protect sensitive values in security logs | Contact audit record currently includes email, subject and an IP-derived value; review minimization, access controls and retention before claiming compliance |
+| `v5.0.0-16.2.5` | Protect sensitive values in security logs | New contact audit records contain a SHA-256 account identifier, timestamp and SHA-256 IP identifier; raw email and subject are no longer written. A 30-day Redis key expiry is set/refreshed on writes. Existing records and external consumers were not inspected or purged |
 | `v5.0.0-16.5.1` | Return safe generic errors without exposing internal details | Partial source inspection; force dependency and malformed-input errors in controlled tests |
 | `v5.0.0-16.5.3` | Fail safely when validation or dependencies fail | Contact flow has dependency timeouts and an audit-write failure isolation path; failure-mode tests pending |
 
@@ -104,8 +104,8 @@ The following are review domains, not a control-by-control compliance declaratio
 
 ### Explicit security/privacy gaps for owner decision
 
-1. Current auth/session cookie names are not `__Host-` prefixed. Determine whether to adopt the prefix with production/local-development compatibility tests.
-2. The Redis contact audit record includes email, subject and IP-derived data, and is bounded by list length rather than a documented time-based retention policy. Define minimization, access, and retention.
+1. Production-only `__Host-` cookie naming is implemented in the integration source; Preview OAuth round-trip and Set-Cookie verification remain pending.
+2. New Redis contact audit records are minimized to hashed account/IP identifiers and timestamp, with a 30-day key expiry refreshed on writes. Existing historical records, Redis access controls, and any external consumers remain unverified; this is not proof of per-record TTL.
 3. Formspree is a third-party processor for contact submissions. Confirm its data handling and disclosure language before considering the contact flow privacy-reviewed.
 4. Google sign-in necessity remains an owner product/privacy decision; no change is made by this assessment.
 
@@ -193,3 +193,23 @@ This deliverable is documentation-only:
 The source contains several meaningful defensive controls, including nonce-based CSP, security headers, OAuth state/nonce/PKCE handling, same-origin contact checks, authentication, validation and rate limits. These are **observed design controls**, not proof that every control is effective or ASVS-compliant.
 
 S0-03 remains **in progress** until the negative-path tests, exact ASVS applicability mapping, production response verification, and owner privacy decisions are complete.
+
+## 9. Source security review update — 2026-12-24
+
+This dated addendum supersedes earlier source-state observations in this document where they conflict. Historical Preview evidence remains historical and does not verify the current integration branch.
+
+### OAuth cookie and contact-audit reconciliation
+- Production-only __Host- cookie naming is implemented by authCookieName() in lib/google-auth.ts; session and all three OAuth transaction-cookie read/write/clear paths use the helper. Local HTTP development retains unprefixed names. Code-inspected; runtime Set-Cookie and OAuth round-trip verification remain pending.
+- New Redis contact:audit records contain a SHA-256 account identifier, timestamp, and SHA-256 IP identifier. Raw email and subject are no longer included. A 30-day key-level expiry is set/refreshed after each audit write, in addition to the existing 200-entry list cap. This is not per-record TTL; old records were not deleted, and external Redis consumers/access controls were not inspected.
+- The Formspree data-processing and disclosure review remains open.
+
+### OAuth callback redirect-origin hardening
+- Source review found that both OAuth callback success and failure redirects previously derived their destination origin from request.url.
+- Updated app/api/auth/google/callback/route.ts to derive the post-authentication /contact destination from the configured GOOGLE_REDIRECT_URI origin instead. Production requires the configured callback URL to use HTTPS.
+- If the configured callback URL is missing or invalid, the handler returns a generic 503 JSON response rather than constructing a redirect from the incoming request host.
+- OAuth transaction cookies are cleared on both success and failure responses.
+- Evidence: code change commit eb9db99f71bcde73e86aeb6cfb11766f0a73e66a; source update only.
+- Not verified: OAuth provider round-trip, Host-header manipulation behavior in deployment, cookie emission on redirects, or browser navigation.
+
+### Assessment boundary
+This is a focused source-level hardening update, not a penetration test or ASVS compliance claim. No tests, typecheck, build, CI, Preview, browser session, or production operation was run. Re-review the configured redirect URI and Set-Cookie behavior during the scheduled verification stage.
