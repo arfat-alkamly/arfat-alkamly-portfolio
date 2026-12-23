@@ -582,3 +582,17 @@ A first-pass check compared all 9 project slugs against the photo path pattern a
 The featured AEGIS-TITAN visual uses the dedicated `public/projects/project-artwork.svg` sprite through the `artworkCells` mapping, rather than the photographic archive pipeline. The photo provenance file states that the 8 archive images are editorial Unsplash photographs selected to match each project's subject, not screenshots of the actual project interfaces and not AI-generated artwork. Preserve that distinction in captions and CMS provenance fields.
 
 **Correction to preliminary finding:** the missing `aegis-titan.jpg` path is intentional and requires no code or asset change. No fallback or replacement was added.
+
+
+## Project-card responsive image sizing correction — 2026-12-24
+
+**Change-impact review:** both active project archive renderers (Arabic and English) use the same project photo source and shared CSS. The CSS sets the rendered image frame to 106px at the mobile breakpoint (max-width 520px), 148px at the tablet breakpoint (max-width 760px), and 184px at desktop. The previous Next Image `sizes` declaration advertised 136px / 146px / 156px, so the browser could select an image candidate smaller than the actual rendered frame, particularly on desktop.
+
+**Implemented on integration only:**
+- Updated both locale renderers to `sizes="(max-width:520px) 106px, (max-width:760px) 148px, 184px"`.
+- No source image, route, project record, card layout, or CSS dimensions changed.
+- Arabic and English remain in parity.
+
+**Source-level confirmation:** both updated files were re-fetched after the commits and the new sizes declaration was present. The shared CSS dimensions were re-fetched and matched all three declared breakpoints.
+
+**Limits:** no browser network inspection, generated srcset inspection, visual regression, Lighthouse, build, tests, CI, Preview, or deployment was run. The correction aligns the browser's requested image candidate sizing with authored CSS; actual transfer-size or LCP improvement remains unmeasured.
