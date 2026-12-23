@@ -5,6 +5,7 @@ const b64=(v:Buffer|string)=>Buffer.from(v).toString('base64url');
 const secret=()=>process.env.AUTH_SESSION_SECRET||'';
 export const sha=(v:string)=>createHash('sha256').update(v).digest('base64url');
 export const randomToken=(n=32)=>randomBytes(n).toString('base64url');
+export const authCookieName=(name:string)=>process.env.NODE_ENV==='production'?'__Host-'+name:name;
 export async function redis(command:string[]){
  const url=process.env.UPSTASH_REDIS_REST_URL,token=process.env.UPSTASH_REDIS_REST_TOKEN;
  if(!url||!token)throw new Error('خدمة الحماية غير مهيأة.');
@@ -21,10 +22,10 @@ export async function setSession(email:string,name:string){
  const s=secret();if(s.length<32)throw new Error('AUTH_SESSION_SECRET غير مضبوط أو قصير.');
  const payload=b64(JSON.stringify({email,name,exp:Math.floor(Date.now()/1000)+1800}));
  const sig=createHmac('sha256',s).update(payload).digest('base64url');
- const jar=await cookies();jar.set('contact_session',payload+'.'+sig,{httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'lax',path:'/',maxAge:1800});
+ const jar=await cookies();jar.set(authCookieName('contact_session'),payload+'.'+sig,{httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'lax',path:'/',maxAge:1800});
 }
 export async function getSession(){
- const raw=(await cookies()).get('contact_session')?.value,s=secret();if(!raw||s.length<32)return null;
+ const raw=(await cookies()).get(authCookieName('contact_session'))?.value,s=secret();if(!raw||s.length<32)return null;
  const [payload,sig]=raw.split('.');if(!payload||!sig)return null;
  const expected=createHmac('sha256',s).update(payload).digest();
  const actual=Buffer.from(sig,'base64url');if(actual.length!==expected.length||!timingSafeEqual(expected,actual))return null;
