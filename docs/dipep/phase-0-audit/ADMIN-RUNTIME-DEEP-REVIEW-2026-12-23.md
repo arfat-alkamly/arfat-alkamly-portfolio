@@ -167,3 +167,28 @@ This is not proof that these content types are invalid: some may be explicitly r
 5. Keep shared generic infrastructure only where it is demonstrably required by the approved content model; do not interpret a generic manager screen as completion of all type-specific editing workflows.
 
 **Governance reconciliation:** ADMIN_COMPLETE_IMPLEMENTATION_PLAN.md version 2.1 states that administration-branch implementation was authorized on 2026-12-23. The later owner direction in the project conversation explicitly prioritizes completing the public website requirements before designing admin functions that do not yet exist on the site. Treat this as a scope/approval reconciliation item. The master DIPEP plan remains authoritative; this review does not authorize additional admin feature work or a change to the public branch.
+
+
+## 10. Reconciliation of the 11 commits unique to feat/admin-platform-foundation
+
+Compared the two branch tips directly. Relative to the merge base `7fe34b54a1af43c00425c516b3f5917409b655c2`, `feat/admin-platform-foundation` has 11 unique commits and `feat/admin-vercel-runtime` has 172 unique commits. The 11 commits were enumerated and their changed-file patches inspected individually. No cherry-pick or merge was performed.
+
+| Unique commit | Change | Current Vercel branch comparison | Disposition |
+|---|---|---|---|
+| `1620557` | Move admin runtime from Cloudflare Worker to Vercel | Current branch has a Vercel Node.js adapter, Vercel config and runbook; Cloudflare deploy config/dependencies removed | Superseded by current implementation; do not cherry-pick |
+| `80f892c` | Add stable Vercel API function entrypoint | Current branch uses `apps/admin/api/router.ts` with Vercel request/response adapter | Superseded by newer adapter; do not cherry-pick |
+| `5e79727` | Preserve API routes before SPA fallback | Current `vercel.json` routes `/api/:path*` to the function before the SPA fallback | Functionality retained in newer routing contract |
+| `5a4b6eb` | Replace unhandled catch-all API function | Current branch has a fixed router entrypoint and explicit catch/error response | Superseded by newer adapter; do not cherry-pick |
+| `523653f`, `1fd861e` | Synchronize document `lang` and `dir` with locale | Current `App.tsx` has the locale `useEffect` updating document language and direction | Functionality already present |
+| `8a7717a`, `7a9e442`, `94cc4ed`, `84f66c` | Add Playwright tooling/config, CI execution and bilingual sign-in smoke test | Current branch has a Playwright config, `e2e/login.spec.ts`, and a dedicated `admin-e2e.yml` workflow; the test is deliberately unauthenticated and mocks fetch | Functionality retained and adapted; current test is still a UI smoke test, not owner-auth acceptance |
+| `41dde49` | Remove invalid lockfile cache configuration from admin CI | Current Vercel branch has separate admin E2E workflow using `npm ci`, but also retains a legacy `admin-ci.yml` that targets `feat/admin-platform-foundation` and uploads a Cloudflare artifact path | Not safe to cherry-pick blindly; stale workflow requires explicit cleanup/replacement |
+
+### Reconciliation findings
+
+1. **No unique feature in the 11 commits currently justifies merging the old branch wholesale.** The Vercel runtime, API route preservation, locale direction synchronization and browser smoke testing have all been reimplemented or retained in the more advanced Vercel branch. Cherry-picking would risk reintroducing the earlier API adapter and obsolete configuration.
+2. **Stale workflow remains:** `.github/workflows/admin-ci.yml` on `feat/admin-vercel-runtime` still triggers push only on `feat/admin-platform-foundation`, and its artifact step expects `.cloudflare/output/v1/workers/default/`. The Vercel branch has a dedicated `admin-e2e.yml` and security workflows, but the legacy workflow's pull_request trigger can still be relevant to PRs touching `apps/admin`. Determine its actual recent run/required-check status, then replace or retire it in a separately scoped CI cleanup; do not simply cherry-pick commit `41dde49` because it was a small change on the old workflow and does not resolve the current stale workflow contract.
+3. **The current admin E2E suite intentionally mocks backend fetch responses as 401.** It verifies Arabic/English sign-in UI and the absence of public registration, not successful Neon Auth sign-in, token validation, owner authorization or database CRUD.
+4. **The hard-coded owner email remains in current `apps/admin/src/App.tsx`** (`OWNER_EMAIL` constant). AUTH-02 remains open; none of these 11 commits resolves it.
+5. **The old branch's initial Vercel API adapter was replaced by a newer fixed adapter** using `__dipep_path` and `api/router.ts`. Keep the current adapter as the candidate source of truth for further review; do not restore the old `api/index.ts` or catch-all function.
+
+**Branch decision:** retain both branches unchanged for now. The 11 unique commits are accounted for; no cherry-pick/merge is recommended. Any cleanup of the stale workflow belongs on the Vercel branch after workflow run/required-check impact is confirmed.
