@@ -25,11 +25,23 @@ export async function setSession(email:string,name:string){
  const jar=await cookies();jar.set(authCookieName('contact_session'),payload+'.'+sig,{httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'lax',path:'/',maxAge:1800});
 }
 export async function getSession(){
- const raw=(await cookies()).get(authCookieName('contact_session'))?.value,s=secret();if(!raw||s.length<32)return null;
- const [payload,sig]=raw.split('.');if(!payload||!sig)return null;
+ const raw=(await cookies()).get(authCookieName('contact_session'))?.value,s=secret();
+ if(!raw||raw.length>4096||s.length<32)return null;
+ const parts=raw.split('.');
+ if(parts.length!==2||!parts[0]||!parts[1])return null;
+ const [payload,sig]=parts;
  const expected=createHmac('sha256',s).update(payload).digest();
- const actual=Buffer.from(sig,'base64url');if(actual.length!==expected.length||!timingSafeEqual(expected,actual))return null;
- try{const p=JSON.parse(Buffer.from(payload,'base64url').toString());if(!p.email||p.exp<Math.floor(Date.now()/1000))return null;return {email:String(p.email),name:String(p.name||'')};}catch{return null;}
+ const actual=Buffer.from(sig,'base64url');
+ if(actual.length!==expected.length||!timingSafeEqual(expected,actual))return null;
+ try{
+  const p=JSON.parse(Buffer.from(payload,'base64url').toString());
+  const now=Math.floor(Date.now()/1000);
+  if(!p||typeof p!=='object'||Array.isArray(p)
+   ||typeof p.email!=='string'||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(p.email)
+   ||typeof p.name!=='string'
+   ||!Number.isSafeInteger(p.exp)||p.exp<=now||p.exp-now>1800)return null;
+  return {email:p.email.toLowerCase(),name:p.name};
+ }catch{return null;}
 }
 export async function verifyGoogleIdToken(token:string,expectedNonce:string){
  const parts=token.split('.');if(parts.length!==3)throw new Error('رمز Google غير صالح.');
