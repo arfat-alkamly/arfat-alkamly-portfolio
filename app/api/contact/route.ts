@@ -42,7 +42,8 @@ export async function POST(request:NextRequest){
   catch(error){
    if(error instanceof RequestBodyTooLargeError)return NextResponse.json({error:'حجم الرسالة أكبر من المسموح.'},{status:413});
    return NextResponse.json({error:'صيغة الطلب غير صالحة.'},{status:400});
-  }if(String(data.get('website')||'').trim())return NextResponse.json({ok:true});
+  }
+  if(String(data.get('website')||'').trim())return NextResponse.json({ok:true});
   const name=String(data.get('name')||'').trim(),email=String(data.get('email')||'').trim().toLowerCase(),subject=String(data.get('subject')||'').trim(),message=String(data.get('message')||'').trim();
   if(email!==session.email)return NextResponse.json({error:'البريد لا يطابق حساب Google الذي تم التحقق منه.'},{status:403});
   if(name.length<2||name.length>80||subject.length<3||subject.length>120||message.length<10||message.length>4000)return NextResponse.json({error:'تحقق من الحقول المدخلة وحاول مجددًا.'},{status:400});
