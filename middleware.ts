@@ -41,6 +41,18 @@ function securityContext(request:NextRequest){
 export function middleware(request:NextRequest){
  const {pathname}=request.nextUrl;
 
+ // Redirect direct visits to the canonical Arabic entry point. Requests
+ // internally rewritten from /ar carry a private routing marker and must
+ // continue to the root page instead of entering a redirect loop.
+ if(pathname==='/'){
+  if(request.headers.get('x-portfolio-internal-locale-rewrite')==='1'){
+   return NextResponse.next();
+  }
+  const target=request.nextUrl.clone();
+  target.pathname='/ar';
+  return NextResponse.redirect(target,308);
+ }
+
 
  if(pathname.startsWith('/_next')||pathname.startsWith('/api/')||pathname==='/api'||pathname.includes('.')||pathname.startsWith('/.well-known')){
   return NextResponse.next();
@@ -58,6 +70,8 @@ export function middleware(request:NextRequest){
   target.pathname=rest==='/'?'/':rest;
   request.cookies.set('portfolio-locale',locale);
   const {requestHeaders,policy}=securityContext(request);
+  requestHeaders.set('x-portfolio-internal-locale-rewrite','1');
+  requestHeaders.set('x-portfolio-locale',locale);
   const response=NextResponse.rewrite(target,{request:{headers:requestHeaders}});
   response.cookies.set('portfolio-locale',locale,localeCookieOptions);
   if(policy)response.headers.set('Content-Security-Policy',policy);
