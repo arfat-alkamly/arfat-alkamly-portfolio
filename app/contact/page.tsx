@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
   : 'تواصل مع عرفات الكاملي بشأن هندسة الأمن السيبراني والبحث الأمني والمشاريع التقنية والتعاون المهني.';
  const locale = en ? 'en' : 'ar';
  const url = 'https://arfat-phi.vercel.app/' + locale + '/contact';
- return {title,description,alternates:localizedAlternates('/contact',locale),openGraph:{type:'website',title,description,url},twitter:{card:'summary_large_image',title,description}};
+ return {title,description,alternates:localizedAlternates('/contact',locale),openGraph:{type:'website',title,description,url,images:[{url:'/opengraph-image',width:1200,height:630,alt:title}]},twitter:{card:'summary_large_image',title,description,images:['/opengraph-image']}};
 }
 
 const channels=[
