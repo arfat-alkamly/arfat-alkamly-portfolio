@@ -57,3 +57,11 @@ Combine the public SEO corrections with CSP nonce/security middleware on top of 
 - No production deployment or alias promotion.
 - No database writes or migrations.
 - No environment-variable, DNS, or Vercel project-setting changes.
+
+## PR #39 overlap review
+
+- PR #39 and PR #40 diverged from a common ancestor; neither is a safe direct merge into the current production base.
+- The session endpoint version present in PR #39 matches the current `portfolio` implementation, including no-store behavior and same-origin protection for DELETE.
+- PR #39's middleware has a narrower `connect-src` list than PR #40 (it omits the Credly CDN origin), while PR #40 includes that origin and is the security source ported here.
+- PR #39's Next.js config also omits the current production base's image-format and `htmlLimitedBots` settings. The integration retains those existing settings.
+- The security workflow and smoke-test intent from PR #39 are covered by the newer combined integration. PR #39 is therefore retained for traceability and should not be merged independently.
