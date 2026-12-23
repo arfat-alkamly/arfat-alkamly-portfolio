@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { allCredentials, type CredentialCategory } from '../data/credentials';
 
 type Locale = 'ar' | 'en';
@@ -84,7 +85,7 @@ export default function CredentialsDirectory({ locale }: { locale: Locale }) {
               aria-label={en ? `Open ${title} details` : `فتح تفاصيل ${title}`}
               tabIndex={0}
             >
-              <img src={credential.image} alt={en ? `Certificate preview: ${title}` : `معاينة شهادة: ${title}`} loading="lazy" decoding="async" />
+              <Image src={credential.image} alt={en ? `Certificate preview: ${title}` : `معاينة شهادة: ${title}`} fill sizes="(max-width: 520px) 110px, 148px" />
               <span aria-hidden="true">{en ? 'OPEN' : 'عرض'}</span>
             </Link>
             <div className="credential-directory-content">
