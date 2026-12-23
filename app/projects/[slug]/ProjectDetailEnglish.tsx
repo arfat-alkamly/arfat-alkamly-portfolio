@@ -67,7 +67,7 @@ export default function ProjectDetailEnglish({slug}:{slug:string}) {
  const d=copy[slug]??{label:p.label,summary:p.summary,status:p.status,contribution:p.contribution,overview:p.summary,purpose:'Apply the project’s technical approach to its intended problem space.',architecture:p.stack,role:p.contribution};
  const brief=researchBriefs[slug];
  const ev=evidence[slug];
- const structuredData=projectJsonLd(p,'en');
+ const structuredData=projectJsonLd({...p,name:d.name??p.name,summary:d.summary},'en');
  return <>
   <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(structuredData).replace(/</g,'\\u003c')}}/>
   <main className="content-page project-case" dir="ltr">
