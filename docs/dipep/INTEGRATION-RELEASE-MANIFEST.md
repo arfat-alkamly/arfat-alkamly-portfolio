@@ -437,3 +437,8 @@ This is a source-map finding only. No tests, CI, Preview, or deployment were run
 **Source-level verification:** fetched the updated layout and structured-data files; confirmed one Person factory is exported and used by layout, credentials, projects, and research. No test, typecheck, build, CI, Preview, browser, or search-engine validation was run.
 
 **Release posture:** central integration branch only; no merge to `portfolio` and no deployment.
+### Research JSON-LD locale parity follow-up
+- Localized the research ItemList description, genre, and parent ResearchProject name for Arabic and English output.
+- Added the list-level `inLanguage` property so the collection and each nested proposal explicitly declare the selected locale.
+- Source-only change in `lib/structured-data.ts`; no proposal records, visible page copy, routes, or proposal status values were changed.
+- No tests, typecheck, build, CI, Preview, browser, or search-engine rich-result validation was run.
