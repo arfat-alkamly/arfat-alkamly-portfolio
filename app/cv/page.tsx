@@ -86,7 +86,10 @@ const copy={
 export async function generateMetadata():Promise<Metadata>{
  const locale=(await cookies()).get('portfolio-locale')?.value==='en'?'en':'ar';
  const t=copy[locale];
- return {title:t.pageTitle,description:t.pageDescription,alternates:localizedAlternates('/cv',locale),robots:{index:true,follow:true}};
+ const title=t.pageTitle;
+ const description=t.pageDescription;
+ const url=siteUrl+'/'+locale+'/cv';
+ return {title,description,alternates:localizedAlternates('/cv',locale),openGraph:{type:'profile',title,description,url},twitter:{card:'summary_large_image',title,description},robots:{index:true,follow:true}};
 }
 
 export default async function CVPage(){
