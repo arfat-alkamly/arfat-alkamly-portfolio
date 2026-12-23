@@ -7,7 +7,7 @@ type Locale = 'ar' | 'en';
 
 function CiscoMark() {
   return (
-    <div className="cisco-brand-mark" aria-label="Cisco">
+    <div className="cisco-brand-mark" aria-hidden="true">
       <svg viewBox="0 0 150 78" role="img" aria-hidden="true">
         <g fill="currentColor">
           <rect x="12" y="14" width="5" height="18" rx="2" />
