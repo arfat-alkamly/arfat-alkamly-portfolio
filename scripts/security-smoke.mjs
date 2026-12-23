@@ -81,6 +81,16 @@ try {
       if (response.status === 200) {
         assert.ok(canonical, 'Sitemap route must expose canonical metadata: ' + pathname);
         assert.equal(new URL(canonical[1], base).pathname, pathname, 'Canonical URL must match sitemap route: ' + pathname);
+        const expectedLocale = pathname === '/en' || pathname.startsWith('/en/') ? 'en' : 'ar';
+        const htmlLang = html.match(/<html[^>]+lang="([^"]+)"/i);
+        const htmlDir = html.match(/<html[^>]+dir="([^"]+)"/i);
+        assert.ok(htmlLang, 'HTML lang attribute missing: ' + pathname);
+        assert.ok(htmlDir, 'HTML dir attribute missing: ' + pathname);
+        assert.equal(htmlLang[1], expectedLocale, 'HTML lang must match localized route: ' + pathname);
+        assert.equal(htmlDir[1], expectedLocale === 'ar' ? 'rtl' : 'ltr', 'HTML direction must match localized route: ' + pathname);
+        assert.match(html, /hrefLang="ar"/i, 'Arabic language alternate missing: ' + pathname);
+        assert.match(html, /hrefLang="en"/i, 'English language alternate missing: ' + pathname);
+        assert.match(html, /hrefLang="x-default"/i, 'x-default language alternate missing: ' + pathname);
         const ogUrl = html.match(/<meta[^>]+property="og:url"[^>]+content="([^"]+)"/i);
         assert.ok(ogUrl, 'Open Graph URL missing: ' + pathname);
         assert.equal(new URL(ogUrl[1], base).pathname, pathname, 'Open Graph URL must match sitemap route: ' + pathname);
