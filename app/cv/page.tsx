@@ -5,7 +5,7 @@ import {projects,type Project} from '../../data/projects';
 import {professionalCredentials} from '../../data/credentials';
 import CVPrintToolbar from './CVPrintToolbar';
 import styles from './cv.module.css';
-import {localizedAlternates} from '../../lib/seo';
+import {localizedAlternates,localizedOpenGraph} from '../../lib/seo';
 
 
 const orcid='0009-0008-1348-5146';
@@ -88,7 +88,7 @@ export async function generateMetadata():Promise<Metadata>{
  const title=t.pageTitle;
  const description=t.pageDescription;
  const url=siteUrl+'/'+locale+'/cv';
- return {title,description,alternates:localizedAlternates('/cv',locale),openGraph:{type:'profile',title,description,url,images:[{url:'/opengraph-image',width:1200,height:630,alt:title}]},twitter:{card:'summary_large_image',title,description,images:['/opengraph-image']},robots:{index:true,follow:true}};
+ return {title,description,alternates:localizedAlternates('/cv',locale),openGraph:{...localizedOpenGraph(en),type:'profile',title,description,url,images:[{url:'/opengraph-image',width:1200,height:630,alt:title}]},twitter:{card:'summary_large_image',title,description,images:['/opengraph-image']},robots:{index:true,follow:true}};
 }
 
 export default async function CVPage(){
