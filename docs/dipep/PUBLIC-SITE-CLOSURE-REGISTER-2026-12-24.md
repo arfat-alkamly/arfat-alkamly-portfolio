@@ -96,3 +96,12 @@ Reviewed the locale rewrite flow in `middleware.ts`, shared metadata alternates 
 Removed a stale, component-level `metadata` export and its now-unused Next metadata type import from `app/research/ResearchPageEnglish.tsx`. The actual route metadata is generated centrally by `app/research/page.tsx` for both locales; keeping a second English-only metadata object inside the presentation component could mislead future maintenance and drift from the route's canonical/hreflang source. Research page content and structured data were not changed.
 
 Implementation commit: `66e934327ff8a7a55742927e429f5e34d0c91206`. Source re-read only; no build, tests, browser, Preview, or production verification was run. Runtime locale switching, rendered metadata, sitemap response, and crawler behavior remain for the paused Stage 3 verification gate.
+
+
+## Locale-preserving project navigation review
+
+Reviewed the shared site header and footer, middleware locale rewriting, project detail return links, credential detail breadcrumbs/previous-next navigation, and locale-aware internal links in the inspected home/about surfaces. The shared navigation consistently prefixes internal destinations with the active locale; the language switcher preserves the current route path; project and credential detail return paths use locale-specific destinations. One inconsistency was corrected in the AcademicOS showcase: its Arabic return link now targets `/ar/projects` rather than the locale-less `/projects`, keeping the explicit locale prefix consistent with the English route and other project detail pages. No project descriptions, records, or presentation content were changed.
+
+Source re-read only; no build, tests, browser, Preview, CI or production verification was run. Middleware cookie fallback remains available for locale-less legacy/internal paths, but the reviewed explicit navigation now preserves the locale prefix.
+
+Commit: `28be0746e097b8e43d0f34048f57bc1fc87b2f81`.
