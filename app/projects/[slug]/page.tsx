@@ -105,13 +105,13 @@ async function ProjectPageArabic({params,locale}:{params:Promise<{slug:string}>;
     <section className="content-panel"><h2>06 / نطاق العمل</h2><div className="architecture-list">{brief.scope.map((x,i)=><div key={x}><b>{String(i+1).padStart(2,'0')}</b>{x}</div>)}</div></section>
     <section className="content-panel"><h2>07 / منهجية العمل</h2><div className="architecture-list">{brief.method.map((x,i)=><div key={x}><b>{String(i+1).padStart(2,'0')}</b>{x}</div>)}</div></section>
    </>}
-   <section className="content-panel"><h2>08 / التصميم والبنية</h2><div className="architecture-list">{d.architecture.map((x,i)=><div key={x}><b>{String(i+1).padStart(2,'0')}</b>{x}</div>)}</div></section>
+   {d.architecture.length>0&&<section className="content-panel"><h2>08 / التصميم والبنية</h2><div className="architecture-list">{d.architecture.map((x,i)=><div key={x}><b>{String(i+1).padStart(2,'0')}</b>{x}</div>)}</div></section>}
    <section className="content-panel"><h2>09 / التنفيذ والمساهمة</h2><p>{p.contribution}</p></section>
    {d.highlights&&<section className="content-panel"><h2>10 / الوظائف والمكونات الرئيسية</h2><div className="architecture-list">{d.highlights.map((item,i)=><div key={item.title}><b>{String(i+1).padStart(2,'0')}</b><span><strong>{item.title}</strong><br/>{item.description}</span></div>)}</div></section>}
    <section className="content-panel"><h2>11 / التقنيات والأدوات</h2><div className="skill-tags">{p.stack.map(x=><span key={x}>{x}</span>)}</div></section>
    {brief&&<section className="content-panel"><h2>12 / الاختبار والتحقق</h2><p>{brief.validation}</p></section>}
    {(brief?.limitations||d.note)&&<section className="content-panel"><h2>ملاحظات التحقق والقيود</h2>{brief?.limitations&&<p>{brief.limitations}</p>}{d.note&&<p>{d.note}</p>}</section>}
-   <section className="content-panel"><h2>13 / المخرجات والقيمة التطبيقية</h2><p>{d.role}</p></section>
+   <section className="content-panel"><h2>13 / الدور والقيمة التطبيقية</h2><p>{d.role}</p></section>
    {brief&&<section className="content-panel"><h2>14 / التطوير المستقبلي</h2><div className="architecture-list">{brief.roadmap.map((x,i)=><div key={x}><b>{String(i+1).padStart(2,'0')}</b>{x}</div>)}</div></section>}
    {evidence[slug]&&<section className="content-panel"><h2>الأدلة والمراجع</h2><b>{evidence[slug].level}</b><p>{evidence[slug].description}</p>{evidence[slug].links.length>0&&<div className="case-actions">{evidence[slug].links.map(link=><a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">{link.label} <ArrowUpRight size={16}/></a>)}</div>}</section>}
    <div className="case-actions">{p.repository&&<a href={p.repository} target="_blank" rel="noopener noreferrer">مستودع المشروع <ArrowUpRight size={16}/></a>}<Link href={`/${locale}/projects`}>العودة إلى جميع المشاريع <ArrowUpRight size={16}/></Link></div>
