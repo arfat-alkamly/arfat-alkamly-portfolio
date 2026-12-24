@@ -87,13 +87,13 @@ export default function ProjectDetailEnglish({slug}:{slug:string}) {
     <section className="content-panel"><h2>06 / Scope</h2><div className="architecture-list">{brief.scope.map((x,i)=><div key={x}><b>{String(i+1).padStart(2,'0')}</b>{x}</div>)}</div></section>
     <section className="content-panel"><h2>07 / Methodology</h2><div className="architecture-list">{brief.method.map((x,i)=><div key={x}><b>{String(i+1).padStart(2,'0')}</b>{x}</div>)}</div></section>
    </>}
-   <section className="content-panel"><h2>08 / System Design & Architecture</h2><div className="architecture-list">{d.architecture.map((x,i)=><div key={x}><b>{String(i+1).padStart(2,'0')}</b>{x}</div>)}</div></section>
+   {d.architecture.length>0&&<section className="content-panel"><h2>08 / System Design & Architecture</h2><div className="architecture-list">{d.architecture.map((x,i)=><div key={x}><b>{String(i+1).padStart(2,'0')}</b>{x}</div>)}</div></section>}
    <section className="content-panel"><h2>09 / Implementation & Contribution</h2><p>{d.contribution}</p></section>
    {d.highlights&&<section className="content-panel"><h2>10 / Core Capabilities</h2><div className="architecture-list">{d.highlights.map((item,i)=><div key={item.title}><b>{String(i+1).padStart(2,'0')}</b><span><strong>{item.title}</strong><br/>{item.description}</span></div>)}</div></section>}
    <section className="content-panel"><h2>11 / Technologies & Tools</h2><div className="skill-tags">{p.stack.map(x=><span key={x}>{x}</span>)}</div></section>
    {brief&&<section className="content-panel"><h2>12 / Testing & Validation</h2><p>{brief.validation}</p></section>}
    {(brief?.limitations||d.note)&&<section className="content-panel"><h2>Review Notes & Limitations</h2>{brief?.limitations&&<p>{brief.limitations}</p>}{d.note&&<p>{d.note}</p>}</section>}
-   <section className="content-panel"><h2>13 / Outcomes & Practical Value</h2><p>{d.role}</p></section>
+   <section className="content-panel"><h2>13 / Role & Practical Value</h2><p>{d.role}</p></section>
    {brief&&<section className="content-panel"><h2>14 / Future Development</h2><div className="architecture-list">{brief.roadmap.map((x,i)=><div key={x}><b>{String(i+1).padStart(2,'0')}</b>{x}</div>)}</div></section>}
    {ev&&<section className="content-panel"><h2>Evidence & References</h2><b>{ev.level}</b><p>{ev.description}</p>{ev.links.length>0&&<div className="case-actions">{ev.links.map(link=><a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">{link.label} <ArrowUpRight size={16}/></a>)}</div>}</section>}
    <div className="case-actions">{p.repository&&<a href={p.repository} target="_blank" rel="noopener noreferrer">Project repository <ArrowUpRight size={16}/></a>}<Link href="/en/projects">Back to all projects <ArrowUpRight size={16}/></Link></div>
