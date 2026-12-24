@@ -63,6 +63,12 @@ Credential search now indexes competency titles and descriptions in both Arabic 
 
 Commit: `b2cbeded6a9d735947bf1c22f178e1a1a05cdaca`.
 
+## Machine-discovery profile coverage
+
+The `llms.txt` route now imports the canonical `projects` and `allCredentials` collections and emits a bilingual URL pair for every individual public project and credential profile. The lists are generated from the same slugs used by the detail routes and sitemap, avoiding a separately maintained manual inventory. Existing section links, discovery endpoints, and disclosure guidance remain intact. The current project collection remains the approved nine records; no records or content were added or removed. Source re-read only; no build, tests, browser, Preview or production verification was run.
+
+Implementation commits: `77951d32652643cc219d5ff23eaf45dc2eec3fb0`, `5a4e6d278d51a05f2a3b9b9e0ecf0787f2eea478`.
+
 ## AEGIS-TITAN public structured data
 
 The bilingual AEGIS-TITAN public profile now emits a CreativeWork JSON-LD record using the same single locale-specific description value as its visible hero. The record uses the public project name, locale-specific public description, canonical project URL, and author identity; it intentionally includes no repository URL, technology stack, internal component names, or private implementation details. Arabic and English profile copy remain unchanged. Source re-read only; no build, tests, browser, Preview or production verification was run.
