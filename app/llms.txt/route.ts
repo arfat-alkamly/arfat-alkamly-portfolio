@@ -36,11 +36,11 @@ The website presents academic background, technical skills, engineering projects
 
 ## Individual project profiles
 
-${projects.map((project) => `- ${project.name}: ${siteUrl}/ar/projects/${project.slug} | English: ${siteUrl}/en/projects/${project.slug}`).join('\\n')}
+${projects.map((project) => `- ${project.name}: ${siteUrl}/ar/projects/${project.slug} | English: ${siteUrl}/en/projects/${project.slug}`).join('\n')}
 
 ## Individual credential profiles
 
-${allCredentials.map((credential) => `- ${credential.titleEn}: ${siteUrl}/ar/credentials/${credential.slug} | English: ${siteUrl}/en/credentials/${credential.slug}`).join('\\n')}
+${allCredentials.map((credential) => `- ${credential.titleEn}: ${siteUrl}/ar/credentials/${credential.slug} | English: ${siteUrl}/en/credentials/${credential.slug}`).join('\n')}
 
 ## Discovery
 
