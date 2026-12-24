@@ -242,3 +242,17 @@ This entry closes only the source-review units explicitly evidenced below. It do
 5. Once Stage 0/1 gates are accepted and the validation pause is lifted, execute the consolidated Stage 3 verification plan. Do not merge to portfolio or deploy without explicit approval.
 
 Current overall state: substantial source-level implementation/review completed; Stage 0/1 gates remain open; runtime validation and owner acceptance remain pending. Production branch and deployment remain untouched.
+
+
+
+### 2026-12-25 — legacy source reference scan and CV crosswalk
+
+**Closed at source-inspection level:** recursively inspected the current integration tree (188 tracked entries, including 69 TypeScript/JavaScript source files). No code import consumer was found for `data/skills.ts` or `data/labs.ts`. Confirmed active imports: Skills explorers → `data/skills-directory.ts`; Labs route/explorers → `data/labs-directory.ts`; English Labs → `data/labs-directory.en.ts`. CV skill groups are inline in `app/cv/page.tsx`.
+
+**Crosswalk evidence:** active Skills directory = 44 entries per locale across seven domains; CV = 32 entries in three curated groups (24 exact label matches, eight non-identical labels requiring owner/editorial review); legacy Skills = 81 entries across four groups (18 exact-name overlaps, 63 non-exact labels); active Labs = 17 stable IDs; legacy Labs = five compact records. Similar names were not treated as proof of equivalence.
+
+**Documentation updated and source reread pending:** `PUBLIC-CONTENT-SOURCE-OF-TRUTH-INVENTORY.md`, `PUBLIC-ROUTE-COMPONENT-DATA-DEPENDENCY-MAP.md`, `CMS-CONTENT-MODEL-AND-MIGRATION-MAP.md`, `CMS-MIGRATION-LOCK-IN-EXIT-CONTRACT.md`, and `STAGE-0-1-EXECUTION-BACKLOG.md` now reflect the observed sources and counts. No application/content file was changed; no legacy record was deleted, merged, renamed or migrated. Build, tests, browser, CI, Preview and production were not run.
+
+**Still open:** owner decision on eight CV label differences; disposition of the 81-entry legacy Skills catalogue and five legacy Labs records; claim-level provenance and media rights/visibility inventory. Stage 0 and Stage 1 remain open.
+
+**Next unit:** claim-level provenance and media inventory across Projects, Credentials, Skills, Labs, Research, EduNivora, Home, About and CV. Documentation/source inspection only; no factual edits without owner approval.
