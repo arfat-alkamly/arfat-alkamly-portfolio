@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import {ArrowUpRight,ShieldCheck,GraduationCap,Layers3, Github,Linkedin} from 'lucide-react';
 import {projects} from '../data/projects';
+import {professionalCredentials} from '../data/credentials';
 
 const projectCopy:Record<string,{label:string;summary:string}>={
  'aegis-titan':{label:'Independent Engineering Project',summary:'A long-term independent engineering project shaped by disciplined thinking and iterative development. Presented through its professional direction and value, without internal project details.'},
@@ -47,7 +48,7 @@ export default function HomePageEnglish(){
    <div className="hv-proof-grid">
     <Link href="/en/about" className="hv-proof-card"><span>01 / ACADEMIC PATH</span><strong>Bachelor’s in Cybersecurity & Networks</strong><small>Al-Manar College · Level 3</small></Link>
     <Link href="/en/about" className="hv-proof-card"><span>02 / STUDENT LEADERSHIP</span><strong>Scientific Committee Coordinator</strong><small>Cybersecurity & IT · Level 3</small></Link>
-    <Link href="/en/credentials" className="hv-proof-card"><span>03 / DIGITAL CREDENTIALS</span><strong>09 Digital Credentials</strong><small>Learning badges with Credly verification links</small></Link>
+    <Link href="/en/credentials" className="hv-proof-card"><span>03 / DIGITAL CREDENTIALS</span><strong>{professionalCredentials.length.toString().padStart(2,'0')} Digital Credentials</strong><small>Learning badges with Credly verification links</small></Link>
     <Link href="/en/projects" className="hv-proof-card"><span>04 / SELECTED WORK</span><strong>{projects.length.toString().padStart(2,'0')} Technical Projects</strong><small>Personal, academic, and collaborative work with defined scope</small></Link>
    </div>
   </section>
