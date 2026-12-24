@@ -123,17 +123,17 @@ export default function CredentialsDirectory({ locale }: { locale: Locale }) {
   return (
     <section className="credential-directory" dir={en ? 'ltr' : 'rtl'} aria-label={en ? 'Credential directory' : 'دليل الشهادات'}>
       <div className="credential-directory-tools">
-        <label className="credential-directory-search">
-          <span className="sr-only">{en ? 'Search credentials' : 'البحث في الشهادات'}</span>
+        <div className="credential-directory-search">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg>
           <input
             type="search"
+            aria-label={en ? 'Search credentials' : 'البحث في الشهادات'}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={en ? 'Search by certificate, skill, or issuer…' : 'ابحث باسم الشهادة أو المهارة أو الجهة المانحة…'}
           />
           {query && <button type="button" onClick={() => setQuery('')} aria-label={en ? 'Clear search' : 'مسح البحث'}>×</button>}
-        </label>
+        </div>
         <span className="credential-directory-result-count" aria-live="polite">{countLabel}</span>
       </div>
 
