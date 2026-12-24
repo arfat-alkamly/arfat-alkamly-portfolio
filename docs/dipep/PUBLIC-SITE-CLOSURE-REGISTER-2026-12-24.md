@@ -112,3 +112,14 @@ Commit: `28be0746e097b8e43d0f34048f57bc1fc87b2f81`.
 Reviewed the Arabic and English skills directories and their evidence-link maps, the projects directory route and both locale-specific project explorers, the research route and English research component, the credentials route, shared credentials center, and credential directory. The inspected cross-section links resolve through the active `locale` prefix for project profiles, credentials, research, and labs; the skill evidence maps use matching project slugs across both locales. The referenced project slugs are present in the current canonical project collection, and the credential directory builds detail links from each canonical credential slug. The research page's ORCID destination remains an explicit external HTTPS link with a new-tab relationship and `noopener noreferrer`.
 
 No confirmed cross-section path or locale-prefix defect was found in this source pass, so no application source was changed. Source inspection only; no build, tests, browser, Preview, CI, or production verification was run. This does not close the broader navigation, accessibility, responsive, or Stage 3 runtime gates.
+
+
+## Skills directory reset interaction parity
+
+Corrected the Arabic and English skills-directory toolbar reset action. The “show all skills” control now appears when either a search query is active or a domain filter is selected, and its action clears both the query and active domain filter. This makes the control's behavior match its label and restores the full directory in one action. No skill records, domain definitions, practice levels, evidence links, or visual styling were changed.
+
+Implementation commits:
+- Arabic: `44457ea5fd0ed94cf3bbae2f1e51402db57ea3bb`
+- English: `0921e26a905327b943e6e5dd5c7bcdc746dd798e`
+
+Both updated source files were fetched again and the combined reset condition and state updates were confirmed in the returned source. Source re-read only; no build, tests, browser, Preview, CI, or production verification was run.
