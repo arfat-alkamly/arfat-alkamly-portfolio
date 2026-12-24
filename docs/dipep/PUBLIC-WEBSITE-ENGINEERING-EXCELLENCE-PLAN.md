@@ -385,3 +385,40 @@ This document records the approved strategic direction and target execution stru
 Previously merged public-site changes remain historical implementation evidence and must be verified against the current source before being counted toward a stage gate. In particular, PR #45 (SEO/security integration) and PR #46 (accessibility/responsive improvements) are merged into `portfolio`; their merge status does not establish completion of this program.
 
 **Next action:** inspect the current repository and produce the detailed Stage 0 and Stage 1 task/PR plan. No application-code changes are authorized by this document alone.
+
+
+## 11. Execution status amendment — 2026-12-25
+
+This dated amendment supersedes the generic Next action wording in Section 10 for the current working cycle; it does not rewrite historical approvals or change the four-stage plan.
+
+### Current execution state
+
+- The active work surface is integration/dipep-public-site-2026-12; production branch portfolio remains protected and unchanged by this work.
+- Source-level refinements/reviews have covered shared navigation and locale behavior, home/profile/contact surfaces, project/skills/credential/labs directory interactions, accessibility focus treatments, credential detail navigation, localized Open Graph metadata, canonical/alternate routing review, sitemap/robots/llms discovery alignment and current content-source documentation.
+- These are source-inspected units, not runtime acceptance. No current-cycle Build, TypeScript, automated test, browser, Lighthouse, Preview or production verification is claimed.
+- The canonical public project scope remains nine current project records. The former twelve-project figure is historical and is not a quota; no records may be fabricated or restored to satisfy it.
+- Admin, CMS, CRUD, Admin authentication implementation, PostgreSQL/Neon schema, migrations and database-backed public content remain out of scope until public-site acceptance and separate authorization.
+
+### Updated next execution sequence
+
+Next unit — source dependency closure (documentation/source inspection only):
+1. Complete a repository-wide import/reference scan for legacy data/skills.ts and data/labs.ts, including static/dynamic imports, tests, scripts and tooling.
+2. Produce a CV-to-Skills-directory crosswalk that preserves the CV's intentionally curated three groups and the separate bilingual 44-entry directory; do not auto-merge or rewrite proficiency claims.
+3. Update the source inventory and closure register with exact paths and evidence. Do not delete either legacy file during this unit.
+
+Following unit — factual content and media integrity:
+4. Complete claim-level provenance for project ownership/contribution/stage, credentials/issuers/dates, labs, research proposal status, EduNivora, Home, About and CV.
+5. Inventory media origin, attribution/licence, locale-specific alt text, checksum and public/internal visibility.
+6. Separate owner decisions from code-inspected facts; do not edit factual content without owner approval.
+
+Following unit — Stage 0/1 contract reconciliation:
+7. Reconcile the route/dependency map, quality/risk baseline, security/privacy matrix, content-source inventory, provenance ledger, CMS content model and CMS exit contract.
+8. Review CI workflow overlap, Node/runtime parity and dependency reproducibility; propose bounded changes only after impact analysis.
+9. Keep Stage 0 and Stage 1 open until their documented exit gates have evidence and owner acceptance.
+
+Validation and release — only after the pause is lifted and approval is given:
+10. Run the agreed build/typecheck/automated checks at the end of the completed unit/stage, then browser, responsive, keyboard/assistive-technology, metadata/discovery, contact/OAuth, security and performance verification.
+11. Record exact commit, environment, route, method, result and limitation for each check; prepare Preview review and rollback evidence.
+12. Request explicit owner acceptance before any merge to portfolio, production deployment or release promotion.
+
+The sequence follows Planning → Design → Execution → Experiment/Test. It preserves the approved four stages and the twelve cross-cutting engineering tracks; it does not promote unfinished work or authorize production changes.
