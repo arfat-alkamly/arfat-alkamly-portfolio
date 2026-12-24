@@ -131,3 +131,10 @@ Reviewed Arabic and English project search, category filters, sorting, featured 
 
 - Arabic: `edd00e7dfcf842e12702f805c24f2237f26136ed`
 - English: `1fb302d252c37230ae1cf37362f79aa56e367b43`
+
+
+### Credential directory search and interaction parity
+
+Reviewed the shared bilingual directory: search, category counts, live result count, empty-state reset, and locale-specific detail links. Added Arabic and English category labels to the shared search matcher so category-name queries work in both languages. Existing query-aware counts and empty-state reset remain unchanged. Source review only; no build, tests, browser, preview, CI or production actions.
+
+Implementation: `76858561a8b1e0c1228b967e3dd47dc8eb060ecc`.
