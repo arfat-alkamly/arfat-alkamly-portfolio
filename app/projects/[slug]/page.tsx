@@ -7,7 +7,7 @@ import ProjectDetailEnglish, {getProjectSeoCopy} from './ProjectDetailEnglish';
 import {localizedAlternates} from '../../../lib/seo';
 import {notFound} from 'next/navigation';
 import {ArrowLeft,ArrowUpRight} from 'lucide-react';
-import {projects} from '../../../data/projects';
+import {projects, projectFilters} from '../../../data/projects';
 import {projectJsonLd} from '../../../lib/structured-data';
 import AegisTitanProfile from './AegisTitanProfile';
 import ProjectVisualShowcase from './ProjectVisualShowcase';
@@ -90,7 +90,7 @@ async function ProjectPageArabic({params,locale}:{params:Promise<{slug:string}>;
   <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(projectData).replace(/</g,'\\u003c')}}/>
   <main className="content-page project-case">
    <Link className="back-link" href={`/${locale}/projects`}><ArrowLeft size={16}/> العودة إلى المشاريع</Link>
-   <span className="eyebrow">ملف المشروع / {p.category === 'cyber-defense' ? 'الأمن السيبراني' : p.category === 'software' ? 'هندسة البرمجيات' : 'التطبيقات الأكاديمية'}</span>
+   <span className="eyebrow">ملف المشروع / {projectFilters.find(filter=>filter.id===p.category)?.labelAr}</span>
    <h1>{p.name}</h1>
    <p className="lead">{p.summary}</p>
    <div className="case-meta"><span>{p.label}</span><span>{p.status}</span></div>
