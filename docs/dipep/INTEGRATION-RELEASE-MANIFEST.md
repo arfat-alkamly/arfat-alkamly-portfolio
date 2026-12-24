@@ -734,3 +734,8 @@ Project configuration reports Node `26.x`; the inspected GitHub Actions workflow
 - Added visible focus-within and clear-button focus-visible styles in `app/globals.css`.
 - Source commits: `8939bdba3fa01664bdeb40d9f18849508b1c454e`, `37c71345d6e173b2e7d36d1827ed68fa666b643a`, `1b76e7cbc9c7e114f54b246e7c9d9157031d2af2`.
 - Source review only. Keyboard interaction, rendering and assistive technology verification remain deferred; no tests, build, CI, Preview or production release performed.
+
+
+### Credential directory search accessibility — 2026-12-24
+
+Separated the clear button from the search label, named the input directly in both locales, and added a visible keyboard focus indicator for the clear action. Source inspection only; interactive verification remains deferred. No content or filtering logic changed.
