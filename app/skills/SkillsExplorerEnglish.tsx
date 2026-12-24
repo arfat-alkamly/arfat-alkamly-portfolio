@@ -14,7 +14,7 @@ const evidenceByDomain:Record<string,{label:string;href:string;note:string}[]> =
  engineering:[
   {label:'CryptoLab-Pro',href:'/projects/cryptolab-pro',note:'JavaScript · Web Crypto API · cryptography and analysis'},
   {label:'Academic OS',href:'/projects/academic-os',note:'Flutter · Dart · SQLite · in development'},
-  {label:'CyberKey Suite Enterprise',href:'/projects/crypto-master-enterprise',note:'Python · educational desktop application in development'}
+  {label:'CyberKey Suite Enterprise',href:'/projects/crypto-master-enterprise',note:'Python · desktop cryptography and analysis application · in development'}
  ],
  'cyber-defense':[
   {label:'AEGIS-TITAN',href:'/projects/aegis-titan',note:'Defensive project profile; internal engineering details are private'},
