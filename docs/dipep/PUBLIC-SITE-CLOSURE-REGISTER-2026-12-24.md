@@ -145,3 +145,10 @@ Implementation: `76858561a8b1e0c1228b967e3dd47dc8eb060ecc`.
 Reviewed detail route, center, metadata and canonical credential data structure. Detail navigation uses locale-prefixed center and adjacent records; metadata and page use localized record fields. Document and verification actions are conditional on available fields (badge action uses verifyUrl). Localized the detail category kicker for Arabic; English remains unchanged. No credential records or documents changed. Runtime navigation, external destinations, responsive layout and keyboard behavior remain unverified. Source reread only; no build, tests, browser, preview, CI or production actions.
 
 Implementation: `e7fa22b017026bf9848bf1705319e52ca062ff7d`.
+
+
+### Credential responsive styling — source review
+
+Reviewed credential center and detail CSS, including narrow-screen grid changes, document image sizing, focus styles and RTL/LTR layout properties. Added a hover:none rule to keep the full-size document action visible on touch devices. Existing image sizing and desktop hover/focus behavior retained. Source reread only; no browser, build, tests, preview, CI or production actions. Actual visual layout and keyboard/touch behavior remain pending operational verification.
+
+Implementation: `ebc3639cfe530ac58141971a9765cfc85ecb5682`.
