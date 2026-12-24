@@ -334,6 +334,58 @@ These are acceptance targets, not claims that any current page already meets the
 7. If a fact cannot be verified or safely disclosed, omit it or label the uncertainty; do not fill gaps with invented claims.
 8. The user's existing project attribution is preserved accurately. Review labels must refer to the specific content/evidence decision, never imply doubt about the owner's authorship or credibility.
 
+
+---
+
+## 8.1 AEGIS-TITAN — strict visual-only disclosure override
+
+**This section overrides every conflicting generic README, evidence, architecture, technology, diagram, screenshot, and repository-inspection instruction elsewhere in this plan for AEGIS-TITAN only.** The project is sensitive, and the owner has explicitly restricted its presentation to a prominent, visual, non-revealing showcase.
+
+### Absolute prohibition
+
+For AEGIS-TITAN, do not open, inspect, parse, summarize, copy, execute, test, scan, extract, or otherwise use any content from inside its repository or running project for documentation, design, imagery, or website content. This includes source code, file names and paths, project documentation, configuration, dependencies, technologies, architecture, components, modules, diagrams, screenshots, logs, databases, backups, CI results, test results, runtime behavior, integrations, metadata, and commit history. Do not create or update a technical README from project contents. Do not create technical diagrams, including sanitized or empty diagrams.
+
+### Allowed showcase content only
+
+- Project name and approved visual identity.
+- A very short, non-technical, owner-approved description of the project's broad purpose and vision.
+- Premium visual assets created independently from project internals: cinematic hero artwork, shield/emblem identity, large-scale atmospheric scenes, editorial compositions, and a curated visual gallery.
+- A concise owner/founder presentation using only the owner's approved public attribution.
+- The owner's genuine portrait only from the approved original reference image, with strict identity preservation. Do not synthesize a replacement face or use a lookalike. Natural lighting, color, background, crop, and composition adjustments are permitted; facial changes are not.
+- Prominent but restrained presentation of the project name and owner-approved slogan. All generated text must be checked and corrected in layout rather than trusting text rendered inside generated imagery.
+
+### Visual direction and asset set
+
+The AEGIS-TITAN visual identity is **Premium Black-Box Showcase**: deep navy/black, metallic silver, controlled electric-blue light, monumental scale, cinematic atmosphere, confident typography, and restrained motion. Create a coordinated set rather than one isolated image:
+
+1. Primary project hero / monumental shield artwork.
+2. Project emblem and wordmark compositions.
+3. Wide cinematic project banner and social/portfolio crops.
+4. Owner portrait editorial composition using the genuine approved portrait.
+5. Large-scale conceptual environments and atmospheric backgrounds.
+6. Premium project gallery and responsive thumbnail variants.
+7. Matching Arabic and English visual treatments, with text typeset as real page content wherever possible.
+
+All generated scenes are **[Concept]** and must never be represented as real project screenshots, facilities, runtime, evidence, or deployed infrastructure. No generated image may contain a fabricated technical interface, diagram, workflow, code, data, or screen that implies knowledge of the real system. Keep visual storytelling abstract and non-reconstructive.
+
+### AEGIS-TITAN-specific workflow
+
+1. **Visual brief:** use only the owner's approved instructions and approved public identity details; no repository discovery.
+2. **Art direction:** lock the emblem direction, palette, typography, cinematic scale, and portrait treatment.
+3. **Asset production:** generate the coordinated visual set independently of the project; label every item [Concept].
+4. **Owner review:** review identity accuracy, visual quality, wording, and disclosure safety before any asset is committed.
+5. **Showcase implementation:** create a concise DIPEP page/card using only approved name, broad non-technical description, owner attribution, and approved concept assets.
+6. **QA:** verify responsive presentation, image optimization, accessibility, localization, and absence of prohibited technical content. Do not run tests against or inspect the AEGIS-TITAN project.
+7. **Approval and release:** use an isolated DIPEP branch and PR; no production merge or deployment without separate explicit approval.
+
+### Visibility and access
+
+The AEGIS-TITAN showcase must not imply that a private repository's contents are publicly readable. Do not expose a README CTA or repository link as if it were available to public visitors. If a repository reference is ever included, it must be clearly labeled as restricted/private and requires a separate owner approval. The default public experience is the visual showcase only.
+
+### Approval boundary
+
+The owner's instruction to proceed authorizes planning and creation of independent concept visuals within this visual-only scope. It does not authorize repository inspection, project execution, technical documentation, code changes, project-repository commits, publication of internal materials, or production deployment.
+
 ---
 
 ## 9. Governance and change control
@@ -349,13 +401,15 @@ These are acceptance targets, not claims that any current page already meets the
 ## 10. First project execution record
 
 **Project:** AEGIS-TITAN  
-**Current phase:** Phase 1 — Discovery & Security Audit (read-only)  
-**Allowed now:** Repository/source/documentation/CI inspection, evidence inventory, public-disclosure risk review, and a written discovery report.  
-**Not allowed in Phase 1:** README edits, visual asset creation/publication, code changes, commits to the project repository, application execution that could affect a live system, or publishing sensitive internal findings.  
-**Phase 1 exit:** Owner reviews the discovery report and approves the factual/disclosure baseline before Phase 2 begins.
+**Current phase:** AEGIS-TITAN visual-only showcase — visual brief and independent concept asset production.  
+**Allowed now:** Create independent [Concept] visuals from owner-approved instructions, establish the visual identity, and prepare a non-technical showcase draft.  
+**Prohibited:** Any inspection or use of AEGIS-TITAN repository/project contents; technical README; technology list; architecture or diagrams; screenshots; code, logs, databases, backups, CI/test results, or runtime evidence; project-repository changes; and any public implication that private repository content is accessible.  
+**Phase exit:** Owner approves the visual identity, portrait treatment, non-technical wording, and disclosure boundary before showcase implementation.
 
 ---
 
 ## Change log
 
 - **2026-12-25:** Initial dedicated child plan created for owner review. Corrected the architecture to GitHub README as the canonical full engineering source and DIPEP as the concise interactive showcase gateway.
+
+- **2026-12-25 amendment:** Added a strict AEGIS-TITAN visual-only disclosure override. The project is presented through owner-approved general wording and independently created concept visuals only; no repository/project contents, technical documentation, technologies, diagrams, screenshots, or operational evidence may be used.
