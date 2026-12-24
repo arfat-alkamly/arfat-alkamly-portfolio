@@ -21,11 +21,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const locale = (await cookies()).get('portfolio-locale')?.value === 'en' ? 'en' : 'ar';
   const en = locale === 'en';
   const imageUrl = credential.image.split('/').map(encodeURIComponent).join('/');
-  const description = en
-    ? credential.summaryEn
-    : slug === 'python-essentials-1'
-      ? 'أساسيات البرمجة بلغة Python والتفكير الخوارزمي وكتابة البرامج النصية، مع تطبيق المفاهيم البرمجية الأساسية.'
-      : credential.summaryAr;
+  const description = en ? credential.summaryEn : credential.summaryAr;
   return {
     title: en ? credential.titleEn : credential.titleAr,
     description,
