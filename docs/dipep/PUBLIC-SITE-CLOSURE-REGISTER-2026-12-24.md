@@ -198,3 +198,47 @@ Implementation: `ebc3639cfe530ac58141971a9765cfc85ecb5682`.
 - Rechecked Skills explorers: both import data/skills-directory.ts. CV defines skillGroups inline in app/cv/page.tsx; older inventory claims of a direct CV import from data/skills.ts are stale.
 - Labs page imports data/labs-directory.ts; both explorers import its types and English explorer imports data/labs-directory.en.ts. No direct imports of legacy files in these inspected paths. Repository-wide reference scan remains incomplete; retain both files pending full scan and owner decision.
 - Recommended documentation correction: distinguish CV inline curated groups from bilingual directory data. No content changes, runtime validation or production actions.
+
+
+## 2026-12-25 — source-work closure and next execution sequence
+
+This entry closes only the source-review units explicitly evidenced below. It does not close Stage 0, Stage 1, Stage 2, or Stage 3, and it does not imply runtime verification or owner acceptance.
+
+### Source-review units closed
+
+| Unit | Closure level | Evidence / boundary |
+|---|---|---|
+| Shared shell, header/footer, locale-preserving navigation | Source-inspected | Source changes and rereads are recorded above; keyboard, touch, responsive and locale runtime behavior remain open. |
+| Home bilingual structure and navigation | Source-inspected | Locale copy/layout comparison and icon parity change recorded above; no rendered visual acceptance. |
+| Profile tabs | Source-inspected | AR/EN tab semantics, RTL-aware keyboard navigation and panel focus changes recorded above; browser and assistive-technology checks remain open. |
+| Skills directory search/reset parity | Source-inspected | AR/EN search expansion and reset behavior recorded above; no runtime interaction verification. |
+| Project directory search/empty-state reset/sort labels | Source-inspected | AR/EN matching and reset source changes recorded above; project facts and nine-record scope preserved. |
+| Credential directory and detail journey | Source-inspected | Shared search matcher, category search, locale navigation and conditional actions recorded above; external destination and touch/keyboard runtime checks remain open. |
+| Labs directory keyboard-focus styling | Source-inspected | AR/EN focus treatment recorded above; actual focus visibility and responsive behavior remain unverified. |
+| Contact page/form source parity | Source-inspected | Locale channels, form labels/topics and feedback compared; OAuth and message delivery are not verified. |
+| SEO locale metadata and machine discovery | Source-inspected | Canonical/alternate, localized OG, sitemap/robots/llms route-source alignment changes/reviews recorded above; rendered output and crawler behavior remain open. |
+| Route/component/data maps and content inventory amendments | Documentation reconciled at source level | Current source corrections recorded in the route map and source inventory; repository-wide reference/provenance completeness is not established. |
+
+### Open gates — do not close yet
+
+- S0-01: route/component/data map still needs full current-route and dependency reconciliation plus Stage 3 behavior checks.
+- S0-02: reproducible current baseline and controlled performance measurements remain outstanding.
+- S0-03: security/privacy operational checks and owner decision on the public contact Google sign-in remain outstanding.
+- S0-04 / S1-02: complete repository-wide reference scan; owner review of factual claims; CV skills-to-directory mapping; project detail provenance; media source/licence/alt/checksum/visibility inventory.
+- S0-05: CMS content model and portability/exit contract remain drafts pending owner review; no CMS implementation.
+- S0-06: workflow overlap, Node/runtime parity and reproducible dependency installation policy need current-branch verification and an approved backlog.
+- S1-03: provenance ledger needs claim-level evidence attachment and owner review.
+- S1-04: metadata, sitemap, JSON-LD and llms route need rendered-route validation.
+- S1-05: record ADRs only for consequential architecture decisions; no speculative abstraction.
+- Stage 2: complete content/media review and any remaining experience refinements after Stage 1 gate acceptance.
+- Stage 3: build/typecheck/automated checks, browser and assistive-technology validation, responsive review, security checks, measured performance, Preview and integration/release/rollback evidence.
+
+### Next execution sequence
+
+1. Finish a repository-wide reference/import scan for data/skills.ts and data/labs.ts, including routes, components, tests, scripts, dynamic imports and tooling. Do not delete or merge either file during the scan.
+2. Build a non-destructive crosswalk between the CV's three curated skill groups and the 44-entry bilingual Skills directory; record naming/grouping differences without changing owner claims.
+3. Complete claim-level provenance and media inventory for projects, credentials, labs, research, EduNivora, Home, About and CV; collect owner decisions separately.
+4. Reconcile the CMS model and exit contract against the final source map, marking decisions accepted only after owner review.
+5. Once Stage 0/1 gates are accepted and the validation pause is lifted, execute the consolidated Stage 3 verification plan. Do not merge to portfolio or deploy without explicit approval.
+
+Current overall state: substantial source-level implementation/review completed; Stage 0/1 gates remain open; runtime validation and owner acceptance remain pending. Production branch and deployment remain untouched.
