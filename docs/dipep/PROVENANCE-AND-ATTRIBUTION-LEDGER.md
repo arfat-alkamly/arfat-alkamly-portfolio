@@ -121,3 +121,43 @@ The public website must continue to render only approved public fields. Internal
 This first ledger is **source-mapped**, not owner-approved. It records known source locations and disclosure rules while deliberately preserving unresolved evidence gaps. No project, credential, academic, institutional, security, or performance claim is upgraded to independently verified by this document.
 
 No application behavior, database, CMS, dependency, workflow, environment variable, production setting, or deployment was changed by creating this ledger.
+
+
+## 10. Owner attribution and workflow-status interpretation — 2026-12-25
+
+This clarification is authoritative for interpreting the evidence labels and open items in this ledger.
+
+### 10.1 Owner attribution is not in doubt
+
+- The site is the owner's personal professional platform. Projects and work presented as the owner's individual work retain the owner's stated authorship and contribution attribution.
+- Where a project record states individual development or leadership, that is the currently owner-supplied public attribution. Do not replace it with anonymous, disputed, or third-party authorship wording.
+- A source/evidence inventory is an engineering traceability aid. It is not an authorship investigation, an ownership challenge, or a reason to diminish the work.
+- A repository link, local asset, or independent evidence item may add technical context; its absence does not authorize removing the owner's stated attribution.
+
+### 10.2 Meaning of pending labels
+
+- **Pending owner review** means a specific editorial, disclosure, date, status, or release decision has not yet been explicitly accepted. It does not mean that the owner's identity, authorship, or honesty is doubted.
+- **Source-described** means the claim is present in the current content source. It is a source-location label, not a negative judgment about the claim.
+- **Owner-provided** means the fact or attribution was supplied by the owner. Preserve it as the owner's statement unless the owner changes it.
+- **Restricted** applies to information intentionally kept out of public display for confidentiality, privacy, or security reasons. It does not downgrade the value or legitimacy of the underlying work.
+- Do not publish phrases such as “ownership unverified,” “author unknown,” “the owner may not have built this,” or equivalent insinuations merely because a technical evidence artifact is not attached.
+
+### 10.3 Project stage wording
+
+Use the project's declared lifecycle and the owner's preferred professional status language. Suitable descriptions include:
+- Starting / initial preparation: “قيد التجهيز” / “In preparation”.
+- Active work: “قيد التنفيذ” / “In progress”.
+- Continued engineering: “قيد التطوير” / “In development”.
+- Skill acquisition: “قيد التعلم” / “Currently learning”.
+- Completed deliverable: “مكتمل” / “Completed”.
+
+These are work-stage descriptions, not credibility ratings. Do not replace them with “unverified,” “untrusted,” “not confirmed by the owner,” or a similar label.
+
+### 10.4 Evidence handling without content reduction
+
+- Keep all existing project, skill, lab, research, credential, institutional and profile records unless the owner explicitly approves a change.
+- When evidence is absent or a field is unclear, record the exact missing item as a documentation task and ask the owner when a decision is necessary. Do not silently delete, downgrade, or rewrite the public claim.
+- Preserve bilingual meaning and contribution attribution. Any proposed factual copy change requires owner approval before it reaches public content.
+- Keep internal evidence references private; do not expose private repositories, internal screenshots, credentials, personal data, or security-sensitive material.
+
+**Status:** Governance clarification recorded. No public content or asset was changed by this amendment.
