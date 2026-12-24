@@ -182,3 +182,7 @@ Implementation: `ebc3639cfe530ac58141971a9765cfc85ecb5682`.
 - Remaining Stage 0/1 gates: reconcile current route/dependency and content inventories, owner provenance and privacy decisions, CMS exit contract review, CI/reproducibility policy and baseline evidence. Preserve nine-project scope.
 - Stage 2/3: finish any outstanding content/media and visual review; when validation is authorized, verify bilingual routes, responsive layouts, keyboard/assistive technology, metadata/discovery, performance, contact flow and integration. Record actual results and owner approval separately.
 - No application changes, tests, build, browser, CI, preview, deployment or production changes in this reconciliation. Admin/CMS/database implementation remains out of scope.
+
+### 2026-12-25 — content source reconciliation
+- Confirmed current project data has nine lifecycle entries; preserve current scope. Both skills explorers import `data/skills-directory.ts`; `data/skills.ts` is a separate CV skill-group source. Labs route uses `data/labs-directory.ts`; `data/labs.ts` retains five legacy records. Do not delete or unify without full reference and content comparison.
+- The original source inventory is a baseline, not proof of complete current claim-level provenance. Remaining: full reference scan for legacy labs, CV vs directory skill parity, owner review of claims and media attribution, and runtime validation. No content, application or production changes; no build, tests, browser, preview or CI actions.
