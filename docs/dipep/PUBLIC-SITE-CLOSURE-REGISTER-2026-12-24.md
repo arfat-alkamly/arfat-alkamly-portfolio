@@ -152,3 +152,7 @@ Implementation: `e7fa22b017026bf9848bf1705319e52ca062ff7d`.
 Reviewed credential center and detail CSS, including narrow-screen grid changes, document image sizing, focus styles and RTL/LTR layout properties. Added a hover:none rule to keep the full-size document action visible on touch devices. Existing image sizing and desktop hover/focus behavior retained. Source reread only; no browser, build, tests, preview, CI or production actions. Actual visual layout and keyboard/touch behavior remain pending operational verification.
 
 Implementation: `ebc3639cfe530ac58141971a9765cfc85ecb5682`.
+
+### Directory keyboard focus — source review
+- Reviewed project, skills and credential directory controls in Arabic and English. Skills search suppresses the input outline; accordion container clips external outlines. Added focus-within search ring and inset toggle focus, plus focus styling for related actions in `app/globals.css`.
+- Source commit: `9b67bd22778e8b6915354b12072cffecd48c8d92`. Source reread confirmed. No browser, build or automated tests run; visual and keyboard verification remains for the validation phase. Production unchanged.
