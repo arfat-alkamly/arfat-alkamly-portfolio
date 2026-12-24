@@ -213,3 +213,13 @@ Do not rewrite the CV, directory names, groupings or proficiency labels as part 
 ### Unit closure
 
 **Legacy reference scan:** source-inspected and complete for the current tracked integration tree. **CV crosswalk:** source-inspected and drafted; owner review remains open. **Legacy disposition:** not approved. No application source, public content, runtime behavior, tests, build, CI, Preview, production branch or deployment was changed.
+
+
+## 14. Owner attribution and media inventory update — 2026-12-25
+
+- The provenance ledger now explicitly protects owner-provided authorship and contribution attribution. Pending owner review is a workflow state for concrete editorial/disclosure/date/status/release decisions, not doubt about identity, authorship, or credibility.
+- Added `docs/dipep/PUBLIC-MEDIA-ASSET-INVENTORY.md`, based on the tracked integration tree. It records 29 unique media assets across identity, project photography/artwork, professional credential previews and SHIRAA workshop certificates.
+- Eight `shiraa-upload/` paths are exact repository duplicates of public workshop assets by Git blob ID and size; they remain untouched and are classified as repository-only staging copies, not additional public assets.
+- The existing Unsplash source note is retained. The inventory distinguishes editorial/illustrative photos from product screenshots.
+- Git blob IDs and file sizes are recorded as repository metadata; raw SHA-256 checksums, full rights metadata, credential preview-to-slug mapping and bilingual rendered alt-text mapping remain open.
+- No content, claim, project status, media file, application source or production setting was changed. No asset deletion, replacement or migration is authorized by this inventory.
