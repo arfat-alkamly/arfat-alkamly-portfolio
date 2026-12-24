@@ -323,3 +323,15 @@ The closure register records source-level work on shared shell/navigation, home 
 **Validation:** repository tree/source inspection and documentation writes only. No build, tests, browser, CI, Preview, production verification, image-byte checksum, or runtime accessibility check was performed.
 
 **Next bounded unit:** credential-media mapping and bilingual image-consumer/alt-text matrix, followed by source/rights metadata completion. Keep all assets and public copy unchanged.
+
+### Subtask update — credential media mapping and bilingual alt-text source pass, 2026-12-25
+
+- Mapped all nine professional credential preview image paths to their canonical credential slugs using `data/credentials.ts`.
+- Inspected bilingual image alternatives for the credential directory, credential detail, SHIRAA workshop gallery, Home portrait, About portrait and EduNivora co-founder portraits.
+- Recorded project-card photography as decorative in the inspected project-row wrappers (`alt=""` inside `aria-hidden="true"`), and project artwork as decorative background usage.
+- Recorded the standalone CertificatePreview helper's Arabic-only alt string; route usage remains to be confirmed before any edit.
+- Updated `PUBLIC-MEDIA-ASSET-INVENTORY.md` with the exact source mappings and strings.
+
+**No public content, asset, alt attribute or application source was changed.** Source inspection only; rendered screen-reader output and responsive behavior remain unverified.
+
+**Next bounded unit:** complete source/creator/licence/permission metadata for the media families, compute raw SHA-256 in a byte-capable environment, and confirm whether the standalone preview helper is used. No media replacement or deletion.
