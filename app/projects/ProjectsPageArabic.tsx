@@ -99,7 +99,7 @@ export default function ProjectsPage({projects,filters,locale}:ProjectsPageProps
           </Link>;
         })}
       </div>
-      {visible.length===0&&!featuredVisible&&<div className="portfolio-archive-empty">لا توجد مشاريع تطابق البحث أو عوامل التصفية الحالية. جرّب تعديل عبارة البحث أو إعادة ضبط التصفية.</div>}
+      {visible.length===0&&!featuredVisible&&<div className="portfolio-archive-empty">لا توجد مشاريع تطابق البحث أو عوامل التصفية الحالية. جرّب تعديل عبارة البحث أو إعادة ضبط التصفية. <button type="button" className="portfolio-project-reset" onClick={()=>{setQuery('');setFilter('all');setSort('stage')}}>إعادة ضبط البحث والتصفية</button></div>}
       
     </section>
 
