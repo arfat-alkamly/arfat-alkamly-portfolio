@@ -408,6 +408,37 @@ The owner's instruction to proceed authorizes planning and creation of independe
 
 ---
 
+
+## 10.1 Visual asset production and documentation handoff
+
+This section records the practical handoff between independent visual creation and repository documentation. It does not relax the AEGIS-TITAN visual-only override.
+
+### Asset production workflow
+
+1. Create each visual independently from owner-approved creative direction in the image workspace; do not use or derive from AEGIS-TITAN internals.
+2. Treat generated artwork as a standalone asset, never as evidence of implementation or runtime.
+3. Review each preview for visual quality, wording, disclosure safety, and portrait identity fidelity before repository inclusion.
+4. Export the approved asset in a web-appropriate format and create required responsive crops.
+5. Add approved binary assets to the DIPEP documentation branch under a dedicated path such as `public/images/projects/aegis-titan/` (or the path selected by the site architecture after impact review).
+6. Update the visual asset manifest with filename, classification, creator/source, dimensions, file size, alt text in both locales, approval state, and checksum where available.
+7. Reference only approved assets from the showcase documentation/page. Do not commit preview-only or rejected artwork.
+8. Keep the asset PR separate from production release; review the diff and preview before any merge.
+
+### Current visual asset register
+
+| Asset | Classification | State | Notes |
+|---|---|---|---|
+| Primary cinematic hero preview | [Concept] | Generated — review required | Created independently from owner-approved visual direction. Not yet committed to the repository. Portrait identity fidelity and all embedded wording require owner review before publication. |
+
+### Current handoff status
+
+- The first hero concept has been generated in the conversation workspace.
+- It is a preview only; no repository asset path or public URL is assigned yet.
+- No asset has been committed, published, or deployed as part of this record.
+- The next documentation step is to prepare the coordinated asset manifest and bilingual showcase copy using only owner-approved non-technical wording.
+- The genuine portrait must pass the strict identity-lock review; if the generated result does not preserve the exact original identity, reject that version and regenerate/edit using the approved original reference without changing facial features.
+
+
 ## Change log
 
 - **2026-12-25:** Initial dedicated child plan created for owner review. Corrected the architecture to GitHub README as the canonical full engineering source and DIPEP as the concise interactive showcase gateway.
