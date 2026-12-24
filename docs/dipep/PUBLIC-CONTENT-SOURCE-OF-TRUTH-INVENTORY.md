@@ -21,7 +21,7 @@ The content contract must preserve owner-approved facts, Arabic/English parity, 
 | Credentials | `data/credentials.ts` | `components/CredentialsCenter.tsx`, credential directory/detail route, sitemap, `lib/structured-data.ts` | Centralized typed records with bilingual fields, issuer, date, verification/document URLs and skills. |
 | Labs | `data/labs-directory.ts` | `app/labs/page.tsx`, Arabic and English lab explorers | Active typed source for the current lab directory. |
 | Legacy / alternate labs | `data/labs.ts` | No active import found in the inspected route/components; code search finds the file itself and current labs route family | Five legacy-style records remain alongside the active directory. Treat as unused/legacy until full repository-wide reference scan and owner decision; do not merge or delete automatically. |
-| Skills | `data/skills.ts` | `app/cv/page.tsx` and CV rendering | A compact skill-group source used by CV. The interactive Skills page does not import this file in its route entry point; inspect its explorer components for embedded/local data before treating it as the page's source of truth. |
+| Skills | `data/skills-directory.ts` (directory); inline groups in `app/cv/page.tsx` (CV) | Both Skills explorers; CV page | Separate presentation sources. `data/skills.ts` is a legacy candidate; do not remove without full reference scan. |
 | Research | `app/research/page.tsx`, `app/research/ResearchPageEnglish.tsx` | Arabic/English research routes | Content is currently embedded in locale-specific page components; no dedicated shared research data module identified in the inspected route imports. |
 | Organization — EduNivora | `app/organizations/edunivora/page.tsx` and route-local assets/styles | Arabic/English organization profile | Content appears route-local rather than backed by a shared organization record. Verify both locales and claims before extracting a data model. |
 | Profile / About | `app/about/**`, home page components, CV page | About, home, CV | Content is distributed across route components and locale-specific presentation. A full claim-level source/provenance map remains needed. |
@@ -39,7 +39,7 @@ Required action before cleanup: run a full repository reference scan including d
 
 ### 3.2 Skills page vs CV skills
 
-The CV imports `skillGroups` from `data/skills.ts`. The Skills route entry imports locale-specific explorer components and does not import `data/skills.ts`. This indicates separate content paths. Before unification:
+The CV defines `skillGroups` inline in `app/cv/page.tsx`. Both Skills explorers import `data/skills-directory.ts`; the Skills route entry imports the explorers. `data/skills.ts` remains a legacy candidate pending full reference scan. This indicates separate content paths. Before unification:
 - Inventory the skills embedded in both explorers.
 - Compare labels, category groupings, language parity and count.
 - Confirm owner-approved proficiency claims and remove no content without review.
