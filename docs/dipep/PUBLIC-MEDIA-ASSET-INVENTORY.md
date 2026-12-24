@@ -136,3 +136,46 @@ No staging copy was deleted or moved.
 5. Keep all current assets in place until a separate owner-approved replacement or cleanup task proves that no public route depends on them.
 
 **No application source, public content, media file, deployment, production branch, or CMS/database resource was changed by this inventory.**
+
+
+## 10. Credential image mapping and bilingual alt-text source pass — 2026-12-25
+
+The canonical `data/credentials.ts` image fields were compared with the actual files under `public/certificates/previews/`. All nine professional preview files are now mapped to their stable credential slugs; the mapping below is source-inspected, not a claim that the image pixels or issuer records were independently revalidated.
+
+| Credential slug | Credential | Exact image path |
+|---|---|---|
+| `cybersecurity-defense-analyst-career-path` | Cybersecurity Defense Analyst Career Path | `/certificates/previews/Screenshot_٢٠٢٦١١٠٤-٠٢٤٦٥٣_(1).png` |
+| `network-defense` | Network Defense | `/certificates/previews/Screenshot_٢٠٢٦١١٠٤-٠٢٤٤٣٢_(1).png` |
+| `networking-basics` | Networking Basics | `/certificates/previews/Screenshot_٢٠٢٦١١٠٤-٠٢٤٧٤٦_(1).png` |
+| `python-essentials-2` | Python Essentials 2 | `/certificates/previews/Screenshot_٢٠٢٦١١٠٤-٠٢٤٥٢٦_(1).png` |
+| `python-essentials-1` | Python Essentials 1 | `/certificates/previews/Screenshot_٢٠٢٦١١٠٤-٠٢٤٥١٤_(1).png` |
+| `introduction-to-modern-ai` | Introduction to Modern AI | `/certificates/previews/Screenshot_٢٠٢٦١١٠٤-٠٢٤٧٢٧_(1).png` |
+| `endpoint-security` | Endpoint Security | `/certificates/previews/Screenshot_٢٠٢٦١١٠٤-٠٢٤٧١٢_(1).png` |
+| `create-digital-content-communicate-collaborate-online` | Create Digital Content, Communicate and Collaborate Online | `/certificates/previews/Screenshot_٢٠٢٦١١٠٤-٠٢٤٦٣١_(1).png` |
+| `introduction-to-cybersecurity` | Introduction to Cybersecurity | `/certificates/previews/Screenshot_٢٠٢٦١١٠٤-٠٢٤٩٠٩_(1).png` |
+
+### 10.1 Observed bilingual image alternatives
+
+The following values are present in the inspected source. They are recorded as implementation facts, not rewritten here.
+
+| Surface / component | Arabic alternative | English alternative | Semantics |
+|---|---|---|---|
+| Credential directory (`components/CredentialsDirectory.tsx`) | `معاينة شهادة: {title}` | `Certificate preview: {title}` | Informative certificate preview |
+| Credential detail (`app/credentials/[slug]/page.tsx`) | `صورة الشهادة الكاملة: {title}` | `Full certificate image for {title}` | Informative full certificate image |
+| SHIRAA workshop gallery (`app/credentials/ShiraaWorkshops.tsx`) | `الشهادة الأصلية لورشة {title}` | `Original certificate for {title}` | Informative workshop certificate |
+| Standalone preview helper (`app/credentials/CertificatePreview.tsx`) | `معاينة شهادة {title}` | N/A in this helper | Arabic-only helper source; current route usage still needs confirmation |
+| Home portrait (`app/page.tsx`, `app/HomePageEnglish.tsx`) | `عرفات الكاملي` | `Arfat Alkamli` | Informative owner portrait |
+| About portrait (`app/about/AboutTabs.tsx`, `app/about/AboutTabsEnglish.tsx`) | `عرفات الكاملي` | `Arfat Alkamli` | Informative owner portrait |
+| EduNivora co-founder portraits (`app/organizations/edunivora/page.tsx`) | `الصورة الشخصية لعرفات الكاملي`; `الصورة الشخصية لمحمد غالب العصيمي` | `Portrait of Arfat Alkamali`; `Profile image of Mohammed Ghaleb Alaosimi` | Informative co-founder portraits |
+| Project-card photography (`app/projects/ProjectsPageArabic.tsx`, `app/projects/ProjectsExplorerEnglish.tsx`) | `alt=""` | `alt=""` | Decorative within an `aria-hidden="true"` visual container |
+| Project artwork (`project-artwork.svg` background in project visual/emblem) | No standalone alt attribute in inspected CSS/background usage | Same | Decorative background artwork; surrounding visual is hidden from assistive technology |
+
+### 10.2 Interpretation and remaining checks
+
+- Credential gallery/detail image alternatives are title-based and localized in both languages. Their exact rendered output still requires browser/accessibility verification.
+- Project-card photos are intentionally treated as decorative in the inspected directory rows because their complete visual wrapper is `aria-hidden="true"`; the visible project title and summary carry the content. Do not add duplicate screen-reader announcements without a reasoned accessibility review.
+- The owner portrait alternatives identify the person shown. The EduNivora founder portraits identify each founder separately.
+- The helper `CertificatePreview.tsx` has an Arabic-only alternative in its own source; whether it is used by a current route must be confirmed before changing or removing it.
+- This pass maps source strings and semantics only. It does not confirm contrast, image crop, loading behavior, responsive layout, actual screen-reader output, or image pixel contents.
+
+**No image, alt attribute, caption, credential record, public copy, or application source was changed.**
