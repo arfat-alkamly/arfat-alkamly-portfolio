@@ -335,3 +335,11 @@ The closure register records source-level work on shared shell/navigation, home 
 **No public content, asset, alt attribute or application source was changed.** Source inspection only; rendered screen-reader output and responsive behavior remain unverified.
 
 **Next bounded unit:** complete source/creator/licence/permission metadata for the media families, compute raw SHA-256 in a byte-capable environment, and confirm whether the standalone preview helper is used. No media replacement or deletion.
+
+### Subtask update — project-by-project attribution map, 2026-12-25
+
+Mapped all nine current `data/projects.ts` records to their stated owner contribution, lifecycle wording, and repository/source pointer where present in the record. The ledger explicitly preserves the owner's individual authorship/contribution statements, including for projects without a public repository URL. AEGIS-TITAN retains its public high-level individual-leadership attribution while private implementation details remain restricted.
+
+No project record, public description, contribution statement, lifecycle status, repository link or application source was changed. The mapping is documentation/source inspection only.
+
+**Next:** continue claim-family mapping for credentials, skills, labs, research, EduNivora, Home, About and CV; then complete rights metadata and raw media checksums.
