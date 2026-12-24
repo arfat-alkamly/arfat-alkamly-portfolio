@@ -20,8 +20,8 @@ The content contract must preserve owner-approved facts, Arabic/English parity, 
 | Projects | `data/projects.ts` | `app/projects/page.tsx`, project explorers, project detail route, CV, sitemap, project JSON-LD | Centralized source for the nine project records currently declared in this file. Some locale-specific presentation copy is separately authored in English UI components. |
 | Credentials | `data/credentials.ts` | `components/CredentialsCenter.tsx`, credential directory/detail route, sitemap, `lib/structured-data.ts` | Centralized typed records with bilingual fields, issuer, date, verification/document URLs and skills. |
 | Labs | `data/labs-directory.ts` | `app/labs/page.tsx`, Arabic and English lab explorers | Active typed source for the current lab directory. |
-| Legacy / alternate labs | `data/labs.ts` | No active import found in the inspected route/components; code search finds the file itself and current labs route family | Five legacy-style records remain alongside the active directory. Treat as unused/legacy until full repository-wide reference scan and owner decision; do not merge or delete automatically. |
-| Skills | `data/skills-directory.ts` (directory); inline groups in `app/cv/page.tsx` (CV) | Both Skills explorers; CV page | Separate presentation sources. `data/skills.ts` is a legacy candidate; do not remove without full reference scan. |
+| Legacy / alternate labs | `data/labs.ts` | No code import consumer found in the 2026-12-25 repository-wide TypeScript/JavaScript source scan | Five compact legacy records remain alongside the 17-record active directory. Preserve pending owner disposition; do not merge or delete automatically. |
+| Skills | `data/skills-directory.ts` (directory); inline groups in `app/cv/page.tsx` (CV) | Both Skills explorers; CV page | Separate presentation sources. `data/skills.ts` is an 81-entry legacy catalogue; the repository-wide TypeScript/JavaScript import scan found no code consumer. Owner disposition remains pending. |
 | Research | `app/research/page.tsx`, `app/research/ResearchPageEnglish.tsx` | Arabic/English research routes | Content is currently embedded in locale-specific page components; no dedicated shared research data module identified in the inspected route imports. |
 | Organization — EduNivora | `app/organizations/edunivora/page.tsx` and route-local assets/styles | Arabic/English organization profile | Content appears route-local rather than backed by a shared organization record. Verify both locales and claims before extracting a data model. |
 | Profile / About | `app/about/**`, home page components, CV page | About, home, CV | Content is distributed across route components and locale-specific presentation. A full claim-level source/provenance map remains needed. |
@@ -33,13 +33,13 @@ The content contract must preserve owner-approved facts, Arabic/English parity, 
 
 Two files declare lab records:
 - `data/labs-directory.ts` exports the richer `LabRecord` model and is imported by `app/labs/page.tsx`.
-- `data/labs.ts` exports a smaller legacy `Lab` model and no active import was found in the inspected route/component set.
+- `data/labs.ts` exports a five-record legacy `Lab` model; no code import consumer was found in the 2026-12-25 repository-wide TypeScript/JavaScript source scan.
 
 Required action before cleanup: run a full repository reference scan including dynamic imports, tests, scripts and build tooling. Then compare the five legacy records with active directory records and retain any unique owner-approved content. Do not delete or merge solely because one route does not import the file.
 
 ### 3.2 Skills page vs CV skills
 
-The CV defines `skillGroups` inline in `app/cv/page.tsx`. Both Skills explorers import `data/skills-directory.ts`; the Skills route entry imports the explorers. `data/skills.ts` remains a legacy candidate pending full reference scan. This indicates separate content paths. Before unification:
+The CV defines `skillGroups` inline in `app/cv/page.tsx`. Both Skills explorers import `data/skills-directory.ts`; the Skills route entry imports the explorers. `data/skills.ts` remains an 81-entry legacy catalogue with no code import consumer found in the 2026-12-25 source scan. This indicates separate content paths. Before unification:
 - Inventory the skills embedded in both explorers.
 - Compare labels, category groupings, language parity and count.
 - Confirm owner-approved proficiency claims and remove no content without review.
@@ -136,7 +136,7 @@ This dated reconciliation supersedes the initial source observations and discove
 | Projects | `data/projects.ts` holds nine stable project records. Arabic detail copy remains in `app/projects/[slug]/page.tsx`; English detail copy remains in `app/projects/[slug]/ProjectDetailEnglish.tsx`. CV selection and CV-specific role copy remain in `app/cv/page.tsx`. | Claim-level evidence and owner review for route-local descriptions; decide whether CV role copy remains a curated view or becomes a separate presentation contract. |
 | Credentials | `data/credentials.ts` is the typed bilingual source for 17 current records (9 professional badges and 8 workshop records). It feeds the credentials experience and structured data; CV derives its professional badge subset from it. | Maintain verification URLs, document links, issuer attribution, asset checksums and locale completeness. |
 | Skills | `data/skills-directory.ts` is the active bilingual Skills explorer source: 44 entries per locale across seven matching domains. | Keep the CV's three curated skill groups distinct. `data/skills.ts` is legacy and is not the active Skills page source. |
-| Labs | `data/labs-directory.ts` is the active base/Arabic source; `data/labs-directory.en.ts` contains English labels and detailed locale content. The active route imports the former and both locale explorers consume the appropriate data. There are 17 current lab IDs. | Preserve stable IDs and compare all bilingual safety, workflow and output fields during any future extraction. `data/labs.ts` remains legacy/unreferenced in inspected route imports; do not merge/delete by assumption. |
+| Labs | `data/labs-directory.ts` is the active base/Arabic source; `data/labs-directory.en.ts` contains English labels and detailed locale content. The active route imports the former and both locale explorers consume the appropriate data. There are 17 current lab IDs. | Preserve stable IDs and compare all bilingual safety, workflow and output fields during any future extraction. `data/labs.ts` remains a five-record legacy source with no code import consumer found in the repository-wide source scan; preserve pending owner disposition. |
 | Research | `data/research-proposals.ts` exports `researchPrograms` and `researchProgramsEnglish`, with 13 paired proposal IDs consumed by the locale-specific research views and localized structured data. | Continue to distinguish proposals from published research; attach references/results only when real evidence exists. |
 | EduNivora | Bilingual organization profile remains in `app/organizations/edunivora/page.tsx`, with route-local presentation and repository visibility handling. | Owner-review organizational wording, roles, product descriptions, repository visibility and all quantitative/legal claims before extracting records. |
 | Profile, Home and CV | Narrative and identity facts remain distributed across About, Home and CV components. CV has three curated inline skill groups, four selected project slugs, and CV-specific role summaries. | Complete claim-level provenance and distinguish shared identity facts from intentionally curated page narratives. |
@@ -145,7 +145,7 @@ This dated reconciliation supersedes the initial source observations and discove
 
 - `data/skills.ts` is not the active Skills explorer source; the current explorer imports `data/skills-directory.ts`. The CV currently owns a separate curated skill summary in `app/cv/page.tsx`.
 - `data/labs.ts` is not imported by the active Labs route; `app/labs/page.tsx` imports `data/labs-directory.ts`.
-- Both legacy files remain untouched pending a complete reference scan and owner disposition.
+- The repository-wide source import scan is complete for the current integration tree and found no code imports of either legacy module. Both files remain untouched pending owner disposition and review of unique historical content.
 
 ### 11.2 Current readiness assessment
 
@@ -163,3 +163,53 @@ This reconciliation does not authorize database schema creation, CMS implementat
 - It explicitly distinguishes repository presence from implementation, live demonstration, validation, maturity, and production readiness.
 - The current nine-project catalogue and unresolved three-record gap against the 12-project target are retained; no substitute projects are invented.
 - Status: source-mapped draft only. Owner review, project-by-project evidence attachment, issuer verification, and disclosure decisions remain open.
+
+## 13. Repository-wide legacy reference scan and CV crosswalk — 2026-12-25
+
+### Scan scope and result
+
+- Inspected the recursive integration-branch tree: 188 tracked tree entries, including 69 TypeScript/JavaScript source files and the remaining text/configuration/documentation files.
+- Searched source files for static imports, dynamic imports and CommonJS require paths referring to the legacy Skills/Labs modules, then checked source/configuration/documentation text for path references.
+- **No code import consumer was found** for `data/skills.ts` or `data/labs.ts` in the scanned integration tree.
+- Confirmed active imports: both Skills explorers consume `data/skills-directory.ts`; Labs route consumes `data/labs-directory.ts`; both lab explorers use its `LabRecord` type; the English explorer additionally consumes `data/labs-directory.en.ts`.
+- The CV's skill groups are inline in `app/cv/page.tsx`; they do not import `data/skills.ts`.
+- This is a source-tree import/reference finding, not proof against every possible external generator, untracked local file, runtime string construction, or future consumer. Do not delete either legacy module without owner disposition.
+
+### Skills source comparison
+
+| Source | Observed structure | Count | Result |
+|---|---|---:|---|
+| `data/skills-directory.ts` Arabic | Seven domain IDs | 44 entries | Active directory locale |
+| `data/skills-directory.ts` English | Same seven domain IDs | 44 entries | Active directory locale; count parity confirmed |
+| `app/cv/page.tsx` | Three curated groups: security, software, systems | 32 entries | Separate editorial CV selection; not intended to mirror all directory entries |
+| `data/skills.ts` | Four legacy flat groups | 81 entries | No code import consumer found; preserve until owner decides disposition |
+
+The legacy catalogue has 18 exact-name overlaps with the current English directory and 63 labels not matching it exactly. This is a literal comparison only; it does not prove that every unmatched label is a unique capability or that similarly named entries are equivalent. No automatic merge or deletion is authorized.
+
+### CV-to-directory crosswalk
+
+The 32 CV entries comprise 24 exact-name matches and eight non-identical labels requiring editorial confirmation. Candidate relationships below are suggestions for owner review, not approved equivalences:
+
+| CV label | Possible directory label | Review note |
+|---|---|---|
+| Digital Forensics Fundamentals | DFIR | Broader/narrower wording may differ |
+| Malware Analysis (Developing) | Malware Analysis | Preserve CV's developing qualifier; directory uses its own localized level vocabulary |
+| Open-source Code Review | Open-source Repository Review | Similar intent; confirm scope wording |
+| Dart | Dart & Flutter | CV splits the combined directory label |
+| Flutter | Dart & Flutter | CV splits the combined directory label |
+| HTML5 | HTML5 & CSS3 | CV splits the combined directory label |
+| CSS3 | HTML5 & CSS3 | CV splits the combined directory label |
+| Cloud Computing Fundamentals | Cloud Computing | CV includes a fundamentals qualifier |
+
+Do not rewrite the CV, directory names, groupings or proficiency labels as part of this crosswalk. Owner approval is required before any editorial alignment.
+
+### Legacy labs comparison
+
+- `data/labs.ts` contains five compact records with fields `name`, `goal`, `environment`, `status` and `report`.
+- The active `data/labs-directory.ts` contains 17 stable IDs and a richer `LabRecord` shape, including category, summary, tools, objectives, workflow, safety and outputs; English locale labels/details are maintained in `data/labs-directory.en.ts`.
+- Some legacy topics appear conceptually related to active entries (web application security, network traffic analysis, wireless security and malware analysis); Active Directory Security has no clearly identical dedicated active record. These are candidate comparisons only, not proven record equivalences.
+- No lab record was migrated, merged, renamed or deleted. Preserve the five legacy records until the owner decides whether their content should be archived, selectively incorporated, or retained as historical source material.
+
+### Unit closure
+
+**Legacy reference scan:** source-inspected and complete for the current tracked integration tree. **CV crosswalk:** source-inspected and drafted; owner review remains open. **Legacy disposition:** not approved. No application source, public content, runtime behavior, tests, build, CI, Preview, production branch or deployment was changed.
