@@ -25,8 +25,11 @@ The current public site remains the source of truth until a separate Admin & CMS
 |---|---|---|---|
 | Projects | `data/projects.ts` | Project directory/detail pages, sitemap, project structured data | Preserve slug and repository references |
 | Credentials | `data/credentials.ts` | Credentials directory/detail pages, sitemap, credentials JSON-LD | Preserve issuer, dates, verification links and bilingual names/summaries |
-| Skills | `data/skills.ts` | Skills page and related profile sections | Preserve grouping and display order |
-| Labs | `data/labs.ts`, `data/labs-directory.ts` | Labs pages/directories | Relationship and ownership are not yet resolved; do not consolidate until all imports/consumers are mapped |
+| Skills directory | `data/skills-directory.ts` | Arabic and English Skills explorers | Preserve seven stable domain IDs, 44 entries per locale, locale-specific wording and level vocabulary |
+| CV skill summary | `app/cv/page.tsx` | CV page | Preserve three curated groups and 32 selected entries; do not auto-expand from directory data |
+| Legacy skills | `data/skills.ts` | No code import consumer found in 2026-12-25 repository-wide source scan | Preserve the 81-entry historical catalogue pending owner disposition; do not treat it as the active page source |
+| Labs directory | `data/labs-directory.ts`, `data/labs-directory.en.ts` | Arabic and English Labs explorers | Preserve 17 stable IDs and localized safety/workflow/output content |
+| Legacy labs | `data/labs.ts` | No code import consumer found in 2026-12-25 repository-wide source scan | Preserve five historical compact records pending owner disposition; do not merge/delete by assumption |
 | Research | Existing route/page source | Research listing and details as currently implemented | Inventory exact source and shape before any CMS model is finalized |
 | Organizations | Existing organization route/page source | EduNivora institutional profile | Preserve organization identity and repository links; do not infer legal status or metrics |
 | Profile / CV | Existing app and content sources | Home, About and CV | Separate identity facts from narrative presentation; owner approval required for factual updates |
@@ -195,3 +198,8 @@ The initial discovery tasks in Section 10 are partially completed. Before any CM
 8. Separately authorize database provisioning, migrations, secrets, environment changes and any production reader cutover.
 
 No PostgreSQL schema, CMS screen, CRUD API, database connection or data migration has been created by this reconciliation. The public TypeScript sources remain authoritative until public-site acceptance and a separate Admin & CMS approval.
+
+
+### 2.1 Source-map reconciliation — 2026-12-25
+
+The current integration source scan found no TypeScript/JavaScript import consumer for either legacy module. The active Skills and Labs sources are the directory modules listed above. The CV has its own three-group, 32-entry selection. This is a source-map correction only; the CMS model and exit contract remain drafts pending owner review and public-site acceptance.
