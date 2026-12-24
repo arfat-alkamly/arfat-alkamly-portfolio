@@ -1,4 +1,6 @@
 import {siteUrl} from '../../lib/site';
+import {projects} from '../../data/projects';
+import {allCredentials} from '../../data/credentials';
 
 const content = `# Arfat Alkamli
 
@@ -31,6 +33,14 @@ The website presents academic background, technical skills, engineering projects
 - ${siteUrl}/en/credentials
 - ${siteUrl}/en/organizations/edunivora
 - ${siteUrl}/en/contact
+
+## Individual project profiles
+
+${projects.map((project) => `- ${project.name}: ${siteUrl}/ar/projects/${project.slug} | English: ${siteUrl}/en/projects/${project.slug}`).join('\\n')}
+
+## Individual credential profiles
+
+${allCredentials.map((credential) => `- ${credential.titleEn}: ${siteUrl}/ar/credentials/${credential.slug} | English: ${siteUrl}/en/credentials/${credential.slug}`).join('\\n')}
 
 ## Discovery
 
