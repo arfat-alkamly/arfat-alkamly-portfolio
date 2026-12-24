@@ -168,3 +168,7 @@ Implementation: `ebc3639cfe530ac58141971a9765cfc85ecb5682`.
 ### Contact page and form — source review
 - Compared Arabic and English contact channels, hero actions, message anchor, form topic controls, labels, session state, and feedback. Both locales use the shared form and matching channel destinations. No confirmed source defect requiring a change in this pass. No application files changed.
 - Runtime form delivery, Google sign-in, external destinations, keyboard and responsive behavior remain pending the verification gate. No build, tests, browser, preview, CI or production actions were performed.
+
+### Homepage bilingual navigation and visual parity — source review
+- Compared hero, professional snapshot, disciplines, featured project, contact links and locale-prefixed routes in both homepages. English discipline cards now use the same distinct icons as Arabic (research, networks, software). No content, project records or production changes.
+- Implementation: `9c1f6200c605370b07b9c5eebe7cc2438131feec`; source reread confirmed icon component rendering. Homepage CSS includes focus-visible rules for hero actions, discipline and proof cards, and reduced-motion handling. Runtime visual, keyboard, responsive and integration verification remains pending. No build, tests, browser, preview or CI actions.
