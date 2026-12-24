@@ -246,3 +246,40 @@ Use these labels consistently:
 - **Owner-approved:** The owner explicitly accepted the decision or deliverable.
 
 Never substitute one label for another.
+
+
+## 8. Current working-branch reconciliation and next bounded unit — 2026-12-25
+
+This amendment supersedes the older Immediate next actions list in Section 6 where it describes work already source-inspected or where it assumes Stage 0/1 can be accepted without current evidence. The original baseline snapshot remains historical and must not be silently rewritten.
+
+### Source-review work now recorded
+
+The closure register records source-level work on shared shell/navigation, home and profile surfaces, contact source parity, project/skills/credential/labs directory interactions, keyboard-focus treatments, credential detail navigation, localized metadata and machine-discovery route sources. Treat these as Code-inspected only. No current-cycle CI-verified, Preview-verified, Production-verified or measured result is asserted.
+
+### Next bounded unit: legacy-reference closure
+
+- Objective: determine whether data/skills.ts and data/labs.ts have any consumers beyond the inspected active routes, and establish safe disposition evidence.
+- Scope: repository-wide static and dynamic import/reference scan across application routes, components, tests, scripts, config, build tooling and generated code.
+- Prohibited: deleting, renaming, merging or migrating either legacy file; changing skill/lab records; changing CV's curated skill groups; changing public route behavior.
+- Parallelism: one owner for the reference scan and source inventory; no concurrent edits to data/** or CV source during this unit.
+- Acceptance: every reference is classified; active and legacy consumers are listed; unique legacy content is compared against current sources; unresolved dynamic or indirect references are called out; source inventory and closure register are updated with exact evidence.
+- Rollback: documentation-only changes can be reverted independently; application source remains untouched.
+- Validation: source scan and reread only. Runtime tests remain paused.
+
+### Subsequent units
+
+1. CV skill crosswalk: map the three curated CV groups against the 44 bilingual directory entries; preserve editorial selection and qualitative level wording.
+2. Claim provenance and media inventory: projects, credentials, labs, research, EduNivora, Home, About and CV; owner decisions remain separate.
+3. S0-05 contract reconciliation: align the conceptual CMS family model and exit contract with the confirmed source map; retain draft status until owner review.
+4. S0-06 CI/runtime reproducibility review: inspect workflow triggers, Node versions, install/lockfile behavior and duplicate checks; propose changes, do not implement until approved.
+5. Stage 0/1 exit review: close only when all gate evidence and owner acceptance exist.
+6. After the validation pause is lifted: execute the consolidated runtime/Stage 3 verification plan, then request release approval.
+
+### Current status
+
+- Stage 0: Open.
+- Stage 1: Open.
+- Stage 2: Not formally started as a stage; selected source-level experience refinements have been recorded but do not constitute Stage 2 acceptance.
+- Stage 3: Pending.
+- Admin/CMS/database implementation: Not started; out of scope.
+- Production branch portfolio: no changes authorized or made by this amendment.
