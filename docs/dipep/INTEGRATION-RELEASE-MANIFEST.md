@@ -727,3 +727,10 @@ The available Vercel connector exposes retrieval of a shared environment variabl
 ### Runtime / CI parity
 
 Project configuration reports Node `26.x`; the inspected GitHub Actions workflows pin Node `20`. Existing workflow push filters do not run on the integration branch, and PR validation is configured for PRs targeting `portfolio`. No workflow was triggered or modified during this pause. Align the Node major and add an approved integration validation gate in the later test/CI phase.
+
+### Project search semantics and focus — 2026-12-24
+
+- AR/EN project search uses a labelled search input inside a non-label container; the clear button is no longer nested inside a label.
+- Added visible focus-within and clear-button focus-visible styles in `app/globals.css`.
+- Source commits: `8939bdba3fa01664bdeb40d9f18849508b1c454e`, `37c71345d6e173b2e7d36d1827ed68fa666b643a`, `1b76e7cbc9c7e114f54b246e7c9d9157031d2af2`.
+- Source review only. Keyboard interaction, rendering and assistive technology verification remain deferred; no tests, build, CI, Preview or production release performed.
