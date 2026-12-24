@@ -90,11 +90,11 @@ async function ProjectPageArabic({params,locale}:{params:Promise<{slug:string}>;
   <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(projectData).replace(/</g,'\\u003c')}}/>
   <main className="content-page project-case">
    <Link className="back-link" href={`/${locale}/projects`}><ArrowLeft size={16}/> العودة إلى المشاريع</Link>
-   <span className="eyebrow">PROJECT PROFILE / {p.category.toUpperCase()}</span>
+   <span className="eyebrow">ملف المشروع / {p.category === 'cyber-defense' ? 'الأمن السيبراني' : p.category === 'software' ? 'هندسة البرمجيات' : 'التطبيقات الأكاديمية'}</span>
    <h1>{p.name}</h1>
    <p className="lead">{p.summary}</p>
    <div className="case-meta"><span>{p.label}</span><span>{p.status}</span></div>
-   <figure className="project-detail-cover"><Image src={"/projects/photos/"+(slug === "aegis-titan" ? "cybersecurity-portfolio" : slug)+".jpg"} alt={"صورة توضيحية لمجال "+p.name} width={1600} height={1000} sizes="100vw" priority /><figcaption>صورة فوتوغرافية توضيحية لطبيعة المجال، وليست لقطة شاشة من واجهة المشروع.</figcaption><span className="project-detail-cover-index">PROJECT VISUAL / {slug.toUpperCase()}</span></figure>
+   <figure className="project-detail-cover"><Image src={"/projects/photos/"+(slug === "aegis-titan" ? "cybersecurity-portfolio" : slug)+".jpg"} alt={"صورة توضيحية لمجال "+p.name} width={1600} height={1000} sizes="100vw" priority /><figcaption>صورة فوتوغرافية توضيحية لطبيعة المجال، وليست لقطة شاشة من واجهة المشروع.</figcaption><span className="project-detail-cover-index">الصورة التوضيحية / {p.name}</span></figure>
    <ProjectVisualShowcase slug={slug} locale="ar"/>
    <section className="content-panel"><h2>01 / المقدمة</h2><p>{d.overview}</p></section>
    {brief&&<>
