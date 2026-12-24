@@ -422,3 +422,15 @@ Validation and release — only after the pause is lifted and approval is given:
 12. Request explicit owner acceptance before any merge to portfolio, production deployment or release promotion.
 
 The sequence follows Planning → Design → Execution → Experiment/Test. It preserves the approved four stages and the twelve cross-cutting engineering tracks; it does not promote unfinished work or authorize production changes.
+
+
+
+## 12. Execution update — legacy-source scan completed, 2026-12-25
+
+The bounded legacy-reference unit is complete at source-inspection level for the current integration tree (188 tracked entries; 69 TypeScript/JavaScript source files). No code import consumer was found for `data/skills.ts` or `data/labs.ts`. The active bilingual directory sources and the separate CV presentation source have been recorded in the source inventory, route dependency map, CMS preparation documents and Stage 0/1 backlog.
+
+The CV crosswalk is documented: 32 curated entries, 24 exact-name matches and eight non-identical labels for owner/editorial review. The 81-entry legacy Skills catalogue and five-record legacy Labs file remain unchanged; no migration or deletion is authorized. The active directory remains 44 skills per locale and 17 lab IDs.
+
+**Next execution unit:** claim-level provenance and media inventory across Projects, Credentials, Skills, Labs, Research, EduNivora, Home, About and CV. This remains a source/documentation task. Owner decisions must be recorded separately; do not change factual claims or assets without approval.
+
+This update does not close Stage 0/1, begin Stage 2 formally, or authorize CMS/database work, production merge or deployment. Runtime verification remains pending.
