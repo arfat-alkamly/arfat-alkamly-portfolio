@@ -73,7 +73,7 @@ export default function ProjectsPage({projects,filters,locale}:ProjectsPageProps
         <div className="portfolio-archive-count"><strong>{(visible.length+(featuredVisible?1:0)).toString().padStart(2,'0')}</strong><small>PROJECTS</small></div>
       </div>
       <div className="portfolio-archive-filters" role="group" aria-label="تصفية المشاريع">
-        {filters.map(f=><button key={f.id} onClick={()=>setFilter(f.id)} className={filter===f.id?'selected':''} aria-pressed={filter===f.id}>{locale==='en'?f.labelEn:f.labelAr}<span>{f.id==='all'?projects.length:archive.filter(p=>p.category===f.id).length+(f.id==='cyber-defense'&&featured?1:0)}</span></button>)}
+        {filters.map(f=><button key={f.id} onClick={()=>setFilter(f.id)} className={filter===f.id?'selected':''} aria-pressed={filter===f.id}>{locale==='en'?f.labelEn:f.labelAr}<span>{f.id==='all'?projects.length:projects.filter(p=>p.category===f.id).length}</span></button>)}
       </div>
       <div className="portfolio-project-tools" dir="rtl">
         <div className="portfolio-project-search">
