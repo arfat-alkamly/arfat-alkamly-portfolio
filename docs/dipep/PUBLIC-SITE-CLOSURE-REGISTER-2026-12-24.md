@@ -32,3 +32,7 @@ Working register, not stage approval. Evidence is source inspection unless state
 Both home locales now derive the professional credential count from `professionalCredentials` instead of a hardcoded 09. Workshop records are excluded, consistent with the professional badge label. Source re-read only; rendering and integration remain unverified.
 
 Commits: `3c6b71eb20a1466406cf392a01d9ad5f7ccd76ed`, `e8bd677f27e0b86a860e01acd3f83296b8e1540b`.
+
+## Project detail source pass
+
+Arabic and English detail pages now omit the architecture panel when no architecture entries are supplied (notably the private AEGIS-TITAN profile). The role section heading now matches its content. Source re-read only; no runtime checks. Commits: `3d483d59935de3651dac7be33f3818318bed64de`, `19cc002f16d3c58d57b7f2aea4b3ae2c67cb1002`. Project count and owner confirmation remain open.
