@@ -161,3 +161,30 @@ These are work-stage descriptions, not credibility ratings. Do not replace them 
 - Keep internal evidence references private; do not expose private repositories, internal screenshots, credentials, personal data, or security-sensitive material.
 
 **Status:** Governance clarification recorded. No public content or asset was changed by this amendment.
+
+
+## 11. Project-by-project owner attribution map — 2026-12-25
+
+The following map records the current nine project records from `data/projects.ts`. The owner attribution and contribution wording are preserved as supplied in the project's public content source. Repository URLs are recorded where the source provides them; a missing repository URL does not cancel the owner's attribution or remove the project from the portfolio.
+
+| Project | Current source attribution / contribution | Current lifecycle wording | Repository/source location |
+|---|---|---|---|
+| AEGIS-TITAN | Independent engineering project; individual project development and leadership from concept through continued engineering and systematic improvement | `مشروع مستقل · قيد التطوير` / `Independent project · In development` | `data/projects.ts`; public profile `/projects/aegis-titan`; private implementation details remain restricted by the owner's disclosure boundary |
+| CryptoLab-Pro | Individual development of the interface, cryptographic engines and analysis; source describes the current Professional Workspace iteration and its listed capabilities | `مشروع شخصي · Professional Workspace v2` | [CryptoLab-Pro repository](https://github.com/arfat-alkamly/CryptoLab-Pro) |
+| Academic OS | Individual development of a cross-platform academic application and its listed modules/services | `مشروع شخصي · قيد التطوير` | [AcademicOS repository](https://github.com/arfat-alkamly/AcademicOS/tree/main) |
+| CyberKey Suite Enterprise | Individual development of the desktop interface and experimental encryption/analysis engines | `مشروع شخصي · قيد التطوير` | [Cyber Master Enterprise repository](https://github.com/arfat-alkamly/Crypto_Master_Enterprise/tree/main) |
+| Virtual Pentesting Lab | Owner-prepared and owner-used personal virtual learning environment for authorized security exercises | `معمل تطبيقي للتعلم` | `data/projects.ts`; no repository URL is declared in this record |
+| Vulnerability Research Lab | Individual security research and analysis of an SSO flow, including technical observations and review of redirection/token handling | `بحث وتوثيق أمني` | [Vulnerability Research Lab repository](https://github.com/arfat-alkamly/Vulnerability-Research-Lab) |
+| Network Security Projects | Practical network-security work covering protocols, traffic analysis and defensive monitoring tools | `تطبيقات أمن الشبكات` | `data/projects.ts`; no repository URL is declared in this record |
+| Cybersecurity Portfolio | Owner-built and organized technical documentation space for cybersecurity notes, experiments, resources and work | `مشروع توثيق تقني` | `data/projects.ts`; no repository URL is declared in this record |
+| Tourism Platform | Individual design and development of a tourism-content web interface using HTML, CSS and JavaScript | `مشروع تطوير ويب فردي` | `data/projects.ts`; no repository URL is declared in this record |
+
+### 11.1 Rules for preserving this attribution
+
+- Keep the named project and owner contribution statements intact unless the owner explicitly requests a change.
+- Where a project is described as in progress, use its work-stage language (for example, “قيد التطوير”); do not translate that into doubt about authorship, authenticity, or credibility.
+- A repository link is an additional source pointer, not a condition for the owner's stated authorship.
+- Do not infer a team, co-author, client, commercial deployment, user count, legal registration, independent audit, or production maturity unless that specific fact is supplied and approved.
+- For AEGIS-TITAN, preserve the public high-level identity and individual leadership attribution while keeping private implementation material out of public output.
+
+**Status:** The nine current project source records and their stated attribution/stage wording are mapped. This is a source/content mapping result, not a public copy change or a runtime verification claim.
