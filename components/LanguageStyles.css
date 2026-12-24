@@ -17,3 +17,8 @@
  .site-footer-nav,.site-footer-social{width:100%;justify-content:center}
  .site-footer>small{width:100%;text-align:center}
 }
+
+/* Keep keyboard focus visible on shared navigation and locale controls. */
+.site-header a:focus-visible,.site-footer a:focus-visible{outline:2px solid #0284c7;outline-offset:2px}
+.site-header nav a:focus-visible{outline-offset:-2px}
+@media(prefers-reduced-motion:reduce){.site-language a,.site-footer-nav a{transition:none}}
