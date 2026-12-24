@@ -43,7 +43,7 @@ const copy={
    'aegis-titan':'قيادة وتطوير فردي لمشروع هندسي مستقل طويل الأمد، مع التركيز على وضوح الرؤية، والانضباط في التطوير، والتحسين المستمر.',
    'cryptolab-pro':'تصميم وتطوير فردي لمنصة تشفير وتحليل تجمع الخوارزميات الكلاسيكية وAES-256-GCM وتشفير الملفات الثنائية والتحقق من السلامة والتوثيق.',
    'academic-os':'تصميم وتطوير تطبيق أكاديمي متعدد المنصات ببنية Clean Architecture وتخزين محلي وإدارة مهام ومقررات وجداول واختبارات؛ قيد التطوير.',
-   'crypto-master-enterprise':'تطوير تطبيق سطح مكتب تجريبي للتشفير وتحليل الشفرات، مع أدوات الإنتروبيا وAvalanche وقياس الأداء وتصدير التقارير؛ قيد التطوير.'
+   'crypto-master-enterprise':'تطوير تطبيق سطح مكتب للتشفير وتحليل الشفرات، مع أدوات الإنتروبيا وAvalanche وقياس الأداء وتصدير التقارير؛ قيد التطوير.'
   },
   educationLine:'بكالوريوس الأمن السيبراني والشبكات — كلية المنار الجامعية للعلوم والتكنولوجيا (الخطة الأكاديمية: 2024–2028؛ المستوى الثالث).',
   leadership:'مسؤول اللجنة العلمية — الملتقى الطلابي لقسمي الأمن السيبراني وتقنية المعلومات، المستوى الثالث.',
@@ -71,7 +71,7 @@ const copy={
    'aegis-titan':'Individually led and continuously developed as a long-term independent engineering project, with an emphasis on clear direction, disciplined development, and continuous improvement.',
    'cryptolab-pro':'Individually designed and developed a cryptography and analysis platform combining classical ciphers, AES-256-GCM, binary-file encryption, integrity checks, and authentication.',
    'academic-os':'Designed and developed a cross-platform academic application using Clean Architecture and local storage for tasks, courses, schedules, and exams; in development.',
-   'crypto-master-enterprise':'Developed an experimental desktop application for cryptography and cipher analysis, including entropy, Avalanche, benchmarking, and report-export tools; in development.'
+   'crypto-master-enterprise':'Developed a desktop application for cryptography and cipher analysis, including entropy, Avalanche, benchmarking, and report-export tools; in development.'
   },
   educationLine:'Bachelor’s in Cybersecurity and Networks — Al-Manar College for Science & Technology (academic plan: 2024–2028; Level 3).',
   leadership:'Scientific Committee Coordinator — Student Forum for Cybersecurity and Information Technology, Level 3.',
