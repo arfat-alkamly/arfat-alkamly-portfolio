@@ -4,7 +4,7 @@ import '../projects.css';
 import Image from 'next/image';
 import {cookies} from 'next/headers';
 import ProjectDetailEnglish, {getProjectSeoCopy} from './ProjectDetailEnglish';
-import {localizedAlternates} from '../../../lib/seo';
+import {localizedAlternates,localizedOpenGraph} from '../../../lib/seo';
 import {notFound} from 'next/navigation';
 import {ArrowLeft,ArrowUpRight} from 'lucide-react';
 import {projects, projectFilters} from '../../../data/projects';
@@ -62,7 +62,7 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
     const englishCopy = getProjectSeoCopy(slug);
     const title = p.name+' | Project Profile';
     const description = englishCopy?.summary ?? 'Project profile, contribution, technologies, and current development scope.';
-    return {title,description,alternates:localizedAlternates('/projects/'+slug,'en'),openGraph:{title:title+' | Arfat Alkamli',description,type:'article',url:siteUrl+'/en/projects/'+slug,images:[{url:'/opengraph-image',width:1200,height:630,alt:p.name}]},twitter:{card:'summary_large_image',title:title+' | Arfat Alkamli',description,images:['/opengraph-image']}};
+    return {title,description,alternates:localizedAlternates('/projects/'+slug,'en'),openGraph:{...localizedOpenGraph(en),title:title+' | Arfat Alkamli',description,type:'article',url:siteUrl+'/en/projects/'+slug,images:[{url:'/opengraph-image',width:1200,height:630,alt:p.name}]},twitter:{card:'summary_large_image',title:title+' | Arfat Alkamli',description,images:['/opengraph-image']}};
   }
   if (slug === 'aegis-titan') {
     const title='AEGIS-TITAN — مشروع هندسي مستقل';
@@ -71,12 +71,12 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
       title,
       description,
       alternates:localizedAlternates('/projects/aegis-titan','ar'),
-      openGraph:{title,description,type:'article',url:siteUrl+'/ar/projects/aegis-titan',images:[{url:'/opengraph-image',width:1200,height:630,alt:title}]},
+      openGraph:{...localizedOpenGraph(en),title,description,type:'article',url:siteUrl+'/ar/projects/aegis-titan',images:[{url:'/opengraph-image',width:1200,height:630,alt:title}]},
       twitter:{card:'summary_large_image',title,description,images:['/opengraph-image']}
     };
   }
   const description = slug === 'cryptolab-pro' ? 'منصة عربية لتجربة التشفير الكلاسيكي والحديث، وتشفير الملفات، والتحقق من سلامة البيانات باستخدام AES-GCM وSHA-256 وHMAC.' : p.summary;
-  return {title:p.name,description,alternates:localizedAlternates('/projects/'+slug,'ar'),openGraph:{title:p.name,description,type:'article',url:siteUrl+'/ar/projects/'+slug,images:[{url:'/opengraph-image',width:1200,height:630,alt:p.name}]},twitter:{card:'summary_large_image',title:p.name,description,images:['/opengraph-image']}};
+  return {title:p.name,description,alternates:localizedAlternates('/projects/'+slug,'ar'),openGraph:{...localizedOpenGraph(en),title:p.name,description,type:'article',url:siteUrl+'/ar/projects/'+slug,images:[{url:'/opengraph-image',width:1200,height:630,alt:p.name}]},twitter:{card:'summary_large_image',title:p.name,description,images:['/opengraph-image']}};
 }
 async function ProjectPageArabic({params,locale}:{params:Promise<{slug:string}>;locale:'ar'}) {
  const {slug}=await params;
