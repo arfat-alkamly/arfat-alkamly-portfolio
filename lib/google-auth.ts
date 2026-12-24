@@ -18,7 +18,7 @@ export function configuredGoogleRedirectUri(){
    const local=callback.protocol==='http:'&&['localhost','127.0.0.1','[::1]'].includes(callback.hostname);
    if(callback.protocol!=='https:'&&!local)return null;
   }
-  return raw;
+  return callback.toString();
  }catch{return null;}
 }
 export const sha=(v:string)=>createHash('sha256').update(v).digest('base64url');
