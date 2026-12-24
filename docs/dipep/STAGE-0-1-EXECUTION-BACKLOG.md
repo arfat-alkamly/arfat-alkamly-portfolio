@@ -73,8 +73,8 @@ The route inventory is a source-tree inventory, not proof that every URL renders
 | Home | `app/page.tsx`, `app/HomePageEnglish.tsx` | Separate Arabic and English page implementations |
 | Projects | `data/projects.ts` | Typed project records and project lifecycle map |
 | Credentials | `data/credentials.ts` | Typed bilingual credential records, issuer, date, assets and optional verification links |
-| Skills | `data/skills.ts` | Grouped skill arrays |
-| Labs | `data/labs.ts`, `data/labs-directory.ts` | Two related sources; relationship and ownership must be traced before consolidation |
+| Skills | `data/skills-directory.ts`; CV groups inline in `app/cv/page.tsx` | Active bilingual directory (44 entries per locale); CV's separate three-group selection (32 entries); `data/skills.ts` is legacy with no code import consumer found in the 2026-12-25 scan |
+| Labs | `data/labs-directory.ts`, `data/labs-directory.en.ts` | Active 17-record bilingual directory; `data/labs.ts` contains five legacy records with no code import consumer found in the 2026-12-25 scan; preserve pending owner disposition |
 | SEO helpers | `lib/seo.ts`, `lib/structured-data.ts` | Locale alternates and project/credential JSON-LD helpers |
 | Sitemap/robots | `app/sitemap.ts`, `app/robots.ts` | Sitemap currently composes static pages, project pages and credential pages |
 | AI discovery | `app/llms.txt/route.ts` | Text route contains public route inventory and disclosure guidance |
@@ -258,7 +258,7 @@ The closure register records source-level work on shared shell/navigation, home 
 
 ### Next bounded unit: legacy-reference closure
 
-- Objective: determine whether data/skills.ts and data/labs.ts have any consumers beyond the inspected active routes, and establish safe disposition evidence.
+- Objective: completed source import scan for data/skills.ts and data/labs.ts across the current tracked integration tree; establish the observed active sources and preserve legacy content pending owner disposition.
 - Scope: repository-wide static and dynamic import/reference scan across application routes, components, tests, scripts, config, build tooling and generated code.
 - Prohibited: deleting, renaming, merging or migrating either legacy file; changing skill/lab records; changing CV's curated skill groups; changing public route behavior.
 - Parallelism: one owner for the reference scan and source inventory; no concurrent edits to data/** or CV source during this unit.
@@ -283,3 +283,19 @@ The closure register records source-level work on shared shell/navigation, home 
 - Stage 3: Pending.
 - Admin/CMS/database implementation: Not started; out of scope.
 - Production branch portfolio: no changes authorized or made by this amendment.
+
+
+## 9. Legacy-source scan and CV crosswalk — completion record, 2026-12-25
+
+**Completed at source-inspection level:** recursive tree scan of 188 tracked entries, including all 69 TypeScript/JavaScript source files, plus textual config/documentation references. No code import consumer was found for `data/skills.ts` or `data/labs.ts`. Active imports are Skills → `data/skills-directory.ts`; Labs → `data/labs-directory.ts`; English Labs additionally → `data/labs-directory.en.ts`. CV skills are declared inline in `app/cv/page.tsx`.
+
+**Comparison results:** Skills directory has 44 entries per locale in seven matching domains; CV has 32 entries in three curated groups (24 exact-name matches and eight labels requiring editorial crosswalk review); legacy skills has 81 entries across four groups (18 exact-name overlaps with the English directory and 63 non-exact labels); legacy labs has five compact records compared with 17 active stable lab IDs. Similar topic names are not treated as equivalent records.
+
+**Disposition:** no file or record was deleted, merged, renamed or migrated. Owner review remains required for the CV's eight non-identical labels and both legacy files. This unit did not run build, tests, browser, CI or Preview checks.
+
+### Next bounded unit: claim provenance and media inventory
+
+- Map factual public claims to their authoritative source/evidence across projects, credentials, skills, labs, research, EduNivora, Home, About and CV.
+- Inventory media origin, attribution/licence, locale-specific alt text, checksum and public/internal visibility.
+- Keep owner decisions separate from source-inspected facts; do not edit factual claims or media without approval.
+- Reconcile the CMS content model and lock-in exit contract only after the accepted source map and owner decisions are available.
