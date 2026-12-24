@@ -172,3 +172,7 @@ Implementation: `ebc3639cfe530ac58141971a9765cfc85ecb5682`.
 ### Homepage bilingual navigation and visual parity — source review
 - Compared hero, professional snapshot, disciplines, featured project, contact links and locale-prefixed routes in both homepages. English discipline cards now use the same distinct icons as Arabic (research, networks, software). No content, project records or production changes.
 - Implementation: `9c1f6200c605370b07b9c5eebe7cc2438131feec`; source reread confirmed icon component rendering. Homepage CSS includes focus-visible rules for hero actions, discipline and proof cards, and reduced-motion handling. Runtime visual, keyboard, responsive and integration verification remains pending. No build, tests, browser, preview or CI actions.
+
+### Shared navigation and footer — source review
+- Reviewed root layout, header, footer and language styles. Header uses locale-prefixed links and current-page markers; language links retain the path. Added explicit focus-visible styling for shared header/footer links, inset nav focus to reduce clipping, and reduced-motion handling for language/footer transitions. No route or content changes.
+- Source commit: 973aad91819f8f6adad4d2b0599c09f6c00fed8b. Source reread confirmed. Keyboard, mobile scrolling, locale switching and visual contrast remain pending runtime validation; no build, tests, browser, preview, CI or production actions.
