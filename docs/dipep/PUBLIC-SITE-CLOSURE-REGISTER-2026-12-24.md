@@ -65,9 +65,9 @@ Commit: `b2cbeded6a9d735947bf1c22f178e1a1a05cdaca`.
 
 ## AEGIS-TITAN public structured data
 
-The bilingual AEGIS-TITAN public profile now emits a CreativeWork JSON-LD record using only the same high-level description shown in its visible hero. The record uses the public project name, locale-specific public description, canonical project URL, and author identity; it intentionally includes no repository URL, technology stack, internal component names, or private implementation details. Arabic and English profile copy remain unchanged. Source re-read only; no build, tests, browser, Preview or production verification was run.
+The bilingual AEGIS-TITAN public profile now emits a CreativeWork JSON-LD record using the same single locale-specific description value as its visible hero. The record uses the public project name, locale-specific public description, canonical project URL, and author identity; it intentionally includes no repository URL, technology stack, internal component names, or private implementation details. Arabic and English profile copy remain unchanged. Source re-read only; no build, tests, browser, Preview or production verification was run.
 
-Commit: `3f848127bca9f26adc6e027c7afa77043a29e642`.
+Implementation commits: `3f848127bca9f26adc6e027c7afa77043a29e642`, `dcc9a896e3782306b2160bf917adea6e4fc70f39`.
 
 ## Credential detail metadata source alignment
 
