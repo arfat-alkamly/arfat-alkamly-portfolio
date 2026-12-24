@@ -1,0 +1,28 @@
+# Public website source closure register — 2026-12-24
+
+Working register, not stage approval. Evidence is source inspection unless stated otherwise. No runtime verification is implied. See PUBLIC-WEBSITE-ENGINEERING-EXCELLENCE-PLAN.md and STAGE-0-1-EXECUTION-BACKLOG.md for requirements.
+
+| Gate | Source evidence | Remaining before closure |
+|---|---|---|
+| S0-01 | PUBLIC-ROUTE-COMPONENT-DATA-DEPENDENCY-MAP.md | Reconcile latest routes and validate behavior at Stage 3 |
+| S0-02 | PUBLIC-QUALITY-BASELINE-AND-RISK-REGISTER.md | Repeat controlled measurements; reconcile deployment and environment inventory |
+| S0-03 | PUBLIC-SECURITY-PRIVACY-CONTROL-MATRIX.md | Operational verification and owner decisions; no security sign-off |
+| S0-04 | PUBLIC-CONTENT-SOURCE-OF-TRUTH-INVENTORY.md | Resolve outstanding content ownership and project scope |
+| S0-05 | CMS-MIGRATION-LOCK-IN-EXIT-CONTRACT.md and CMS-CONTENT-MODEL-AND-MIGRATION-MAP.md | Draft only; owner review before future CMS work |
+| S0-06 | Existing workflows and risk register | Node parity, integration branch validation policy and reproducibility; CI paused |
+| S1-01 | Shared shell and locale source | Confirm route switching, keyboard and responsive behavior in Stage 3 |
+| S1-02 | Content inventory and shared directories | Confirm project descriptions and remaining distributed content |
+| S1-03 | PROVENANCE-AND-ATTRIBUTION-LEDGER.md | Owner review of claims, rights and unresolved evidence |
+| S1-04 | Shared site origin, metadata and discovery routes | Verify rendered metadata, sitemap and locale parity |
+| S1-05 | CMS contract and architecture documentation | Reconcile any remaining decisions; no CMS implementation |
+| Stage 2 | Project, credential and skills directory source refinements; media and accessibility review | Complete content and visual review, privacy decisions, responsive and accessibility verification |
+| Stage 3 | Integration manifest and risk register | Tests, build, preview, performance, OAuth/contact verification, release and rollback approval |
+
+## Execution rules
+
+- Parallel source work is permitted only with explicit file ownership and dependency checks. Close stage gates sequentially; no automatic promotion based on commits.
+- Public website first; Admin/CMS/database implementation remains out of scope until public-site approval.
+- No tests, build, CI, Preview or production release during the current pause. Automatic provider activity is not evidence of verification.
+- Do not add removed projects to meet a numerical target. Resolve the nine-versus-twelve discrepancy with owner-confirmed evidence.
+- Before release reconcile integration/production divergence, external service configuration and runtime versions. Do not merge blindly.
+- Mark each item source-inspected, runtime-verified or owner-approved separately. This register does not assert completion.
