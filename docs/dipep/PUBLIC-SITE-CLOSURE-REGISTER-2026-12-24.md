@@ -38,3 +38,9 @@ Commits: `3c6b71eb20a1466406cf392a01d9ad5f7ccd76ed`, `e8bd677f27e0b86a860e01acd3
 Arabic and English detail pages now omit the architecture panel when no architecture entries are supplied (notably the private AEGIS-TITAN profile). The role section heading now matches its content. Source re-read only; no runtime checks. Commits: `3d483d59935de3651dac7be33f3818318bed64de`, `19cc002f16d3c58d57b7f2aea4b3ae2c67cb1002`. Project count follows the current nine-project scope; no additional projects are required.
 
 Arabic project detail eyebrow and visual index localized to Arabic; source re-read only. Commit `2d0a3e9144a547363f5964a218d2c698309450e3`. No runtime validation.
+
+## Project directory sorting semantics
+
+Arabic and English project directories now label the default lifecycle ordering as **work stage / project stage**, rather than project readiness. The internal sort state uses `stage` and follows the existing `projectLifecycle` ordering; project descriptions, status wording, records and stage assignments were not changed. Source re-read only; no build, tests, browser, Preview or production verification was run.
+
+Commits: Arabic `abf64faaaaa77f3812f11e3d7e1cbd70faeac0f7`; English `a599cb7d783f558e8d994bb18d314f837de72b0e`.
