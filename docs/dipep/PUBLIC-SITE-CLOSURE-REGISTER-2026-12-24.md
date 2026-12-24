@@ -160,3 +160,7 @@ Implementation: `ebc3639cfe530ac58141971a9765cfc85ecb5682`.
 ### Labs directory keyboard focus — source review
 - Reviewed Arabic and English lab directory controls and shared theme. Added visible search focus-within, lab card focus-visible outline and inset category button focus to avoid clipping in the scrollable category strip.
 - Implementation: `4c96dbe9db31d3d1954b40beff1c6b74562380fd`. Source reread confirmed. No browser, build, tests, preview, CI or production actions; actual keyboard and visual validation remains pending.
+
+### Profile tabs accessibility parity — source review
+- Both locales implement arrow, Home and End navigation with RTL-aware direction. English now renders stable panel IDs for all tabs, hiding inactive panels and allowing focus on the active panel, matching Arabic. Added explicit visible focus for tabs and panels.
+- Commits: 3eab6edcc28449f20f25da8f484fd169b8b8bfeb, 4806f64cf5030558fb66ac7e85b5ef5e059c0b86. Source reread confirmed. No browser, build, tests, preview, CI or production actions; runtime validation remains pending.
