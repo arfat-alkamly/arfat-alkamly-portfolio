@@ -138,3 +138,10 @@ Reviewed Arabic and English project search, category filters, sorting, featured 
 Reviewed the shared bilingual directory: search, category counts, live result count, empty-state reset, and locale-specific detail links. Added Arabic and English category labels to the shared search matcher so category-name queries work in both languages. Existing query-aware counts and empty-state reset remain unchanged. Source review only; no build, tests, browser, preview, CI or production actions.
 
 Implementation: `76858561a8b1e0c1228b967e3dd47dc8eb060ecc`.
+
+
+### Credential detail journey — source review
+
+Reviewed detail route, center, metadata and canonical credential data structure. Detail navigation uses locale-prefixed center and adjacent records; metadata and page use localized record fields. Document and verification actions are conditional on available fields (badge action uses verifyUrl). Localized the detail category kicker for Arabic; English remains unchanged. No credential records or documents changed. Runtime navigation, external destinations, responsive layout and keyboard behavior remain unverified. Source reread only; no build, tests, browser, preview, CI or production actions.
+
+Implementation: `e7fa22b017026bf9848bf1705319e52ca062ff7d`.
