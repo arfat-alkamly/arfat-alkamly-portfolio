@@ -63,6 +63,12 @@ Credential search now indexes competency titles and descriptions in both Arabic 
 
 Commit: `b2cbeded6a9d735947bf1c22f178e1a1a05cdaca`.
 
+## AEGIS-TITAN public structured data
+
+The bilingual AEGIS-TITAN public profile now emits a CreativeWork JSON-LD record using only the same high-level description shown in its visible hero. The record uses the public project name, locale-specific public description, canonical project URL, and author identity; it intentionally includes no repository URL, technology stack, internal component names, or private implementation details. Arabic and English profile copy remain unchanged. Source re-read only; no build, tests, browser, Preview or production verification was run.
+
+Commit: `3f848127bca9f26adc6e027c7afa77043a29e642`.
+
 ## Credential detail metadata source alignment
 
 The Arabic metadata description for the Python Essentials 1 detail route now uses the same `summaryAr` field as the rendered detail header and the canonical bilingual credential record. This removes a route-local duplicate description that could drift from the visible credential content. English metadata behavior, titles, canonical/alternate URLs, Open Graph/Twitter fields, credential records and certificate content remain unchanged. Source re-read only; no build, tests, browser, Preview or production verification was run.
