@@ -186,3 +186,9 @@ Implementation: `ebc3639cfe530ac58141971a9765cfc85ecb5682`.
 ### 2026-12-25 — content source reconciliation
 - Confirmed current project data has nine lifecycle entries; preserve current scope. Both skills explorers import `data/skills-directory.ts`; `data/skills.ts` is a separate CV skill-group source. Labs route uses `data/labs-directory.ts`; `data/labs.ts` retains five legacy records. Do not delete or unify without full reference and content comparison.
 - The original source inventory is a baseline, not proof of complete current claim-level provenance. Remaining: full reference scan for legacy labs, CV vs directory skill parity, owner review of claims and media attribution, and runtime validation. No content, application or production changes; no build, tests, browser, preview or CI actions.
+
+
+### 2026-12-25 — CV skills and legacy source follow-up
+- Read app/cv/page.tsx: CV skillGroups are inline, not imported from data/skills.ts. Correct earlier assumption that the latter directly supplies the current CV. The interactive skills directory is a separate bilingual data source. Many labels overlap; grouping and naming differ. No automatic merge or content changes approved.
+- Read app/labs/page.tsx and both lab explorers: current route imports data/labs-directory; explorers use its types, English also uses data/labs-directory.en. This does not establish that data/labs.ts has no other references. Preserve legacy files pending complete reference scan.
+- Proposed follow-up: inventory all references to legacy sources; map CV-selected skills to directory labels without forcing identical presentation; review content with owner before changing claims. No application changes, build, tests, browser, preview, CI or production actions. Runtime acceptance and owner sign-off remain open.
