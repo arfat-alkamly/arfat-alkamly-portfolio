@@ -73,7 +73,7 @@ API routes are outside locale-prefixed page routing. Their authentication and ab
 
 ### Confirmed duplication / source ambiguity
 - `data/labs.ts` declares five smaller legacy records; no active import was found in the inspected page/component import paths. Do not delete until a repository-wide reference check and content comparison are complete.
-- `data/skills.ts` is imported by CV, while the interactive Skills explorers maintain their own locale-specific content. This is not a single source of truth today.
+- CV defines curated skillGroups inline in app/cv/page.tsx; both Skills explorers import data/skills-directory.ts. data/skills.ts is a legacy candidate pending full reference scan. These are separate sources.
 - Project presentation copy exists in homepage and explorer/detail components in addition to canonical `data/projects.ts` records.
 - Research, About, Contact, CV, and EduNivora contain significant route-local editorial content rather than one shared structured source.
 
