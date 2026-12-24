@@ -280,3 +280,9 @@ Mapped the nine professional credential preview paths to their exact credential 
 Updated `PUBLIC-MEDIA-ASSET-INVENTORY.md`. No application source, public content, media, alt attribute or status changed. This is source inspection only; browser/accessibility output is not verified.
 
 **Next unit:** media source/creator/licence/permission metadata and raw-file SHA-256 collection in a byte-capable environment.
+
+### 2026-12-25 — project-by-project owner attribution map
+
+Added a nine-project attribution map to `PROVENANCE-AND-ATTRIBUTION-LEDGER.md`, recording each current project, its stated individual contribution/owner attribution, lifecycle wording and repository/source pointer where available. Projects without a repository URL remain represented with their existing owner-supplied attribution. AEGIS-TITAN's public high-level attribution is preserved separately from restricted implementation detail.
+
+No project content, lifecycle state, repository, asset or application source changed. Source/documentation inspection only.
