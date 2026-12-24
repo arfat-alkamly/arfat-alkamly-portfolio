@@ -2986,3 +2986,8 @@ body:has(.route-loading) .site-footer{visibility:hidden;}
 @media (hover: none) {
   .credential-detail-page .credential-detail-image-link > span { opacity: 1; }
 }
+
+/* Skills directory: visible keyboard focus on the dark search and clipped accordion. */
+.sk-search:focus-within{outline:2px solid #d8bc85;outline-offset:3px}
+.sk-domain-toggle:focus-visible{outline:2px solid #d8bc85;outline-offset:-4px;border-radius:8px}
+.sk-search button:focus-visible,.sk-directory-toolbar button:focus-visible,.sk-empty button:focus-visible,.sk-domain-evidence a:focus-visible{outline:2px solid #d8bc85;outline-offset:2px}
