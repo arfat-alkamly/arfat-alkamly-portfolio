@@ -256,3 +256,19 @@ Current overall state: substantial source-level implementation/review completed;
 **Still open:** owner decision on eight CV label differences; disposition of the 81-entry legacy Skills catalogue and five legacy Labs records; claim-level provenance and media rights/visibility inventory. Stage 0 and Stage 1 remain open.
 
 **Next unit:** claim-level provenance and media inventory across Projects, Credentials, Skills, Labs, Research, EduNivora, Home, About and CV. Documentation/source inspection only; no factual edits without owner approval.
+
+
+### 2026-12-25 — owner attribution and public media inventory
+
+**Source/documentation work recorded:**
+- Clarified the provenance ledger so owner-provided authorship and contribution remain the attribution baseline. “Pending owner review” is reserved for concrete editorial/disclosure/date/status/release decisions and is not a statement of doubt about authorship or credibility.
+- Created `PUBLIC-MEDIA-ASSET-INVENTORY.md` from the recursive tracked integration tree.
+- Recorded 29 unique media assets: one site icon, two profile images, eight project-card editorial photos, one project artwork SVG, nine professional credential preview images, and eight SHIRAA workshop certificate images.
+- Recorded eight `shiraa-upload/` staging copies as repository-only duplicates based on matching Git blob IDs and byte sizes; no copy was removed.
+- Preserved the existing Unsplash source note and explicit distinction between illustrative photography and actual project screenshots.
+
+**Still open:** exact mapping of nine credential preview images to credential slugs; AR/EN rendered alt-text and decorative-image mapping; source-page/creator/licence/permission details; raw SHA-256 checksums. Git blob IDs are repository object IDs, not raw-file SHA-256 checksums.
+
+**Change boundary:** no application source, public copy, factual claims, lifecycle status, image, alt text, production branch, deployment, Admin/CMS or database resource was changed. Source/documentation inspection only; no build, tests, browser, CI, Preview, accessibility or production verification was run.
+
+**Next unit:** credential-preview mapping and bilingual media-consumer/alt-text matrix. Keep all current assets and public content unchanged pending a specific owner-approved decision.
