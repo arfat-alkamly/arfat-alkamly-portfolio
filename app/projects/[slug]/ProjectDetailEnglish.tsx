@@ -2,7 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import {ArrowLeft,ArrowUpRight} from 'lucide-react';
 import {notFound} from 'next/navigation';
-import {projects} from '../../../data/projects';
+import {projects, projectFilters} from '../../../data/projects';
 import {projectJsonLd} from '../../../lib/structured-data';
 import AegisTitanProfile from './AegisTitanProfile';
 import ProjectVisualShowcase from './ProjectVisualShowcase';
@@ -72,7 +72,7 @@ export default function ProjectDetailEnglish({slug}:{slug:string}) {
   <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(structuredData).replace(/</g,'\\u003c')}}/>
   <main className="content-page project-case" dir="ltr">
    <Link className="back-link" href="/en/projects"><ArrowLeft size={16}/> Back to projects</Link>
-   <span className="eyebrow">PROJECT PROFILE / {p.category.replace('-',' ').toUpperCase()}</span>
+   <span className="eyebrow">PROJECT PROFILE / {projectFilters.find(filter=>filter.id===p.category)?.labelEn.toUpperCase()}</span>
    <h1>{d.name||p.name}</h1>
    <p className="lead">{d.summary}</p>
    <div className="case-meta"><span>{d.label}</span><span>{d.status}</span></div>
