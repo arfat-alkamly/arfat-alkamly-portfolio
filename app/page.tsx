@@ -5,6 +5,7 @@ import HomePageEnglish from './HomePageEnglish';
 import Image from 'next/image';
 import { ArrowUpLeft, ArrowUpRight, ShieldCheck, GraduationCap, Fingerprint, Network, Terminal, Github, Linkedin, Layers3 } from 'lucide-react';
 import { projects } from '../data/projects';
+import {professionalCredentials} from '../data/credentials';
 import './home.css';
 import type {Metadata} from 'next';
 import {localizedAlternates} from '../lib/seo';
@@ -63,7 +64,7 @@ export default async function HomePage() {
         <div className="hv-proof-grid">
           <Link href={`/${locale}/about`} className="hv-proof-card"><span>01 / ACADEMIC PATH</span><strong>بكالوريوس الأمن السيبراني والشبكات</strong><small>كلية المنار الجامعية · المستوى الثالث</small></Link>
           <Link href={`/${locale}/about`} className="hv-proof-card"><span>02 / STUDENT LEADERSHIP</span><strong>مسؤول اللجنة العلمية</strong><small>قسما الأمن السيبراني وتقنية المعلومات · المستوى الثالث</small></Link>
-          <Link href={`/${locale}/credentials`} className="hv-proof-card"><span>03 / DIGITAL CREDENTIALS</span><strong>09 اعتمادات رقمية</strong><small>شارات تعليمية مع روابط تحقق من Credly</small></Link>
+          <Link href={`/${locale}/credentials`} className="hv-proof-card"><span>03 / DIGITAL CREDENTIALS</span><strong>{professionalCredentials.length.toString().padStart(2,'0')} اعتمادات رقمية</strong><small>شارات تعليمية مع روابط تحقق من Credly</small></Link>
           <Link href={`/${locale}/projects`} className="hv-proof-card"><span>04 / SELECTED WORK</span><strong>{projects.length.toString().padStart(2,'0')} مشروعًا تقنيًا</strong><small>أعمال شخصية وأكاديمية وتعاونية بنطاقات موضحة</small></Link>
         </div>
       </section>
