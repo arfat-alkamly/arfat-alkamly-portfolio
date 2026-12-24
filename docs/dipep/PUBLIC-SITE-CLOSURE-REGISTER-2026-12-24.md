@@ -123,3 +123,11 @@ Implementation commits:
 - English: `0921e26a905327b943e6e5dd5c7bcdc746dd798e`
 
 Both updated source files were fetched again and the combined reset condition and state updates were confirmed in the returned source. Source re-read only; no build, tests, browser, Preview, CI, or production verification was run.
+
+
+### Project directory empty-state reset
+
+Reviewed Arabic and English project search, category filters, sorting, featured inclusion and empty states. Added a direct reset button to both empty states, clearing query, category and sort to their defaults. Existing project content and featured presentation are unchanged. Source reread confirmed the changes; no build, tests, browser, preview, CI or production actions were performed.
+
+- Arabic: `edd00e7dfcf842e12702f805c24f2237f26136ed`
+- English: `1fb302d252c37230ae1cf37362f79aa56e367b43`
