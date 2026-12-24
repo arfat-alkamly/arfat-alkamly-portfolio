@@ -26,3 +26,9 @@ Working register, not stage approval. Evidence is source inspection unless state
 - Do not add removed projects to meet a numerical target. Resolve the nine-versus-twelve discrepancy with owner-confirmed evidence.
 - Before release reconcile integration/production divergence, external service configuration and runtime versions. Do not merge blindly.
 - Mark each item source-inspected, runtime-verified or owner-approved separately. This register does not assert completion.
+
+## Source reconciliation — home credential count
+
+Both home locales now derive the professional credential count from `professionalCredentials` instead of a hardcoded 09. Workshop records are excluded, consistent with the professional badge label. Source re-read only; rendering and integration remain unverified.
+
+Commits: `3c6b71eb20a1466406cf392a01d9ad5f7ccd76ed`, `e8bd677f27e0b86a860e01acd3f83296b8e1540b`.
