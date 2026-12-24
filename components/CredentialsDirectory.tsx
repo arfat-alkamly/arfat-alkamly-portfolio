@@ -24,6 +24,7 @@ function credentialMatchesQuery(credential: (typeof allCredentials)[number], nor
     credential.slug,
     credential.badgeId,
     credential.credentialCode,
+    ...filters.filter((filter) => filter.value === credential.category).flatMap((filter) => [filter.ar, filter.en]),
     ...(credential.skills ?? []),
     ...(credential.competencies ?? []).flatMap((item) => [
       item.titleEn,
