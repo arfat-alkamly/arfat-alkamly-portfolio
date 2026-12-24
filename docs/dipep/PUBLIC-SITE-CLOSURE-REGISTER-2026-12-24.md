@@ -164,3 +164,7 @@ Implementation: `ebc3639cfe530ac58141971a9765cfc85ecb5682`.
 ### Profile tabs accessibility parity — source review
 - Both locales implement arrow, Home and End navigation with RTL-aware direction. English now renders stable panel IDs for all tabs, hiding inactive panels and allowing focus on the active panel, matching Arabic. Added explicit visible focus for tabs and panels.
 - Commits: 3eab6edcc28449f20f25da8f484fd169b8b8bfeb, 4806f64cf5030558fb66ac7e85b5ef5e059c0b86. Source reread confirmed. No browser, build, tests, preview, CI or production actions; runtime validation remains pending.
+
+### Contact page and form — source review
+- Compared Arabic and English contact channels, hero actions, message anchor, form topic controls, labels, session state, and feedback. Both locales use the shared form and matching channel destinations. No confirmed source defect requiring a change in this pass. No application files changed.
+- Runtime form delivery, Google sign-in, external destinations, keyboard and responsive behavior remain pending the verification gate. No build, tests, browser, preview, CI or production actions were performed.
