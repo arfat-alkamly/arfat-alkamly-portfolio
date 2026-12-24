@@ -62,3 +62,9 @@ Commit: `ffd05428df59bfbaabf8051403c692ccc57f1af5`.
 Credential search now indexes competency titles and descriptions in both Arabic and English, in addition to the existing credential metadata and skills. The directory results and category-filter counts now use one shared matching function, preventing their searchable fields from drifting apart. Credential records, issuer details, dates, categories, verification URLs, and displayed copy were not changed. Source re-read only; no build, tests, browser, Preview or production verification was run.
 
 Commit: `b2cbeded6a9d735947bf1c22f178e1a1a05cdaca`.
+
+## Credential detail metadata source alignment
+
+The Arabic metadata description for the Python Essentials 1 detail route now uses the same `summaryAr` field as the rendered detail header and the canonical bilingual credential record. This removes a route-local duplicate description that could drift from the visible credential content. English metadata behavior, titles, canonical/alternate URLs, Open Graph/Twitter fields, credential records and certificate content remain unchanged. Source re-read only; no build, tests, browser, Preview or production verification was run.
+
+Commit: `0c416f0cc806f6204d1a5505b385b023bd2ced59`.
