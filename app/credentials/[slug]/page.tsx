@@ -71,7 +71,7 @@ export default async function CredentialDetailPage({ params }: PageProps) {
 
       <header className="credential-detail-header">
         <div className="credential-detail-kicker">
-          <span>{credential.kind === 'professional' ? 'PROFESSIONAL CREDENTIAL' : 'SHIRAA 2026 · WORKSHOP'}</span>
+          <span>{en ? (credential.kind === 'professional' ? 'PROFESSIONAL CREDENTIAL' : 'SHIRAA 2026 · WORKSHOP') : (credential.kind === 'professional' ? 'اعتماد مهني' : 'شراع 2026 · ورشة')}</span>
           <span className={credential.kind === 'professional' ? 'credential-directory-status is-verified' : 'credential-directory-status is-completed'}>
             {en ? (credential.kind === 'professional' ? 'Verified digital badge' : 'Completed workshop') : (credential.kind === 'professional' ? 'شارة رقمية موثقة' : 'ورشة مكتملة')}
           </span>
