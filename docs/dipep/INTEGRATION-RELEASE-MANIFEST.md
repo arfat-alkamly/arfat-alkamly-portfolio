@@ -739,3 +739,8 @@ Project configuration reports Node `26.x`; the inspected GitHub Actions workflow
 ### Credential directory search accessibility — 2026-12-24
 
 Separated the clear button from the search label, named the input directly in both locales, and added a visible keyboard focus indicator for the clear action. Source inspection only; interactive verification remains deferred. No content or filtering logic changed.
+
+
+### Skills empty-state recovery — 2026-12-24
+
+Arabic and English skills explorers now offer a reset action when search and domain filters produce no results. It clears the query and selects all domains. Source-only change; interactive checks deferred.
