@@ -2978,3 +2978,6 @@ body:has(.route-loading) .site-footer{visibility:hidden;}
 /* Keep the project search keyboard focus visible after removing the input outline. */
 .projects-page.portfolio-archive .portfolio-project-search:focus-within{outline:2px solid #0284c7;outline-offset:2px}
 .projects-page.portfolio-archive .portfolio-project-search button:focus-visible{outline:2px solid #0284c7;outline-offset:2px;border-radius:3px}
+
+/* Credential search: distinguish keyboard focus on the clear action. */
+.credential-directory-search button:focus-visible{outline:2px solid #0284c7;outline-offset:3px;border-radius:6px}
