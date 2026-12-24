@@ -6,7 +6,7 @@ import { cookies } from 'next/headers';
 import ResearchPageEnglish from './ResearchPageEnglish';
 import {researchPrograms} from '../../data/research-proposals';
 import {researchJsonLd} from '../../lib/structured-data';
-import {localizedAlternates} from '../../lib/seo';
+import {localizedAlternates,localizedOpenGraph} from '../../lib/seo';
 import {ArrowUpRight, Fingerprint, ShieldCheck} from 'lucide-react';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const description = en
     ? 'Independent research concepts in cybersecurity engineering, defensive systems, AI security, digital forensics, and secure software.'
     : 'الهوية البحثية والمقترحات العلمية في الأمن السيبراني، الذكاء الاصطناعي، هندسة الدفاع والتحقيق الرقمي.';
-  return {title,description,alternates:localizedAlternates('/research',en?'en':'ar'),openGraph:{type:'website',title,description,url:siteUrl+'/'+(en?'en':'ar')+'/research',images:[{url:'/opengraph-image',width:1200,height:630,alt:title}]},twitter:{card:'summary_large_image',title,description,images:['/opengraph-image']}};
+  return {title,description,alternates:localizedAlternates('/research',en?'en':'ar'),openGraph:{...localizedOpenGraph(en),type:'website',title,description,url:siteUrl+'/'+(en?'en':'ar')+'/research',images:[{url:'/opengraph-image',width:1200,height:630,alt:title}]},twitter:{card:'summary_large_image',title,description,images:['/opengraph-image']}};
 }
 
 async function ResearchPageArabic(){
