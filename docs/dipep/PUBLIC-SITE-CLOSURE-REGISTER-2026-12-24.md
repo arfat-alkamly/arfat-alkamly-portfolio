@@ -192,3 +192,9 @@ Implementation: `ebc3639cfe530ac58141971a9765cfc85ecb5682`.
 - Read app/cv/page.tsx: CV skillGroups are inline, not imported from data/skills.ts. Correct earlier assumption that the latter directly supplies the current CV. The interactive skills directory is a separate bilingual data source. Many labels overlap; grouping and naming differ. No automatic merge or content changes approved.
 - Read app/labs/page.tsx and both lab explorers: current route imports data/labs-directory; explorers use its types, English also uses data/labs-directory.en. This does not establish that data/labs.ts has no other references. Preserve legacy files pending complete reference scan.
 - Proposed follow-up: inventory all references to legacy sources; map CV-selected skills to directory labels without forcing identical presentation; review content with owner before changing claims. No application changes, build, tests, browser, preview, CI or production actions. Runtime acceptance and owner sign-off remain open.
+
+
+### 2026-12-25 — active import confirmation
+- Rechecked Skills explorers: both import data/skills-directory.ts. CV defines skillGroups inline in app/cv/page.tsx; older inventory claims of a direct CV import from data/skills.ts are stale.
+- Labs page imports data/labs-directory.ts; both explorers import its types and English explorer imports data/labs-directory.en.ts. No direct imports of legacy files in these inspected paths. Repository-wide reference scan remains incomplete; retain both files pending full scan and owner decision.
+- Recommended documentation correction: distinguish CV inline curated groups from bilingual directory data. No content changes, runtime validation or production actions.
