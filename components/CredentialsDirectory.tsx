@@ -8,6 +8,33 @@ import { allCredentials, type CredentialCategory } from '../data/credentials';
 type Locale = 'ar' | 'en';
 type Filter = 'all' | CredentialCategory;
 
+function credentialMatchesQuery(credential: (typeof allCredentials)[number], normalizedQuery: string) {
+  if (!normalizedQuery) return true;
+  const searchable = [
+    credential.titleEn,
+    credential.titleAr,
+    credential.issuerEn,
+    credential.issuerAr,
+    credential.programEn,
+    credential.programAr,
+    credential.summaryEn,
+    credential.summaryAr,
+    credential.descriptionEn,
+    credential.descriptionAr,
+    credential.slug,
+    credential.badgeId,
+    credential.credentialCode,
+    ...(credential.skills ?? []),
+    ...(credential.competencies ?? []).flatMap((item) => [
+      item.titleEn,
+      item.titleAr,
+      item.descriptionEn,
+      item.descriptionAr,
+    ]),
+  ].filter(Boolean).join(' ').toLocaleLowerCase();
+  return searchable.includes(normalizedQuery);
+}
+
 const filters: { value: Filter; ar: string; en: string }[] = [
   { value: 'all', ar: 'الكل', en: 'All' },
   { value: 'cybersecurity', ar: 'الأمن السيبراني', en: 'Cybersecurity' },
@@ -27,35 +54,14 @@ export default function CredentialsDirectory({ locale }: { locale: Locale }) {
     const normalized = query.trim().toLocaleLowerCase();
     return allCredentials.filter((credential) => {
       const matchesFilter = activeFilter === 'all' || credential.category === activeFilter;
-      if (!matchesFilter) return false;
-      if (!normalized) return true;
-      const searchable = [
-        credential.titleEn,
-        credential.titleAr,
-        credential.issuerEn,
-        credential.issuerAr,
-        credential.programEn,
-        credential.programAr,
-        credential.summaryEn,
-        credential.summaryAr,
-        credential.descriptionEn,
-        credential.descriptionAr,
-        credential.slug,
-        credential.badgeId,
-        credential.credentialCode,
-        ...(credential.skills ?? []),
-      ].filter(Boolean).join(' ').toLocaleLowerCase();
-      return searchable.includes(normalized);
+      return matchesFilter && credentialMatchesQuery(credential, normalized);
     });
   }, [activeFilter, query]);
 
   const professional = filtered.filter((item) => item.kind === 'professional');
   const workshops = filtered.filter((item) => item.kind === 'workshop');
   const normalizedQuery = query.trim().toLocaleLowerCase();
-  const matchingQueryRecords = allCredentials.filter((credential) => {
-    if (!normalizedQuery) return true;
-    return [credential.titleEn, credential.titleAr, credential.issuerEn, credential.issuerAr, credential.programEn, credential.programAr, credential.summaryEn, credential.summaryAr, credential.descriptionEn, credential.descriptionAr, credential.slug, credential.badgeId, credential.credentialCode, ...(credential.skills ?? [])].filter(Boolean).join(' ').toLocaleLowerCase().includes(normalizedQuery);
-  });
+  const matchingQueryRecords = allCredentials.filter((credential) => credentialMatchesQuery(credential, normalizedQuery));
   const filterCounts: Record<Filter, number> = {
     all: matchingQueryRecords.length,
     cybersecurity: matchingQueryRecords.filter((item) => item.category === 'cybersecurity').length,
