@@ -56,3 +56,9 @@ Commits: Arabic `1ac6d35fc9e472d17227ddf48f98cc1edf1513d4`; English `7a0310ae4ab
 The Arabic skills directory now automatically expands the matching domain panels while a non-empty search query is active, matching the existing English interaction. Clearing the query leaves the current expanded-panel state intact; skill records, counts, labels, proficiency classifications and domain filters are unchanged. Source re-read only; no build, tests, browser, Preview or production verification was run.
 
 Commit: `ffd05428df59bfbaabf8051403c692ccc57f1af5`.
+
+## Credential directory search coverage and shared matching
+
+Credential search now indexes competency titles and descriptions in both Arabic and English, in addition to the existing credential metadata and skills. The directory results and category-filter counts now use one shared matching function, preventing their searchable fields from drifting apart. Credential records, issuer details, dates, categories, verification URLs, and displayed copy were not changed. Source re-read only; no build, tests, browser, Preview or production verification was run.
+
+Commit: `b2cbeded6a9d735947bf1c22f178e1a1a05cdaca`.
