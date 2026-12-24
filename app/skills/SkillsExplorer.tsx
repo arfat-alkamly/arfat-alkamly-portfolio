@@ -23,7 +23,7 @@ const evidenceByDomain:Record<string,{label:string;href:string;note:string}[]> =
   {label:'شهادات الدفاع والأمن الطرفي',href:'/credentials',note:'مسارات تعليمية قابلة للتحقق'}
  ],
  'security-testing':[
-  {label:'Vulnerability Research Lab',href:'/projects/vulnerability-research-lab',note:'توثيق مراجعة SSO؛ لا يُنسب اكتشاف الثغرة'},
+  {label:'Vulnerability Research Lab',href:'/projects/vulnerability-research-lab',note:'مراجعة أمنية لتدفق تسجيل الدخول الموحد (SSO) وتحليله'},
   {label:'معامل الأمن التطبيقية',href:'/labs',note:'مسارات تعلم واختبار ضمن نطاقات مصرح بها'}
  ],
  networking:[
@@ -40,7 +40,7 @@ const evidenceByDomain:Record<string,{label:string;href:string;note:string}[]> =
  ],
  research:[
   {label:'Vulnerability Research Lab',href:'/projects/vulnerability-research-lab',note:'بحث وتوثيق أمني تطبيقي'},
-  {label:'مقترحات بحثية قيد التطوير',href:'/research',note:'أفكار ومقترحات وليست أبحاثاً منشورة'}
+  {label:'مقترحات بحثية قيد التطوير',href:'/research',note:'أفكار ومقترحات بحثية قيد التطوير'}
  ]
 };
 const workflow=[{Icon:Layers3,t:'Understand',a:'فهم النظام والسياق'},{Icon:Search,t:'Investigate',a:'التحليل والفحص'},{Icon:Braces,t:'Build',a:'التطوير والتنفيذ'},{Icon:FileSearch,t:'Validate',a:'التحقق والتوثيق'}];
