@@ -1,66 +1,38 @@
 "use client";
-import {useEffect,useMemo,useState} from 'react';
-import Link from 'next/link';
-import {ArrowUpRight,Braces,Code2,Database,Network,Search,ShieldCheck,Workflow,Layers3,FileSearch,Activity,ChevronDown,ScanSearch,Server,BookOpenCheck} from 'lucide-react';
-import type {LucideIcon} from 'lucide-react';
-import {skillDomainsEn,type EnglishSkillLevel,type SkillIconKey} from '../../data/skills-directory';
-type Level=EnglishSkillLevel;
-type Skill={name:string;level:Level;note:string};
-type Domain={id:string;title:string;description:string;icon:SkillIconKey;Icon:LucideIcon;skills:Skill[]};
-const domainIcons:Record<SkillIconKey,LucideIcon>={code:Code2,shield:ShieldCheck,scan:ScanSearch,network:Network,server:Server,database:Database,workflow:Workflow};
-const domains:Domain[]=skillDomainsEn.map(domain=>({...domain,Icon:domainIcons[domain.icon]}));
-const filters=[['all','All (44)'],['engineering','Software'],['cyber-defense','Defense & SOC'],['security-testing','Security testing'],['networking','Networking'],['systems','Systems'],['data','Databases'],['research','Analysis & research']];
-const evidenceByDomain:Record<string,{label:string;href:string;note:string}[]> = {
- engineering:[
-  {label:'CryptoLab-Pro',href:'/projects/cryptolab-pro',note:'JavaScript · Web Crypto API · cryptography and analysis'},
-  {label:'Academic OS',href:'/projects/academic-os',note:'Flutter · Dart · SQLite · in development'},
-  {label:'CyberKey Suite Enterprise',href:'/projects/crypto-master-enterprise',note:'Python · desktop cryptography and analysis application · in development'}
- ],
- 'cyber-defense':[
-  {label:'AEGIS-TITAN',href:'/projects/aegis-titan',note:'Defensive project profile; internal engineering details are private'},
-  {label:'Virtual Pentesting Lab',href:'/projects/virtual-pentesting-lab',note:'Isolated virtual learning environment'},
-  {label:'Defense and endpoint credentials',href:'/credentials',note:'Verifiable learning credentials'}
- ],
- 'security-testing':[
-  {label:'Vulnerability Research Lab',href:'/projects/vulnerability-research-lab',note:'Security review and analysis of a single sign-on (SSO) flow'},
-  {label:'Applied security labs',href:'/labs',note:'Learning and testing tracks within authorized scope'}
- ],
- networking:[
-  {label:'Network Security Projects',href:'/projects/network-security-projects',note:'Academic and practical exercises'},
-  {label:'Virtual Pentesting Lab',href:'/projects/virtual-pentesting-lab',note:'VMware · Kali Linux · isolated environment'},
-  {label:'Networking credentials',href:'/credentials',note:'Networking Basics and Network Defense'}
- ],
- systems:[
-  {label:'Virtual Pentesting Lab',href:'/projects/virtual-pentesting-lab',note:'VMware · Kali Linux · virtualization'},
-  {label:'Academic OS',href:'/projects/academic-os',note:'Cross-platform application and local data'}
- ],
- data:[
-  {label:'Academic OS',href:'/projects/academic-os',note:'SQLite · data-layer design'},
- ],
- research:[
-  {label:'Vulnerability Research Lab',href:'/projects/vulnerability-research-lab',note:'Applied security research and documentation'},
-  {label:'Research proposals in development',href:'/research',note:'Research ideas and proposals in development'}
- ]
+import {useMemo,useState} from "react";
+import Link from "next/link";
+import {ArrowUpRight,Braces,Code2,Database,Network,Search,ShieldCheck,Workflow,ScanSearch,Server,BookOpenCheck,Activity,CheckCircle2} from "lucide-react";
+import type {LucideIcon} from "lucide-react";
+import {skillDomainsEn,type EnglishSkillLevel,type SkillIconKey} from "../../data/skills-directory";
+
+type Domain={id:string;title:string;description:string;icon:SkillIconKey;Icon:LucideIcon;skills:{name:string;level:EnglishSkillLevel;note:string}[]};
+const icons:Record<SkillIconKey,LucideIcon>={code:Code2,shield:ShieldCheck,scan:ScanSearch,network:Network,server:Server,database:Database,workflow:Workflow};
+const domains:Domain[]=skillDomainsEn.map(d=>({...d,Icon:icons[d.icon]}));
+const evidence:Record<string,{label:string;href:string;note:string}[]> = {
+ engineering:[{label:"CryptoLab-Pro",href:"/projects/cryptolab-pro",note:"JavaScript · Web Crypto API · cryptography and analysis"},{label:"Academic OS",href:"/projects/academic-os",note:"Flutter · Dart · SQLite · in development"},{label:"CyberKey Suite Enterprise",href:"/projects/crypto-master-enterprise",note:"Python · desktop cryptography and analysis · in development"}],
+ "cyber-defense":[{label:"AEGIS-TITAN",href:"/projects/aegis-titan",note:"Cyber defense engineering project"},{label:"Virtual Pentesting Lab",href:"/projects/virtual-pentesting-lab",note:"VMware · Kali Linux · virtual environment"},{label:"Defense and endpoint credentials",href:"/credentials",note:"Cybersecurity learning credentials"}],
+ "security-testing":[{label:"Vulnerability Research Lab",href:"/projects/vulnerability-research-lab",note:"SSO flow security review and analysis"},{label:"Applied security labs",href:"/labs",note:"Applied security testing and analysis"}],
+ networking:[{label:"Network Security Projects",href:"/projects/network-security-projects",note:"Network security projects and exercises"},{label:"Virtual Pentesting Lab",href:"/projects/virtual-pentesting-lab",note:"VMware · Kali Linux · virtual environment"},{label:"Networking credentials",href:"/credentials",note:"Networking Basics and Network Defense"}],
+ systems:[{label:"Virtual Pentesting Lab",href:"/projects/virtual-pentesting-lab",note:"VMware · Kali Linux · virtualization"},{label:"Academic OS",href:"/projects/academic-os",note:"Cross-platform application and local data"}],
+ data:[{label:"Academic OS",href:"/projects/academic-os",note:"SQLite · data-layer design"}],
+ research:[{label:"Vulnerability Research Lab",href:"/projects/vulnerability-research-lab",note:"Security analysis and technical documentation"},{label:"Research proposals",href:"/research",note:"Research tracks in development"}]
 };
-const workflow=[{Icon:Layers3,title:'Understand',detail:'Understand the system and its context'},{Icon:Search,title:'Investigate',detail:'Analyze and examine'},{Icon:Braces,title:'Build',detail:'Develop and implement'},{Icon:FileSearch,title:'Validate',detail:'Verify and document'}];
-export default function SkillsExplorerEnglish({locale='en'}:{locale?:'ar'|'en'}){
- const [active,setActive]=useState('all'),[query,setQuery]=useState(''),[expanded,setExpanded]=useState<string[]>(['cyber-defense','engineering']);
- const visible=useMemo(()=>domains.map(d=>({...d,skills:d.skills.filter(s=>(s.name+' '+s.note+' '+d.title).toLowerCase().includes(query.trim().toLowerCase()))})).filter(d=>(active==='all'||d.id===active)&&d.skills.length>0),[active,query]);
- const total=domains.reduce((n,d)=>n+d.skills.length,0),practical=domains.reduce((n,d)=>n+d.skills.filter(s=>s.level==='Practical use').length,0);
- const visibleSkillCount=visible.reduce((n,d)=>n+d.skills.length,0);
- useEffect(()=>{if(query.trim())setExpanded(visible.map(domain=>domain.id));},[query,visible]);
- const toggle=(id:string)=>setExpanded(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]);
- return <main className="content-page skills-page sk-page" dir="ltr">
+const levelClass=(level:EnglishSkillLevel)=>level==="Practical use"?"practical":level==="Developing practice"?"developing":"learning";
+export default function SkillsExplorerEnglish({locale="en"}:{locale?:"ar"|"en"}){
+ const [active,setActive]=useState<string|null>(null),[query,setQuery]=useState("");
+ const visible=useMemo(()=>domains.map(d=>({...d,skills:d.skills.filter(s=>(s.name+" "+s.note+" "+d.title+" "+d.description).toLowerCase().includes(query.trim().toLowerCase()))})).filter(d=>d.skills.length>0),[query]);
+ const selected=visible.find(d=>d.id===active)||(query.trim()?visible[0]:undefined);
+ const total=domains.reduce((n,d)=>n+d.skills.length,0);
+ const practical=domains.reduce((n,d)=>n+d.skills.filter(s=>s.level==="Practical use").length,0);
+ return <main className="content-page skills-page sk-page sk-redesign" dir="ltr">
   <div className="sk-topline"><span>CAPABILITY MAP / 2026</span><span>ARFAT ALKAMLI <i/> TECHNICAL PROFILE</span></div>
-  <section className="sk-hero"><div className="sk-hero-copy"><span className="sk-kicker">ENGINEERING · SECURITY · RESEARCH</span><h1>Skills <em>& Capabilities</em></h1><p>A technical profile of the skills I apply across software development, cybersecurity, networking, and systems. The focus is on practical use—not collecting technology names.</p><div className="sk-hero-tags"><span><Code2/> Software Engineering</span><span><ShieldCheck/> Cyber Defense</span><span><Activity/> Technical Research</span></div></div><div className="sk-hero-aside"><div className="sk-orbit"><div className="sk-orbit-core"><ShieldCheck/><b>AK</b><small>ENGINEERING</small></div><i/><i/><i/></div><span>BUILD / DEFEND / INVESTIGATE</span></div></section>
-  <section className="sk-snapshot" aria-label="Skills summary"><article><b>{total}</b><span>Listed skills & technologies</span></article><article><b>{domains.length}</b><span>Technical domains</span></article><article><b>{practical}</b><span>Items marked practical use</span></article><article><b>03</b><span>Connected workstreams</span></article></section>
-  <section className="sk-section-head"><div><span>01 / CAPABILITY DIRECTORY</span><h2>Detailed skills directory</h2><p>Search by skill or tool, or select a domain. Expand any domain to review technologies and practice levels.</p></div><div className="sk-search" role="search"><Search/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search a language, tool, or domain..." aria-label="Search skills or tools"/>{query&&<button type="button" onClick={()=>setQuery("")} aria-label="Clear search">Clear</button>}</div></section>
-  <div className="sk-filters" role="group" aria-label="Filter domains">{filters.map(([id,label])=><button key={id} type="button" className={active===id?'active':''} aria-pressed={active===id} onClick={()=>setActive(id)}>{label}</button>)}</div>
-  <div className="sk-directory-toolbar" aria-live="polite"><span>Showing <b>{visibleSkillCount}</b> of {total} skills across <b>{visible.length}</b> of {domains.length} domains</span>{(query||active!=='all')&&<button type="button" onClick={()=>{setQuery("");setActive('all')}}>Show all skills</button>}</div>
-  <section className="sk-domain-list" aria-label="Skill domains">{visible.map((d,i)=>{const Icon=d.Icon,isOpen=expanded.includes(d.id);const panelId=`sk-domain-panel-${d.id}`;return <article className="sk-domain" key={d.id}><button className="sk-domain-toggle" type="button" aria-expanded={isOpen} aria-controls={panelId} onClick={()=>toggle(d.id)}><span className="sk-domain-icon"><Icon/></span><span className="sk-domain-title"><small>{String(i+1).padStart(2,'0')} / {d.title.toUpperCase()}</small><b>{d.title}</b><em>{d.description}</em></span><span className="sk-domain-count">{d.skills.length} skills</span><ChevronDown className={isOpen?'rotated':''}/></button><div id={panelId} className="sk-skill-grid" hidden={!isOpen}>{d.skills.map(s=><div className="sk-skill" key={s.name}><div><b>{s.name}</b><span className={'sk-level '+(s.level==='Practical use'?'is-practical':s.level==='Developing practice'?'is-good':'is-learning')}>{s.level}</span></div><small>{s.note}</small></div>)}</div><div className="sk-domain-evidence"><span>RELATED WORK & EVIDENCE</span><div>{(evidenceByDomain[d.id]||[]).map(item=><Link key={item.href+item.label} href={'/'+locale+item.href}><b>{item.label}</b><small>{item.note}</small><ArrowUpRight/></Link>)}</div></div></article>})}{visible.length===0&&<div className="sk-empty" role="status"><p>No matching results. Try another search term or select all areas.</p><button type="button" onClick={()=>{setQuery('');setActive('all')}}>Reset search and domains</button></div>}</section>
-  <section className="sk-method"><div><span>02 / ENGINEERING WORKFLOW</span><h2>Method before tools.</h2><p>Work begins by understanding the system and the task boundaries—not by choosing a tool. Investigation comes next, followed by implementation or response, and finally verification and documentation. This cycle connects software engineering with cybersecurity.</p><div className="sk-method-links"><Link href={'/'+locale+'/research'} className="sk-inline-link">Research & development <ArrowUpRight/></Link><Link href={'/'+locale+'/projects'} className="sk-inline-link">Browse applied projects <ArrowUpRight/></Link></div></div><div className="sk-method-flow">{workflow.map(({Icon,title,detail},i)=><article key={title}><span>0{i+1}</span><Icon/><b>{title}</b><small>{detail}</small></article>)}</div></section>
-  <section className="sk-proof"><div><BookOpenCheck/><div><span>03 / VERIFIABLE LEARNING</span><h2>Credentials and verifiable learning</h2><p>Credentials support selected areas of knowledge, while practical work and projects remain separate evidence of application.</p></div></div><Link href={'/'+locale+'/credentials'}>View credentials <ArrowUpRight/></Link></section>
-  <aside className="sk-note"><ShieldCheck/><p><b>Technical practice areas:</b> Skills are organized by current practice level: Practical use, Developing practice, and Learning & application. The directory shows how software development, cybersecurity, and networking are applied to build, analyze, and secure systems. Security testing is conducted within authorized scopes and environments.</p></aside>
-  
+  <section className="sk-hero sk-hero-new"><div className="sk-hero-copy"><span className="sk-kicker">ENGINEERING · SECURITY · RESEARCH</span><h1>Skills <em>& Capabilities</em></h1><p>Explore software engineering, cybersecurity, networking, systems, and applied research. Select a domain to reveal its skills, technologies, and related work.</p><div className="sk-hero-tags"><span><Code2/> Software Engineering</span><span><ShieldCheck/> Cyber Defense</span><span><Activity/> Technical Research</span></div></div><div className="sk-hero-stat"><span>TECHNICAL PROFILE</span><b>{total}</b><strong>Skills & technologies</strong><small>{domains.length} technical domains</small></div></section>
+  <section className="sk-snapshot" aria-label="Skills summary"><article><b>{total}</b><span>Skills & technologies</span></article><article><b>{domains.length}</b><span>Technical domains</span></article><article><b>{practical}</b><span>Skills marked practical use</span></article><article><b>03</b><span>Connected workstreams</span></article></section>
+  <section className="sk-directory-head"><div><span>01 / EXPLORE BY DOMAIN</span><h2>Choose a skill domain</h2><p>Each card represents a separate area. Select one to view all of its skills and technologies.</p></div><label className="sk-search" role="search"><Search/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search a skill, language, or tool..." aria-label="Search skills, languages, or tools"/>{query&&<button type="button" onClick={()=>setQuery("")} aria-label="Clear search">Clear</button>}</label></section>
+  <div className="sk-category-grid" aria-label="Skill domains">{visible.map((d,i)=>{const Icon=d.Icon,isActive=selected?.id===d.id;return <button type="button" key={d.id} className={"sk-category-card"+(isActive?" is-active":"")} onClick={()=>setActive(d.id)} aria-pressed={isActive} aria-controls="sk-selected-domain"><span className="sk-category-index">{String(i+1).padStart(2,"0")}</span><span className="sk-category-icon"><Icon/></span><span className="sk-category-copy"><b>{d.title}</b><small>{d.description}</small></span><span className="sk-category-bottom"><strong>{d.skills.length} skills</strong><span>{isActive?"Selected":"Explore domain"} <ArrowUpRight/></span></span></button>})}</div>
+  {visible.length===0&&<div className="sk-empty" role="status"><p>No skills match this search.</p><button type="button" onClick={()=>setQuery("")}>Show all domains</button></div>}
+  {selected&&<section className="sk-selected-domain" id="sk-selected-domain" aria-live="polite"><div className="sk-selected-heading"><div><span>02 / SELECTED DOMAIN</span><h2>{selected.title}</h2><p>{selected.description}</p></div><div className="sk-selected-count"><b>{selected.skills.length}</b><span>Skills & technologies</span></div></div><div className="sk-skill-grid">{selected.skills.map(s=><article className="sk-skill-card" key={s.name}><div className="sk-skill-card-top"><b>{s.name}</b><span className={"sk-level "+levelClass(s.level)}>{s.level}</span></div><p>{s.note}</p><CheckCircle2 className="sk-skill-mark"/></article>)}</div>{(evidence[selected.id]||[]).length>0&&<div className="sk-related"><div className="sk-related-title"><span>RELATED WORK</span><h3>Related projects and work</h3></div><div className="sk-related-grid">{evidence[selected.id].map(item=><Link key={item.href+item.label} href={"/"+locale+item.href}><b>{item.label}</b><small>{item.note}</small><ArrowUpRight/></Link>)}</div></div>}</section>}
+  <section className="sk-method"><div><span>03 / ENGINEERING WORKFLOW</span><h2>Engineering workflow</h2><p>Understand the system and context, investigate and analyze, build and implement, then validate and document. A workflow connecting software engineering with cybersecurity.</p><div className="sk-method-links"><Link href={"/"+locale+"/research"} className="sk-inline-link">Research & development <ArrowUpRight/></Link><Link href={"/"+locale+"/projects"} className="sk-inline-link">Browse projects <ArrowUpRight/></Link></div></div><div className="sk-method-flow">{[{n:"01",t:"Understand",a:"Understand the system",I:Workflow},{n:"02",t:"Investigate",a:"Analyze and examine",I:Search},{n:"03",t:"Build",a:"Develop and implement",I:Braces},{n:"04",t:"Validate",a:"Verify and document",I:BookOpenCheck}].map(({n,t,a,I})=><article key={n}><span>{n}</span><I/><b>{t}</b><small>{a}</small></article>)}</div></section>
+  <section className="sk-proof"><div><BookOpenCheck/><div><span>04 / LEARNING & CREDENTIALS</span><h2>Credentials and learning paths</h2><p>Credentials and learning paths support technical knowledge and specialization, alongside practical work and projects.</p></div></div><Link href={"/"+locale+"/credentials"}>View credentials <ArrowUpRight/></Link></section>
  </main>;
 }
