@@ -2974,3 +2974,7 @@ body:has(.route-loading) .site-footer{visibility:hidden;}
 @media(max-width:640px){
   .credentials-page .credentials-brand .credential-center-mark svg{width:48px}
 }
+
+/* Keep the project search keyboard focus visible after removing the input outline. */
+.projects-page.portfolio-archive .portfolio-project-search:focus-within{outline:2px solid #0284c7;outline-offset:2px}
+.projects-page.portfolio-archive .portfolio-project-search button:focus-visible{outline:2px solid #0284c7;outline-offset:2px;border-radius:3px}
