@@ -29,9 +29,9 @@ This map records what exists now, what is still split across UI components, and 
 
 ### Legacy-source warning
 
-- `data/skills.ts` is a legacy catalogue and is not the active Skills explorer source. The CV currently defines its own curated three-group skill summary in `app/cv/page.tsx`.
-- `data/labs.ts` is not the active Labs route source; the active route imports `data/labs-directory.ts`.
-- Neither legacy file should be migrated as an active content source or deleted until a repository-wide reference scan and owner decision are complete.
+- `data/skills-directory.ts` is the active bilingual Skills explorer source (44 entries per locale across seven domains). The CV defines 32 curated entries in three inline groups in `app/cv/page.tsx`. `data/skills.ts` is an 81-entry legacy catalogue with no code import consumer found in the 2026-12-25 repository-wide source scan.
+- `data/labs-directory.ts` is the active Arabic/base Labs source, with English locale details in `data/labs-directory.en.ts`. `data/labs.ts` contains five legacy records and no code import consumer was found in the 2026-12-25 repository-wide source scan.
+- Neither legacy file is an active source according to the current tracked source import scan. Keep both unchanged until owner disposition and review of their unique historical content; the scan does not authorize deletion or migration.
 
 ## 3. Application-owned target content model (conceptual, not SQL)
 
@@ -139,3 +139,8 @@ This document is planning/architecture documentation only:
 - The draft does not authorize Admin/CMS implementation or a production cutover.
 
 **Status:** Draft for engineering review and later owner approval. The public site remains the source of truth until its acceptance gate is completed.
+
+
+### 2.1 Legacy-source scan result — 2026-12-25
+
+The current integration tree was recursively inspected (188 tracked entries; 69 TypeScript/JavaScript source files). No code import consumer was found for `data/skills.ts` or `data/labs.ts`. The active source map above is therefore updated to the observed imports. The 81-entry legacy skill catalogue and five compact legacy lab records remain preserved; no migration or deletion is authorized. The 32-entry CV selection remains a separate editorial view and must not be expanded automatically to all 44 directory entries.
