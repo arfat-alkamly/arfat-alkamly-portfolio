@@ -451,3 +451,9 @@ No public content, factual claim, status, image, alt text, application source, o
 The nine professional credential preview assets are now mapped to their canonical credential slugs in `PUBLIC-MEDIA-ASSET-INVENTORY.md`. Source-level Arabic/English alternative text has been recorded for credential directory/detail views, SHIRAA workshop certificates, Home/About portraits and EduNivora co-founder portraits. Project-card photography and artwork have been classified according to their inspected decorative/aria-hidden usage. The standalone certificate-preview helper remains a usage-mapping question.
 
 No public image, content, alt attribute, or application source was changed. Browser and assistive-technology verification remain open. The next unit is source/creator/licence/permission metadata and raw SHA-256 collection; preserve every existing asset.
+
+### Claim provenance follow-up — project attribution map, 2026-12-25
+
+The provenance ledger now maps all nine current project records to their stated owner contribution, lifecycle wording, and repository/source pointer where the record supplies one. The mapping preserves owner attribution for projects both with and without public repository links. AEGIS-TITAN's public high-level individual-leadership attribution remains intact; private implementation detail remains restricted.
+
+No project copy, lifecycle state, application source or media was changed. Continue the remaining claim-family mapping and media rights/checksum work before Stage 0/1 review.
