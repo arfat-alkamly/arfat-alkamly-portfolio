@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import {cookies} from 'next/headers';
 import './edunivora.css';
-import {localizedAlternates} from '../../../lib/seo';
+import {localizedAlternates,localizedOpenGraph} from '../../../lib/seo';
 
 export async function generateMetadata():Promise<Metadata>{
  const locale=(await cookies()).get('portfolio-locale')?.value==='en'?'en':'ar';
@@ -18,7 +18,7 @@ export async function generateMetadata():Promise<Metadata>{
   title,
   description,
   alternates:localizedAlternates('/organizations/edunivora',locale),
-  openGraph:{type:'website',title,description,url,images:[{url:'/opengraph-image',width:1200,height:630,alt:title}]},
+  openGraph:{...localizedOpenGraph(en),type:'website',title,description,url,images:[{url:'/opengraph-image',width:1200,height:630,alt:title}]},
   twitter:{card:'summary_large_image',title,description,images:['/opengraph-image']}
  };
 }
