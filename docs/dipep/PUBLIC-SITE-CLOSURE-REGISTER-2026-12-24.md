@@ -80,3 +80,10 @@ Implementation commits: `3f848127bca9f26adc6e027c7afa77043a29e642`, `dcc9a896e37
 The Arabic metadata description for the Python Essentials 1 detail route now uses the same `summaryAr` field as the rendered detail header and the canonical bilingual credential record. This removes a route-local duplicate description that could drift from the visible credential content. English metadata behavior, titles, canonical/alternate URLs, Open Graph/Twitter fields, credential records and certificate content remain unchanged. Source re-read only; no build, tests, browser, Preview or production verification was run.
 
 Commit: `0c416f0cc806f6204d1a5505b385b023bd2ced59`.
+
+
+## Localized Open Graph metadata consistency
+
+Centralized the shared Open Graph locale and site identity in `localizedOpenGraph`, then applied it to the public route metadata for About, CV, Skills, Research, Contact, Labs, Projects, Credentials, EduNivora, project details, and credential details. This preserves the page-specific titles, descriptions, URLs, images, canonical URLs, and language alternates while ensuring page-level Open Graph objects retain the correct locale (`ar_YE` / `en_US`) and site name (`ARFAT ALKAMLI`). The root layout metadata remains the fallback for the site shell. Source re-read only; no build, tests, browser, Preview, or production verification was run.
+
+Implementation commits: `21e5f9cb46c22ac79f5def7fdc1d23a04c5400ac`, `b9345238c98b6b835160c2328dabda9699da829d`, `129466aa3f44bcdefde4d262d30666e2bbe14022`, `c36d4803877fb8365ace8e3e4c55d244aeb456ad`, `ccb2f5e30db096d4b739a10ed7e36854324cb0c1`, `b744b8e05f40f40857d1e3492f49861457c840d6`, `5df998c3489cdb7ad6591319aa9c8b08d9491d59`, `518f773af98d548cd57d159f1e5e63a7a082e8ac`, `5015f04e2ff5e89672f2dc09fd90e299e9a139d5`, `66d131546fd67316a96b459860b5b267de66eab8`, `114b098597a581efec5436a4ee8238679e3a66d2`, `02de1594fdbcc9522f9f2cb98ae38607bce304fa`.
