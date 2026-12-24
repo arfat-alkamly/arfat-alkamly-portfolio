@@ -27,7 +27,7 @@ The route entries read the locale cookie through `next/headers` and render the A
 | Home | `app/page.tsx` | Inline Arabic composition; `app/HomePageEnglish.tsx` | `data/projects.ts` plus locale-specific editorial copy embedded in page components | Arabic/English branches |
 | About | `app/about/page.tsx` | `AboutTabs`, `AboutTabsEnglish` | Primarily route/component-local content; no shared profile data module identified at entry point | Arabic/English components |
 | CV | `app/cv/page.tsx` | `CVPrintToolbar` | `data/projects.ts`; skills and credential snapshots are currently declared inside `app/cv/page.tsx` | One page with localized content dictionary |
-| Skills | `app/skills/page.tsx` | `SkillsExplorer`, `SkillsExplorerEnglish` | Skill-domain and evidence content embedded in the two explorer components | Separate Arabic/English explorers |
+| Skills | `app/skills/page.tsx` | `SkillsExplorer`, `SkillsExplorerEnglish` | `data/skills-directory.ts` (`skillDomainsAr`, `skillDomainsEn`) | Shared bilingual data with separate Arabic/English explorers |
 | Projects directory | `app/projects/page.tsx` | `ProjectsPageArabic`, `ProjectsExplorerEnglish` | `data/projects.ts` (`projects`, `projectFilters`) | Shared records; locale-specific presentation |
 | Project detail | `app/projects/[slug]/page.tsx` | `ProjectDetailEnglish`, `AegisTitanProfile`, `ProjectVisualShowcase` | `data/projects.ts`, route-local `details` and `researchBriefs`, `lib/structured-data.ts` | Shared route and data; Arabic detail rendered inline, English via component |
 | Labs directory | `app/labs/page.tsx` | `LabsExplorer`, `LabsExplorerEnglish` | `data/labs-directory.ts` (`labs`, `labFilters`) | Shared records; separate locale explorers |
@@ -72,8 +72,8 @@ API routes are outside locale-prefixed page routing. Their authentication and ab
 - Structured data: `lib/structured-data.ts` is consumed by layout/project/credential surfaces.
 
 ### Confirmed duplication / source ambiguity
-- `data/labs.ts` declares five smaller legacy records; no active import was found in the inspected page/component import paths. Do not delete until a repository-wide reference check and content comparison are complete.
-- CV defines curated skillGroups inline in app/cv/page.tsx; both Skills explorers import data/skills-directory.ts. data/skills.ts is a legacy candidate pending full reference scan. These are separate sources.
+- `data/labs.ts` declares five smaller legacy records; the 2026-12-25 repository-wide TypeScript/JavaScript source import scan found no code consumer. Keep it untouched pending owner disposition; possible topic overlap with the 17-record active directory is not proof of record equivalence.
+- CV defines 32 curated skill entries in three inline groups in `app/cv/page.tsx`; both Skills explorers import `data/skills-directory.ts` (44 entries per locale across seven matching domains). `data/skills.ts` is an 81-entry legacy catalogue with no code import consumer found in the repository-wide source scan. Preserve the CV's editorial selection and legacy catalogue until owner disposition.
 - Project presentation copy exists in homepage and explorer/detail components in addition to canonical `data/projects.ts` records.
 - Research, About, Contact, CV, and EduNivora contain significant route-local editorial content rather than one shared structured source.
 
@@ -105,7 +105,7 @@ A separate bounded Vercel Preview sample retrieved eight Arabic/English route pa
 | Projects | Projects/content integrity | `data/projects.ts`, project directory/detail components |
 | Credentials | Credentials/content integrity | `data/credentials.ts`, credential components |
 | Labs | Labs experience | `data/labs-directory.ts`, both lab explorers |
-| Skills and CV | Skills/CV experience | `app/skills/**`, `app/cv/**`, `data/skills.ts` |
+| Skills and CV | Skills/CV experience | `app/skills/**`, `app/cv/**`, `data/skills-directory.ts` |
 | Research and organization | Editorial/content provenance | `app/research/**`, `app/organizations/**` |
 | Contact and auth | Security/API | `app/contact/**`, `app/api/auth/**`, `app/api/contact/**` |
 | SEO and discovery | SEO/metadata | `lib/seo.ts`, `lib/structured-data.ts`, `app/sitemap.ts`, route metadata |
@@ -129,3 +129,10 @@ Documentation-only:
 ## 11. Status
 
 **S0-01: Route and source inventory substantially complete.** All 17 page entries, five legacy redirects, four API routes, main data dependencies, duplicate sources and CI smoke coverage are mapped. Full nested component traversal and full visual/browser matrix remain open and must be tracked as explicit limitations rather than silently treated as complete.
+
+
+## 10. Legacy source scan closure — 2026-12-25
+
+A recursive scan of the current integration tree (188 tracked entries; 69 TypeScript/JavaScript source files) found no code import consumer for `data/skills.ts` or `data/labs.ts`. Active imports are now recorded precisely: Skills explorers use `data/skills-directory.ts`; Labs page uses `data/labs-directory.ts`; both lab explorers use its `LabRecord` type; English lab explorer additionally uses `data/labs-directory.en.ts`. CV skills are inline in `app/cv/page.tsx` and are not sourced from `data/skills.ts`.
+
+The scan is source-level only. It does not authorize deletion, migration or merging; owner disposition and review of the 81-entry legacy skill catalogue and five legacy lab records remain open. No route, runtime or content changes were made by this scan.
