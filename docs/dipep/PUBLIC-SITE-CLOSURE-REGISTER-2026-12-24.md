@@ -50,3 +50,9 @@ Commits: Arabic `abf64faaaaa77f3812f11e3d7e1cbd70faeac0f7`; English `a599cb7d783
 Arabic and English project search now includes the category label and the localized lifecycle label already displayed in each project row. The same fields are included when matching the featured AEGIS-TITAN entry. This makes visible project metadata discoverable through the existing search without changing project records, descriptions, lifecycle assignments or presentation copy. Source re-read only; no runtime checks were run.
 
 Commits: Arabic `1ac6d35fc9e472d17227ddf48f98cc1edf1513d4`; English `7a0310ae4abb19545b6575fb220fec77b1768133`.
+
+## Skills directory search interaction parity
+
+The Arabic skills directory now automatically expands the matching domain panels while a non-empty search query is active, matching the existing English interaction. Clearing the query leaves the current expanded-panel state intact; skill records, counts, labels, proficiency classifications and domain filters are unchanged. Source re-read only; no build, tests, browser, Preview or production verification was run.
+
+Commit: `ffd05428df59bfbaabf8051403c692ccc57f1af5`.
