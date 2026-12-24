@@ -457,3 +457,14 @@ No public image, content, alt attribute, or application source was changed. Brow
 The provenance ledger now maps all nine current project records to their stated owner contribution, lifecycle wording, and repository/source pointer where the record supplies one. The mapping preserves owner attribution for projects both with and without public repository links. AEGIS-TITAN's public high-level individual-leadership attribution remains intact; private implementation detail remains restricted.
 
 No project copy, lifecycle state, application source or media was changed. Continue the remaining claim-family mapping and media rights/checksum work before Stage 0/1 review.
+
+
+## 14. Specialized child plan — Professional Project Documentation & Showcase
+
+The project documentation and presentation workflow is governed by the dedicated child plan:
+
+[Professional Project Documentation & Showcase Plan](./PROJECTS_DOCUMENTATION_AND_SHOWCASE_PLAN.md)
+
+This child plan defines the canonical GitHub README ↔ DIPEP showcase-gateway architecture, evidence and visual-truth rules, specialist responsibilities, eight delivery phases, approval gates, and one-project-at-a-time closure policy. It supplements this parent program and does not override its production, branch, security, or owner-approval controls.
+
+The first project assigned to the child plan is AEGIS-TITAN. Its Phase 1 discovery is read-only; no README or application changes are authorized until the discovery report is reviewed and the next gate is approved.
