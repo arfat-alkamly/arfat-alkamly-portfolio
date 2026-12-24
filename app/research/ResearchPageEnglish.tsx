@@ -1,14 +1,7 @@
-import type { Metadata } from 'next';
 import Script from 'next/script';
 import {researchProgramsEnglish} from '../../data/research-proposals';
 import {researchJsonLd} from '../../lib/structured-data';
 import { ArrowUpRight, Fingerprint, ShieldCheck } from 'lucide-react';
-
-export const metadata: Metadata = {
-  title: 'Cybersecurity Research | Arfat Alkamli',
-  description: 'Independent research concepts in cybersecurity engineering, defensive systems, AI security, digital forensics, and secure software.',
-  alternates: { canonical: '/en/research' },
-};
 
 export default function ResearchPageEnglish(){
  return <main className="content-page rs-page" dir="ltr">
