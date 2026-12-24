@@ -434,3 +434,14 @@ The CV crosswalk is documented: 32 curated entries, 24 exact-name matches and ei
 **Next execution unit:** claim-level provenance and media inventory across Projects, Credentials, Skills, Labs, Research, EduNivora, Home, About and CV. This remains a source/documentation task. Owner decisions must be recorded separately; do not change factual claims or assets without approval.
 
 This update does not close Stage 0/1, begin Stage 2 formally, or authorize CMS/database work, production merge or deployment. Runtime verification remains pending.
+
+
+## 13. Execution update — owner attribution clarification and media inventory, 2026-12-25
+
+The claim-provenance work now includes an explicit owner-attribution and status-language clarification in `PROVENANCE-AND-ATTRIBUTION-LEDGER.md`. Owner-provided authorship and contribution are preserved as the public attribution. A pending review label refers only to a specific editorial, disclosure, date, status, or release decision; it must never be phrased as doubt about who created the work or whether the owner is credible.
+
+Created `PUBLIC-MEDIA-ASSET-INVENTORY.md` from the tracked integration tree. It records 29 unique media assets across identity/profile imagery, project-card photography, project artwork, professional credential previews, and SHIRAA workshop certificates. It also records eight repository-only SHIRAA staging copies that have identical Git blob IDs to the corresponding public assets. Repository paths, byte sizes and Git blob IDs are captured; raw SHA-256, complete per-file rights metadata, nine credential-preview mappings, and rendered AR/EN alt-text mappings remain follow-up work.
+
+No public content, factual claim, status, image, alt text, application source, or production configuration was changed. No media was deleted or replaced. The current unit is source-inspected/documented only; no runtime, build, browser, accessibility, CI, Preview, or production verification is asserted.
+
+**Next execution unit:** map the nine professional credential previews to their canonical credential records, inspect bilingual image consumers and alt semantics, and complete source/rights metadata without changing public content. Stage 0/1 remain open; Admin/CMS/database implementation remains out of scope.
