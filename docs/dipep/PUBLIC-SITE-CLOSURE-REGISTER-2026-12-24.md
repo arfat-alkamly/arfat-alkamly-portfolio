@@ -105,3 +105,10 @@ Reviewed the shared site header and footer, middleware locale rewriting, project
 Source re-read only; no build, tests, browser, Preview, CI or production verification was run. Middleware cookie fallback remains available for locale-less legacy/internal paths, but the reviewed explicit navigation now preserves the locale prefix.
 
 Commit: `28be0746e097b8e43d0f34048f57bc1fc87b2f81`.
+
+
+## Cross-section internal-link and locale parity review
+
+Reviewed the Arabic and English skills directories and their evidence-link maps, the projects directory route and both locale-specific project explorers, the research route and English research component, the credentials route, shared credentials center, and credential directory. The inspected cross-section links resolve through the active `locale` prefix for project profiles, credentials, research, and labs; the skill evidence maps use matching project slugs across both locales. The referenced project slugs are present in the current canonical project collection, and the credential directory builds detail links from each canonical credential slug. The research page's ORCID destination remains an explicit external HTTPS link with a new-tab relationship and `noopener noreferrer`.
+
+No confirmed cross-section path or locale-prefix defect was found in this source pass, so no application source was changed. Source inspection only; no build, tests, browser, Preview, CI, or production verification was run. This does not close the broader navigation, accessibility, responsive, or Stage 3 runtime gates.
