@@ -176,3 +176,9 @@ Implementation: `ebc3639cfe530ac58141971a9765cfc85ecb5682`.
 ### Shared navigation and footer — source review
 - Reviewed root layout, header, footer and language styles. Header uses locale-prefixed links and current-page markers; language links retain the path. Added explicit focus-visible styling for shared header/footer links, inset nav focus to reduce clipping, and reduced-motion handling for language/footer transitions. No route or content changes.
 - Source commit: 973aad91819f8f6adad4d2b0599c09f6c00fed8b. Source reread confirmed. Keyboard, mobile scrolling, locale switching and visual contrast remain pending runtime validation; no build, tests, browser, preview, CI or production actions.
+
+### 2026-12-25 — plan reconciliation (not stage approval)
+- Compared the engineering excellence plan, Stage 0/1 backlog and this register. Recent source passes cover shared shell, home, contact, profile tabs and directory interactions; these are not runtime acceptance.
+- Remaining Stage 0/1 gates: reconcile current route/dependency and content inventories, owner provenance and privacy decisions, CMS exit contract review, CI/reproducibility policy and baseline evidence. Preserve nine-project scope.
+- Stage 2/3: finish any outstanding content/media and visual review; when validation is authorized, verify bilingual routes, responsive layouts, keyboard/assistive technology, metadata/discovery, performance, contact flow and integration. Record actual results and owner approval separately.
+- No application changes, tests, build, browser, CI, preview, deployment or production changes in this reconciliation. Admin/CMS/database implementation remains out of scope.
