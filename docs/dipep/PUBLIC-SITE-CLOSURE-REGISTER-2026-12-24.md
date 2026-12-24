@@ -156,3 +156,7 @@ Implementation: `ebc3639cfe530ac58141971a9765cfc85ecb5682`.
 ### Directory keyboard focus — source review
 - Reviewed project, skills and credential directory controls in Arabic and English. Skills search suppresses the input outline; accordion container clips external outlines. Added focus-within search ring and inset toggle focus, plus focus styling for related actions in `app/globals.css`.
 - Source commit: `9b67bd22778e8b6915354b12072cffecd48c8d92`. Source reread confirmed. No browser, build or automated tests run; visual and keyboard verification remains for the validation phase. Production unchanged.
+
+### Labs directory keyboard focus — source review
+- Reviewed Arabic and English lab directory controls and shared theme. Added visible search focus-within, lab card focus-visible outline and inset category button focus to avoid clipping in the scrollable category strip.
+- Implementation: `4c96dbe9db31d3d1954b40beff1c6b74562380fd`. Source reread confirmed. No browser, build, tests, preview, CI or production actions; actual keyboard and visual validation remains pending.
