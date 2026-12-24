@@ -22,7 +22,7 @@ const evidenceByDomain:Record<string,{label:string;href:string;note:string}[]> =
   {label:'Defense and endpoint credentials',href:'/credentials',note:'Verifiable learning credentials'}
  ],
  'security-testing':[
-  {label:'Vulnerability Research Lab',href:'/projects/vulnerability-research-lab',note:'SSO review documentation; no vulnerability discovery claim'},
+  {label:'Vulnerability Research Lab',href:'/projects/vulnerability-research-lab',note:'Security review and analysis of a single sign-on (SSO) flow'},
   {label:'Applied security labs',href:'/labs',note:'Learning and testing tracks within authorized scope'}
  ],
  networking:[
@@ -39,7 +39,7 @@ const evidenceByDomain:Record<string,{label:string;href:string;note:string}[]> =
  ],
  research:[
   {label:'Vulnerability Research Lab',href:'/projects/vulnerability-research-lab',note:'Applied security research and documentation'},
-  {label:'Research proposals in development',href:'/research',note:'Ideas and proposals, not published papers'}
+  {label:'Research proposals in development',href:'/research',note:'Research ideas and proposals in development'}
  ]
 };
 const workflow=[{Icon:Layers3,title:'Understand',detail:'Understand the system and its context'},{Icon:Search,title:'Investigate',detail:'Analyze and examine'},{Icon:Braces,title:'Build',detail:'Develop and implement'},{Icon:FileSearch,title:'Validate',detail:'Verify and document'}];
