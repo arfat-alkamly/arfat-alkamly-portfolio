@@ -6,7 +6,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import Script from 'next/script';
 import { allCredentials, getCredential } from '../../../data/credentials';
-import { localizedAlternates } from '../../../lib/seo';
+import {localizedAlternates,localizedOpenGraph} from '../../../lib/seo';
 
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title: en ? credential.titleEn : credential.titleAr,
     description,
     alternates: localizedAlternates(`/credentials/${slug}`, locale),
-    openGraph: {
+    openGraph: {...localizedOpenGraph(en),
       type: 'article',
       title: en ? credential.titleEn : credential.titleAr,
       description,
