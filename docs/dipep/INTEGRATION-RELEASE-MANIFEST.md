@@ -707,6 +707,7 @@ A source review found that the prior callback preflight enforced HTTPS in produc
 
 Commits:
 - `e4f0f4bead036241ded3c7eac56936807ecee859` — shared validator and canonical origin reuse.
+- `60caa022ce5275e1d4bf20b7398cf916e8dd63ff` — normalize the validated URL before using it in OAuth initiation and token exchange.
 - `6fdbb604ada519f60068ea818cd89208c923c26b` — OAuth initiation uses validated redirect.
 - `37e90f3c38ebd1d2e743b655be11b5a649069563` — callback uses validated redirect.
 
