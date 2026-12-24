@@ -329,7 +329,7 @@ The OAuth start and callback handlers now share `configuredGoogleRedirectUri()` 
 - OAuth initiation, callback preflight, token exchange and post-callback return destination now use the same validated configuration.
 
 Source commits:
-- `lib/google-auth.ts`: `e4f0f4bead036241ded3c7eac56936807ecee859`
+- `lib/google-auth.ts`: `60caa022ce5275e1d4bf20b7398cf916e8dd63ff`
 - OAuth initiation: `6fdbb604ada519f60068ea818cd89208c923c26b`
 - OAuth callback: `37e90f3c38ebd1d2e743b655be11b5a649069563`
 
