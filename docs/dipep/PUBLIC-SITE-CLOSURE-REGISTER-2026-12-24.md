@@ -272,3 +272,11 @@ Current overall state: substantial source-level implementation/review completed;
 **Change boundary:** no application source, public copy, factual claims, lifecycle status, image, alt text, production branch, deployment, Admin/CMS or database resource was changed. Source/documentation inspection only; no build, tests, browser, CI, Preview, accessibility or production verification was run.
 
 **Next unit:** credential-preview mapping and bilingual media-consumer/alt-text matrix. Keep all current assets and public content unchanged pending a specific owner-approved decision.
+
+### 2026-12-25 — credential media mapping and bilingual alt-text source pass
+
+Mapped the nine professional credential preview paths to their exact credential slugs using the canonical credential data. Inspected and recorded the source-level AR/EN alt strings for credential directory/detail views, SHIRAA workshop certificates, Home/About portraits and EduNivora co-founder portraits. Project-row photography is source-classified as decorative within an `aria-hidden` wrapper; project artwork is decorative background usage. The standalone `CertificatePreview` helper has an Arabic-only alt string and its active route usage remains to be confirmed.
+
+Updated `PUBLIC-MEDIA-ASSET-INVENTORY.md`. No application source, public content, media, alt attribute or status changed. This is source inspection only; browser/accessibility output is not verified.
+
+**Next unit:** media source/creator/licence/permission metadata and raw-file SHA-256 collection in a byte-capable environment.
