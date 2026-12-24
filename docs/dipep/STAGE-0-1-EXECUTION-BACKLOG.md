@@ -299,3 +299,27 @@ The closure register records source-level work on shared shell/navigation, home 
 - Inventory media origin, attribution/licence, locale-specific alt text, checksum and public/internal visibility.
 - Keep owner decisions separate from source-inspected facts; do not edit factual claims or media without approval.
 - Reconcile the CMS content model and lock-in exit contract only after the accepted source map and owner decisions are available.
+
+
+## 10. Claim provenance and media inventory — source-inspection unit, 2026-12-25
+
+**Completed source/documentation work:**
+- Re-read the current claim provenance ledger and canonical source families for projects, credentials, research, EduNivora, Home, About and CV.
+- Recorded the owner-attribution rule: the owner's stated authorship and contribution remain the public attribution; evidence inventory is not an authorship challenge.
+- Clarified that “pending owner review” means an editorial, disclosure, date, status or release decision is open; it does not question the owner's identity, honesty, or authorship.
+- Created `docs/dipep/PUBLIC-MEDIA-ASSET-INVENTORY.md` from the recursive tracked tree, including public profile images, project photography, project artwork, professional credential previews, SHIRAA workshop certificates, and repository-only duplicate staging copies.
+- Captured repository paths, byte sizes and Git blob IDs. Git blob IDs are explicitly not raw-file SHA-256 checksums.
+- Preserved the existing Unsplash source note and distinguished illustrative editorial project photography from actual product screenshots.
+
+**Not changed:** no project, skill, lab, research, credential, academic, institutional or profile claim; no status; no image; no alt text; no public page; no application source; no production configuration.
+
+**Open follow-up work:**
+1. Map the nine timestamp-named professional credential preview images to their exact credential slugs from canonical records and actual consumers.
+2. Inspect all AR/EN image consumers and record rendered alt text, decorative semantics, captions and responsive treatment.
+3. Record exact source-page/creator/licence/permission data for assets where the repository does not already preserve it.
+4. Compute raw SHA-256 values from the actual bytes in a byte-capable environment.
+5. Ask the owner only for concrete decisions that cannot be established from source; do not downgrade or remove existing content while waiting.
+
+**Validation:** repository tree/source inspection and documentation writes only. No build, tests, browser, CI, Preview, production verification, image-byte checksum, or runtime accessibility check was performed.
+
+**Next bounded unit:** credential-media mapping and bilingual image-consumer/alt-text matrix, followed by source/rights metadata completion. Keep all assets and public copy unchanged.
