@@ -445,3 +445,9 @@ Created `PUBLIC-MEDIA-ASSET-INVENTORY.md` from the tracked integration tree. It 
 No public content, factual claim, status, image, alt text, application source, or production configuration was changed. No media was deleted or replaced. The current unit is source-inspected/documented only; no runtime, build, browser, accessibility, CI, Preview, or production verification is asserted.
 
 **Next execution unit:** map the nine professional credential previews to their canonical credential records, inspect bilingual image consumers and alt semantics, and complete source/rights metadata without changing public content. Stage 0/1 remain open; Admin/CMS/database implementation remains out of scope.
+
+### Media mapping follow-up — 2026-12-25
+
+The nine professional credential preview assets are now mapped to their canonical credential slugs in `PUBLIC-MEDIA-ASSET-INVENTORY.md`. Source-level Arabic/English alternative text has been recorded for credential directory/detail views, SHIRAA workshop certificates, Home/About portraits and EduNivora co-founder portraits. Project-card photography and artwork have been classified according to their inspected decorative/aria-hidden usage. The standalone certificate-preview helper remains a usage-mapping question.
+
+No public image, content, alt attribute, or application source was changed. Browser and assistive-technology verification remain open. The next unit is source/creator/licence/permission metadata and raw SHA-256 collection; preserve every existing asset.
