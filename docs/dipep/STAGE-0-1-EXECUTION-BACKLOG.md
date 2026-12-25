@@ -423,7 +423,7 @@ For PR #62 head `1ca4baf3d1d936626968ef93413d86a7d54e167a`:
 - Added a source/creator/licence/permission evidence matrix for the owner portrait, EduNivora co-founder portrait, eight Unsplash project photographs, nine professional credential previews, eight SHIRAA workshop certificates, project artwork, and site icon.
 - Preserved all assets and existing public content. The inventory explicitly prevents unsupported photographer credits, licence claims, issuer endorsements, or permission claims.
 
-**Evidence:** all 29 files were fetched from the named integration branch; decoded byte lengths match the existing inventory's recorded sizes; SHA-256 values are recorded per exact repository path in the inventory. The inventory update commit is `69b4b651af131174187fc2f3da3c678e15d70670`.
+**Evidence:** all 29 files were fetched from the named integration branch; decoded byte lengths match the existing inventory's recorded sizes; SHA-256 values are recorded per exact repository path in the inventory. The inventory update commit is `034e41b79fb4f6d32fa7331f1381c645c28ed23e`.
 
 **Not completed / not claimed:**
 - Per-photo Unsplash creator/page/licence evidence is still not recorded.
@@ -459,3 +459,8 @@ For PR #62 head `1ca4baf3d1d936626968ef93413d86a7d54e167a`:
 **Validation:** source inspection and documentation only. No build, tests, CI, browser, Preview, production or accessibility verification was performed.
 
 **Next bounded unit:** assemble the owner-decision and authoritative-evidence matrix for the open items, then proceed to the planned bilingual rendered validation only after the validation pause is lifted.
+
+
+### Integrity-manifest verification note — 2026-12-25
+
+The SHA-256 implementation used for the 29-file manifest was checked against the standard SHA-256 test vector for the byte string `abc` (expected digest `ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad`). The final manifest was reread after correction and is stored in commit `034e41b79fb4f6d32fa7331f1381c645c28ed23e`. All 29 recorded byte counts match the inventory baseline. This confirms the hash calculation path and exact-byte manifest; it does not establish asset rights or external authenticity.
