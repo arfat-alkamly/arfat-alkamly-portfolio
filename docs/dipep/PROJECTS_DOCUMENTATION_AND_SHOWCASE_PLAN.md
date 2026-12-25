@@ -444,3 +444,30 @@ This section records the practical handoff between independent visual creation a
 - **2026-12-25:** Initial dedicated child plan created for owner review. Corrected the architecture to GitHub README as the canonical full engineering source and DIPEP as the concise interactive showcase gateway.
 
 - **2026-12-25 amendment:** Added a strict AEGIS-TITAN visual-only disclosure override. The project is presented through owner-approved general wording and independently created concept visuals only; no repository/project contents, technical documentation, technologies, diagrams, screenshots, or operational evidence may be used.
+
+## 11. Standard project and component documentation — 2026-12-25
+
+Created the companion source-level catalog:
+
+- `docs/dipep/PROJECTS-AND-COMPONENTS-DOCUMENTATION.md`
+
+### Scope completed
+- Mapped all nine canonical project records and preserved their existing categories, lifecycle wording, owner contribution statements and declared repository links.
+- Documented the eight standard project records using the current public source descriptions.
+- Kept AEGIS-TITAN outside the standard technical documentation path and linked it only to its dedicated visual-only showcase record.
+- Documented the project directory and detail route responsibilities, Arabic/English presentation components, canonical project data, lifecycle/filter model, project artwork mapping, SEO helpers and structured-data dependency.
+- Added documentation expectations and a component acceptance checklist for bilingual parity, route integrity, media rights/alt text, metadata and accessibility.
+
+### Source and validation boundary
+This was source/documentation work based on the canonical project data and the current route/component map, with targeted rereading of the project route entry points. It does not claim runtime acceptance, browser validation, build/test success, or completion of every project's independent engineering README.
+
+No application code, project record, project repository, asset, production branch, deployment, Admin/CMS, or database resource was changed.
+
+### Next bounded work
+1. Review each standard project's canonical README in its own repository and reconcile the concise DIPEP summary against it.
+2. Document project-specific component/feature detail only where the public source is available and the project owner approves publication.
+3. Complete bilingual rendered and runtime verification in the dedicated validation phase.
+4. Keep AEGIS-TITAN under its separate visual-only approval workflow.
+
+**Tracking:** This documentation deliverable is part of the current child-plan PR #62; it is not a merge or release approval.
+
