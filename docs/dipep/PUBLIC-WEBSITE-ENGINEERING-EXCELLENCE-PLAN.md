@@ -457,3 +457,35 @@ No public image, content, alt attribute, or application source was changed. Brow
 The provenance ledger now maps all nine current project records to their stated owner contribution, lifecycle wording, and repository/source pointer where the record supplies one. The mapping preserves owner attribution for projects both with and without public repository links. AEGIS-TITAN's public high-level individual-leadership attribution remains intact; private implementation detail remains restricted.
 
 No project copy, lifecycle state, application source or media was changed. Continue the remaining claim-family mapping and media rights/checksum work before Stage 0/1 review.
+
+
+## 14. Execution update — media integrity and public claim provenance, 2026-12-25
+
+This amendment supersedes the raw-checksum and claim-family follow-up statements in Sections 12–13 where they describe work now completed. The earlier entries remain as historical snapshots.
+
+### Media integrity and rights evidence
+
+- Completed raw SHA-256 computation for all 29 unique tracked media assets in `PUBLIC-MEDIA-ASSET-INVENTORY.md`, using exact decoded bytes retrieved from the GitHub Contents API.
+- Recorded raw byte counts and SHA-256 values separately from Git blob IDs. The SHA-256 routine was checked against the standard `abc` test vector.
+- Added a source/creator/licence/permission evidence matrix covering owner/co-founder portraits, eight Unsplash project photographs, nine professional credential previews, eight SHIRAA certificates, project artwork and the site icon.
+- Preserved all media and all public content. No unsupported photographer, licence, issuer-endorsement or permission claim was added.
+- Remaining rights evidence is explicitly itemized: exact Unsplash photo pages/photographers/licence snapshots; portrait source and permission records; certificate acquisition/display conditions; and artwork/icon creator and licence provenance.
+
+### Claim provenance
+
+- Created `PUBLIC-CLAIM-PROVENANCE-REGISTER.md` with canonical source-to-surface mappings for standard projects, credentials/workshops, skills and CV, labs, research proposals, EduNivora, Home, About and CV.
+- Preserved distinctions between owner-declared skills, curated CV selections, lab pathways and expected outputs, research proposals and expected outcomes, third-party credential verification links, and public institutional partnership statements.
+- Recorded the 13 research proposals as personal research concepts; personal-program status is not represented as university, ethics-board, conference or journal approval.
+- Preserved EduNivora's public/private repository visibility labels and kept legal/equity claims outside the record unless separately evidenced.
+- AEGIS-TITAN remains excluded from internal technical source inspection and is governed only by its separate visual-only showcase boundary.
+
+### Current state and validation boundary
+
+- Media inventory, raw integrity manifest and rights-evidence matrix: source/documentation complete; external rights evidence remains open.
+- Claim-family source map: completed at repository-source level; owner decisions and external evidence remain open.
+- CV crosswalk: eight non-identical skill labels remain an editorial owner decision.
+- Stage 0 and Stage 1 remain open. No Stage 2 acceptance is implied.
+- No application source, public copy, canonical content record, media asset, production branch or deployment was changed.
+- No build, test, CI, browser, Preview, production or rendered accessibility verification is claimed.
+
+**Next execution unit:** assemble the owner-decision and authoritative-evidence matrix for the remaining open items. Once the validation pause is lifted, proceed with the planned bilingual rendered/runtime verification and formal Stage 0/1 exit review. Admin/CMS/database work remains out of scope until public-site stage acceptance.
