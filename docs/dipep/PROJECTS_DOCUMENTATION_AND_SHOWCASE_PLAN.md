@@ -471,3 +471,14 @@ No application code, project record, project repository, asset, production branc
 
 **Tracking:** This documentation deliverable is part of the current child-plan PR #62; it is not a merge or release approval.
 
+### 11.1 Repository README reconciliation update — 2026-12-25
+
+The project/component catalog now includes a comparison against the README and default branch for the four projects with declared repositories.
+
+- **CryptoLab-Pro:** default-branch README broadly supports the current summary and adds important privacy, file-size and educational-security limitations.
+- **Academic OS:** the repository default branch is `portfolio`, while the project record links to `main`; the detailed README is on `main`, and the default-branch README is title-only. The README also states the SQLite database file is not encrypted.
+- **CyberKey Suite Enterprise:** the default branch README title is “CryptoLab-V2”, while the `main` README title matches the portfolio project identity. Branch authority requires owner clarification.
+- **Vulnerability Research Lab:** the default README describes a DVWA Path Traversal report, while the portfolio summary describes a KodBox SSO-flow study. A project-to-report mapping and owner review are required.
+
+No public project description or repository was changed. The above are documented source discrepancies, not assumed defects. Continue with owner-approved source alignment before copying additional detail into public pages.
+
