@@ -23,7 +23,7 @@ export default function CredentialsCenter({ locale }: { locale: Locale }) {
   const professionalCount = allCredentials.filter((item) => item.kind === 'professional').length;
   const workshopCount = allCredentials.filter((item) => item.kind === 'workshop').length;
   return (
-    <main className="content-page credentials-page">
+    <main id="main-content" className="content-page credentials-page">
       <header className="credentials-hero" dir={en ? 'ltr' : 'rtl'}>
         <div className="credentials-brand"><CredentialMark /><span /></div>
         <div className="credentials-hero-copy">

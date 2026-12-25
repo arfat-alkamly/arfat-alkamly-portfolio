@@ -113,7 +113,7 @@ export default function LabsExplorer({ labs, filters }: { labs: LabRecord[]; fil
     };
   }, [activeBranch]);
 
-  return <main className="content-page labx-page" dir="ltr">
+  return <main id="main-content" className="content-page labx-page" dir="ltr">
     <style jsx global>{`
       .labx-page{width:100%;max-width:1440px;margin:0 auto;padding:clamp(16px,2.4vw,34px) clamp(12px,2vw,28px) 64px;color:#e7e8e2;overflow:hidden}
       .labx-page *{box-sizing:border-box}

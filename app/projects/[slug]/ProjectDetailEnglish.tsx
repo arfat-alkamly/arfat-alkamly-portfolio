@@ -70,7 +70,7 @@ export default function ProjectDetailEnglish({slug}:{slug:string}) {
  const structuredData=projectJsonLd({...p,name:d.name??p.name,summary:d.summary},'en');
  return <>
   <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(structuredData).replace(/</g,'\\u003c')}}/>
-  <main className="content-page project-case" dir="ltr">
+  <main id="main-content" className="content-page project-case" dir="ltr">
    <Link className="back-link" href="/en/projects"><ArrowLeft size={16}/> Back to projects</Link>
    <span className="eyebrow">PROJECT PROFILE / {projectFilters.find(filter=>filter.id===p.category)?.labelEn.toUpperCase()}</span>
    <h1>{d.name||p.name}</h1>

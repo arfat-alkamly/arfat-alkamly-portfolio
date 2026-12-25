@@ -49,7 +49,7 @@ const copy={
   leadership:'مسؤول اللجنة العلمية — الملتقى الطلابي لقسمي الأمن السيبراني وتقنية المعلومات، المستوى الثالث.',
   back:'العودة إلى النبذة',
   print:'حفظ / طباعة بصيغة PDF',
-  pageTitle:'السيرة الذاتية | عرفات الكاملي',
+  pageTitle:'السيرة الذاتية',
   pageDescription:'السيرة الذاتية لعرفات الكاملي، طالب الأمن السيبراني والشبكات ومطوّر المشاريع التقنية.'
  },
  en:{
@@ -77,7 +77,7 @@ const copy={
   leadership:'Scientific Committee Coordinator — Student Forum for Cybersecurity and Information Technology, Level 3.',
   back:'Back to About',
   print:'Save / Print as PDF',
-  pageTitle:'CV | Arfat Alkamli',
+  pageTitle:'CV',
   pageDescription:'Professional CV for Arfat Alkamli, a Cybersecurity and Networks student and independent technology project developer.'
  }
 } as const;
@@ -86,9 +86,10 @@ export async function generateMetadata():Promise<Metadata>{
  const locale=(await cookies()).get('portfolio-locale')?.value==='en'?'en':'ar';
  const t=copy[locale];
  const title=t.pageTitle;
+ const ogTitle=locale==='en'?'CV | Arfat Alkamli':'السيرة الذاتية | عرفات الكاملي';
  const description=t.pageDescription;
  const url=siteUrl+'/'+locale+'/cv';
- return {title,description,alternates:localizedAlternates('/cv',locale),openGraph:{...localizedOpenGraph(locale==='en'),type:'profile',title,description,url,images:[{url:'/opengraph-image',width:1200,height:630,alt:title}]},twitter:{card:'summary_large_image',title,description,images:['/opengraph-image']},robots:{index:true,follow:true}};
+ return {title,description,alternates:localizedAlternates('/cv',locale),openGraph:{...localizedOpenGraph(locale==='en'),type:'profile',title:ogTitle,description,url,images:[{url:'/opengraph-image',width:1200,height:630,alt:ogTitle}]},twitter:{card:'summary_large_image',title:ogTitle,description,images:['/opengraph-image']},robots:{index:true,follow:true}};
 }
 
 export default async function CVPage(){
@@ -96,7 +97,7 @@ export default async function CVPage(){
  const t=copy[locale];
  const isArabic=locale==='ar';
  const selected=selectedSlugs.map(slug=>projects.find(project=>project.slug===slug)).filter((project):project is Project=>Boolean(project));
- return <main className={`${styles.cvPage} cv-print-route`} dir={isArabic?'rtl':'ltr'} lang={locale}>
+ return <main id="main-content" className={`${styles.cvPage} cv-print-route`} dir={isArabic?'rtl':'ltr'} lang={locale}>
   <CVPrintToolbar locale={locale} backLabel={t.back} printLabel={t.print}/>
   <article className={styles.document}>
    <header className={styles.header}>
@@ -171,8 +172,8 @@ export default async function CVPage(){
     </div>
    </section>
    <footer className={styles.documentFooter}>
-    <span>ARFAT ALKAMLI</span>
-    <span>BUILDING SYSTEMS. SECURING THE FUTURE.</span>
+    <span dir="ltr">ARFAT ALKAMLI</span>
+    <span dir="ltr">BUILDING SYSTEMS. SECURING THE FUTURE.</span>
    </footer>
   </article>
  </main>;

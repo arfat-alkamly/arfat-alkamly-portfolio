@@ -1,5 +1,5 @@
 .cvPage{min-height:100vh;padding:28px 18px 50px;background:#f1f5f9;color:#1E293B}
-.document{width:min(100%,210mm);min-height:260mm;margin:0 auto;padding:15mm;background:#FFFFFF;color:#1E293B;box-shadow:0 12px 40px rgba(15,23,42,.10);font-family:Arial,"Noto Sans Arabic",Tahoma,sans-serif;font-size:10pt;line-height:1.55}
+.document{width:min(100%,210mm);min-height:260mm;margin:0 auto;padding:15mm;background:#FFFFFF;color:#1E293B;box-shadow:0 12px 40px rgba(15,23,42,.10);font-family:var(--font-sans),'IBM Plex Sans Arabic',Arial,"Noto Sans Arabic",Tahoma,sans-serif;font-size:10pt;line-height:1.55}
 .header{display:grid;grid-template-columns:1fr auto;gap:22px;align-items:start;padding-bottom:16px;border-bottom:2px solid #0B2E46}
  .nameBlock{min-width:0}.eyebrow{margin:0 0 5px;color:#0369a1;font-size:8pt;font-weight:700;letter-spacing:.12em}
 .nameBlock h1{margin:0;color:#0B2E46;font-size:27pt;line-height:1.2;font-weight:800}
@@ -49,5 +49,6 @@
 
 .academicFocus{margin-top:9px;padding:8px 10px;border-inline-start:3px solid #0f6b8f;background:#f1f7fa;break-inside:avoid;page-break-inside:avoid}
 .academicFocus h3{margin:0 0 5px;color:#0b2e46;font-size:8.8pt;font-weight:800}
-.academicFocus ul{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0;padding-inline-start:18px;color:#334155;font-size:8.1pt;line-height:1.5}
-@media print{.academicFocus{background:#f1f7fa!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.academicFocus ul{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0;padding:0;list-style:none;color:#1e3a5f;font-size:8pt;line-height:1.45}
+.academicFocus li{padding:3px 9px;border:1px solid #cbdce8;border-radius:999px;background:#fff}
+@media print{.academicFocus{background:#f1f7fa!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.academicFocus li{background:#fff!important}}

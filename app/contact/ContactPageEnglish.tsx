@@ -19,7 +19,7 @@ const channels=[
 ];
 
 export default function ContactPageEnglish(){
- return <main className={styles.page} dir="ltr">
+ return <main id="main-content" className={styles.page} dir="ltr">
   <div className={styles.topline}><span>CONTACT / PROFESSIONAL NETWORK</span><span>ARFAT ALKAMLI <i/></span></div>
   <section className={styles.hero}>
    <div className={styles.heroGrid} aria-hidden="true"/>

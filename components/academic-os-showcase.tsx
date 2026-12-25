@@ -26,7 +26,7 @@ const journey = [
 export default function AcademicOSShowcase({locale='ar'}:{locale?:'ar'|'en'}) {
   const en=locale==='en';
   const repoUrl='https://github.com/arfat-alkamly/AcademicOS';
-  return <main className="content-page aos-page" dir={en?'ltr':'rtl'}>
+  return <main id="main-content" className="content-page aos-page" dir={en?'ltr':'rtl'}>
     <Link className="back-link" href={en?'/en/projects':'/ar/projects'}><ArrowLeft size={16}/>{en?'Back to projects':'العودة إلى المشاريع'}</Link>
     <section className="aos-hero">
       <div className="aos-hero-copy">

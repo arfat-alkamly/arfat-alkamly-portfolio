@@ -27,7 +27,7 @@ export default function SkillsExplorer({locale="ar"}:{locale?:"ar"|"en"}){
  const selected=visible.find(d=>d.id===active)||(query.trim()?visible[0]:undefined);
  const total=domains.reduce((n,d)=>n+d.skills.length,0);
  const practical=domains.reduce((n,d)=>n+d.skills.filter(s=>s.level==="تطبيق عملي").length,0);
- return <main className="content-page skills-page sk-page sk-redesign" dir="rtl">
+ return <main id="main-content" className="content-page skills-page sk-page sk-redesign" dir="rtl">
   <div className="sk-topline"><span>CAPABILITY MAP / 2026</span><span>ARFAT ALKAMLI <i/> TECHNICAL PROFILE</span></div>
   <section className="sk-hero sk-hero-new"><div className="sk-hero-copy"><span className="sk-kicker">ENGINEERING · SECURITY · RESEARCH</span><h1>المهارات <em>والقدرات</em></h1><p>استكشف مجالات البرمجة وهندسة البرمجيات والأمن السيبراني والشبكات والأنظمة. اختر المجال الذي تريد التعرف عليه لتظهر مهاراته وتقنياته وأعماله المرتبطة به.</p><div className="sk-hero-tags"><span><Code2/> Software Engineering</span><span><ShieldCheck/> Cyber Defense</span><span><Activity/> Technical Research</span></div></div><div className="sk-hero-stat"><span>TECHNICAL PROFILE</span><b>{total}</b><strong>مهارة وتقنية</strong><small>{domains.length} مجالات تخصصية</small></div></section>
   <section className="sk-snapshot" aria-label="ملخص المهارات"><article><b>{total}</b><span>مهارة وتقنية</span></article><article><b>{domains.length}</b><span>مجالات تخصصية</span></article><article><b>{practical}</b><span>مهارات بتطبيق عملي</span></article><article><b>02</b><span>لغتان متكاملتان</span></article></section>

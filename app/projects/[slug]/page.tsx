@@ -88,7 +88,7 @@ async function ProjectPageArabic({params,locale}:{params:Promise<{slug:string}>;
  const brief=researchBriefs[slug];
  return <>
   <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(projectData).replace(/</g,'\\u003c')}}/>
-  <main className="content-page project-case">
+  <main id="main-content" className="content-page project-case">
    <Link className="back-link" href={`/${locale}/projects`}><ArrowLeft size={16}/> العودة إلى المشاريع</Link>
    <span className="eyebrow">ملف المشروع / {projectFilters.find(filter=>filter.id===p.category)?.labelAr}</span>
    <h1>{p.name}</h1>

@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function ResearchPageArabic(){
-  return <main className="content-page rs-page">
+  return <main id="main-content" className="content-page rs-page">
     <Script id="research-proposals-ar-jsonld" type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(researchJsonLd(researchPrograms,'ar')).replace(/</g,'\\u003c')}}/>
     <div className="rs-topline"><span>ARFAT ALKAMLI / RESEARCH OFFICE</span><span>CYBERSECURITY · ENGINEERING · APPLIED RESEARCH</span></div>
 

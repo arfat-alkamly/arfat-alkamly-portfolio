@@ -798,7 +798,17 @@
 
 /* Robust image geometry in both RTL and LTR project archives. */
 .projects-page.portfolio-archive .project-directory-photo{
-  display:block;aspect-ratio:1/1;border-radius:50%!important;
+  left:50%!important;
+  top:50%!important;
+  transform:translate(-50%,-50%)!important;
+  width:min(176px,calc(100% - 28px))!important;
+  height:auto!important;
+  display:block;
+  aspect-ratio:1/1;
+  border-radius:50%!important;
+}
+.projects-page.portfolio-archive .project-directory-row:hover .project-directory-photo{
+  transform:translate(-50%,-50%) scale(1.06)!important;
 }
 .projects-page.portfolio-archive .project-directory-photo img{
   display:block;width:100%!important;height:100%!important;

@@ -30,7 +30,7 @@ export default function ProjectsPage({projects,filters,locale}:ProjectsPageProps
   const normalizedQuery=query.trim().toLocaleLowerCase();
   const featuredVisible=!!featured&&(filter==='all'||featured.category===filter)&&(!normalizedQuery||[featured.name,featured.label,featured.summary,featured.status,featured.contribution,featured.slug,categoryMeta[featured.category].name,projectLifecycle[featured.slug]?.labelAr,...featured.stack].filter(Boolean).join(' ').toLocaleLowerCase().includes(normalizedQuery));
 
-  return <main className="content-page projects-page portfolio-archive">
+  return <main id="main-content" className="content-page projects-page portfolio-archive">
     <section className="portfolio-archive-hero">
       <div className="portfolio-archive-hero-copy">
         <span className="portfolio-archive-eyebrow"><span/> ENGINEERING PORTFOLIO <i/> PROJECT ARCHIVE</span>

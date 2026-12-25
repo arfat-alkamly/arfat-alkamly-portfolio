@@ -4,7 +4,7 @@ import {researchJsonLd} from '../../lib/structured-data';
 import { ArrowUpRight, Fingerprint, ShieldCheck } from 'lucide-react';
 
 export default function ResearchPageEnglish(){
- return <main className="content-page rs-page" dir="ltr">
+ return <main id="main-content" className="content-page rs-page" dir="ltr">
   <Script id="research-proposals-en-jsonld" type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(researchJsonLd(researchProgramsEnglish,'en')).replace(/</g,'\\u003c')}}/>
   <div className="rs-topline"><span>ARFAT ALKAMLI / RESEARCH OFFICE</span><span>CYBERSECURITY · ENGINEERING · APPLIED RESEARCH</span></div>
   <section className="rs-identity">

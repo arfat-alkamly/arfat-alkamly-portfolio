@@ -61,7 +61,7 @@ export default async function CredentialDetailPage({ params }: PageProps) {
   const credentialImageUrl = credential.image.split('/').map(encodeURIComponent).join('/');
 
   return (
-    <main className="content-page credential-detail-page" dir={en ? 'ltr' : 'rtl'}>
+    <main id="main-content" className="content-page credential-detail-page" dir={en ? 'ltr' : 'rtl'}>
       {credential.badgeId && <Script src="https://cdn.credly.com/assets/utilities/embed.js" strategy="lazyOnload" />}
       <nav className="credential-detail-breadcrumb" aria-label={en ? 'Breadcrumb' : 'مسار التنقل'}>
         <Link href={credentialsHref}>{en ? '← All credentials' : '→ جميع الشهادات'}</Link>

@@ -27,7 +27,7 @@ export default function SkillsExplorerEnglish({locale="en"}:{locale?:"ar"|"en"})
  const selected=visible.find(d=>d.id===active)||(query.trim()?visible[0]:undefined);
  const total=domains.reduce((n,d)=>n+d.skills.length,0);
  const practical=domains.reduce((n,d)=>n+d.skills.filter(s=>s.level==="Practical use").length,0);
- return <main className="content-page skills-page sk-page sk-redesign" dir="ltr">
+ return <main id="main-content" className="content-page skills-page sk-page sk-redesign" dir="ltr">
   <div className="sk-topline"><span>CAPABILITY MAP / 2026</span><span>ARFAT ALKAMLI <i/> TECHNICAL PROFILE</span></div>
   <section className="sk-hero sk-hero-new"><div className="sk-hero-copy"><span className="sk-kicker">ENGINEERING · SECURITY · RESEARCH</span><h1>Skills <em>& Capabilities</em></h1><p>Explore software engineering, cybersecurity, networking, systems, and applied research. Select a domain to reveal its skills, technologies, and related work.</p><div className="sk-hero-tags"><span><Code2/> Software Engineering</span><span><ShieldCheck/> Cyber Defense</span><span><Activity/> Technical Research</span></div></div><div className="sk-hero-stat"><span>TECHNICAL PROFILE</span><b>{total}</b><strong>Skills & technologies</strong><small>{domains.length} technical domains</small></div></section>
   <section className="sk-snapshot" aria-label="Skills summary"><article><b>{total}</b><span>Skills & technologies</span></article><article><b>{domains.length}</b><span>Technical domains</span></article><article><b>{practical}</b><span>Skills marked practical use</span></article><article><b>02</b><span>Available languages</span></article></section>

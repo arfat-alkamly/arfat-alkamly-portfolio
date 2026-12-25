@@ -29,7 +29,7 @@ const channels=[
 ];
 
 function ContactPageArabic(){
- return <main className={styles.page}>
+ return <main id="main-content" className={styles.page}>
   <div className={styles.topline}><span>CONTACT / PROFESSIONAL NETWORK</span><span>ARFAT ALKAMLI <i/></span></div>
   <section className={styles.hero}>
    <div className={styles.heroGrid} aria-hidden="true"/>
