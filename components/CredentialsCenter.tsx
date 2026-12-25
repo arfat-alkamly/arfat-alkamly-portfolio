@@ -5,22 +5,14 @@ import { allCredentials } from '../data/credentials';
 
 type Locale = 'ar' | 'en';
 
-function CiscoMark() {
+function CredentialMark() {
   return (
-    <div className="cisco-brand-mark" aria-label="Cisco">
-      <svg viewBox="0 0 150 78" role="img" aria-hidden="true">
-        <g fill="currentColor">
-          <rect x="12" y="14" width="5" height="18" rx="2" />
-          <rect x="27" y="5" width="5" height="27" rx="2" />
-          <rect x="42" y="18" width="5" height="14" rx="2" />
-          <rect x="57" y="1" width="5" height="31" rx="2" />
-          <rect x="72" y="12" width="5" height="20" rx="2" />
-          <rect x="87" y="1" width="5" height="31" rx="2" />
-          <rect x="102" y="18" width="5" height="14" rx="2" />
-          <rect x="117" y="5" width="5" height="27" rx="2" />
-          <rect x="132" y="14" width="5" height="18" rx="2" />
-        </g>
-        <text x="75" y="67" textAnchor="middle" fill="currentColor" fontSize="25" fontWeight="800" letterSpacing="4">CISCO</text>
+    <div className="credential-center-mark" aria-hidden="true">
+      <svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="15" y="9" width="42" height="48" rx="7" stroke="currentColor" strokeWidth="2.5" />
+        <path d="M25 23H47M25 32H47M25 41H40" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+        <circle cx="48" cy="51" r="9" fill="#E0F2FE" stroke="currentColor" strokeWidth="2.2" />
+        <path d="m44.5 51 2.3 2.3 4.7-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     </div>
   );
@@ -33,7 +25,7 @@ export default function CredentialsCenter({ locale }: { locale: Locale }) {
   return (
     <main className="content-page credentials-page">
       <header className="credentials-hero" dir={en ? 'ltr' : 'rtl'}>
-        <div className="credentials-brand"><CiscoMark /><span /></div>
+        <div className="credentials-brand"><CredentialMark /><span /></div>
         <div className="credentials-hero-copy">
           <span className="eyebrow">PROFESSIONAL CREDENTIALS CENTER</span>
           <h1>{en ? 'Certificates & Digital Badges' : 'مركز الشهادات والاعتمادات الرقمية'}</h1>

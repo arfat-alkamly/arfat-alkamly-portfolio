@@ -22,13 +22,13 @@ type ProjectsPageProps={projects:Project[];filters:ProjectFilter[];locale:'ar'|'
 export default function ProjectsPage({projects,filters,locale}:ProjectsPageProps){
   const [filter,setFilter]=useState<ProjectFilter['id']>('all');
   const [query,setQuery]=useState('');
-  const [sort,setSort]=useState<'readiness'|'newest'|'oldest'|'name'|'name-desc'>('readiness');
+  const [sort,setSort]=useState<'stage'|'newest'|'oldest'|'name'|'name-desc'>('stage');
 
   const featured=projects.find(p=>p.slug==='aegis-titan');
   const archive=projects.filter(p=>p.slug!=='aegis-titan');
-  const visible=useMemo(()=>{const q=query.trim().toLocaleLowerCase();return archive.filter(p=>(filter==='all'||p.category===filter)&&(!q||[p.name,p.label,p.summary,p.status,p.contribution,p.slug,...p.stack].join(' ').toLocaleLowerCase().includes(q))).sort((a,b)=>sort==='name'?a.name.localeCompare(b.name,'en'):sort==='name-desc'?b.name.localeCompare(a.name,'en'):sort==='newest'?((Date.parse(b.updatedAt??'')||0)-(Date.parse(a.updatedAt??'')||0)):sort==='oldest'?((Date.parse(a.updatedAt??'')||Number.MAX_SAFE_INTEGER)-(Date.parse(b.updatedAt??'')||Number.MAX_SAFE_INTEGER)):(projectStageOrder[projectLifecycle[a.slug]?.stage??'starting']-projectStageOrder[projectLifecycle[b.slug]?.stage??'starting']));},[archive,filter,query,sort]);
+  const visible=useMemo(()=>{const q=query.trim().toLocaleLowerCase();return archive.filter(p=>(filter==='all'||p.category===filter)&&(!q||[p.name,p.label,p.summary,p.status,p.contribution,p.slug,categoryMeta[p.category].name,projectLifecycle[p.slug]?.labelAr,...p.stack].filter(Boolean).join(' ').toLocaleLowerCase().includes(q))).sort((a,b)=>sort==='name'?a.name.localeCompare(b.name,'en'):sort==='name-desc'?b.name.localeCompare(a.name,'en'):sort==='newest'?((Date.parse(b.updatedAt??'')||0)-(Date.parse(a.updatedAt??'')||0)):sort==='oldest'?((Date.parse(a.updatedAt??'')||Number.MAX_SAFE_INTEGER)-(Date.parse(b.updatedAt??'')||Number.MAX_SAFE_INTEGER)):(projectStageOrder[projectLifecycle[a.slug]?.stage??'starting']-projectStageOrder[projectLifecycle[b.slug]?.stage??'starting']));},[archive,filter,query,sort]);
   const normalizedQuery=query.trim().toLocaleLowerCase();
-  const featuredVisible=!!featured&&(filter==='all'||featured.category===filter)&&(!normalizedQuery||[featured.name,featured.label,featured.summary,featured.status,featured.contribution,featured.slug,...featured.stack].join(' ').toLocaleLowerCase().includes(normalizedQuery));
+  const featuredVisible=!!featured&&(filter==='all'||featured.category===filter)&&(!normalizedQuery||[featured.name,featured.label,featured.summary,featured.status,featured.contribution,featured.slug,categoryMeta[featured.category].name,projectLifecycle[featured.slug]?.labelAr,...featured.stack].filter(Boolean).join(' ').toLocaleLowerCase().includes(normalizedQuery));
 
   return <main className="content-page projects-page portfolio-archive">
     <section className="portfolio-archive-hero">
@@ -73,23 +73,23 @@ export default function ProjectsPage({projects,filters,locale}:ProjectsPageProps
         <div className="portfolio-archive-count"><strong>{(visible.length+(featuredVisible?1:0)).toString().padStart(2,'0')}</strong><small>PROJECTS</small></div>
       </div>
       <div className="portfolio-archive-filters" role="group" aria-label="تصفية المشاريع">
-        {filters.map(f=><button key={f.id} onClick={()=>setFilter(f.id)} className={filter===f.id?'selected':''} aria-pressed={filter===f.id}>{locale==='en'?f.labelEn:f.labelAr}<span>{f.id==='all'?projects.length:archive.filter(p=>p.category===f.id).length+(f.id==='cyber-defense'&&featured?1:0)}</span></button>)}
+        {filters.map(f=><button key={f.id} onClick={()=>setFilter(f.id)} className={filter===f.id?'selected':''} aria-pressed={filter===f.id}>{locale==='en'?f.labelEn:f.labelAr}<span>{f.id==='all'?projects.length:projects.filter(p=>p.category===f.id).length}</span></button>)}
       </div>
       <div className="portfolio-project-tools" dir="rtl">
-        <label className="portfolio-project-search">
-          <span className="sr-only">البحث في المشاريع</span>
-          <input type="search" value={query} onChange={event=>setQuery(event.target.value)} placeholder="ابحث باسم المشروع أو التقنية أو المجال..." />{query&&<button type="button" onClick={()=>setQuery('')} aria-label="مسح البحث">×</button>}
+        <div className="portfolio-project-search">
+          
+          <input aria-label="البحث في المشاريع" type="search" value={query} onChange={event=>setQuery(event.target.value)} placeholder="ابحث باسم المشروع أو التقنية أو المجال..." />{query&&<button type="button" onClick={()=>setQuery('')} aria-label="مسح البحث">×</button>}
           <Code2 size={17} aria-hidden="true"/>
-        </label>
-        <label className="portfolio-project-sort"><span>ترتيب النتائج</span><select value={sort} onChange={event=>setSort(event.target.value as typeof sort)}><option value="readiness">حسب جاهزية المشروع</option><option value="newest">التاريخ: الأحدث أولاً</option><option value="oldest">التاريخ: الأقدم أولاً</option><option value="name">الاسم: أ إلى ي</option><option value="name-desc">الاسم: ي إلى أ</option></select></label>
-        {(query||filter!=='all'||sort!=='readiness')&&<button type="button" className="portfolio-project-reset" onClick={()=>{setQuery('');setFilter('all');setSort('readiness')}}>إعادة ضبط البحث والتصفية</button>}
+        </div>
+        <label className="portfolio-project-sort"><span>ترتيب النتائج</span><select value={sort} onChange={event=>setSort(event.target.value as typeof sort)}><option value="stage">حسب مرحلة العمل</option><option value="newest">التاريخ: الأحدث أولاً</option><option value="oldest">التاريخ: الأقدم أولاً</option><option value="name">الاسم: أ إلى ي</option><option value="name-desc">الاسم: ي إلى أ</option></select></label>
+        {(query||filter!=='all'||sort!=='stage')&&<button type="button" className="portfolio-project-reset" onClick={()=>{setQuery('');setFilter('all');setSort('stage')}}>إعادة ضبط البحث والتصفية</button>}
       </div>
       <p className="portfolio-project-results" aria-live="polite">يعرض {visible.length+(featuredVisible?1:0)} من {projects.length} مشروعًا</p>
       <div className="project-directory-list">
         {visible.map((p,i)=>{
           const meta=categoryMeta[p.category];
           return <Link className="project-directory-row" key={p.slug} href={'/'+locale+'/projects/'+p.slug}>
-            <div className="project-directory-visual" aria-hidden="true"><span className="project-directory-photo"><Image src={projectPhotoSrc(p.slug)} alt="" fill sizes="(max-width:520px) 136px, (max-width:760px) 146px, 156px" /></span><span className="project-directory-visual-index">{String(i+1).padStart(2,'0')}</span><small>{meta.label}</small></div>
+            <div className="project-directory-visual" aria-hidden="true"><span className="project-directory-photo"><Image src={projectPhotoSrc(p.slug)} alt="" fill sizes="(max-width:520px) 106px, (max-width:760px) 148px, 184px" /></span><span className="project-directory-visual-index">{String(i+1).padStart(2,'0')}</span><small>{meta.label}</small></div>
             <div className="project-directory-content">
               <div className="project-directory-topline"><span className="project-directory-category">{meta.name}</span><span className="project-directory-status"><i/>{projectLifecycle[p.slug]?.labelAr??p.status}</span></div>
               <h3>{p.name}</h3><b className="project-directory-label">{p.label}</b><p>{p.summary}</p>
@@ -99,7 +99,7 @@ export default function ProjectsPage({projects,filters,locale}:ProjectsPageProps
           </Link>;
         })}
       </div>
-      {visible.length===0&&!featuredVisible&&<div className="portfolio-archive-empty">لا توجد مشاريع تطابق البحث أو عوامل التصفية الحالية. جرّب تعديل عبارة البحث أو إعادة ضبط التصفية.</div>}
+      {visible.length===0&&!featuredVisible&&<div className="portfolio-archive-empty">لا توجد مشاريع تطابق البحث أو عوامل التصفية الحالية. جرّب تعديل عبارة البحث أو إعادة ضبط التصفية. <button type="button" className="portfolio-project-reset" onClick={()=>{setQuery('');setFilter('all');setSort('stage')}}>إعادة ضبط البحث والتصفية</button></div>}
       
     </section>
 

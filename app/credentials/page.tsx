@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
+import {siteUrl} from '../../lib/site';
 import { cookies } from 'next/headers';
 import Script from 'next/script';
 import CredentialsCenter from '../../components/CredentialsCenter';
-import { localizedAlternates } from '../../lib/seo';
+import {localizedAlternates,localizedOpenGraph} from '../../lib/seo';
 import { credentialsJsonLd } from '../../lib/structured-data';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -12,13 +13,13 @@ export async function generateMetadata(): Promise<Metadata> {
   const description = en
     ? 'Browse professional credentials and completed workshops. Open each record for its certificate, details, acquired skills, and verification.'
     : 'تصفح الشهادات المهنية والورش المكتملة، وافتح كل سجل لمشاهدة الوثيقة والتفاصيل والمهارات وبيانات التحقق.';
-  const url = 'https://arfat-phi.vercel.app/' + locale + '/credentials';
-  return {title,description,alternates:localizedAlternates('/credentials',locale),openGraph:{type:'website',title,description,url,images:[{url:'/opengraph-image',width:1200,height:630,alt:title}]},twitter:{card:'summary_large_image',title,description,images:['/opengraph-image']}};
+  const url = siteUrl + '/' + locale + '/credentials';
+  return {title,description,alternates:localizedAlternates('/credentials',locale),openGraph:{...localizedOpenGraph(en),type:'website',title,description,url,images:[{url:'/opengraph-image',width:1200,height:630,alt:title}]},twitter:{card:'summary_large_image',title,description,images:['/opengraph-image']}};
 }
 
 export default async function CredentialsPage() {
   const locale = (await cookies()).get('portfolio-locale')?.value === 'en' ? 'en' : 'ar';
-  const structuredData = credentialsJsonLd();
+  const structuredData = credentialsJsonLd(locale);
   return (
     <>
       <Script

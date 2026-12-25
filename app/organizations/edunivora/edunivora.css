@@ -64,3 +64,5 @@
  .section-side-mark{display:none}
  .product-art{min-height:118px}
 }
+
+.product-meta>span.repository-private{color:#657888;font:700 8px Inter,Arial,sans-serif;letter-spacing:.06em}

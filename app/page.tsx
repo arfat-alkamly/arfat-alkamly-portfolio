@@ -1,9 +1,11 @@
 import Link from 'next/link';
+import {siteUrl} from '../lib/site';
 import {cookies} from 'next/headers';
 import HomePageEnglish from './HomePageEnglish';
 import Image from 'next/image';
 import { ArrowUpLeft, ArrowUpRight, ShieldCheck, GraduationCap, Fingerprint, Network, Terminal, Github, Linkedin, Layers3 } from 'lucide-react';
 import { projects } from '../data/projects';
+import {professionalCredentials} from '../data/credentials';
 import './home.css';
 import type {Metadata} from 'next';
 import {localizedAlternates} from '../lib/seo';
@@ -12,7 +14,7 @@ export async function generateMetadata():Promise<Metadata>{
  const locale=en?'en':'ar';
  const title=en?'Cybersecurity & Software Portfolio':'الملف المهني | عرفات الكاملي';
  const description=en?'Arfat Alkamli — Cybersecurity and Networks student focused on defensive security, security research, software engineering, and practical technical projects.':'الملف المهني لعرفات الكاملي، طالب الأمن السيبراني والشبكات، المهتم بالأمن الدفاعي والبحث الأمني وهندسة البرمجيات والمشاريع التقنية.';
- const url='https://arfat-phi.vercel.app/'+locale;
+ const url=siteUrl+'/'+locale;
  return {title,description,alternates:localizedAlternates('/',locale),openGraph:{type:'website',title,description,url,images:[{url:'/opengraph-image',width:1200,height:630,alt:title}]},twitter:{card:'summary_large_image',title,description,images:['/opengraph-image']}};
 }
 
@@ -62,7 +64,7 @@ export default async function HomePage() {
         <div className="hv-proof-grid">
           <Link href={`/${locale}/about`} className="hv-proof-card"><span>01 / ACADEMIC PATH</span><strong>بكالوريوس الأمن السيبراني والشبكات</strong><small>كلية المنار الجامعية · المستوى الثالث</small></Link>
           <Link href={`/${locale}/about`} className="hv-proof-card"><span>02 / STUDENT LEADERSHIP</span><strong>مسؤول اللجنة العلمية</strong><small>قسما الأمن السيبراني وتقنية المعلومات · المستوى الثالث</small></Link>
-          <Link href={`/${locale}/credentials`} className="hv-proof-card"><span>03 / DIGITAL CREDENTIALS</span><strong>09 اعتمادات رقمية</strong><small>شارات تعليمية مع روابط تحقق من Credly</small></Link>
+          <Link href={`/${locale}/credentials`} className="hv-proof-card"><span>03 / DIGITAL CREDENTIALS</span><strong>{professionalCredentials.length.toString().padStart(2,'0')} اعتمادات رقمية</strong><small>شارات تعليمية مع روابط تحقق من Credly</small></Link>
           <Link href={`/${locale}/projects`} className="hv-proof-card"><span>04 / SELECTED WORK</span><strong>{projects.length.toString().padStart(2,'0')} مشروعًا تقنيًا</strong><small>أعمال شخصية وأكاديمية وتعاونية بنطاقات موضحة</small></Link>
         </div>
       </section>
@@ -91,7 +93,7 @@ export default async function HomePage() {
       <section className="hv-contact">
         <div className="hv-contact-orbit" aria-hidden="true" />
         <div className="hv-contact-content"><p className="hv-kicker">03 / CONNECT</p><h2>لنبنِ شيئًا<br /><em>يستحق أن يُؤمَن.</em></h2><p>للتواصل المهني، ومناقشة المشاريع التقنية، والبحث الأمني، وفرص التعاون.</p><Link href={`/${locale}/contact`} className="hv-button hv-button-primary">ابدأ التواصل <ArrowUpLeft size={17} /></Link></div>
-        <div className="hv-social-links"><a href="https://orcid.org/0009-0008-1348-5146" target="_blank" rel="noopener noreferrer" aria-label="ORCID researcher profile"><span className="hv-orcid-mark">iD</span><span>ORCID</span><small>0009-0008-1348-5146</small><ArrowUpLeft size={14} /></a><a href="https://github.com/arfat-alkamly" target="_blank" rel="noopener noreferrer"><Github size={18} /> GitHub <ArrowUpLeft size={14} /></a><a href="https://www.linkedin.com/in/arfat-alkamly-399676409" target="_blank" rel="noopener noreferrer"><Linkedin size={18} /> LinkedIn <ArrowUpLeft size={14} /></a><a href="https://www.credly.com/users/arfat-alkamly" target="_blank" rel="noopener noreferrer"><GraduationCap size={18} /> Credly <ArrowUpLeft size={14} /></a></div>
+        <div className="hv-social-links"><a href="https://orcid.org/0009-0008-1348-5146" target="_blank" rel="noopener noreferrer"><span className="hv-orcid-mark">iD</span><span>ORCID</span><small>0009-0008-1348-5146</small><ArrowUpLeft size={14} /></a><a href="https://github.com/arfat-alkamly" target="_blank" rel="noopener noreferrer"><Github size={18} /> GitHub <ArrowUpLeft size={14} /></a><a href="https://www.linkedin.com/in/arfat-alkamly-399676409" target="_blank" rel="noopener noreferrer"><Linkedin size={18} /> LinkedIn <ArrowUpLeft size={14} /></a><a href="https://www.credly.com/users/arfat-alkamly" target="_blank" rel="noopener noreferrer"><GraduationCap size={18} /> Credly <ArrowUpLeft size={14} /></a></div>
         <div className="hv-contact-index">AK<span> / 2026</span></div>
       </section>
     </main>

@@ -125,3 +125,8 @@
  .labx-page .lx-card-bottom{align-items:flex-start;flex-direction:column}
 }
 @media(prefers-reduced-motion:reduce){.labx-page *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Keyboard focus for the laboratory directory, including the clipped search input. */
+.labx-page .lx-search:focus-within{outline:2px solid #0284C7;outline-offset:3px}
+.labx-page .lx-lab-card:focus-visible{outline:2px solid #0284C7;outline-offset:3px}
+.labx-page .lx-category button:focus-visible{outline:2px solid #0284C7;outline-offset:-3px}

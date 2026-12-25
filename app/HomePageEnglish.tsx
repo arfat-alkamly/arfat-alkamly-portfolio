@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import {ArrowUpRight,ShieldCheck,GraduationCap,Layers3, Github,Linkedin} from 'lucide-react';
+import {ArrowUpRight,ShieldCheck,GraduationCap,Layers3, Github,Linkedin,Fingerprint,Network,Terminal} from 'lucide-react';
 import {projects} from '../data/projects';
+import {professionalCredentials} from '../data/credentials';
 
 const projectCopy:Record<string,{label:string;summary:string}>={
  'aegis-titan':{label:'Independent Engineering Project',summary:'A long-term independent engineering project shaped by disciplined thinking and iterative development. Presented through its professional direction and value, without internal project details.'},
@@ -9,9 +10,9 @@ const projectCopy:Record<string,{label:string;summary:string}>={
  'academic-os':{label:'Cross-platform Academic Assistant',summary:'A personal student-focused application designed around an offline-first approach, clean architecture, and local data storage.'}
 };
 const disciplines=[
- {number:'01',title:'Security Research',text:'Reviewing application security, studying vulnerabilities, analyzing behavior, and documenting technical findings that can be independently verified.'},
- {number:'02',title:'Defensive Security & Networks',text:'Monitoring and analysis concepts, incident response, network security, and digital forensics.'},
- {number:'03',title:'Software Engineering',text:'Building practical applications and technical tools, designing solutions, and turning ideas into maintainable software.'}
+ {icon:Fingerprint,number:'01',title:'Security Research',text:'Reviewing application security, studying vulnerabilities, analyzing behavior, and documenting technical findings that can be independently verified.'},
+ {icon:Network,number:'02',title:'Defensive Security & Networks',text:'Monitoring and analysis concepts, incident response, network security, and digital forensics.'},
+ {icon:Terminal,number:'03',title:'Software Engineering',text:'Building practical applications and technical tools, designing solutions, and turning ideas into maintainable software.'}
 ];
 
 export default function HomePageEnglish(){
@@ -47,14 +48,14 @@ export default function HomePageEnglish(){
    <div className="hv-proof-grid">
     <Link href="/en/about" className="hv-proof-card"><span>01 / ACADEMIC PATH</span><strong>Bachelor’s in Cybersecurity & Networks</strong><small>Al-Manar College · Level 3</small></Link>
     <Link href="/en/about" className="hv-proof-card"><span>02 / STUDENT LEADERSHIP</span><strong>Scientific Committee Coordinator</strong><small>Cybersecurity & IT · Level 3</small></Link>
-    <Link href="/en/credentials" className="hv-proof-card"><span>03 / DIGITAL CREDENTIALS</span><strong>09 Digital Credentials</strong><small>Learning badges with Credly verification links</small></Link>
+    <Link href="/en/credentials" className="hv-proof-card"><span>03 / DIGITAL CREDENTIALS</span><strong>{professionalCredentials.length.toString().padStart(2,'0')} Digital Credentials</strong><small>Learning badges with Credly verification links</small></Link>
     <Link href="/en/projects" className="hv-proof-card"><span>04 / SELECTED WORK</span><strong>{projects.length.toString().padStart(2,'0')} Technical Projects</strong><small>Personal, academic, and collaborative work with defined scope</small></Link>
    </div>
   </section>
   <section className="hv-disciplines" aria-labelledby="disciplines-title">
    <div className="hv-section-top"><span>01 / AREAS OF FOCUS</span></div>
    <div className="hv-section-intro"><div><h2 id="disciplines-title">Three disciplines.<br/><em>One engineering mindset.</em></h2></div><p>I bring together systems thinking, security-focused analysis, and software development to build considered technical solutions.</p></div>
-   <div className="hv-discipline-grid">{disciplines.map(item=><Link href={item.number === "01" ? "/en/research" : item.number === "02" ? "/en/labs" : "/en/projects"} className="hv-discipline-card" key={item.number}><div className="hv-card-head"><ShieldCheck size={23} strokeWidth={1.5}/><span>{item.number}</span></div><h3>{item.title}</h3><p>{item.text}</p><div className="hv-card-rule"/></Link>)}</div>
+   <div className="hv-discipline-grid">{disciplines.map(item=><Link href={item.number === "01" ? "/en/research" : item.number === "02" ? "/en/labs" : "/en/projects"} className="hv-discipline-card" key={item.number}><div className="hv-card-head"><item.icon size={23} strokeWidth={1.5}/><span>{item.number}</span></div><h3>{item.title}</h3><p>{item.text}</p><div className="hv-card-rule"/></Link>)}</div>
   </section>
   <section className="hv-work" id="featured" aria-labelledby="work-title">
    <div className="hv-section-top"><span>02 / SELECTED WORK</span></div>

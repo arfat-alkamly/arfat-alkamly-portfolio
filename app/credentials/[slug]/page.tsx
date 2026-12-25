@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
+import {siteUrl} from '../../../lib/site';
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import Script from 'next/script';
 import { allCredentials, getCredential } from '../../../data/credentials';
-import { localizedAlternates } from '../../../lib/seo';
+import {localizedAlternates,localizedOpenGraph} from '../../../lib/seo';
 
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -20,21 +21,22 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const locale = (await cookies()).get('portfolio-locale')?.value === 'en' ? 'en' : 'ar';
   const en = locale === 'en';
   const imageUrl = credential.image.split('/').map(encodeURIComponent).join('/');
+  const description = en ? credential.summaryEn : credential.summaryAr;
   return {
     title: en ? credential.titleEn : credential.titleAr,
-    description: en ? credential.summaryEn : credential.summaryAr,
+    description,
     alternates: localizedAlternates(`/credentials/${slug}`, locale),
-    openGraph: {
+    openGraph: {...localizedOpenGraph(en),
       type: 'article',
       title: en ? credential.titleEn : credential.titleAr,
-      description: en ? credential.summaryEn : credential.summaryAr,
-      url: 'https://arfat-phi.vercel.app/' + locale + '/credentials/' + slug,
+      description,
+      url: siteUrl + '/' + locale + '/credentials/' + slug,
       images: [{ url: imageUrl, alt: en ? credential.titleEn : credential.titleAr }],
     },
     twitter: {
       card: 'summary_large_image',
       title: en ? credential.titleEn : credential.titleAr,
-      description: en ? credential.summaryEn : credential.summaryAr,
+      description,
       images: [imageUrl],
     },
   };
@@ -69,7 +71,7 @@ export default async function CredentialDetailPage({ params }: PageProps) {
 
       <header className="credential-detail-header">
         <div className="credential-detail-kicker">
-          <span>{credential.kind === 'professional' ? 'PROFESSIONAL CREDENTIAL' : 'SHIRAA 2026 · WORKSHOP'}</span>
+          <span>{en ? (credential.kind === 'professional' ? 'PROFESSIONAL CREDENTIAL' : 'SHIRAA 2026 · WORKSHOP') : (credential.kind === 'professional' ? 'اعتماد مهني' : 'شراع 2026 · ورشة')}</span>
           <span className={credential.kind === 'professional' ? 'credential-directory-status is-verified' : 'credential-directory-status is-completed'}>
             {en ? (credential.kind === 'professional' ? 'Verified digital badge' : 'Completed workshop') : (credential.kind === 'professional' ? 'شارة رقمية موثقة' : 'ورشة مكتملة')}
           </span>

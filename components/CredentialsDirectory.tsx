@@ -2,10 +2,39 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { allCredentials, type CredentialCategory } from '../data/credentials';
 
 type Locale = 'ar' | 'en';
 type Filter = 'all' | CredentialCategory;
+
+function credentialMatchesQuery(credential: (typeof allCredentials)[number], normalizedQuery: string) {
+  if (!normalizedQuery) return true;
+  const searchable = [
+    credential.titleEn,
+    credential.titleAr,
+    credential.issuerEn,
+    credential.issuerAr,
+    credential.programEn,
+    credential.programAr,
+    credential.summaryEn,
+    credential.summaryAr,
+    credential.descriptionEn,
+    credential.descriptionAr,
+    credential.slug,
+    credential.badgeId,
+    credential.credentialCode,
+    ...filters.filter((filter) => filter.value === credential.category).flatMap((filter) => [filter.ar, filter.en]),
+    ...(credential.skills ?? []),
+    ...(credential.competencies ?? []).flatMap((item) => [
+      item.titleEn,
+      item.titleAr,
+      item.descriptionEn,
+      item.descriptionAr,
+    ]),
+  ].filter(Boolean).join(' ').toLocaleLowerCase();
+  return searchable.includes(normalizedQuery);
+}
 
 const filters: { value: Filter; ar: string; en: string }[] = [
   { value: 'all', ar: 'الكل', en: 'All' },
@@ -26,35 +55,14 @@ export default function CredentialsDirectory({ locale }: { locale: Locale }) {
     const normalized = query.trim().toLocaleLowerCase();
     return allCredentials.filter((credential) => {
       const matchesFilter = activeFilter === 'all' || credential.category === activeFilter;
-      if (!matchesFilter) return false;
-      if (!normalized) return true;
-      const searchable = [
-        credential.titleEn,
-        credential.titleAr,
-        credential.issuerEn,
-        credential.issuerAr,
-        credential.programEn,
-        credential.programAr,
-        credential.summaryEn,
-        credential.summaryAr,
-        credential.descriptionEn,
-        credential.descriptionAr,
-        credential.slug,
-        credential.badgeId,
-        credential.credentialCode,
-        ...(credential.skills ?? []),
-      ].filter(Boolean).join(' ').toLocaleLowerCase();
-      return searchable.includes(normalized);
+      return matchesFilter && credentialMatchesQuery(credential, normalized);
     });
   }, [activeFilter, query]);
 
   const professional = filtered.filter((item) => item.kind === 'professional');
   const workshops = filtered.filter((item) => item.kind === 'workshop');
   const normalizedQuery = query.trim().toLocaleLowerCase();
-  const matchingQueryRecords = allCredentials.filter((credential) => {
-    if (!normalizedQuery) return true;
-    return [credential.titleEn, credential.titleAr, credential.issuerEn, credential.issuerAr, credential.programEn, credential.programAr, credential.summaryEn, credential.summaryAr, credential.descriptionEn, credential.descriptionAr, credential.slug, credential.badgeId, credential.credentialCode, ...(credential.skills ?? [])].filter(Boolean).join(' ').toLocaleLowerCase().includes(normalizedQuery);
-  });
+  const matchingQueryRecords = allCredentials.filter((credential) => credentialMatchesQuery(credential, normalizedQuery));
   const filterCounts: Record<Filter, number> = {
     all: matchingQueryRecords.length,
     cybersecurity: matchingQueryRecords.filter((item) => item.category === 'cybersecurity').length,
@@ -84,7 +92,7 @@ export default function CredentialsDirectory({ locale }: { locale: Locale }) {
               aria-label={en ? `Open ${title} details` : `فتح تفاصيل ${title}`}
               tabIndex={0}
             >
-              <img src={credential.image} alt={en ? `Certificate preview: ${title}` : `معاينة شهادة: ${title}`} loading="lazy" decoding="async" />
+              <Image src={credential.image} alt={en ? `Certificate preview: ${title}` : `معاينة شهادة: ${title}`} fill sizes="(max-width: 760px) 100px, 148px" />
               <span aria-hidden="true">{en ? 'OPEN' : 'عرض'}</span>
             </Link>
             <div className="credential-directory-content">
@@ -122,17 +130,17 @@ export default function CredentialsDirectory({ locale }: { locale: Locale }) {
   return (
     <section className="credential-directory" dir={en ? 'ltr' : 'rtl'} aria-label={en ? 'Credential directory' : 'دليل الشهادات'}>
       <div className="credential-directory-tools">
-        <label className="credential-directory-search">
-          <span className="sr-only">{en ? 'Search credentials' : 'البحث في الشهادات'}</span>
+        <div className="credential-directory-search">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg>
           <input
             type="search"
+            aria-label={en ? 'Search credentials' : 'البحث في الشهادات'}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={en ? 'Search by certificate, skill, or issuer…' : 'ابحث باسم الشهادة أو المهارة أو الجهة المانحة…'}
           />
           {query && <button type="button" onClick={() => setQuery('')} aria-label={en ? 'Clear search' : 'مسح البحث'}>×</button>}
-        </label>
+        </div>
         <span className="credential-directory-result-count" aria-live="polite">{countLabel}</span>
       </div>
 

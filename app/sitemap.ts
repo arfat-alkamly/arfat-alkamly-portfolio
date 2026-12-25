@@ -2,8 +2,14 @@ import type { MetadataRoute } from 'next';
 import { projects } from '../data/projects';
 import { allCredentials } from '../data/credentials';
 
-const siteUrl = 'https://arfat-phi.vercel.app';
+import {siteUrl} from '../lib/site';
 const locales = ['ar', 'en'] as const;
+
+function safeLastModified(value?: string): Date | undefined {
+  if (!value) return undefined;
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? undefined : parsed;
+}
 
 function languageAlternates(path: string) {
   const suffix = path === '' ? '' : path;
@@ -32,6 +38,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       alternates: { languages: languageAlternates(`/projects/${project.slug}`) },
       changeFrequency: 'monthly' as const,
       priority: 0.65,
+      ...(safeLastModified(project.updatedAt)
+        ? { lastModified: safeLastModified(project.updatedAt) }
+        : {}),
     })),
   );
 

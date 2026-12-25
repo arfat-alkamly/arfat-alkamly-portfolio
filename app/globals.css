@@ -1970,8 +1970,8 @@ body:has(.cv-print-route) .site-footer{display:none}
   gap:8px;
   flex-wrap:wrap;
 }
-.credential-directory-index{
-  color:#658093;
+ .credential-directory-index{
+  color:#475569;
   font:800 8px/1.5 ui-monospace,SFMono-Regular,monospace;
   letter-spacing:.1em;
 }
@@ -2005,7 +2005,7 @@ body:has(.cv-print-route) .site-footer{display:none}
   display:-webkit-box;
   margin:0;
   overflow:hidden;
-  color:#4b667a;
+  color:#334155;
   font-size:11px;
   line-height:1.65;
   -webkit-box-orient:vertical;
@@ -2016,7 +2016,7 @@ body:has(.cv-print-route) .site-footer{display:none}
   flex-wrap:wrap;
   gap:5px 16px;
   margin-top:7px;
-  color:#5b7487;
+  color:#334155;
   font-size:10px;
   line-height:1.5;
 }
@@ -2047,7 +2047,7 @@ body:has(.cv-print-route) .site-footer{display:none}
   border:1px solid #e0ebf1;
   border-radius:5px;
   background:#f7fafc;
-  color:#526f83;
+  color:#334155;
   font-size:8px;
   line-height:1.4;
   text-overflow:ellipsis;
@@ -2496,7 +2496,7 @@ body:has(.cv-print-route) .site-footer{display:none}
 }
 
 .credential-directory-filters button{display:inline-flex;align-items:center;gap:8px}
-.credential-directory-filters button small{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:6px;background:#edf4f8;color:#49677a;font:750 9px/1 ui-monospace,SFMono-Regular,monospace}
+.credential-directory-filters button small{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:6px;background:#edf4f8;color:#334155;font:750 9px/1 ui-monospace,SFMono-Regular,monospace}
 .credential-directory-filters button.is-active small{background:rgba(255,255,255,.2);color:inherit}
 @media(max-width:520px){.credential-directory-filters button{gap:6px;padding-inline:10px}.credential-directory-filters button small{min-width:18px;height:18px}}
 
@@ -2956,3 +2956,38 @@ body:has(.cv-print-route) .site-footer{display:none}
 
 /* Keep the shared footer out of the loading-placeholder layout shift. */
 body:has(.route-loading) .site-footer{visibility:hidden;}
+
+
+/* Neutral credential-center symbol: the directory includes multiple issuers, not only Cisco. */
+.credentials-page .credentials-brand .credential-center-mark{
+  display:grid;
+  place-items:center;
+  width:100%;
+  height:100%;
+  color:#0b2e46;
+}
+.credentials-page .credentials-brand .credential-center-mark svg{
+  display:block;
+  width:min(76px,100%);
+  height:auto;
+}
+@media(max-width:640px){
+  .credentials-page .credentials-brand .credential-center-mark svg{width:48px}
+}
+
+/* Keep the project search keyboard focus visible after removing the input outline. */
+.projects-page.portfolio-archive .portfolio-project-search:focus-within{outline:2px solid #0284c7;outline-offset:2px}
+.projects-page.portfolio-archive .portfolio-project-search button:focus-visible{outline:2px solid #0284c7;outline-offset:2px;border-radius:3px}
+
+/* Credential search: distinguish keyboard focus on the clear action. */
+.credential-directory-search button:focus-visible{outline:2px solid #0284c7;outline-offset:3px;border-radius:6px}
+
+/* Full-size document action remains discoverable on touch devices. */
+@media (hover: none) {
+  .credential-detail-page .credential-detail-image-link > span { opacity: 1; }
+}
+
+/* Skills directory: visible keyboard focus on the dark search and clipped accordion. */
+.sk-search:focus-within{outline:2px solid #d8bc85;outline-offset:3px}
+.sk-domain-toggle:focus-visible{outline:2px solid #d8bc85;outline-offset:-4px;border-radius:8px}
+.sk-search button:focus-visible,.sk-directory-toolbar button:focus-visible,.sk-empty button:focus-visible,.sk-domain-evidence a:focus-visible{outline:2px solid #d8bc85;outline-offset:2px}

@@ -5,13 +5,9 @@ import '../components/LanguageStyles.css';
 import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
 import {localizedAlternates} from '../lib/seo';
-const siteUrl='https://arfat-phi.vercel.app';
-const personJsonLd={
- '@context':'https://schema.org','@type':'Person',name:'عرفات الكاملي',alternateName:'Arfat Alkamli',url:siteUrl,
- jobTitle:'Cybersecurity & Networks Student',description:'طالب أمن سيبراني وشبكات ومطوّر مشاريع تقنية مستقل، يركز على الأمن الدفاعي والشبكات وتطوير البرمجيات والتعلم التطبيقي.',
- email:'mailto:alkamlyrfat@gmail.com',sameAs:['https://github.com/arfat-alkamly','https://www.linkedin.com/in/arfat-alkamly-399676409','https://www.credly.com/users/arfat-alkamly','https://orcid.org/0009-0008-1348-5146'],
- knowsAbout:['Cybersecurity','Cybersecurity and Networks','Defensive Security','Network Security','Software Development','Digital Forensics Fundamentals','Cryptography','Python','Cloud Computing Fundamentals']
-};
+import {personJsonLd} from '../lib/structured-data';
+import {siteUrl} from '../lib/site';
+
 export async function generateMetadata():Promise<Metadata>{
  const locale=(await cookies()).get('portfolio-locale')?.value==='en'?'en':'ar';
  const en=locale==='en';
@@ -31,5 +27,5 @@ export default async function RootLayout({children}:{children:React.ReactNode}){
  const requestHeaders=await headers();
  const nonce=requestHeaders.get('x-nonce')||undefined;
  const locale=cookieStore.get('portfolio-locale')?.value==='en'?'en':'ar';
- return <html lang={locale} dir={locale==='ar'?'rtl':'ltr'}><body><SiteHeader locale={locale}/>{children}<SiteFooter locale={locale}/><script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(personJsonLd).replace(/</g,'\\u003c')}} /></body></html>;
+ return <html lang={locale} dir={locale==='ar'?'rtl':'ltr'}><body><SiteHeader locale={locale}/>{children}<SiteFooter locale={locale}/><script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(personJsonLd(locale)).replace(/</g,'\\u003c')}} /></body></html>;
 }
