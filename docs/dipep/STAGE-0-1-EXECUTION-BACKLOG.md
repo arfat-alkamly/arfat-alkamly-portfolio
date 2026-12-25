@@ -357,7 +357,7 @@ No project record, public description, contribution statement, lifecycle status,
 - **Target branch:** `integration/dipep-public-site-2026-12`
 - **Primary document:** `docs/dipep/AEGIS-TITAN-VISUAL-SHOWCASE.md`
 - **Parent plan:** `docs/dipep/PROJECTS_DOCUMENTATION_AND_SHOWCASE_PLAN.md`
-- **Current state:** Documentation expanded and committed; PR remains open and unmerged. Latest verified head at this record: `d69725c22bac4286eda7c7cfbfc9f24e084a5b03` (eight commits in PR #62; four documentation files changed after the project/component catalog addition).
+- **Current state:** Documentation expanded and committed; PR remains open and unmerged. Latest verified head at this record: `1ca4baf3d1d936626968ef93413d86a7d54e167a` (PR #62; four documentation files; includes project catalog, component map and README/default-branch reconciliation).
 - **Completed:** bilingual content framework with owner-input placeholders; visual-only disclosure boundary; page sequence and presentation rules; responsive/accessibility requirements; six-item visual asset register; asset metadata and delivery requirements; creative, disclosure, identity and publication review gates.
 - **Pending owner input:** approved non-technical Arabic/English description and public attribution wording.
 - **Pending asset work:** review the existing hero preview; create/review remaining independent [Concept] artwork; portrait work must preserve the owner's exact original identity and requires explicit identity-fidelity review.
