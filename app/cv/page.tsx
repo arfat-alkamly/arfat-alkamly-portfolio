@@ -88,7 +88,7 @@ export async function generateMetadata():Promise<Metadata>{
  const title=t.pageTitle;
  const description=t.pageDescription;
  const url=siteUrl+'/'+locale+'/cv';
- return {title,description,alternates:localizedAlternates('/cv',locale),openGraph:{...localizedOpenGraph(locale),type:'profile',title,description,url,images:[{url:'/opengraph-image',width:1200,height:630,alt:title}]},twitter:{card:'summary_large_image',title,description,images:['/opengraph-image']},robots:{index:true,follow:true}};
+ return {title,description,alternates:localizedAlternates('/cv',locale),openGraph:{...localizedOpenGraph(locale==='en'),type:'profile',title,description,url,images:[{url:'/opengraph-image',width:1200,height:630,alt:title}]},twitter:{card:'summary_large_image',title,description,images:['/opengraph-image']},robots:{index:true,follow:true}};
 }
 
 export default async function CVPage(){
