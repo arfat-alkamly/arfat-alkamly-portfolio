@@ -489,3 +489,12 @@ This amendment supersedes the raw-checksum and claim-family follow-up statements
 - No build, test, CI, browser, Preview, production or rendered accessibility verification is claimed.
 
 **Next execution unit:** assemble the owner-decision and authoritative-evidence matrix for the remaining open items. Once the validation pause is lifted, proceed with the planned bilingual rendered/runtime verification and formal Stage 0/1 exit review. Admin/CMS/database work remains out of scope until public-site stage acceptance.
+
+
+## 15. Specialized child plan — Professional Project Documentation & Showcase
+
+The project documentation and presentation workflow is governed by the dedicated child plan:
+
+[Professional Project Documentation & Showcase Plan](./PROJECTS_DOCUMENTATION_AND_SHOWCASE_PLAN.md)
+
+This child plan defines the canonical GitHub README ↔ DIPEP showcase-gateway architecture, evidence and visual-truth rules, specialist responsibilities, delivery phases, approval gates, and one-project-at-a-time closure policy. It supplements this parent program and does not override its production, branch, security, or owner-approval controls. The first project assigned to the child plan is AEGIS-TITAN. Its discovery is read-only; no README or application changes are authorized until the discovery report is reviewed and the next gate is approved.
