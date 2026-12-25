@@ -368,4 +368,24 @@ No project record, public description, contribution statement, lifecycle status,
 - **Validation evidence:** GitHub file reread and PR changed-file listing only. No application build, tests, browser, preview, CI, or production validation is claimed.
 
 **Tracking rule:** carry this task in the central DIPEP backlog as a separate governed workstream until owner wording, visual assets, and approval gates are complete. Do not mark it as publicly implemented or accepted merely because its documentation is complete.
+## 12. Project portfolio and showcase component documentation — 2026-12-25
+
+> Separate documentation deliverable under the project-showcase workstream. This is not a Stage 0/1 exit claim and does not authorize application changes or release.
+
+- **Task ID:** DIPEP-PROJECTS-COMPONENTS-001
+- **Objective:** document the canonical project catalog and the source-inspected responsibilities of the bilingual project directory/detail components.
+- **Tracking PR:** [#62](https://github.com/arfat-alkamly/arfat-alkamly-portfolio/pull/62)
+- **Working branch:** `docs/projects-documentation-plan-2026-12`
+- **Target branch:** `integration/dipep-public-site-2026-12`
+- **Primary document:** `docs/dipep/PROJECTS-AND-COMPONENTS-DOCUMENTATION.md`
+- **Plan amendment:** `docs/dipep/PROJECTS_DOCUMENTATION_AND_SHOWCASE_PLAN.md`
+- **Sources inspected:** canonical `data/projects.ts`; project directory route entry; Arabic directory component; English directory component; project detail route entry; route/component/data dependency map; shared SEO and structured-data helper entry points.
+- **Completed:** documented all nine canonical project records; preserved source labels, stages, owner contribution and declared repository links; separated eight standard project documentation records from the AEGIS-TITAN visual-only exception; mapped directory/detail route and component responsibilities, canonical data dependencies, lifecycle/filter/search/sort behavior, project artwork convention and SEO/structured-data integration; added bilingual/runtime/media/accessibility acceptance checklist.
+- **Boundary:** source-level documentation only. No project content or application code was changed. No independent project repository was modified. AEGIS-TITAN internals were not inspected or used.
+- **Not claimed:** no browser/runtime acceptance, build/test/CI result, media-rights completion, or completion of individual project READMEs.
+- **Next:** reconcile standard project summaries against each project's public canonical README; document feature/component detail only from approved public sources; perform bilingual rendered/runtime verification in the dedicated validation phase.
+- **Acceptance:** owner review of factual copy and contribution wording; exact source/README reconciliation; evidence-backed media rights/alt text; approved implementation scope; PR review and explicit merge approval.
+- **Rollback:** revert documentation-only commit/PR; no application or production rollback is involved.
+
+**Tracking rule:** retain this as a completed source-documentation unit with runtime and owner-review gates still open. Do not mark the public project pages as implemented or accepted based on documentation alone.
 
