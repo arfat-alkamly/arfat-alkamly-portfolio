@@ -205,3 +205,33 @@ Where a project has no repository URL in `data/projects.ts`, do not invent one o
 ## 6. Change log
 
 - **2026-12-25:** Created the project catalog from the canonical nine-record project source and documented the public project directory/detail component responsibilities from the route/component map and project route entry points. AEGIS-TITAN was explicitly isolated under its visual-only disclosure rule. No application code, project data, project repositories, assets, production branch or deployment were changed.
+
+## 7. Repository README reconciliation — source comparison, 2026-12-25
+
+This follow-up compared the current project records with README files and repository default-branch metadata for the four projects that declare repository URLs. It records discrepancies without changing public copy or any project repository.
+
+| Project | Repository default branch | README/source observed | Reconciliation result |
+|---|---|---|---|
+| CryptoLab-Pro | `main` | `README.md` on `main`, blob `6e3407f4924974ab9ba66b97fafaac070eb9a7d6` | Broad alignment confirmed. README adds explicit local-browser processing/privacy wording, 100 MB file limit, CLP2 format details, and educational/not-certified security limitations. The portfolio summary should preserve these limitations when expanded. |
+| Academic OS | `portfolio` | `README.md` on `portfolio` is a short title-only document (blob `eadc2c8d7e0200046f03363f9e4cdbcc296a144b`). A detailed README also exists on `main` (blob `f9c4f042dd762884e6ad345c786278a3d12d27f2`), while the project record links to `tree/main`. | Branch/documentation mismatch. The detailed `main` README describes features and dependencies, but the repository default is `portfolio`. Owner decision required on the intended canonical branch and documentation source before expanding public claims. The README itself notes SQLite is not encrypted; do not describe the database file as encrypted. |
+| CyberKey Suite Enterprise | `portfolio` | `README.md` on `portfolio` is titled “CryptoLab-V2” (blob `1fe9bf611cbf0efbe65e64fd65e46506a800d15e`). The `main` README is titled “CyberKey Suite Enterprise” (blob `9e9ac0f53738cc9a83a4ca214a98d396f5c014e6`), matching the portfolio project identity and declared `tree/main` link. | Branch/title mismatch. Keep the current project identity as recorded in the portfolio source, but do not treat the default-branch README as reconciled until the owner confirms which branch is authoritative. |
+| Vulnerability Research Lab | `portfolio` | `README.md` on `portfolio`, blob `65cb8f016a51597bb33046c49600d7d990048db0` | The README documents authorized educational research and currently lists a DVWA Path Traversal (CWE-22) report. The portfolio record currently summarizes a KodBox SSO-flow study. These may be separate work items, but the README does not substantiate the KodBox summary as written. Owner review and a project-to-report mapping are required before expanding or changing the public description. |
+
+### 7.1 Safe documentation decisions
+
+- CryptoLab-Pro may be documented further from its default-branch README, retaining its educational/non-certified security limitations and local-processing privacy statement.
+- Academic OS and CyberKey Suite Enterprise need branch authority clarification before README-derived detail is copied into DIPEP.
+- Vulnerability Research Lab needs an explicit mapping of the current project summary to the actual report(s) intended for public presentation. Keep the authorized-lab boundary and do not imply a real-world product vulnerability or external validation.
+- Do not rewrite any project description, lifecycle label, contribution statement, repository URL, or README based only on this comparison.
+- Do not infer that a branch mismatch is a defect or that a particular branch should be renamed, merged, or promoted. Record the facts and request owner direction.
+
+### 7.2 Evidence boundary
+
+Repository metadata and README source were inspected only for the four repositories already linked by the canonical project records. No code, secrets, issue content, releases, private project data, or other repositories were inspected. AEGIS-TITAN was not accessed. No repository content was changed.
+
+**Current state:** README reconciliation is complete only for CryptoLab-Pro at the source-description level. Academic OS, CyberKey Suite Enterprise, and Vulnerability Research Lab remain owner-decision items. This is not a runtime or security validation.
+
+## 8. Change log
+
+- **2026-12-25:** Added default-branch and README reconciliation evidence for the four projects with repository links. Recorded branch/title/content discrepancies and explicit owner-decision gates; no source repository or public project copy was changed.
+
