@@ -744,3 +744,48 @@ Separated the clear button from the search label, named the input directly in bo
 ### Skills empty-state recovery — 2026-12-24
 
 Arabic and English skills explorers now offer a reset action when search and domain filters produce no results. It clears the query and selects all domains. Source-only change; interactive checks deferred.
+
+## Central integration continuation — 2026-12-25
+
+### Accepted documentation reconciliation — PR #63
+
+- PR #63 superseded the stale PR #62 snapshot and was merged into the central integration branch.
+- Merge commit: `71c1ffc617a2b5f967dfecacddb3aacb8f7329e2`.
+- Preserved the previously merged Section 14 integrity/provenance update and added Section 15 plus the project-documentation plan files.
+- PR #62 was closed as superseded; do not reintroduce its stale plan snapshot.
+
+### Accepted sitemap metadata refinement — PR #65
+
+- PR #65 added guarded `lastModified` values to project sitemap entries, using only valid canonical `updatedAt` values.
+- Merge commit: `e664f919ab5e56bc3d35b47db118d620bb65f268`.
+- Missing or invalid dates are omitted; the existing route inventory and locale alternates remain intact.
+- Vercel reported the daily deployment/build quota limit for the PR. This is an infrastructure quota response, not evidence of a source build failure.
+- GitHub reported no check runs for the merge commit. The integration branch remains unverified.
+
+### Historical branch reconciliation — source-level dispositions
+
+The following sources were compared against the current central integration implementation. No wholesale merge or production change was made:
+
+| Historical source | Disposition | Evidence / reason |
+|---|---|---|
+| `security/csp-dependency-secrets-tests-2026-12` | Already present / superseded | Central already contains `.github/workflows/security.yml`, the runtime security smoke script, and a more complete `portfolio-ci.yml`. The historical workflow differs mainly in branch filters and has an older, shorter readiness loop. |
+| `security/csp-nonce-clean-2026-12` | Already present / superseded | Its core security workflow and middleware changes overlap the current central security implementation; no isolated missing change was established. |
+| `security/hardening-headers-session-2026-12` | Already present / superseded | Current central middleware, session endpoint, and Next configuration are the authoritative newer implementations. |
+| `security/host-prefixed-auth-cookies` | Already present | The branch is behind central with no unique ahead commits in the comparison. |
+| `test/dipep-public-integration` | Deferred / incompatible as-is | Its helper fetches from a future admin public-content endpoint, which belongs to the deferred CMS/Admin phase. Its workflow invokes `npm run test:unit`, but the current central `package.json` does not define that script. Do not import the helper or workflow before a separately approved public-content contract and compatible test harness exist. |
+| `refactor/research-content-source-2026-12` | Already present | The shared bilingual `data/research-proposals.ts`, locale page imports, and research structured data are already present centrally. |
+| `perf/platform-optimization-2026-12` | Superseded / no safe delta | The compared CSS is identical; the central credentials detail page retains richer localized metadata and navigation; central Next configuration additionally disables the powered-by header. The old middleware lacks current CSP handling and root canonicalization. |
+| `perf/optimized-credential-preview-images` | Already present / behind | No ahead commits against central were reported. |
+| `quality/accessibility-responsive-2026-12` | Already present / behind | No ahead commits against central were reported. |
+| `feature/bilingual-ar-en` | Already present / behind | No ahead commits against central were reported. |
+| `feature/aegis-proof-of-work` | Already present / behind | No ahead commits against central were reported. |
+| `projects-presentation-refinement-2026-12` | Partial / superseded | The eight archive photos and their provenance file are already present centrally. The historical branch also removes older AEGIS assets and carries broad project-page/CSS rewrites; its content must not replace the current AEGIS visual-disclosure policy or current project data. No additional safe asset delta was established. |
+
+### Current central snapshot
+
+- Central integration HEAD: `e664f919ab5e56bc3d35b47db118d620bb65f268`.
+- Open pull requests at the time of this review: none.
+- Production branch `portfolio`: untouched by this continuation.
+- No CMS, Admin, or database implementation was started.
+- No tests, build, CI workflow, browser verification, Preview review, or production deployment was run as part of this continuation.
+- The next permitted implementation work remains within the public-site scope. Historical branches are read-only review sources; import only a newly proven, non-conflicting delta.
