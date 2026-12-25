@@ -388,4 +388,16 @@ No project record, public description, contribution statement, lifecycle status,
 - **Rollback:** revert documentation-only commit/PR; no application or production rollback is involved.
 
 **Tracking rule:** retain this as a completed source-documentation unit with runtime and owner-review gates still open. Do not mark the public project pages as implemented or accepted based on documentation alone.
+### Subtask update — project README and default-branch reconciliation, 2026-12-25
+
+Compared the current canonical project records with the README and repository default-branch metadata for the four projects that declare repository URLs.
+
+- **CryptoLab-Pro:** default-branch README aligns with the project summary and adds privacy, file-size, and educational-security limitations. Preserve those limitations in any expanded public copy.
+- **Academic OS:** repository default branch is `portfolio`, while the portfolio record links to `main`; the detailed README is on `main`, and the default-branch README is title-only. The detailed README states that the SQLite database file is not encrypted.
+- **CyberKey Suite Enterprise:** default-branch README title is “CryptoLab-V2”; the `main` README title matches the portfolio project identity. Canonical branch requires owner clarification.
+- **Vulnerability Research Lab:** default README describes a DVWA Path Traversal report; the portfolio summary describes a KodBox SSO-flow study. A project-to-report mapping is needed before expanding public copy.
+
+**No project README, public project record, repository URL, code, or asset was changed.** These are source discrepancies and owner-decision items, not assumed defects. AEGIS-TITAN was not accessed.
+
+**Next:** obtain owner direction on the canonical branch for Academic OS and CyberKey Suite Enterprise, and map the Vulnerability Research Lab project summary to its intended report(s). Keep the existing public copy intact pending those decisions.
 
