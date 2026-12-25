@@ -783,7 +783,9 @@ The following sources were compared against the current central integration impl
 
 ### Current central snapshot
 
-- Central integration HEAD: `e664f919ab5e56bc3d35b47db118d620bb65f268`.
+- Public-site source snapshot before this manifest-only update: `e664f919ab5e56bc3d35b47db118d620bb65f268`.
+- Current central HEAD after recording this manifest update: `871d69957cc84077d9835f87b8d071bc51b86b93`.
+- Latest comparison with `portfolio`: integration is 377 commits ahead and 2 behind (70 changed paths reported). This is a substantial divergence; no merge, rebase, or release to production is authorized by this record.
 - Open pull requests at the time of this review: none.
 - Production branch `portfolio`: untouched by this continuation.
 - No CMS, Admin, or database implementation was started.
