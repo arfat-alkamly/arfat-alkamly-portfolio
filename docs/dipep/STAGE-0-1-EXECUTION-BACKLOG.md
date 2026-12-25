@@ -464,3 +464,16 @@ For PR #62 head `1ca4baf3d1d936626968ef93413d86a7d54e167a`:
 ### Integrity-manifest verification note — 2026-12-25
 
 The SHA-256 implementation used for the 29-file manifest was checked against the standard SHA-256 test vector for the byte string `abc` (expected digest `ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad`). The final manifest was reread after correction and is stored in commit `034e41b79fb4f6d32fa7331f1381c645c28ed23e`. All 29 recorded byte counts match the inventory baseline. This confirms the hash calculation path and exact-byte manifest; it does not establish asset rights or external authenticity.
+
+
+## 15. Master-plan reconciliation — 2026-12-25
+
+Updated `docs/dipep/PUBLIC-WEBSITE-ENGINEERING-EXCELLENCE-PLAN.md` with Section 14 to supersede historical follow-up statements now completed:
+- Raw SHA-256 manifest for all 29 unique media assets and its test-vector verification.
+- Rights-evidence matrix and the remaining external permission/licence gaps.
+- Canonical source-to-surface claim provenance map for the public content families.
+- Current Stage 0/1 status, explicit validation limits, AEGIS-TITAN visual-only boundary, and next bounded unit.
+
+**Plan update commit:** `cf40c2879b2d75e3b2a7352728e7d4928bb35fbd`.
+
+This is documentation reconciliation only. It does not close Stage 0/1, start Admin/CMS/database work, authorize application changes, or approve production merge/deployment.
