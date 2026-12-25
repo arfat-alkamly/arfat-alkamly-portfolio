@@ -179,3 +179,65 @@ The following values are present in the inspected source. They are recorded as i
 - This pass maps source strings and semantics only. It does not confirm contrast, image crop, loading behavior, responsive layout, actual screen-reader output, or image pixel contents.
 
 **No image, alt attribute, caption, credential record, public copy, or application source was changed.**
+
+
+## 11. Raw SHA-256 integrity manifest — 2026-12-25
+
+**Completed:** raw SHA-256 values were computed from the exact binary file bytes retrieved from the GitHub Contents API in base64 form and decoded before hashing. These values are not Git blob IDs. Byte counts were checked against the inventory's recorded sizes. The manifest covers all 29 unique media assets listed in Sections 3–6; duplicate staging copies are excluded because they share the exact Git blob objects already represented by the public workshop assets.
+
+| Repository path | Raw bytes | SHA-256 |
+|---|---:|---|
+| `public/images/arfat-alkamali.jpg` | 7,172 | `8e0df73304c0a283124b2a54ebc6008b7594a1e30124c41f877cc01e573958c7` |
+| `public/images/mohammad-ghaleb-alaosimi.png` | 42,560 | `4b32a88dbf7f5985de21bee73fcbd3fa39fd7d2657fc221bdaae2a9fd4e347c8` |
+| `app/icon.svg` | 380 | `b75ce22cfdad145f461cbdbdde39de69ceaa80aade7d16de693e32905bb38bf5` |
+| `public/projects/photos/cryptolab-pro.jpg` | 285,049 | `71688bc030e303b54064ec265173205d299e5a2665ff75b03037235158f5b43e` |
+| `public/projects/photos/academic-os.jpg` | 321,355 | `c62e5a5b765553c5b1e4af387eaad88b47b07e71022e5557e41962796d57561f` |
+| `public/projects/photos/crypto-master-enterprise.jpg` | 169,128 | `23d0f453ed2dec215b68c1e0687330c08e675eafe0f694bab1dd17952dbeb001` |
+| `public/projects/photos/virtual-pentesting-lab.jpg` | 165,278 | `1eb0b2b264344664c3cfd5cf5ae7386ae71ae68ae7f1ac265e18fc3acbc12119` |
+| `public/projects/photos/vulnerability-research-lab.jpg` | 209,418 | `de4e0032f9902ff986a011da0dbede9bd46f2ebed41b2d4121f4038d51a717a4` |
+| `public/projects/photos/network-security-projects.jpg` | 284,100 | `d320c0cf25587ea3f4d9e06f058233692b7dc47dfa81ff0f519d707611d21903` |
+| `public/projects/photos/cybersecurity-portfolio.jpg` | 124,019 | `37044b056b3568ec9267f30f2ec38a52a592c9b30f0760261babd55d71bc1f03` |
+| `public/projects/photos/tourism-platform.jpg` | 246,450 | `5f84e73fcc8665500058c07dcf108c4a28fd4bb4fe829667ab0deaea31060666` |
+| `public/certificates/previews/Screenshot_٢٠٢٦١١٠٤-٠٢٤٤٣٢_(1).png` | 382,144 | `8d37d5d4a0eb2fc7c9d7efe1eaf619109cddd67a45c9bfabf73f1bc6d6c5d3cb` |
+| `public/certificates/previews/Screenshot_٢٠٢٦١١٠٤-٠٢٤٥١٤_(1).png` | 420,356 | `b1995bcad26e370293edc98821e7a0439d09a0ec90912a2228697577592d6f9e` |
+| `public/certificates/previews/Screenshot_٢٠٢٦١١٠٤-٠٢٤٥٢٦_(1).png` | 398,298 | `dbb44bd93145c04790b7a4f2f118f878a853438683c6c39aefe118dc56b439ea` |
+| `public/certificates/previews/Screenshot_٢٠٢٦١١٠٤-٠٢٤٦٣١_(1).png` | 397,211 | `621dcfa8b22e4d73d6bbaa6790d253ed94d7e5da94e9824a1af857f0e985ec84` |
+| `public/certificates/previews/Screenshot_٢٠٢٦١١٠٤-٠٢٤٦٥٣_(1).png` | 429,982 | `355ac8a17be1862348111a9d019db2652ca620f85edad17e0345096c8854f590` |
+| `public/certificates/previews/Screenshot_٢٠٢٦١١٠٤-٠٢٤٧١٢_(1).png` | 350,900 | `9614a7b5847f11d1f416d8de7da0a39d645d18197df4f55f7f68d820c55c6f47` |
+| `public/certificates/previews/Screenshot_٢٠٢٦١١٠٤-٠٢٤٧٢٧_(1).png` | 408,575 | `83a012e32b2456bd8cf2effc6f4df9dcd0d2f70d697d72a2d1a5ff23f4d59db6` |
+| `public/certificates/previews/Screenshot_٢٠٢٦١١٠٤-٠٢٤٧٤٦_(1).png` | 388,282 | `b47d2820a8963e1cd0e2a3bd72fabdc505ffa0f561be12167d0fd2bc074b4a09` |
+| `public/certificates/previews/Screenshot_٢٠٢٦١١٠٤-٠٢٤٩٠٩_(1).png` | 355,271 | `0edaf26830d3dec79dcf4002d8e08059f11c289e66d48ce079bdde511313e15d` |
+| `public/certificates/shiraa-2026/workshop-01-ai-real-world-problems.png` | 276,612 | `3c8437427e20f908b2ae8eb46312b0b3325fd40de7afce08925f19ef935dffee` |
+| `public/certificates/shiraa-2026/workshop-02-age-of-ai-agents.png` | 267,407 | `2bc23d94998eb82b9e617ad2e0f073636feda8e0aa64aedf1513cf9bf68f13ee` |
+| `public/certificates/shiraa-2026/workshop-03-smart-automation-ai-agents.png` | 273,559 | `540ca05de52c38f65917a153db4181e9a751e8b6a4f5e826454f8ff13b89accf` |
+| `public/certificates/shiraa-2026/workshop-04-risk-management.png` | 275,959 | `c23295b817c2bf977e35a9266a2f687513748d9cfb93046f584370cf70394e73` |
+| `public/certificates/shiraa-2026/workshop-05-programming-languages.png` | 276,157 | `751843fef5dce1335004a3231d52a7e561ba48b45195a493ecb8a8abcd2a17c1` |
+| `public/certificates/shiraa-2026/workshop-06-vibe-coding.png` | 270,095 | `7ea65db277b0400ac14e8ae1f81d2bffa2399e7b16f67416567ef4e99afcd295` |
+| `public/certificates/shiraa-2026/workshop-07-ai-cybersecurity.png` | 273,779 | `67ea218f44e1071dc205ee8e028ce8acfb59d6534ada1743ef4df6667b833837` |
+| `public/certificates/shiraa-2026/workshop-08-sales-360.png` | 272,019 | `1691dd8f978c144b1bec3235925b7b877604ddf1bc0b8d661d764ca5460aa8e5` |
+| `public/projects/project-artwork.svg` | 7,517 | `ccf7c68db10bb5bc63513718e12528f1bc38f8bcb216af2e1fd751673aca188c` |
+
+**Integrity note:** this manifest establishes a reproducible byte-level baseline for the exact integration-branch assets retrieved on this date. Recompute after any asset replacement or optimization. A matching SHA-256 indicates byte identity with this baseline; it does not establish ownership, licence, authenticity of certificate claims, or that the asset is currently rendered.
+
+## 12. Source, creator, licence and permission register — evidence status
+
+| Asset family | Evidence currently present in repository | Still required before rights metadata can be marked complete |
+|---|---|---|
+| Owner portrait | Repository identifies the image as the owner's profile image; the same asset is used in Home, About and EduNivora founder profile source. | Record original creator/source and confirm public-display permission/ownership record; do not alter the portrait or identity. |
+| EduNivora co-founder portrait | Repository identifies the depicted person by name and uses the image on the co-founder profile. | Confirm the co-founder's permission for public display and record original creator/source. |
+| Eight project-card photographs | `public/projects/photos/SOURCES.md` records Unsplash as source and the exact eight photo IDs; it explicitly says these are illustrative editorial photos, not product screenshots. | Capture each exact Unsplash photo-page URL, photographer/creator, retrieval date, applicable licence/version and attribution obligations. Do not infer photographer identity or page URL from the photo ID. |
+| Nine professional credential previews | Canonical credential records map every preview path to a stable credential slug, issuer and credential record; source contains Credly verification URLs for the eight badge-backed records where provided. | Record owner-provided source/acquisition context and issuer/credential verification reference per item; distinguish display of a personal certificate image from any claim that the portfolio is an issuer-authorized certificate host. |
+| Eight SHIRAA workshop certificates | Canonical credential records map each file to a workshop slug, issuer label (Educational Master Central), date and gallery entry; repository describes them as original certificate images. | Record owner-provided source/acquisition context and any issuer/organizer display conditions. Do not infer a broader licence from possession of a certificate. |
+| Project artwork SVG | Exact repository asset and consuming visual contexts are identified; artwork is treated as decorative. | Record creator, creation source, any third-party elements and applicable licence/permission. |
+| Site icon | Exact repository path and blob identity recorded. | Record whether it is owner-created, commissioned, or based on third-party artwork and document the applicable permission/licence. |
+
+### 12.1 Governance rules
+
+- Rights metadata is incomplete until source/creator and permission/licence are evidenced; a missing field is not a reason to remove or downgrade an existing asset.
+- Public display of an owner's personal certificate does not imply that the issuer endorses the website or grants a general redistribution licence.
+- The EduNivora co-founder portrait must not be treated as cleared solely because it is present in the repository.
+- The Unsplash source note is useful provenance but is not a substitute for per-photo creator/page/licence evidence.
+- No rights statement, licence badge, photographer credit, or permission claim may be added to public pages until its evidence is recorded.
+- Raw SHA-256 checksums are integrity metadata only and must not be presented as proof of rights or authenticity.
+
+**This update is documentation-only.** No image, code, project claim, alt text, page, route, or deployment was changed.
