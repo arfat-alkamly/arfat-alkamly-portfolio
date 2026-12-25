@@ -416,7 +416,7 @@ For PR #62 head `1ca4baf3d1d936626968ef93413d86a7d54e167a`:
 
 **Task:** extend the public media inventory from repository-path and Git-blob identification to byte-level integrity and an explicit rights-evidence register.
 
-**Completed on `integration/dipep-public-site-2026-12-25`:**
+**Completed on `integration/dipep-public-site-2026-12`:**
 - Retrieved the exact bytes of all 29 unique tracked media assets from the GitHub Contents API (base64 representation), decoded the bytes, and computed SHA-256 for each file.
 - Added a 29-entry raw SHA-256 manifest with byte counts to `docs/dipep/PUBLIC-MEDIA-ASSET-INVENTORY.md`.
 - Kept raw SHA-256 values distinct from Git blob IDs; no hash is described as proof of ownership, licence, issuer authenticity, or runtime use.
@@ -435,3 +435,27 @@ For PR #62 head `1ca4baf3d1d936626968ef93413d86a7d54e167a`:
 **Next bounded unit:** finish claim-family provenance mapping for credentials, skills, labs, research, EduNivora, Home, About and CV, using canonical source records and exact public evidence. Keep rights/permission questions separate from factual authorship and do not change public claims while evidence is incomplete.
 
 **Rollback:** documentation-only revert of the inventory/backlog commits. No application, asset or production rollback is required.
+
+
+## 14. Public claim provenance map — source-inspection unit, 2026-12-25
+
+**Task:** establish a canonical source-to-surface map for the public factual content families and preserve the evidence class of each claim.
+
+**Completed:**
+- Created `docs/dipep/PUBLIC-CLAIM-PROVENANCE-REGISTER.md`.
+- Mapped canonical source families and bilingual consumers for standard projects, credentials/workshops, skills, CV skill selection, labs, research proposals, EduNivora, Home, About and CV.
+- Recorded the distinctions between owner-declared skills, curated CV selections, lab pathways/expected outputs, research proposals/expected outcomes, third-party credential verification links, and institutional/public partnership statements.
+- Preserved the eight-label CV skill crosswalk as an editorial decision; did not rewrite the CV or skills directory.
+- Recorded the 13 research proposals as personal research concepts with proposed methods and expected outcomes; personal-program status is not represented as university or publication approval.
+- Preserved EduNivora repository visibility distinctions and separated the public equal-partnership statement from any unrecorded legal/equity claim.
+- Kept AEGIS-TITAN excluded from internal source inspection and technical provenance work under its separate visual-only boundary.
+
+**Source evidence inspected:** `data/credentials.ts`, `data/skills-directory.ts`, `data/labs-directory.ts`, `data/labs-directory.en.ts`, `data/research-proposals.ts`, `app/research/page.tsx`, `app/research/ResearchPageEnglish.tsx`, `app/organizations/edunivora/page.tsx`, `app/skills/page.tsx`, `app/labs/page.tsx`, `app/credentials/page.tsx`, `app/about/page.tsx`, bilingual About components, Home components, and `app/cv/page.tsx`. Standard project catalog references remain in the existing project documentation; AEGIS-TITAN internals were not used.
+
+**Not changed:** no application source, public copy, data record, project status, skill level, lab status, research status, EduNivora statement, CV selection, image or deployment.
+
+**Still open:** owner/editorial decisions for eight CV skill labels; academic/leadership evidence if expanded; external current status of credential verification links; certificate acquisition/display conditions; lab/research milestone evidence; partner-approved expansion of EduNivora claims; and the project README branch/report mismatches already recorded in the showcase plan.
+
+**Validation:** source inspection and documentation only. No build, tests, CI, browser, Preview, production or accessibility verification was performed.
+
+**Next bounded unit:** assemble the owner-decision and authoritative-evidence matrix for the open items, then proceed to the planned bilingual rendered validation only after the validation pause is lifted.
