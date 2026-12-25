@@ -84,7 +84,115 @@ Before an asset is committed:
 4. Clear visual-concept disclaimer.
 5. No technical sections, technology badges, architecture, diagrams, project screenshots, or links implying public access to private materials.
 
-## 7. Approval checklist
+## 7. Visual page specification
+
+This section defines the public-facing presentation only. It is not a technical design, system diagram, or description of the project itself.
+
+### 7.1 Page sequence
+
+1. **Opening / hero**
+   - Large, unmistakable AEGIS-TITAN wordmark.
+   - One approved non-technical statement, if supplied.
+   - A single dominant [Concept] artwork.
+   - A subtle visual cue to continue into the gallery; no repository or technical CTA.
+
+2. **Visual gallery**
+   - A small, curated set of independent [Concept] artworks.
+   - Each artwork receives a short editorial caption and a visible [Concept] label.
+   - Keep captions descriptive of the artwork, not claims about real project capabilities or facilities.
+
+3. **Owner attribution**
+   - A concise owner credit using only approved public wording.
+   - Optional genuine owner portrait only after identity-fidelity review and explicit approval.
+   - Do not infer titles, roles, credentials, or ownership percentages.
+
+4. **Disclosure note**
+   - State clearly that the imagery is conceptual and does not depict the real system, its operation, or its internal environment.
+   - Keep the note readable and close to the visual content, not hidden in a footer-only legal notice.
+
+### 7.2 Visual hierarchy and behavior
+
+- The project name is the strongest typographic element.
+- Use generous negative space and a restrained palette; avoid crowded panels, decorative dashboards, fake terminal windows, and simulated system screens.
+- Use one dominant hero image rather than a collage of unrelated effects.
+- Gallery images should feel like one coherent visual collection while remaining individually understandable.
+- Motion, if used, must be subtle, non-essential, and never required to understand the page.
+- Avoid flashing, rapid zooms, aggressive parallax, or motion that competes with the content.
+- All essential information remains readable when motion is disabled.
+
+### 7.3 Responsive presentation
+
+- On narrow screens, preserve the project name, core artwork, concept label, and disclosure note without requiring horizontal scrolling.
+- Crop images deliberately for portrait and landscape viewports; never stretch artwork or crop away the main emblem.
+- Keep captions and attribution readable at small sizes.
+- Ensure Arabic and English layouts retain equivalent content hierarchy and visual quality.
+
+### 7.4 Accessibility and content clarity
+
+- Provide meaningful Arabic and English alternative text for informative artwork; use empty alternative text only for purely decorative imagery.
+- Maintain readable contrast for all text and labels.
+- Do not place essential wording only inside generated artwork.
+- Keep [Concept] labels visible against every image background.
+- Ensure the disclosure statement is available as selectable page text in both locales.
+- Respect reduced-motion preferences and preserve keyboard-accessible navigation.
+
+## 8. Asset delivery and review specification
+
+### 8.1 Required manifest fields
+
+For every final asset, record:
+
+| Field | Requirement |
+|---|---|
+| Asset ID | Stable identifier from the asset register |
+| Filename | Final, descriptive filename |
+| Classification | Always [Concept] for generated showcase artwork |
+| Intended placement | Hero, emblem, banner, gallery, or portrait editorial |
+| Locale | Arabic, English, or locale-neutral |
+| Format | Actual exported format |
+| Dimensions | Final pixel width × height |
+| File size | Actual exported size |
+| Alternative text | Approved AR and EN text |
+| Source | Independently generated artwork or approved original portrait |
+| Checksum | Record when available after final export |
+| Review state | Draft, review required, approved, or rejected |
+| Approval reference | Owner decision/date when approved |
+
+### 8.2 Review gates
+
+**Gate A — Creative review**
+- Composition, visual coherence, palette, typography, and overall quality.
+- No accidental text, symbols, or visual elements that resemble technical screens or diagrams.
+- No misleading implication that the artwork depicts a real environment.
+
+**Gate B — Disclosure review**
+- Confirm the asset was created independently of project internals.
+- Confirm the [Concept] classification is visible and accurate.
+- Reject any image that appears to reveal or reconstruct private project details.
+
+**Gate C — Identity review (portrait only)**
+- Compare against the approved original portrait.
+- Preserve the exact person's facial identity, proportions, expression, and defining features.
+- Permit only non-identity edits such as lighting, color, background, crop, and composition.
+- Reject any altered, substituted, synthetic, or lookalike face.
+
+**Gate D — Publication readiness**
+- Confirm owner approval, final export, alt text, dimensions, file size, and checksum where available.
+- Confirm the final asset is the exact reviewed version.
+- No asset moves to an approved/public state based on a draft preview alone.
+
+### 8.3 File naming convention
+
+Use a consistent, descriptive naming pattern without embedding private project information:
+
+`aegis-titan-[asset-purpose]-[locale]-[variant].[format]`
+
+Examples are naming patterns only, not confirmation that those files exist:
+- `aegis-titan-hero-neutral-v1.webp`
+- `aegis-titan-gallery-en-v1.webp`
+- `aegis-titan-gallery-ar-v1.webp`
+
+## 9. Approval checklist
 
 - [ ] Owner-approved English description.
 - [ ] Owner-approved Arabic description.
@@ -95,7 +203,10 @@ Before an asset is committed:
 - [ ] No technical or reconstructive disclosure.
 - [ ] No public link that implies access to private project contents.
 - [ ] Responsive, accessible presentation approved before implementation.
+- [ ] Asset manifest completed for every final image.
+- [ ] Final exports match the exact previews approved by the owner.
 
-## 8. Change log
+## 10. Change log
 
 - **2026-12-25:** Initial bilingual visual-showcase content framework and asset register created. No project internals were inspected or used. The initial hero is recorded as a conversation preview only and has not been committed as an image asset.
+- **2026-12-25:** Added a non-technical page sequence, responsive and accessibility expectations, asset delivery metadata, review gates, and file-naming guidance. No project internals were accessed or used.
