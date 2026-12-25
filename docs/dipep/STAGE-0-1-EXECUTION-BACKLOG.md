@@ -343,3 +343,29 @@ Mapped all nine current `data/projects.ts` records to their stated owner contrib
 No project record, public description, contribution statement, lifecycle status, repository link or application source was changed. The mapping is documentation/source inspection only.
 
 **Next:** continue claim-family mapping for credentials, skills, labs, research, EduNivora, Home, About and CV; then complete rights metadata and raw media checksums.
+
+## 11. Adjacent governed workstream — project showcase documentation (2026-12-25)
+
+> This is a separately tracked DIPEP documentation workstream. It is not a Stage 0/1 closure claim and does not authorize public-page implementation, merge, or release.
+
+### Task: AEGIS-TITAN visual-only showcase documentation
+
+- **Task ID:** DIPEP-SHOWCASE-AEGIS-001
+- **Objective:** prepare a public-safe, non-technical visual showcase specification and asset governance record, without inspecting or using any internal AEGIS-TITAN project material.
+- **Tracking PR:** [#62](https://github.com/arfat-alkamly/arfat-alkamly-portfolio/pull/62)
+- **Working branch:** `docs/projects-documentation-plan-2026-12`
+- **Target branch:** `integration/dipep-public-site-2026-12`
+- **Primary document:** `docs/dipep/AEGIS-TITAN-VISUAL-SHOWCASE.md`
+- **Parent plan:** `docs/dipep/PROJECTS_DOCUMENTATION_AND_SHOWCASE_PLAN.md`
+- **Current state:** Documentation expanded and committed; PR remains open and unmerged. Latest verified head at this record: `06e3a5110dea86cbfe487e5ef9eec487bf6248fc`.
+- **Completed:** bilingual content framework with owner-input placeholders; visual-only disclosure boundary; page sequence and presentation rules; responsive/accessibility requirements; six-item visual asset register; asset metadata and delivery requirements; creative, disclosure, identity and publication review gates.
+- **Pending owner input:** approved non-technical Arabic/English description and public attribution wording.
+- **Pending asset work:** review the existing hero preview; create/review remaining independent [Concept] artwork; portrait work must preserve the owner's exact original identity and requires explicit identity-fidelity review.
+- **Not done:** no image asset has been committed; no AEGIS-TITAN internal material or repository was inspected or used; no showcase page or application code was implemented; no merge, deployment or production change occurred.
+- **Acceptance:** owner approves public wording and attribution; every final asset is reviewed and classified [Concept]; all manifest fields and disclosure checks are complete; implementation is separately authorized; PR is reviewed and merged only with explicit approval.
+- **Parallelism / isolation:** keep this work on its documentation branch/PR. Do not mix it into Stage 0/1 application tasks or access the AEGIS-TITAN repository. The visual-only restriction overrides generic project-documentation instructions.
+- **Rollback:** revert the documentation PR/commit only; no application or production rollback is involved.
+- **Validation evidence:** GitHub file reread and PR changed-file listing only. No application build, tests, browser, preview, CI, or production validation is claimed.
+
+**Tracking rule:** carry this task in the central DIPEP backlog as a separate governed workstream until owner wording, visual assets, and approval gates are complete. Do not mark it as publicly implemented or accepted merely because its documentation is complete.
+
