@@ -400,4 +400,13 @@ Compared the current canonical project records with the README and repository de
 **No project README, public project record, repository URL, code, or asset was changed.** These are source discrepancies and owner-decision items, not assumed defects. AEGIS-TITAN was not accessed.
 
 **Next:** obtain owner direction on the canonical branch for Academic OS and CyberKey Suite Enterprise, and map the Vulnerability Research Lab project summary to its intended report(s). Keep the existing public copy intact pending those decisions.
+### PR validation snapshot — 2026-12-25
+
+For PR #62 head `1ca4baf3d1d936626968ef93413d86a7d54e167a`:
+- GitHub reports the PR as mergeable at the latest status read, with mergeable state `unstable`.
+- Two Vercel commit statuses are failing with the exact reason **“Deployment rate limited — retry in 24 hours.”** The contexts are `Vercel – arfat` and `Vercel – dipep-admin`.
+- The GitHub Checks API reports zero check runs for this commit.
+- These statuses indicate a deployment rate limit, not a reported application build/test assertion. No build or test run was performed as part of this documentation task.
+- Do not describe the PR as fully green. Recheck the statuses after the rate-limit window or use the repository's approved docs-only validation path before merge.
+
 
