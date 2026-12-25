@@ -410,3 +410,28 @@ For PR #62 head `1ca4baf3d1d936626968ef93413d86a7d54e167a`:
 - Do not describe the PR as fully green. Recheck the statuses after the rate-limit window or use the repository's approved docs-only validation path before merge.
 
 
+
+
+## 13. Public media integrity and rights evidence — completed source/documentation unit, 2026-12-25
+
+**Task:** extend the public media inventory from repository-path and Git-blob identification to byte-level integrity and an explicit rights-evidence register.
+
+**Completed on `integration/dipep-public-site-2026-12-25`:**
+- Retrieved the exact bytes of all 29 unique tracked media assets from the GitHub Contents API (base64 representation), decoded the bytes, and computed SHA-256 for each file.
+- Added a 29-entry raw SHA-256 manifest with byte counts to `docs/dipep/PUBLIC-MEDIA-ASSET-INVENTORY.md`.
+- Kept raw SHA-256 values distinct from Git blob IDs; no hash is described as proof of ownership, licence, issuer authenticity, or runtime use.
+- Added a source/creator/licence/permission evidence matrix for the owner portrait, EduNivora co-founder portrait, eight Unsplash project photographs, nine professional credential previews, eight SHIRAA workshop certificates, project artwork, and site icon.
+- Preserved all assets and existing public content. The inventory explicitly prevents unsupported photographer credits, licence claims, issuer endorsements, or permission claims.
+
+**Evidence:** all 29 files were fetched from the named integration branch; decoded byte lengths match the existing inventory's recorded sizes; SHA-256 values are recorded per exact repository path in the inventory. The inventory update commit is `69b4b651af131174187fc2f3da3c678e15d70670`.
+
+**Not completed / not claimed:**
+- Per-photo Unsplash creator/page/licence evidence is still not recorded.
+- Owner/co-founder portrait original-source and permission records remain to be confirmed.
+- Credential and SHIRAA certificate acquisition/issuer display conditions remain evidence items.
+- Project artwork and site icon creator/source/licence remain unrecorded.
+- No browser rendering, accessibility, build, tests, CI, Preview, production or deployment verification was performed.
+
+**Next bounded unit:** finish claim-family provenance mapping for credentials, skills, labs, research, EduNivora, Home, About and CV, using canonical source records and exact public evidence. Keep rights/permission questions separate from factual authorship and do not change public claims while evidence is incomplete.
+
+**Rollback:** documentation-only revert of the inventory/backlog commits. No application, asset or production rollback is required.
