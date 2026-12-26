@@ -1,5 +1,5 @@
-import worker from "../src/worker/index";
-import type { Env } from "../src/worker/index";
+import worker from "../src/worker/index.ts";
+import type { Env } from "../src/worker/index.ts";
 
 type HeaderValue = string | string[] | undefined;
 type IncomingRequest = AsyncIterable<Uint8Array | string> & {
