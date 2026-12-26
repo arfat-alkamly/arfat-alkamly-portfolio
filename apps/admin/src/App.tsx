@@ -138,7 +138,7 @@ export default function App() {
     setError("");
     if (!email.trim()) { setError("EMAIL_REQUIRED"); return; }
     try {
-      const result = await (authClient as any).emailOtp.sendVerificationOtp({ email: email.trim(), type: "email-verification" });
+      const result = await authClient.sendVerificationEmail({ email: email.trim(), callbackURL: window.location.origin + "/" });
       if (result?.error) {
         const code = typeof result.error.code === "string" ? result.error.code : "AUTH_REQUEST_FAILED";
         const status = typeof result.error.status === "number" ? result.error.status : undefined;
