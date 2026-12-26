@@ -1,4 +1,4 @@
-import worker from "../src/worker/index";
+import worker from "../server-dist/index.js";
 import type { Env } from "../src/worker/index";
 
 type HeaderValue = string | string[] | undefined;
