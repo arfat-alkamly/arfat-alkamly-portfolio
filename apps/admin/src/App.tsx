@@ -138,22 +138,48 @@ export default function App() {
     setError("");
     if (!email.trim()) { setError("EMAIL_REQUIRED"); return; }
     try {
-      await (authClient as any).emailOtp.sendVerificationOtp({ email: email.trim(), type: "email-verification" });
+      const result = await (authClient as any).emailOtp.sendVerificationOtp({ email: email.trim(), type: "email-verification" });
+      if (result?.error) {
+        const code = typeof result.error.code === "string" ? result.error.code : "AUTH_REQUEST_FAILED";
+        const status = typeof result.error.status === "number" ? result.error.status : undefined;
+        console.warn("[auth]", { code: "OTP_SEND_FAILED", providerCode: code, status });
+        setError(`VERIFICATION_FAILED:${code}${status ? `_HTTP_${status}` : ""}`);
+        return;
+      }
       setVerificationMode(true);
       setError("VERIFICATION_SENT");
-    } catch { setError("VERIFICATION_FAILED"); }
+    } catch (cause) {
+      const failure = cause as { code?: unknown; status?: unknown };
+      const code = typeof failure?.code === "string" ? failure.code : "AUTH_REQUEST_FAILED";
+      const status = typeof failure?.status === "number" ? failure.status : undefined;
+      console.warn("[auth]", { code: "OTP_SEND_FAILED", providerCode: code, status });
+      setError(`VERIFICATION_FAILED:${code}${status ? `_HTTP_${status}` : ""}`);
+    }
   }
 
   async function verifyOwnerEmail() {
     setError("");
     if (!email.trim() || !verificationCode.trim()) { setError("VERIFICATION_FAILED"); return; }
     try {
-      await (authClient as any).emailOtp.verifyEmail({ email: email.trim(), otp: verificationCode.trim() });
+      const result = await (authClient as any).emailOtp.verifyEmail({ email: email.trim(), otp: verificationCode.trim() });
+      if (result?.error) {
+        const code = typeof result.error.code === "string" ? result.error.code : "OTP_VERIFICATION_FAILED";
+        const status = typeof result.error.status === "number" ? result.error.status : undefined;
+        console.warn("[auth]", { code: "OTP_VERIFY_FAILED", providerCode: code, status });
+        setError(`VERIFICATION_FAILED:${code}${status ? `_HTTP_${status}` : ""}`);
+        return;
+      }
       setVerificationMode(false);
       setVerificationCode("");
       await refreshOwner();
       setError("EMAIL_VERIFIED");
-    } catch { setError("VERIFICATION_FAILED"); }
+    } catch (cause) {
+      const failure = cause as { code?: unknown; status?: unknown };
+      const code = typeof failure?.code === "string" ? failure.code : "OTP_VERIFICATION_FAILED";
+      const status = typeof failure?.status === "number" ? failure.status : undefined;
+      console.warn("[auth]", { code: "OTP_VERIFY_FAILED", providerCode: code, status });
+      setError(`VERIFICATION_FAILED:${code}${status ? `_HTTP_${status}` : ""}`);
+    }
   }
 
   async function requestPasswordReset() {
@@ -245,7 +271,7 @@ export default function App() {
       <form onSubmit={signIn}>
         <label htmlFor="email">{t.email}</label><input id="email" type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)}/>
         <label htmlFor="password">{t.password}</label><input id="password" type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)}/>
-        {error && <div className="error" role="status">{error==="OWNER_FORBIDDEN"||error==="OWNER_NOT_PROVISIONED"?t.denied:error==="INVALID_CREDENTIALS"?t.invalidCredentials:error==="INVALID_ORIGIN"?t.invalidOrigin:error==="SESSION_MISSING"?t.sessionMissing:error==="EMAIL_NOT_VERIFIED"||error==="VERIFY_REQUIRED"?t.verifyRequired:error==="LOGIN_LOCKED"?t.loginLocked:error==="RESET_SENT"?t.resetSent:error==="RESET_SUCCESS"?t.resetSuccess:error==="EMAIL_VERIFIED"?t.emailVerified:error==="VERIFICATION_SENT"?t.verificationSent:error==="VERIFICATION_FAILED"?t.verificationError:error==="EMAIL_REQUIRED"?(locale==="ar"?"أدخل البريد الإلكتروني أولًا.":"Enter your email address first."):t.error}</div>}
+        {error && <div className="error" role="status">{error==="OWNER_FORBIDDEN"||error==="OWNER_NOT_PROVISIONED"?t.denied:error==="INVALID_CREDENTIALS"?t.invalidCredentials:error==="INVALID_ORIGIN"?t.invalidOrigin:error==="SESSION_MISSING"?t.sessionMissing:error==="EMAIL_NOT_VERIFIED"||error==="VERIFY_REQUIRED"?t.verifyRequired:error==="LOGIN_LOCKED"?t.loginLocked:error==="RESET_SENT"?t.resetSent:error==="RESET_SUCCESS"?t.resetSuccess:error==="EMAIL_VERIFIED"?t.emailVerified:error==="VERIFICATION_SENT"?t.verificationSent:error.startsWith("VERIFICATION_FAILED:")?`${t.verificationError} (${error.slice("VERIFICATION_FAILED:".length)})`:error==="VERIFICATION_FAILED"?t.verificationError:error==="EMAIL_REQUIRED"?(locale==="ar"?"أدخل البريد الإلكتروني أولًا.":"Enter your email address first."):t.error}</div>}
         <button className="submit" disabled={submitting}>{submitting?t.loading:t.login}</button>
         <button type="button" className="forgot-password" onClick={()=>void sendVerificationCode()}>{t.sendVerification}</button>
         <button type="button" className="forgot-password" onClick={()=>void requestPasswordReset()}>{t.forgot}</button>
