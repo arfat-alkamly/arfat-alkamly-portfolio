@@ -13,7 +13,11 @@ const labels = {
     hint:"سجّل الدخول إلى مساحة إدارة هويتك الرقمية.", email:"البريد الإلكتروني",
     password:"كلمة المرور", login:"تسجيل الدخول", loading:"جارٍ تسجيل الدخول...",
     ownerOnly:"الدخول مخصص لمالك المنصة فقط. التسجيل العام مغلق.",
-    denied:"تعذر اعتماد حساب المالك. أكمل توثيق البريد الإلكتروني وتأكد من تطابق حساب الدخول مع صلاحية المالك.",
+    denied:"حساب الدخول غير مخوّل للوصول إلى لوحة الإدارة. تحقق من صلاحية المالك.",
+    invalidCredentials:"البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+    invalidOrigin:"تم رفض الطلب بسبب مصدر اتصال غير مسموح.",
+    sessionMissing:"انتهت الجلسة أو لم توجد جلسة صالحة. سجّل الدخول مجددًا.",
+    emailNotVerified:"يجب توثيق البريد الإلكتروني أولًا. أرسل رمز تحقق إلى بريدك.",
     error:"تعذر تسجيل الدخول. تحقق من البيانات وحاول مجددًا.", dashboard:"لوحة التحكم",
     welcome:"مرحبًا", overview:"نظرة عامة", total:"إجمالي السجلات", published:"منشور",
     drafts:"مسودات", archived:"مؤرشف", system:"حالة المنصة", auth:"المصادقة مهيأة",
@@ -39,7 +43,11 @@ const labels = {
     hint:"Sign in to manage your professional digital identity.", email:"Email address",
     password:"Password", login:"Sign in", loading:"Signing in...",
     ownerOnly:"Access is restricted to the platform owner. Public registration is disabled.",
-    denied:"The owner session could not be authorized. Verify your email and ensure the signed-in account matches the active owner record.",
+    denied:"This account is not authorized to access the administration portal.",
+    invalidCredentials:"The email address or password is incorrect.",
+    invalidOrigin:"The request was rejected because its origin is not allowed.",
+    sessionMissing:"The session is missing or invalid. Please sign in again.",
+    emailNotVerified:"Verify your email address first. Send a verification code to your inbox.",
     error:"Sign-in failed. Check your details and try again.", dashboard:"Dashboard",
     welcome:"Welcome", overview:"Overview", total:"Total records", published:"Published",
     drafts:"Drafts", archived:"Archived", system:"Platform status",
@@ -102,8 +110,13 @@ export default function App() {
     const [me,stats] = await Promise.all([
       fetch("/api/admin/me",{headers}), fetch("/api/admin/overview",{headers})
     ]);
-    if (me.status===403 || stats.status===403) { setError("OWNER_NOT_PROVISIONED"); setOwner(null); return; }
-    if (!me.ok || !stats.ok) throw new Error("ADMIN_API_UNAVAILABLE");
+    if (!me.ok || !stats.ok) {
+      const failed = !me.ok ? me : stats;
+      const body = await failed.clone().json().catch(()=>null) as {code?:string;error?:string}|null;
+      setError(body?.code ?? (failed.status===403 ? "OWNER_FORBIDDEN" : "SESSION_MISSING"));
+      setOwner(null);
+      return;
+    }
     const current = await me.json() as {owner:Overview["owner"]};
     setOwner(current.owner);
     setOverview(await stats.json() as Overview);
@@ -184,16 +197,21 @@ export default function App() {
           setError("LOGIN_LOCKED");
           return;
         }
-        if (authError.status === 403) {
+        const code = String(authError.code ?? "");
+        if (code === "EMAIL_NOT_VERIFIED" || authError.status === 403 && /EMAIL_NOT_VERIFIED/i.test(authError.message ?? "")) {
           setVerificationMode(true);
-          setError("VERIFY_REQUIRED");
+          setError("EMAIL_NOT_VERIFIED");
           return;
         }
-        throw new Error(authError.message || "SIGN_IN_FAILED");
+        if (code === "INVALID_CREDENTIALS") { setError("INVALID_CREDENTIALS"); return; }
+        if (code === "INVALID_ORIGIN") { setError("INVALID_ORIGIN"); return; }
+        if (code === "OWNER_FORBIDDEN") { setError("OWNER_FORBIDDEN"); return; }
+        throw new Error(code || authError.message || "SIGN_IN_FAILED");
       }
       await refreshOwner();
     } catch (reason) {
-      setError(reason instanceof Error && reason.message==="OWNER_NOT_PROVISIONED" ? "OWNER_NOT_PROVISIONED" : "SIGN_IN_FAILED");
+      const code = reason instanceof Error ? reason.message : "SIGN_IN_FAILED";
+      setError(["INVALID_CREDENTIALS","INVALID_ORIGIN","EMAIL_NOT_VERIFIED","OWNER_FORBIDDEN","SESSION_MISSING"].includes(code) ? code : "SIGN_IN_FAILED");
     } finally { setSubmitting(false); }
   }
 
@@ -225,7 +243,7 @@ export default function App() {
       <form onSubmit={signIn}>
         <label htmlFor="email">{t.email}</label><input id="email" type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)}/>
         <label htmlFor="password">{t.password}</label><input id="password" type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)}/>
-        {error && <div className="error" role="status">{error==="OWNER_NOT_PROVISIONED"?t.denied:error==="LOGIN_LOCKED"?t.loginLocked:error==="VERIFY_REQUIRED"?t.verifyRequired:error==="RESET_SENT"?t.resetSent:error==="RESET_SUCCESS"?t.resetSuccess:error==="EMAIL_VERIFIED"?t.emailVerified:error==="VERIFICATION_SENT"?t.verificationSent:error==="VERIFICATION_FAILED"?t.verificationError:error==="EMAIL_REQUIRED"?(locale==="ar"?"أدخل البريد الإلكتروني أولًا.":"Enter your email address first."):t.error}</div>}
+        {error && <div className="error" role="status">{error==="OWNER_FORBIDDEN"||error==="OWNER_NOT_PROVISIONED"?t.denied:error==="INVALID_CREDENTIALS"?t.invalidCredentials:error==="INVALID_ORIGIN"?t.invalidOrigin:error==="SESSION_MISSING"?t.sessionMissing:error==="EMAIL_NOT_VERIFIED"||error==="VERIFY_REQUIRED"?t.verifyRequired:error==="LOGIN_LOCKED"?t.loginLocked:error==="RESET_SENT"?t.resetSent:error==="RESET_SUCCESS"?t.resetSuccess:error==="EMAIL_VERIFIED"?t.emailVerified:error==="VERIFICATION_SENT"?t.verificationSent:error==="VERIFICATION_FAILED"?t.verificationError:error==="EMAIL_REQUIRED"?(locale==="ar"?"أدخل البريد الإلكتروني أولًا.":"Enter your email address first."):t.error}</div>}
         <button className="submit" disabled={submitting}>{submitting?t.loading:t.login}</button>
         <button type="button" className="forgot-password" onClick={()=>void sendVerificationCode()}>{t.sendVerification}</button>
         <button type="button" className="forgot-password" onClick={()=>void requestPasswordReset()}>{t.forgot}</button>
