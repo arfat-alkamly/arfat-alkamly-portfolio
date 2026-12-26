@@ -113,7 +113,9 @@ export default function App() {
     if (!me.ok || !stats.ok) {
       const failed = !me.ok ? me : stats;
       const body = await failed.clone().json().catch(()=>null) as {code?:string;error?:string}|null;
-      setError(body?.code ?? (failed.status===403 ? "OWNER_FORBIDDEN" : "SESSION_MISSING"));
+      const code = body?.code ?? (failed.status===403 ? "OWNER_FORBIDDEN" : "SESSION_MISSING");
+      if (code === "EMAIL_NOT_VERIFIED") setVerificationMode(true);
+      setError(code);
       setOwner(null);
       return;
     }
