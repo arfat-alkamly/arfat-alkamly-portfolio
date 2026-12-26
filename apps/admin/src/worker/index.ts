@@ -50,7 +50,10 @@ async function authProxy(request: Request, env: Env): Promise<Response> {
   if (!env.NEON_AUTH_BASE_URL || !env.DATABASE_URL) {
     return secure(json({ code: "AUTH_PROXY_NOT_CONFIGURED" }, 503));
   }
-  if (!sameOrigin(request)) return secure(json({ code: "ORIGIN_DENIED" }, 403));
+  if (!sameOrigin(request)) {
+    console.warn("[auth]", { code: "INVALID_ORIGIN", path: new URL(request.url).pathname });
+    return secure(json({ code: "INVALID_ORIGIN" }, 403));
+  }
 
   const url = new URL(request.url);
   const authPath = url.pathname.slice("/api/auth".length) || "/";
@@ -158,6 +161,19 @@ async function authProxy(request: Request, env: Env): Promise<Response> {
     }
   }
 
+  if (isPasswordSignIn && (upstream.status === 401 || upstream.status === 403)) {
+    const body = await upstream.clone().json().catch(() => null) as { code?: unknown; message?: unknown; error?: unknown } | null;
+    const upstreamCode = String(body?.code ?? body?.error ?? "");
+    const upstreamMessage = String(body?.message ?? "");
+    const isUnverified = upstream.status === 403
+      && /EMAIL_NOT_VERIFIED|email.*not.*verified|verify.*email/i.test(`${upstreamCode} ${upstreamMessage}`);
+    const code = upstream.status === 401 ? "INVALID_CREDENTIALS" : isUnverified ? "EMAIL_NOT_VERIFIED" : null;
+    if (code) {
+      console.warn("[auth]", { code, path: authPath, status: upstream.status });
+      return secure(json({ code }, code === "INVALID_CREDENTIALS" ? 401 : 403));
+    }
+  }
+
   return secure(new Response(upstream.body, {
     status: upstream.status,
     statusText: upstream.statusText,
@@ -175,7 +191,10 @@ async function requireOwner(request: Request, env: Env): Promise<Owner | Respons
     return json({ error: "ADMIN_PLATFORM_NOT_CONFIGURED" }, 503);
   }
   const authorization = request.headers.get("Authorization");
-  if (!authorization?.toLowerCase().startsWith("bearer ")) return json({ error: "UNAUTHENTICATED" }, 401);
+  if (!authorization?.toLowerCase().startsWith("bearer ")) {
+    console.warn("[auth]", { code: "SESSION_MISSING", path: new URL(request.url).pathname });
+    return json({ code: "SESSION_MISSING" }, 401);
+  }
 
   let payload;
   try {
@@ -188,13 +207,19 @@ async function requireOwner(request: Request, env: Env): Promise<Owner | Respons
     });
     payload = verified.payload;
   } catch {
-    return json({ error: "INVALID_SESSION" }, 401);
+    console.warn("[auth]", { code: "SESSION_MISSING", path: new URL(request.url).pathname, reason: "token_invalid" });
+    return json({ code: "SESSION_MISSING" }, 401);
   }
 
   const userId = typeof payload.sub === "string" ? payload.sub : "";
   const email = typeof payload.email === "string" ? payload.email.toLowerCase() : "";
-  if (!userId || !email || payload.emailVerified !== true || payload.banned === true) {
-    return json({ error: "FORBIDDEN" }, 403);
+  if (payload.emailVerified !== true) {
+    console.warn("[auth]", { code: "EMAIL_NOT_VERIFIED", path: new URL(request.url).pathname });
+    return json({ code: "EMAIL_NOT_VERIFIED" }, 403);
+  }
+  if (!userId || !email || payload.banned === true) {
+    console.warn("[auth]", { code: "OWNER_FORBIDDEN", path: new URL(request.url).pathname, reason: "identity_or_ban" });
+    return json({ code: "OWNER_FORBIDDEN" }, 403);
   }
 
   try {
@@ -204,10 +229,14 @@ async function requireOwner(request: Request, env: Env): Promise<Owner | Respons
     }).from(adminAccounts).where(and(
       eq(adminAccounts.authUserId, userId), eq(adminAccounts.status, "active")
     )).limit(1);
-    if (!row || row.email.toLowerCase() !== email) return json({ error: "OWNER_NOT_PROVISIONED" }, 403);
+    if (!row || row.email.toLowerCase() !== email) {
+      console.warn("[auth]", { code: "OWNER_FORBIDDEN", path: new URL(request.url).pathname, reason: "owner_record_mismatch" });
+      return json({ code: "OWNER_FORBIDDEN" }, 403);
+    }
     return { id: row.id, authUserId: row.authUserId, email: row.email, name: typeof payload.name === "string" ? payload.name : null };
   } catch {
-    return json({ error: "AUTHORIZATION_STORE_UNAVAILABLE" }, 503);
+    console.error("[auth]", { code: "OWNER_STORE_UNAVAILABLE", path: new URL(request.url).pathname });
+    return json({ code: "OWNER_STORE_UNAVAILABLE" }, 503);
   }
 }
 
