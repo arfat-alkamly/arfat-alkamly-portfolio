@@ -1,5 +1,6 @@
 import "server-only";
 import { neon } from "@neondatabase/serverless";
+import type { Project, ProjectCategory } from "../data/projects";
 
 export type CmsLocale = "ar" | "en";
 export type CmsContentType =
@@ -152,4 +153,40 @@ export function cmsStringArray(value: unknown, fallback: string[] = []): string[
   return Array.isArray(value) && value.every((item) => typeof item === "string")
     ? value
     : fallback;
+}
+
+export function toCmsProject(
+  record: CmsRecord,
+  previous: Project | undefined,
+  locale: CmsLocale
+): Project & { cmsManaged?: boolean } {
+  const payload = cmsObject(record.payload);
+  const body = cmsObject(record.body);
+  const categories: ProjectCategory[] = ["cyber-defense", "software", "academic"];
+  const category = categories.includes(payload.category as ProjectCategory)
+    ? payload.category as ProjectCategory
+    : previous?.category ?? "academic";
+  const stage = ["starting", "in-progress", "completed"].includes(String(payload.stage))
+    ? payload.stage as Project["stage"]
+    : previous?.stage;
+  const labelFallback = cmsString(payload[locale === "en" ? "labelEn" : "labelAr"], previous?.label ?? "");
+  const statusFallback = cmsString(payload[locale === "en" ? "statusEn" : "statusAr"], previous?.status ?? "");
+  const contributionFallback = cmsString(payload[locale === "en" ? "contributionEn" : "contribution"], previous?.contribution ?? "");
+  const updatedAt = record.updatedAt instanceof Date ? record.updatedAt.toISOString() : String(record.updatedAt);
+  return {
+    ...(previous ?? { slug: record.slug, name: record.title, category, label: "", summary: "", stack: [], status: "", contribution: "" }),
+    slug: record.slug,
+    name: record.title,
+    category,
+    label: cmsString(body.label, labelFallback),
+    summary: record.summary ?? previous?.summary ?? "",
+    stack: cmsStringArray(payload.stack, previous?.stack ?? []),
+    status: cmsString(body.status, statusFallback),
+    contribution: cmsString(body.contribution, contributionFallback),
+    repository: cmsString(payload.repository, previous?.repository),
+    featured: record.featured,
+    ...(stage ? { stage } : {}),
+    updatedAt,
+    cmsManaged: true
+  };
 }
