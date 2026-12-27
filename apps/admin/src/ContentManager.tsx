@@ -170,12 +170,14 @@ function defaultPayload(type:string):Record<string,unknown>{
 }
 const blank={contentType:"project",slug:"",ownershipBasis:"owner_owned",visibility:"owner_private",status:"draft",featured:false,sortOrder:0,titleAr:"",titleEn:"",summaryAr:"",summaryEn:"",bodyAr:"{}",bodyEn:"{}",payload:JSON.stringify(defaultPayload("project"),null,2)};
 
-export default function ContentManager({locale}:{locale:Locale}) {
+export default function ContentManager({locale,initialType="",createRequest=0}:{locale:Locale;initialType?:string;createRequest?:number}) {
  const t=text[locale];
  const [rows,setRows]=useState<Row[]>([]);
  const [loading,setLoading]=useState(true);
  const [search,setSearch]=useState("");
- const [typeFilter,setTypeFilter]=useState("");
+ const [typeFilter,setTypeFilter]=useState(initialType);
+ useEffect(()=>{setTypeFilter(initialType);},[initialType]);
+ useEffect(()=>{if(createRequest>0){setEditing(null);setForm({...blank,contentType:initialType||"project",payload:JSON.stringify(defaultPayload(initialType||"project"),null,2)});setShowForm(true);}},[createRequest]);
  const [statusFilter,setStatusFilter]=useState("");
  const [showForm,setShowForm]=useState(false);
  const [busy,setBusy]=useState(false);
