@@ -1,8 +1,15 @@
 import {siteUrl} from '../../lib/site';
-import {projects} from '../../data/projects';
-import {allCredentials} from '../../data/credentials';
+import {projects as staticProjects} from '../../data/projects';
+import {allCredentials as staticCredentials} from '../../data/credentials';
+import {getCmsCollection,mergeCmsBySlug,toCmsProject,toCmsCredential} from '../../lib/cms';
 
-const content = `# Arfat Alkamli
+export const revalidate = 60;
+
+export async function GET() {
+  const [projectCollection, credentialCollection] = await Promise.all([getCmsCollection('project','ar'),getCmsCollection('credential','ar')]);
+  const projects = mergeCmsBySlug(staticProjects,projectCollection,(record,previous)=>record.slug==='aegis-titan'?previous!:toCmsProject(record,previous,'ar'));
+  const allCredentials = mergeCmsBySlug(staticCredentials,credentialCollection,(record,previous)=>toCmsCredential(record,previous,'ar'));
+  const content = `# Arfat Alkamli
 
 > Official professional website of Arfat Abdullah Hussein AlKamli, a Cybersecurity and Networks student and software developer based in Yemen.
 
@@ -52,8 +59,6 @@ ${allCredentials.map((credential) => `- ${credential.titleEn}: ${siteUrl}/ar/cre
 
 Use the canonical page URLs above for citations. Treat project status and evidence according to each project's own page; do not infer production readiness or independent security validation where it is not stated.
 `;
-
-export function GET() {
   return new Response(content, {
     headers: {
       'Content-Type': 'text/plain; charset=utf-8',
