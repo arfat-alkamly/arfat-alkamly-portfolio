@@ -10,7 +10,7 @@ The administration application is an independent React/Vite SPA with a Vercel No
 - **Authentication:** The browser SDK connects directly to the development branch Neon Auth endpoint using the public `VITE_NEON_AUTH_URL` value. No same-origin auth proxy is used.
 - **Database:** Neon PostgreSQL on the `development` branch, using the least-privilege `dipep_admin_runtime` connection.
 - **Authorization:** the Vercel API verifies Neon Auth JWT signature, issuer, audience, and verified-email claim, then requires an active `admin_accounts` row matching both auth user ID and email. Deny by default.
-- **Browser checks:** Playwright; CI runs typecheck, production build and Chromium E2E tests.
+- **Validation:** Run `npm run typecheck`, `npm run build`, and `npm run test:e2e` manually before release.
 
 ## Vercel environment variables
 
