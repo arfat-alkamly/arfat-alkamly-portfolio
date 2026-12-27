@@ -167,7 +167,9 @@ async function authProxy(request: Request, env: Env): Promise<Response> {
     const upstreamMessage = String(body?.message ?? "");
     const isUnverified = upstream.status === 403
       && /EMAIL_NOT_VERIFIED|email.*not.*verified|verify.*email/i.test(`${upstreamCode} ${upstreamMessage}`);
-    const code = upstream.status === 401 ? "INVALID_CREDENTIALS" : isUnverified ? "EMAIL_NOT_VERIFIED" : null;
+    const isInvalidCredentials = upstream.status === 401
+      && /INVALID_EMAIL_OR_PASSWORD|INVALID_CREDENTIALS/i.test(upstreamCode);
+    const code = isInvalidCredentials ? "INVALID_CREDENTIALS" : isUnverified ? "EMAIL_NOT_VERIFIED" : null;
     if (code) {
       console.warn("[auth]", { code, path: authPath, status: upstream.status });
       return secure(json({ code }, code === "INVALID_CREDENTIALS" ? 401 : 403));
