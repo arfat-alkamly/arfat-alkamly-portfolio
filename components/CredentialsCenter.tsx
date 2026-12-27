@@ -1,7 +1,7 @@
 'use client';
 
 import CredentialsDirectory from './CredentialsDirectory';
-import { allCredentials } from '../data/credentials';
+import type { CredentialRecord } from '../data/credentials';
 
 type Locale = 'ar' | 'en';
 
@@ -18,10 +18,10 @@ function CredentialMark() {
   );
 }
 
-export default function CredentialsCenter({ locale }: { locale: Locale }) {
+export default function CredentialsCenter({ locale, credentials }: { locale: Locale; credentials: CredentialRecord[] }) {
   const en = locale === 'en';
-  const professionalCount = allCredentials.filter((item) => item.kind === 'professional').length;
-  const workshopCount = allCredentials.filter((item) => item.kind === 'workshop').length;
+  const professionalCount = credentials.filter((item) => item.kind === 'professional').length;
+  const workshopCount = credentials.filter((item) => item.kind === 'workshop').length;
   return (
     <main id="main-content" className="content-page credentials-page">
       <header className="credentials-hero" dir={en ? 'ltr' : 'rtl'}>
@@ -39,7 +39,7 @@ export default function CredentialsCenter({ locale }: { locale: Locale }) {
       </header>
 
       <section className="credentials-overview" dir={en ? 'ltr' : 'rtl'} aria-label={en ? 'Credential overview' : 'ملخص مركز الشهادات'}>
-        <div className="credentials-overview-item credentials-overview-total"><span className="credentials-overview-icon" aria-hidden="true">✦</span><div><strong>{allCredentials.length.toString().padStart(2, '0')}</strong><span>{en ? 'Total records' : 'إجمالي السجلات'}</span></div></div>
+        <div className="credentials-overview-item credentials-overview-total"><span className="credentials-overview-icon" aria-hidden="true">✦</span><div><strong>{credentials.length.toString().padStart(2, '0')}</strong><span>{en ? 'Total records' : 'إجمالي السجلات'}</span></div></div>
         <div className="credentials-overview-item"><span className="credentials-overview-icon" aria-hidden="true">✓</span><div><strong>{professionalCount.toString().padStart(2, '0')}</strong><span>{en ? 'Digital credentials' : 'اعتمادات رقمية'}</span></div></div>
         <div className="credentials-overview-item"><span className="credentials-overview-icon" aria-hidden="true">◇</span><div><strong>{workshopCount.toString().padStart(2, '0')}</strong><span>{en ? 'Workshops & training' : 'ورش وبرامج تدريبية'}</span></div></div>
       </section>
@@ -50,9 +50,9 @@ export default function CredentialsCenter({ locale }: { locale: Locale }) {
             <span className="eyebrow">{en ? 'PROFESSIONAL DEVELOPMENT · 2026' : 'التطوير المهني · 2026'}</span>
             <h2 id="credentials-directory-title">{en ? 'All Certificates & Workshops' : 'جميع الشهادات والورش'}</h2>
           </div>
-          <span className="credentials-count">{en ? `${allCredentials.length} RECORDS` : `${allCredentials.length} اعتمادًا`}</span>
+          <span className="credentials-count">{en ? `${credentials.length} RECORDS` : `${credentials.length} اعتمادًا`}</span>
         </div>
-        <CredentialsDirectory locale={locale} />
+        <CredentialsDirectory locale={locale} credentials={credentials} />
       </section>
       <p className="disclaimer">
         {en
