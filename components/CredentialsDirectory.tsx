@@ -92,7 +92,7 @@ export default function CredentialsDirectory({ locale, credentials }: { locale: 
               aria-label={en ? `Open ${title} details` : `فتح تفاصيل ${title}`}
               tabIndex={0}
             >
-              <Image src={credential.image} alt={en ? `Certificate preview: ${title}` : `معاينة شهادة: ${title}`} fill sizes="(max-width: 760px) 100px, 148px" />
+              {credential.image ? <Image src={credential.image} alt={en ? `Certificate preview: ${title}` : `معاينة شهادة: ${title}`} fill sizes="(max-width: 760px) 100px, 148px" /> : <span className="credential-directory-image-placeholder" aria-hidden="true">CERTIFICATE</span>}
               <span aria-hidden="true">{en ? 'OPEN' : 'عرض'}</span>
             </Link>
             <div className="credential-directory-content">
