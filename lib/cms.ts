@@ -77,7 +77,7 @@ export async function getCmsCollection(
       project: ["category","stack","statusAr","statusEn","contribution","contributionEn","labelAr","labelEn","repository","stage","lifecycleLabelAr","lifecycleLabelEn","updatedAt","imagePath","disclosureScope"],
       credential: ["kind","category","issuerAr","issuerEn","programAr","programEn","dateAr","dateEn","skills","competencies","badgeId","verifyUrl","documentUrl","imagePath","credentialCode"],
       skill: ["domainId","domainTitleAr","domainTitleEn","level","levelAr","levelEn","domainOrder","skillOrder"],
-      lab: ["category","categoryEn","status","environment","tools","objectives","workflow","safety","outputs","icon"],
+      lab: ["category","categoryEn","status","environment","tools","objectives","workflow","safety","outputs","icon","statusEn"],
       research: ["categoryAr","categoryEn","status","statusAr","statusEn","tone","tags"],
       profile: ["roleAr","roleEn","locationAr","locationEn","programAr","programEn","academicLevel","programStartYear","programEndYear","orcid","tagline"],
       education: ["institutionAr","institutionEn","degreeAr","degreeEn","programAr","programEn","startYear","endYear","currentLevel","status"],
@@ -151,6 +151,16 @@ export function cmsString(value: unknown, fallback = ""): string {
   return typeof value === "string" ? value : fallback;
 }
 
+export function cmsHttpUrl(value: unknown, fallback?: string): string | undefined {
+  if (typeof value !== "string" || !value.trim()) return fallback;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 export function cmsStringArray(value: unknown, fallback: string[] = []): string[] {
   return Array.isArray(value) && value.every((item) => typeof item === "string")
     ? value
@@ -185,7 +195,7 @@ export function toCmsProject(
     stack: cmsStringArray(payload.stack, previous?.stack ?? []),
     status: cmsString(body.status, statusFallback),
     contribution: cmsString(body.contribution, contributionFallback),
-    repository: cmsString(payload.repository, previous?.repository),
+    repository: cmsHttpUrl(payload.repository, previous?.repository),
     featured: record.featured,
     ...(stage ? { stage } : {}),
     updatedAt,
@@ -231,8 +241,8 @@ export function toCmsCredential(
     skills: cmsStringArray(payload.skills, previous?.skills ?? []),
     ...(competencies ? { competencies } : {}),
     ...(typeof payload.badgeId === "string" ? { badgeId: payload.badgeId } : {}),
-    ...(typeof payload.verifyUrl === "string" ? { verifyUrl: payload.verifyUrl } : {}),
-    ...(typeof payload.documentUrl === "string" ? { documentUrl: payload.documentUrl } : {}),
+    ...(cmsHttpUrl(payload.verifyUrl) ? { verifyUrl: cmsHttpUrl(payload.verifyUrl) } : {}),
+    ...(cmsHttpUrl(payload.documentUrl) ? { documentUrl: cmsHttpUrl(payload.documentUrl) } : {}),
     ...(typeof payload.credentialCode === "string" ? { credentialCode: payload.credentialCode } : {})
   };
 }
@@ -245,8 +255,8 @@ export function toCmsLab(
   const payload = cmsObject(record.payload);
   const body = cmsObject(record.body);
   const category = cmsString(
-    locale === "en" ? payload.categoryEn : payload.category,
-    previous?.category ?? ""
+    body.category,
+    cmsString(locale === "en" ? payload.categoryEn : payload.category, previous?.category ?? "")
   );
   const tools = cmsStringArray(body.tools ?? payload.tools, previous?.tools ?? []);
   const objectives = cmsStringArray(body.objectives ?? payload.objectives, previous?.objectives ?? []);
@@ -258,7 +268,7 @@ export function toCmsLab(
     name: record.title,
     en: record.title,
     category,
-    status: cmsString(payload.status, previous?.status ?? ""),
+    status: cmsString(locale === "en" ? payload.statusEn : payload.status, previous?.status ?? ""),
     summary: record.summary ?? previous?.summary ?? "",
     goal: cmsString(body.goal, previous?.goal ?? ""),
     environment: cmsString(body.environment, cmsString(payload.environment, previous?.environment ?? "")),
