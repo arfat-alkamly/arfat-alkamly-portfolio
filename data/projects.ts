@@ -1,6 +1,6 @@
 export type ProjectCategory = 'cyber-defense' | 'software' | 'academic';
 export type ProjectStage = 'starting' | 'in-progress' | 'completed';
-export type Project = { slug:string; name:string; category:ProjectCategory; label:string; summary:string; stack:string[]; status:string; contribution:string; repository?:string; featured?:boolean; stage?:ProjectStage; updatedAt?:string };
+export type Project = { slug:string; name:string; category:ProjectCategory; label:string; summary:string; stack:string[]; status:string; contribution:string; repository?:string; featured?:boolean; stage?:ProjectStage; updatedAt?:string; cmsManaged?:boolean };
 
 // Lifecycle labels describe the documented work stage, not a quality score or a claim of production readiness.
 // Readiness is deliberately limited to three clear stages. Collaboration/research remain descriptive metadata, not readiness levels.
