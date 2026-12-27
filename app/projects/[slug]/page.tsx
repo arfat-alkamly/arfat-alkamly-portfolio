@@ -8,6 +8,9 @@ import {localizedAlternates,localizedOpenGraph} from '../../../lib/seo';
 import {notFound} from 'next/navigation';
 import {ArrowLeft,ArrowUpRight} from 'lucide-react';
 import {projects, projectFilters} from '../../../data/projects';
+import {getCmsRecord,toCmsProject} from '../../../lib/cms';
+
+export const dynamicParams = true;
 import {projectJsonLd} from '../../../lib/structured-data';
 import AegisTitanProfile from './AegisTitanProfile';
 import ProjectVisualShowcase from './ProjectVisualShowcase';
@@ -56,32 +59,31 @@ export function generateStaticParams(){return projects.map(p=>({slug:p.slug}));}
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}) {
   const en=(await cookies()).get('portfolio-locale')?.value==='en';
   const {slug}=await params;
-  const p=projects.find(x=>x.slug===slug);
+  const base=projects.find(x=>x.slug===slug);
+  const cms=slug==='aegis-titan'?null:await getCmsRecord('project',slug,en?'en':'ar');
+  const p=base?(cms?toCmsProject(cms,base,en?'en':'ar'):base):(cms?toCmsProject(cms,undefined,en?'en':'ar'):null);
   if (!p) return {};
   if(en) {
-    const englishCopy = getProjectSeoCopy(slug);
+    const englishCopy = cms ? null : getProjectSeoCopy(slug);
     const title = p.name+' | Project Profile';
-    const description = englishCopy?.summary ?? 'Project profile, contribution, technologies, and current development scope.';
+    const description = p.summary || englishCopy?.summary || 'Project profile, contribution, technologies, and current development scope.';
     return {title,description,alternates:localizedAlternates('/projects/'+slug,'en'),openGraph:{...localizedOpenGraph(en),title:title+' | Arfat Alkamli',description,type:'article',url:siteUrl+'/en/projects/'+slug,images:[{url:'/opengraph-image',width:1200,height:630,alt:p.name}]},twitter:{card:'summary_large_image',title:title+' | Arfat Alkamli',description,images:['/opengraph-image']}};
   }
   if (slug === 'aegis-titan') {
     const title='AEGIS-TITAN — مشروع هندسي مستقل';
     const description='مشروع هندسي مستقل طويل الأمد، يُعرض من خلال اتجاهه المهني ومنهجيته العامة.';
-    return {
-      title,
-      description,
-      alternates:localizedAlternates('/projects/aegis-titan','ar'),
-      openGraph:{...localizedOpenGraph(en),title,description,type:'article',url:siteUrl+'/ar/projects/aegis-titan',images:[{url:'/opengraph-image',width:1200,height:630,alt:title}]},
-      twitter:{card:'summary_large_image',title,description,images:['/opengraph-image']}
-    };
+    return {title,description,alternates:localizedAlternates('/projects/aegis-titan','ar'),openGraph:{...localizedOpenGraph(en),title,description,type:'article',url:siteUrl+'/ar/projects/aegis-titan',images:[{url:'/opengraph-image',width:1200,height:630,alt:title}]},twitter:{card:'summary_large_image',title,description,images:['/opengraph-image']}};
   }
-  const description = slug === 'cryptolab-pro' ? 'منصة عربية لتجربة التشفير الكلاسيكي والحديث، وتشفير الملفات، والتحقق من سلامة البيانات باستخدام AES-GCM وSHA-256 وHMAC.' : p.summary;
+  const description = p.summary;
   return {title:p.name,description,alternates:localizedAlternates('/projects/'+slug,'ar'),openGraph:{...localizedOpenGraph(en),title:p.name,description,type:'article',url:siteUrl+'/ar/projects/'+slug,images:[{url:'/opengraph-image',width:1200,height:630,alt:p.name}]},twitter:{card:'summary_large_image',title:p.name,description,images:['/opengraph-image']}};
 }
 async function ProjectPageArabic({params,locale}:{params:Promise<{slug:string}>;locale:'ar'}) {
  const {slug}=await params;
- const p=projects.find(x=>x.slug===slug);
+ const base=projects.find(x=>x.slug===slug);
+ const cms=slug==='aegis-titan'?null:await getCmsRecord('project',slug,'ar');
+ const p=base?(cms?toCmsProject(cms,base,'ar'):base):(cms?toCmsProject(cms,undefined,'ar'):null);
  if(!p) notFound();
+ if(!base) return <main id="main-content" className="content-page project-case"><Link className="back-link" href="/ar/projects"><ArrowLeft size={16}/> العودة إلى المشاريع</Link><span className="eyebrow">ملف مشروع منشور</span><h1>{p.name}</h1><p className="lead">{p.summary}</p><div className="case-meta"><span>{p.label}</span><span>{p.status}</span></div>{p.contribution&&<section className="content-panel"><h2>المساهمة</h2><p>{p.contribution}</p></section>}{p.stack.length>0&&<section className="content-panel"><h2>التقنيات والأدوات</h2><div className="skill-tags">{p.stack.map(x=><span key={x}>{x}</span>)}</div></section>}<div className="case-actions">{p.repository&&<a href={p.repository} target="_blank" rel="noopener noreferrer">مستودع المشروع <ArrowUpRight size={16}/></a>}<Link href="/ar/projects">العودة إلى جميع المشاريع <ArrowUpRight size={16}/></Link></div></main>;
  if(slug==='aegis-titan') return <AegisTitanProfile locale="ar"/>;
  const projectData=projectJsonLd(p);
  const d=details[slug]??{overview:p.summary,purpose:'يقدم المشروع معالجة عملية للمجال الذي صُمم من أجله.',architecture:p.stack,role:p.contribution};
