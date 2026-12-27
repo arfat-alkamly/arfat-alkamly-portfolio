@@ -235,3 +235,38 @@ export function toCmsCredential(
     ...(typeof payload.credentialCode === "string" ? { credentialCode: payload.credentialCode } : {})
   };
 }
+
+export function toCmsLab(
+  record: CmsRecord,
+  previous: import("../data/labs-directory").LabRecord | undefined,
+  locale: CmsLocale
+): import("../data/labs-directory").LabRecord & { cmsManaged?: boolean } {
+  const payload = cmsObject(record.payload);
+  const body = cmsObject(record.body);
+  const category = cmsString(
+    locale === "en" ? payload.categoryEn : payload.category,
+    previous?.category ?? ""
+  );
+  const tools = cmsStringArray(body.tools ?? payload.tools, previous?.tools ?? []);
+  const objectives = cmsStringArray(body.objectives ?? payload.objectives, previous?.objectives ?? []);
+  const workflow = cmsStringArray(body.workflow ?? payload.workflow, previous?.workflow ?? []);
+  const outputs = cmsStringArray(body.outputs ?? payload.outputs, previous?.outputs ?? []);
+  return {
+    ...(previous ?? { id: record.slug, name: record.title, en: record.title, category, status: "", summary: "", goal: "", environment: "", tools: [], objectives: [], workflow: [], safety: "", outputs: [], icon: "FlaskConical" }),
+    id: record.slug,
+    name: record.title,
+    en: record.title,
+    category,
+    status: cmsString(payload.status, previous?.status ?? ""),
+    summary: record.summary ?? previous?.summary ?? "",
+    goal: cmsString(body.goal, previous?.goal ?? ""),
+    environment: cmsString(body.environment, cmsString(payload.environment, previous?.environment ?? "")),
+    tools,
+    objectives,
+    workflow,
+    safety: cmsString(body.safety, cmsString(payload.safety, previous?.safety ?? "")),
+    outputs,
+    icon: cmsString(payload.icon, previous?.icon ?? "FlaskConical"),
+    cmsManaged: true
+  };
+}
