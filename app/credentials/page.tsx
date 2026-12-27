@@ -3,6 +3,10 @@ import {siteUrl} from '../../lib/site';
 import { cookies } from 'next/headers';
 import Script from 'next/script';
 import CredentialsCenter from '../../components/CredentialsCenter';
+import {allCredentials} from '../../data/credentials';
+import {getCmsCollection,mergeCmsBySlug,toCmsCredential} from '../../lib/cms';
+
+export const revalidate = 60;
 import {localizedAlternates,localizedOpenGraph} from '../../lib/seo';
 import { credentialsJsonLd } from '../../lib/structured-data';
 
@@ -19,6 +23,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function CredentialsPage() {
   const locale = (await cookies()).get('portfolio-locale')?.value === 'en' ? 'en' : 'ar';
+  const collection = await getCmsCollection('credential', locale);
+  const credentials = mergeCmsBySlug(allCredentials, collection, (record, previous) => toCmsCredential(record, previous, locale));
   const structuredData = credentialsJsonLd(locale);
   return (
     <>
@@ -27,7 +33,7 @@ export default async function CredentialsPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }}
       />
-      <CredentialsCenter locale={locale} />
+      <CredentialsCenter locale={locale} credentials={credentials} />
     </>
   );
 }
