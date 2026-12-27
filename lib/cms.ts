@@ -223,7 +223,13 @@ export function toCmsCredential(
   const issuer = cmsString(body.issuer, cmsString(payload[locale === "en" ? "issuerEn" : "issuerAr"]));
   const program = cmsString(body.program, cmsString(payload[locale === "en" ? "programEn" : "programAr"]));
   const date = cmsString(body.date, cmsString(payload[locale === "en" ? "dateEn" : "dateAr"]));
-  const competencies = Array.isArray(payload.competencies) ? payload.competencies as CredentialRecord["competencies"] : previous?.competencies;
+  const competencies = Array.isArray(payload.competencies)
+    ? payload.competencies.filter((item): item is NonNullable<CredentialRecord["competencies"]>[number] => {
+        if (!item || typeof item !== "object") return false;
+        const value = item as Record<string, unknown>;
+        return ["titleEn","titleAr","descriptionEn","descriptionAr"].every(key => typeof value[key] === "string");
+      })
+    : previous?.competencies;
   return {
     ...(previous ?? {
       slug: record.slug, kind, category, titleEn: "", titleAr: "",
