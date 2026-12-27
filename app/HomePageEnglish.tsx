@@ -18,8 +18,8 @@ import {
   Terminal,
   Users,
 } from 'lucide-react';
-import { projects, projectLifecycle } from '../data/projects';
-import { allCredentials, professionalCredentials } from '../data/credentials';
+import type { Project } from '../data/projects';
+import type { CredentialRecord } from '../data/credentials';
 import { skillDomainsEn } from '../data/skills-directory';
 
 const projectCopy: Record<string, { label: string; summary: string }> = {
@@ -83,7 +83,9 @@ const disciplines = [
 
 const featuredSlugs = ['aegis-titan', 'cryptolab-pro', 'academic-os'] as const;
 
-export default function HomePageEnglish() {
+export default function HomePageEnglish({projects,credentials}:{projects:Project[];credentials:CredentialRecord[]}) {
+  const allCredentials = credentials;
+  const professionalCredentials = credentials.filter(item => item.kind === 'professional');
   const featured = featuredSlugs
     .map((slug) => projects.find((project) => project.slug === slug))
     .filter((p): p is NonNullable<typeof p> => Boolean(p));
