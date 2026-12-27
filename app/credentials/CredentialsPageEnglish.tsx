@@ -1,4 +1,6 @@
 import CredentialsCenter from '../../components/CredentialsCenter';
+
+export const revalidate = 60;
 import {allCredentials} from '../../data/credentials';
 import {getCmsCollection,mergeCmsBySlug,toCmsCredential} from '../../lib/cms';
 
