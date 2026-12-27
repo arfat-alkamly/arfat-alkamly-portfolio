@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const credential = base ? (cms ? toCmsCredential(cms, base, locale) : base) : (cms ? toCmsCredential(cms, undefined, locale) : null);
   if (!credential) return { title: 'Credential not found' };
   const en = locale === 'en';
-  const imageUrl = credential.image.split('/').map(encodeURIComponent).join('/');
+  const imageUrl = credential.image ? credential.image.split('/').map(encodeURIComponent).join('/') : '/opengraph-image';
   const description = en ? credential.summaryEn : credential.summaryAr;
   return {
     title: en ? credential.titleEn : credential.titleAr,
@@ -67,7 +67,7 @@ export default async function CredentialDetailPage({ params }: PageProps) {
   const date = en ? credential.dateEn : credential.dateAr;
   const program = en ? credential.programEn : credential.programAr;
   const description = en ? credential.descriptionEn : credential.descriptionAr;
-  const credentialImageUrl = credential.image.split('/').map(encodeURIComponent).join('/');
+  const credentialImageUrl = credential.image ? credential.image.split('/').map(encodeURIComponent).join('/') : '';
 
   return (
     <main id="main-content" className="content-page credential-detail-page" dir={en ? 'ltr' : 'rtl'}>
@@ -100,10 +100,12 @@ export default async function CredentialDetailPage({ params }: PageProps) {
             <div><span>{en ? 'ORIGINAL DOCUMENT' : 'الوثيقة الأصلية'}</span><h2 id="credential-document-title">{en ? 'Certificate preview' : 'معاينة الشهادة'}</h2></div>
             <span>{en ? 'FULL RESOLUTION' : 'جودة الصورة الأصلية'}</span>
           </div>
-          <a className="credential-detail-image-link" href={credentialImageUrl} target="_blank" rel="noopener noreferrer" aria-label={en ? 'Open full-size certificate image in a new tab' : 'فتح صورة الشهادة بالحجم الكامل في نافذة جديدة'}>
-            <Image src={credential.image} alt={en ? `Full certificate image for ${title}` : `صورة الشهادة الكاملة: ${title}`} width={1080} height={credential.slug.startsWith('shiraa-') ? 760 : 828} sizes="(max-width: 900px) 100vw, 760px" quality={85} priority />
-            <span>{en ? 'Open full-size image ↗' : 'فتح الصورة بالحجم الكامل ↗'}</span>
-          </a>
+          {credential.image ? (
+            <a className="credential-detail-image-link" href={credentialImageUrl} target="_blank" rel="noopener noreferrer" aria-label={en ? 'Open full-size certificate image in a new tab' : 'فتح صورة الشهادة بالحجم الكامل في نافذة جديدة'}>
+              <Image src={credential.image} alt={en ? `Full certificate image for ${title}` : `صورة الشهادة الكاملة: ${title}`} width={1080} height={credential.slug.startsWith('shiraa-') ? 760 : 828} sizes="(max-width: 900px) 100vw, 760px" quality={85} priority />
+              <span>{en ? 'Open full-size image ↗' : 'فتح الصورة بالحجم الكامل ↗'}</span>
+            </a>
+          ) : <div className="credential-detail-image-link credential-detail-image-placeholder">{en ? 'Certificate image not attached yet' : 'لم تُرفق صورة الشهادة بعد'}</div>}
           <div className="credential-detail-document-actions">
             {credential.documentUrl && <a href={credential.documentUrl} target="_blank" rel="noopener noreferrer">{en ? 'Open original PDF ↗' : 'فتح ملف PDF الأصلي ↗'}</a>}
             {credential.verifyUrl && <a href={credential.verifyUrl} target="_blank" rel="noopener noreferrer">{en ? 'Verify credential on Credly ↗' : 'التحقق من الشهادة عبر Credly ↗'}</a>}
