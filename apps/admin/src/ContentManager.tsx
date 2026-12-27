@@ -10,8 +10,8 @@ type Detail = { item: { id:string; contentType:string; slug:string; ownershipBas
 type PayloadField = {key:string;kind:"text"|"textarea"|"url"|"list"|"number"|"select";labelAr:string;labelEn:string;options?:string[]};
 const types=["profile","education","experience","project","product","credential","skill","research","lab","contribution","publication","organization","award","achievement"];
 const text={
- ar:{title:"إدارة المحتوى",sub:"السجلات المحفوظة في قاعدة التطوير",add:"إضافة سجل",edit:"تعديل",search:"ابحث بالعنوان أو المعرّف",type:"النوع",slug:"المعرّف (Slug)",ownership:"أساس الملكية",visibility:"الظهور",arTitle:"العنوان بالعربية",enTitle:"العنوان بالإنجليزية",arSummary:"الملخص بالعربية",enSummary:"الملخص بالإنجليزية",bodyAr:"التفاصيل بالعربية JSON",bodyEn:"التفاصيل بالإنجليزية JSON",payload:"البيانات المنظمة JSON",advanced:"تحرير JSON المتقدم",save:"حفظ",cancel:"إلغاء",loading:"جارٍ التحميل...",empty:"لا توجد سجلات بعد.",status:"الحالة",date:"آخر تحديث",history:"سجل التعديلات",revisions:"إصدارات المحتوى",noRevisions:"لا توجد إصدارات مسجلة",archive:"أرشفة",publish:"نشر",review:"مراجعة",draft:"مسودة",confirm:"هل تريد أرشفة هذا السجل؟",confirmPublish:"هل تريد نشر هذا المحتوى للعامة؟",version:"تعارض في النسخة؛ أعد تحميل السجل.",owner:"مملوك للمالك",contribution:"مساهمة للمالك",external:"جهة خارجية",third:"مرجع لطرف ثالث",private:"خاص",public:"عام",sensitive:"حساس",operational:"تشغيلي",featured:"محتوى مميز",sortOrder:"ترتيب العرض",saved:"تم حفظ السجل.",error:"تعذر تنفيذ العملية. راجع المدخلات وحاول مجددًا."},
- en:{title:"Content management",sub:"Records stored in the development database",add:"Add record",edit:"Edit",search:"Search title or slug",type:"Type",slug:"Slug",ownership:"Ownership",visibility:"Visibility",arTitle:"Arabic title",enTitle:"English title",arSummary:"Arabic summary",enSummary:"English summary",bodyAr:"Arabic detail JSON",bodyEn:"English detail JSON",payload:"Structured payload JSON",advanced:"Advanced JSON editor",save:"Save",cancel:"Cancel",loading:"Loading...",empty:"No records yet.",status:"Status",date:"Last updated",history:"Revision history",revisions:"Content revisions",noRevisions:"No revisions recorded",archive:"Archive",publish:"Publish",review:"In review",draft:"Draft",confirm:"Archive this record?",confirmPublish:"Publish this content publicly?",version:"Version conflict; reload the record.",owner:"Owner owned",contribution:"Owner contribution",external:"External organization",third:"Third-party reference",private:"Private",public:"Public",sensitive:"Sensitive",operational:"Operational",featured:"Featured content",sortOrder:"Display order",saved:"Record saved.",error:"Could not complete the operation. Review inputs and retry."}
+ ar:{title:"إدارة المحتوى",sub:"السجلات المحفوظة في قاعدة التطوير",add:"إضافة سجل",edit:"تعديل",search:"ابحث بالعنوان أو المعرّف",type:"النوع",slug:"المعرّف (Slug)",ownership:"أساس الملكية",visibility:"الظهور",arTitle:"العنوان بالعربية",enTitle:"العنوان بالإنجليزية",arSummary:"الملخص بالعربية",enSummary:"الملخص بالإنجليزية",bodyAr:"التفاصيل بالعربية JSON",bodyEn:"التفاصيل بالإنجليزية JSON",payload:"البيانات المنظمة JSON",advanced:"تحرير JSON المتقدم",save:"حفظ",cancel:"إلغاء",loading:"جارٍ التحميل...",empty:"لا توجد سجلات بعد.",status:"الحالة",date:"آخر تحديث",history:"سجل التعديلات",revisions:"إصدارات المحتوى",noRevisions:"لا توجد إصدارات مسجلة",archive:"أرشفة",publish:"نشر",review:"مراجعة",draft:"مسودة",confirm:"هل تريد أرشفة هذا السجل؟",confirmPublish:"هل تريد نشر هذا المحتوى للعامة؟",version:"تعارض في النسخة؛ أعد تحميل السجل.",owner:"مملوك للمالك",contribution:"مساهمة للمالك",external:"جهة خارجية",third:"مرجع لطرف ثالث",private:"خاص",public:"عام",sensitive:"حساس",operational:"تشغيلي",featured:"محتوى مميز",sortOrder:"ترتيب العرض",saved:"تم حفظ السجل.",error:"تعذر تنفيذ العملية. راجع المدخلات وحاول مجددًا.",filterType:"تصفية حسب النوع",filterStatus:"تصفية حسب الحالة",allTypes:"كل الأنواع",allStatuses:"كل الحالات"},
+ en:{title:"Content management",sub:"Records stored in the development database",add:"Add record",edit:"Edit",search:"Search title or slug",type:"Type",slug:"Slug",ownership:"Ownership",visibility:"Visibility",arTitle:"Arabic title",enTitle:"English title",arSummary:"Arabic summary",enSummary:"English summary",bodyAr:"Arabic detail JSON",bodyEn:"English detail JSON",payload:"Structured payload JSON",advanced:"Advanced JSON editor",save:"Save",cancel:"Cancel",loading:"Loading...",empty:"No records yet.",status:"Status",date:"Last updated",history:"Revision history",revisions:"Content revisions",noRevisions:"No revisions recorded",archive:"Archive",publish:"Publish",review:"In review",draft:"Draft",confirm:"Archive this record?",confirmPublish:"Publish this content publicly?",version:"Version conflict; reload the record.",owner:"Owner owned",contribution:"Owner contribution",external:"External organization",third:"Third-party reference",private:"Private",public:"Public",sensitive:"Sensitive",operational:"Operational",featured:"Featured content",sortOrder:"Display order",saved:"Record saved.",error:"Could not complete the operation. Review inputs and retry.",filterType:"Filter by type",filterStatus:"Filter by status",allTypes:"All types",allStatuses:"All statuses"}
 };
 const fieldSets:Record<string,PayloadField[]> = {
  project:[
@@ -176,6 +176,8 @@ export default function ContentManager({locale}:{locale:Locale}) {
  const [rows,setRows]=useState<Row[]>([]);
  const [loading,setLoading]=useState(true);
  const [search,setSearch]=useState("");
+ const [typeFilter,setTypeFilter]=useState("");
+ const [statusFilter,setStatusFilter]=useState("");
  const [showForm,setShowForm]=useState(false);
  const [busy,setBusy]=useState(false);
  const [message,setMessage]=useState("");
@@ -190,14 +192,17 @@ export default function ContentManager({locale}:{locale:Locale}) {
   try {
    const token=await getAdminToken();
    if(!token) throw new Error("AUTH");
-   const response=await fetch("/api/admin/content?locale="+locale+"&limit=100&search="+encodeURIComponent(search),{headers:{Authorization:"Bearer "+token}});
+   const params=new URLSearchParams({locale,limit:"100",search});
+   if(typeFilter) params.set("type",typeFilter);
+   if(statusFilter) params.set("status",statusFilter);
+   const response=await fetch("/api/admin/content?"+params.toString(),{headers:{Authorization:"Bearer "+token}});
    if(!response.ok) throw new Error("LOAD");
    const data=await response.json() as {items:Row[]};
    setRows(data.items);
   } catch { setMessage(t.error); }
   finally { setLoading(false); }
  }
- useEffect(()=>{void load();},[locale]);
+ useEffect(()=>{void load();},[locale,typeFilter,statusFilter]);
  function closeForm(){setShowForm(false);setEditing(null);setForm(blank);}
  function payloadObject(){try{return JSON.parse(form.payload) as Record<string,unknown>;}catch{return {};}}
  function setPayloadField(key:string,value:unknown){
@@ -286,7 +291,7 @@ export default function ContentManager({locale}:{locale:Locale}) {
  return <section className="content-manager">
   <div className="manager-heading"><div><h1>{t.title}</h1><p>{t.sub}</p></div><button className="manager-primary" onClick={()=>{setEditing(null);setForm(blank);setShowForm(true);}}><Plus size={16}/>{t.add}</button></div>
   {message&&<p className="manager-message" role="status">{message}</p>}
-  <div className="manager-toolbar"><div className="manager-search"><Search size={16}/><input value={search} placeholder={t.search} onChange={e=>setSearch(e.target.value)} onKeyDown={e=>{if(e.key==="Enter")void load();}}/></div><button className="manager-refresh" onClick={()=>void load()}><RefreshCw size={15}/></button></div>
+  <div className="manager-toolbar"><div className="manager-search"><Search size={16}/><input value={search} placeholder={t.search} onChange={e=>setSearch(e.target.value)} onKeyDown={e=>{if(e.key==="Enter")void load();}}/></div><label className="manager-filter"><span>{t.filterType}</span><select value={typeFilter} onChange={e=>setTypeFilter(e.target.value)}><option value="">{t.allTypes}</option>{types.map(v=><option key={v} value={v}>{v}</option>)}</select></label><label className="manager-filter"><span>{t.filterStatus}</span><select value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="">{t.allStatuses}</option>{["draft","review","published","archived"].map(v=><option key={v} value={v}>{v}</option>)}</select></label><button className="manager-refresh" onClick={()=>void load()}><RefreshCw size={15}/></button></div>
   {showForm&&<div className="editor-backdrop"><form className="editor-card" onSubmit={save}>
    <div className="editor-head"><h2>{editing?t.edit:t.add}</h2><button type="button" onClick={closeForm} aria-label="Close"><X size={18}/></button></div>
    <div className="editor-grid">
