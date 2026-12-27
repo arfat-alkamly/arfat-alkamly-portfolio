@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
-import { projects } from '../data/projects';
-import { allCredentials } from '../data/credentials';
+import { projects as staticProjects } from '../data/projects';
+import { allCredentials as staticCredentials } from '../data/credentials';
+import {getCmsCollection,mergeCmsBySlug,toCmsProject,toCmsCredential} from '../lib/cms';
 
 import {siteUrl} from '../lib/site';
 const locales = ['ar', 'en'] as const;
@@ -20,7 +21,12 @@ function languageAlternates(path: string) {
   };
 }
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const revalidate = 60;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [projectCollection, credentialCollection] = await Promise.all([getCmsCollection('project','ar'),getCmsCollection('credential','ar')]);
+  const projects = mergeCmsBySlug(staticProjects,projectCollection,(record,previous)=>record.slug==='aegis-titan'?previous!:toCmsProject(record,previous,'ar'));
+  const allCredentials = mergeCmsBySlug(staticCredentials,credentialCollection,(record,previous)=>toCmsCredential(record,previous,'ar'));
   const routes = ['', '/about', '/cv', '/skills', '/projects', '/labs', '/research', '/credentials', '/organizations/edunivora', '/contact'];
 
   const staticPages = routes.flatMap((route) =>
