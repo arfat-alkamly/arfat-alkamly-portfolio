@@ -6,6 +6,9 @@ import Link from 'next/link';
 import Image from 'next/image';
 import Script from 'next/script';
 import { allCredentials, getCredential } from '../../../data/credentials';
+import {getCmsRecord,toCmsCredential,mergeCmsBySlug,getCmsCollection} from '../../../lib/cms';
+
+export const dynamicParams = true;
 import {localizedAlternates,localizedOpenGraph} from '../../../lib/seo';
 
 type PageProps = { params: Promise<{ slug: string }> };
@@ -16,9 +19,11 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const credential = getCredential(slug);
-  if (!credential) return { title: 'Credential not found' };
   const locale = (await cookies()).get('portfolio-locale')?.value === 'en' ? 'en' : 'ar';
+  const base = getCredential(slug);
+  const cms = await getCmsRecord('credential', slug, locale);
+  const credential = base ? (cms ? toCmsCredential(cms, base, locale) : base) : (cms ? toCmsCredential(cms, undefined, locale) : null);
+  if (!credential) return { title: 'Credential not found' };
   const en = locale === 'en';
   const imageUrl = credential.image.split('/').map(encodeURIComponent).join('/');
   const description = en ? credential.summaryEn : credential.summaryAr;
@@ -44,15 +49,19 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function CredentialDetailPage({ params }: PageProps) {
   const { slug } = await params;
-  const credential = getCredential(slug);
+  const locale = (await cookies()).get('portfolio-locale')?.value === 'en' ? 'en' : 'ar';
+  const collection = await getCmsCollection('credential', locale);
+  const credentials = mergeCmsBySlug(allCredentials, collection, (record, previous) => toCmsCredential(record, previous, locale));
+  const base = getCredential(slug);
+  const cms = await getCmsRecord('credential', slug, locale);
+  const credential = base ? (cms ? toCmsCredential(cms, base, locale) : base) : (cms ? toCmsCredential(cms, undefined, locale) : null);
   if (!credential) notFound();
 
-  const locale = (await cookies()).get('portfolio-locale')?.value === 'en' ? 'en' : 'ar';
   const en = locale === 'en';
   const credentialsHref = `/${locale}/credentials`;
-  const index = allCredentials.findIndex((item) => item.slug === slug);
-  const previous = index > 0 ? allCredentials[index - 1] : undefined;
-  const next = index < allCredentials.length - 1 ? allCredentials[index + 1] : undefined;
+  const index = credentials.findIndex((item) => item.slug === slug);
+  const previous = index > 0 ? credentials[index - 1] : undefined;
+  const next = index < credentials.length - 1 ? credentials[index + 1] : undefined;
   const title = en ? credential.titleEn : credential.titleAr;
   const issuer = en ? credential.issuerEn : credential.issuerAr;
   const date = en ? credential.dateEn : credential.dateAr;
