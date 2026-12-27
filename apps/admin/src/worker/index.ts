@@ -2,7 +2,7 @@ import { createRemoteJWKSet, jwtVerify } from "jose";
 import { neon } from "@neondatabase/serverless";
 import { and, asc, desc, eq, ilike, or, sql as drizzleSql } from "drizzle-orm";
 import { getDatabase } from "../db/client";
-import { adminAccounts, auditEvents, contentItems, contentRevisions, contentTranslations } from "../db/schema";
+import { adminAccounts, auditEvents, contentItems, contentRevisions, contentTranslations, siteSettings } from "../db/schema";
 import { archiveSchema, contentCreateSchema, contentTypes, contentUpdateSchema, publishSchema, validateContentPayload } from "../domain/content";
 
 export type Env = {
@@ -497,6 +497,42 @@ export default {
         const owner = await requireOwner(request, env);
         if (owner instanceof Response) return secure(owner);
         return secure(await createContent(request, env, owner));
+      }
+      if (url.pathname === "/api/admin/settings" && request.method === "GET") {
+        const owner = await requireOwner(request, env);
+        if (owner instanceof Response) return secure(owner);
+        const db = getDatabase(env.DATABASE_URL);
+        const rows = await db.select().from(siteSettings).orderBy(asc(siteSettings.settingKey));
+        return secure(json({ settings: rows }));
+      }
+      if (url.pathname === "/api/admin/settings" && request.method === "PUT") {
+        const owner = await requireOwner(request, env);
+        if (owner instanceof Response) return secure(owner);
+        const input = await readJson(request) as { settings?: unknown } | null;
+        if (!input || !Array.isArray(input.settings) || input.settings.length > 40) return secure(json({ error: "INVALID_SETTINGS" }, 400));
+        const allowed = new Set(["identity","navigation","seo","social","contact","localization","appearance","homepage"]);
+        const db = getDatabase(env.DATABASE_URL);
+        for (const raw of input.settings) {
+          if (!raw || typeof raw !== "object") return secure(json({ error: "INVALID_SETTING" }, 400));
+          const row = raw as { key?: unknown; value?: unknown; visibility?: unknown };
+          const visibility = String(row.visibility ?? "owner_private");
+          if (typeof row.key !== "string" || !allowed.has(row.key) || !["public","owner_private","operational"].includes(visibility)) {
+            return secure(json({ error: "INVALID_SETTING" }, 400));
+          }
+          if (JSON.stringify(row.value).length > 20000) return secure(json({ error: "SETTING_TOO_LARGE" }, 413));
+          await db.insert(siteSettings).values({
+            settingKey: row.key, settingValue: row.value, visibility,
+            updatedByAuthUserId: owner.authUserId, updatedAt: new Date()
+          }).onConflictDoUpdate({
+            target: siteSettings.settingKey,
+            set: { settingValue: row.value, visibility, updatedByAuthUserId: owner.authUserId, updatedAt: new Date() }
+          });
+        }
+        await db.insert(auditEvents).values({
+          actorAuthUserId: owner.authUserId, action: "settings.updated", entityType: "site_settings",
+          outcome: "success", metadata: { keys: input.settings.map((entry) => (entry as {key?:string}).key).filter(Boolean) }
+        });
+        return secure(json({ saved: input.settings.length }));
       }
       if (url.pathname === "/api/admin/audit" && request.method === "GET") return secure(await listAudit(request, env));
       const revisionsMatch = url.pathname.match(/^\/api\/admin\/content\/([0-9a-f-]{36})\/revisions$/i);
