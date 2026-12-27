@@ -109,3 +109,24 @@
 .settings-footer>span{color:#94a5b4;font-size:9px}
 @media(max-width:760px){.settings-manager{padding:20px 14px 35px}.settings-layout{grid-template-columns:1fr}.settings-nav{display:flex;overflow-x:auto;scrollbar-width:thin}.settings-nav button{flex:none;white-space:nowrap}.settings-form{padding:18px 15px}}
 @media(max-width:520px){.settings-fields{grid-template-columns:1fr;gap:12px}.settings-manager .manager-heading{align-items:flex-start;flex-direction:column}.settings-actions{width:100%}.settings-actions button{flex:1}.settings-footer{align-items:flex-start;flex-direction:column}}
+
+/* Media library */
+.media-manager{max-width:1300px;margin:0 auto;padding:28px 30px 42px}
+.media-summary{display:grid;grid-template-columns:180px 180px minmax(0,1fr);gap:11px;margin:18px 0}
+.media-summary>div{display:flex;align-items:center;gap:10px;min-height:66px;padding:13px;border:1px solid var(--line);border-radius:12px;background:white;color:#2b8ab8}
+.media-summary strong{font:700 16px Inter,sans-serif;color:#1b4567}
+.media-summary span{font-size:10px;color:#7f94a6}
+.media-note{background:#f1f8fc!important;color:#3688b1!important}
+.media-note span{line-height:1.6}
+.media-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:15px}
+.media-card{display:flex;gap:13px;min-width:0;padding:15px;border:1px solid var(--line);border-radius:12px;background:white}
+.media-card-icon{width:43px;height:43px;display:grid;place-items:center;flex:none;border-radius:11px;background:#eaf5fc;color:#2589ba}
+.media-card-main{display:grid;gap:6px;min-width:0;flex:1}
+.media-card-main>strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#244863;font-size:11px}
+.media-card-main>small{color:#91a2b0;font-size:9px}
+.media-meta{display:flex;flex-wrap:wrap;gap:6px}
+.media-meta span{padding:4px 7px;border-radius:6px;background:#f3f7fa;color:#6e879b;font-size:8px}
+.media-date{margin-top:2px}
+.media-hash{display:flex;align-items:center;gap:4px;overflow-wrap:anywhere;font-family:Inter,monospace!important;font-size:8px!important}
+@media(max-width:850px){.media-manager{padding:20px 14px 35px}.media-summary{grid-template-columns:1fr 1fr}.media-note{grid-column:1/-1}.media-grid{grid-template-columns:1fr}}
+@media(max-width:480px){.media-summary{grid-template-columns:1fr 1fr}.media-card{padding:12px}.media-meta{gap:4px}}
