@@ -74,7 +74,7 @@ export async function getCmsCollection(
     ]);
     const payloadKeys: Record<string, string[]> = {
       project: ["category","stack","statusAr","statusEn","contribution","contributionEn","labelAr","labelEn","repository","stage","lifecycleLabelAr","lifecycleLabelEn","updatedAt","imagePath","disclosureScope"],
-      credential: ["kind","category","issuerAr","issuerEn","programAr","programEn","dateAr","dateEn","skills","competencies","badgeId","verifyUrl","documentUrl","imagePath"],
+      credential: ["kind","category","issuerAr","issuerEn","programAr","programEn","dateAr","dateEn","skills","competencies","badgeId","verifyUrl","documentUrl","imagePath","credentialCode"],
       skill: ["domainId","domainTitleAr","domainTitleEn","level","levelAr","levelEn","domainOrder","skillOrder"],
       lab: ["category","categoryEn","status","environment","tools","objectives","workflow","safety","outputs","icon"],
       research: ["categoryAr","categoryEn","status","statusAr","statusEn","tone","tags"],
