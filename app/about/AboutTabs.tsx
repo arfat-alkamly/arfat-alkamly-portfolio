@@ -20,7 +20,7 @@ function Overview({locale}:{locale:string}){const p=profileCatalog.overview;retu
  <article className="ab-feature"><span className="ab-index">02 / IDENTITY</span><h3>{p.identityTitleAr}</h3><p>{p.identityTextAr}</p><div className="ab-tags">{p.identityTags.map(tag=><span key={tag}>{tag}</span>)}</div></article>
  <article className="ab-feature"><span className="ab-index">03 / DIRECTION</span><h3>{p.directionTitleAr}</h3><p>{p.directionTextAr}</p><div className="ab-direction-actions"><Link href={`/${locale}/projects`} className="ab-inline-link">شاهد المشاريع <ArrowUpLeft size={15}/></Link><Link href={`/${locale}/contact`} className="ab-inline-link">تواصل معي <ArrowUpLeft size={15}/></Link></div></article>
  <article className="ab-feature"><span className="ab-index">04 / EVIDENCE</span><h3>{p.evidenceTitleAr}</h3><p>{p.evidenceTextAr}</p><div className="ab-direction-actions"><Link href={`/${locale}/skills`} className="ab-inline-link">المهارات <ArrowUpLeft size={15}/></Link><Link href={`/${locale}/projects`} className="ab-inline-link">المشاريع <ArrowUpLeft size={15}/></Link><Link href={`/${locale}/credentials`} className="ab-inline-link">الشهادات <ArrowUpLeft size={15}/></Link></div></article>
- </div>
+ </div>}
 function Journey(){return <div className="ab-timeline">{profileCatalog.journey.map(item=><div className="ab-timeline-item" key={item.id}><span className="ab-time">{item.period}</span><div><h3>{item.titleAr}</h3><p>{item.descriptionAr}</p><small>{item.noteAr}</small></div></div>)}</div>}
 const areaIcons={shield:ShieldCheck,network:Network,code:Code2,search:Search,flask:FlaskConical,globe:Globe2};
 const areas=profileCatalog.focusAreas.map(area=>({Icon:areaIcons[area.icon],title:area.titleAr,text:area.descriptionAr}));
