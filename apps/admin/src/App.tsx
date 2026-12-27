@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
-import { Activity, BadgeCheck, BookOpen, FolderKanban, Globe2, LayoutDashboard, LockKeyhole, LogOut, ShieldCheck, UserRound } from "lucide-react";
+import { Activity, Award, BadgeCheck, BookOpen, BriefcaseBusiness, ChevronLeft, FileText, FolderKanban, Globe2, GraduationCap, Image, LayoutDashboard, Lightbulb, LogOut, Menu, Package, Plus, Settings2, ShieldCheck, Sparkles, UserRound, Users, Wrench, X } from "lucide-react";
 import { authClient, getAdminToken } from "./auth/client";
 import ContentManager from "./ContentManager";
 import AuditLog from "./AuditLog";
@@ -85,7 +85,10 @@ export default function App() {
   const [owner,setOwner] = useState<Overview["owner"] | null>(null);
   const [overview,setOverview] = useState<Overview | null>(null);
   const [error,setError] = useState("");
-  const [section,setSection] = useState<"overview"|"content"|"activity">("overview");
+  const [section,setSection] = useState<"overview"|"content"|"activity"|"settings"|"media">("overview");
+  const [activeType,setActiveType] = useState("");
+  const [createRequest,setCreateRequest] = useState(0);
+  const [mobileNav,setMobileNav] = useState(false);
   const t = labels[locale];
 
   // Keep the document-level locale in sync for accessibility and RTL/LTR navigation.
@@ -285,15 +288,37 @@ export default function App() {
     </section>
   </main>;
 
-  const cards = [{name:t.total,value:totals.all,icon:FolderKanban},{name:t.published,value:totals.published,icon:BadgeCheck},{name:t.drafts,value:totals.drafts,icon:BookOpen},{name:t.archived,value:totals.archived,icon:Activity}];
-  return <main className="dashboard" dir={locale==="ar"?"rtl":"ltr"}>
-    <aside className="sidebar"><div className="brand"><span className="brand-icon"><ShieldCheck/></span><div><strong>{t.brand}</strong><small>{t.portal}</small></div></div><div className="side-title">{t.dashboard}</div><div className="side-active"><LayoutDashboard size={18}/>{t.overview}</div><div className="side-bottom"><span><UserRound size={16}/>{owner.name||owner.email}</span><button onClick={signOut}><LogOut size={16}/>{t.logout}</button></div></aside>
-    <section className="main-area"><header><div><small>{t.dashboard}</small><strong>{section==="overview"?t.overview:section==="content"?(locale==="ar"?"إدارة المحتوى":"Content management"):(locale==="ar"?"سجل النشاط":"Activity log")}</strong></div><div className="header-actions"><button className={section==="overview"?"active":""} onClick={()=>setSection("overview")}>{locale==="ar"?"نظرة عامة":"Overview"}</button><button className={section==="content"?"active":""} onClick={()=>setSection("content")}>{locale==="ar"?"المحتوى":"Content"}</button><button className={section==="activity"?"active":""} onClick={()=>setSection("activity")}>{locale==="ar"?"النشاط":"Activity"}</button><button onClick={()=>setLocale(locale==="ar"?"en":"ar")}><Globe2 size={16}/>{t.language}</button></div></header>
-      {section==="content"?<ContentManager locale={locale}/>:section==="activity"?<AuditLog locale={locale}/>:<div className="page"><div className="welcome"><span className="live"><Activity size={14}/>{t.live}</span><h1>{t.welcome}، {owner.name||owner.email}</h1><p>{t.noFake}</p></div>
-        <div className="cards">{cards.map(card=>{const Icon=card.icon;return <article key={card.name}><span><Icon size={19}/></span><small>{card.name}</small><strong>{card.value.toLocaleString(locale)}</strong></article>})}</div>
-        <section className="panel"><h2>{t.system}</h2><div className="status"><ShieldCheck size={18}/><span>{t.auth}</span><b>READY</b></div><div className="status"><Activity size={18}/><span>{t.db}</span><b>READY</b></div><div className="status"><UserRound size={18}/><span>{t.ownerActive}</span><b>ACTIVE</b></div>
-          {overview?.contentCounts.length ? overview.contentCounts.map(row=><div className="status" key={row.contentType+row.status}><span>{row.contentType} · {row.status}</span><b>{row.total}</b></div>):<p className="empty">{t.empty}</p>}
-        </section>
+  const typeGroups = [
+    {title:locale==="ar"?"الهوية والمسار":"Identity & journey",items:[["profile",locale==="ar"?"الملف الشخصي":"Profile",UserRound],["education",locale==="ar"?"التعليم":"Education",GraduationCap],["experience",locale==="ar"?"الخبرات":"Experience",BriefcaseBusiness]]},
+    {title:locale==="ar"?"الأعمال والمعرفة":"Work & knowledge",items:[["project",locale==="ar"?"المشاريع":"Projects",FolderKanban],["product",locale==="ar"?"المنتجات":"Products",Package],["credential",locale==="ar"?"الشهادات":"Credentials",BadgeCheck],["skill",locale==="ar"?"المهارات":"Skills",Wrench],["lab",locale==="ar"?"المختبرات":"Labs",Lightbulb],["research",locale==="ar"?"الأبحاث":"Research",FileText]]},
+    {title:locale==="ar"?"الحضور والمساهمات":"Presence & contributions",items:[["organization",locale==="ar"?"المنظمات":"Organizations",Users],["contribution",locale==="ar"?"المساهمات":"Contributions",Award],["publication",locale==="ar"?"المنشورات":"Publications",FileText],["award",locale==="ar"?"الجوائز":"Awards",Award],["achievement",locale==="ar"?"الإنجازات":"Achievements",Sparkles]]}
+  ] as const;
+  const cards = [{name:t.total,value:totals.all,icon:FolderKanban,tone:"blue"},{name:t.published,value:totals.published,icon:BadgeCheck,tone:"green"},{name:t.drafts,value:totals.drafts,icon:BookOpen,tone:"amber"},{name:t.archived,value:totals.archived,icon:Activity,tone:"slate"}];
+  const nav=(target:"overview"|"content"|"activity"|"media"|"settings",type="")=>{setSection(target);setActiveType(type);setMobileNav(false);};
+  const sectionTitle=section==="overview"?t.overview:section==="content"?(activeType?typeGroups.flatMap(g=>g.items).find(i=>i[0]===activeType)?.[1]:(locale==="ar"?"كل المحتوى":"All content")):section==="activity"?(locale==="ar"?"سجل النشاط":"Activity log"):section==="media"?(locale==="ar"?"مكتبة الوسائط":"Media library"):(locale==="ar"?"إعدادات الموقع":"Site settings");
+  return <main className={"dashboard"+(mobileNav?" nav-open":"")} dir={locale==="ar"?"rtl":"ltr"}>
+    <div className="mobile-scrim" onClick={()=>setMobileNav(false)} />
+    <aside className="sidebar">
+      <div className="brand"><span className="brand-icon"><ShieldCheck/></span><div><strong>{t.brand}</strong><small>{locale==="ar"?"مركز التحكم الرقمي":"DIGITAL CONTROL CENTER"}</small></div><button className="mobile-close" onClick={()=>setMobileNav(false)} aria-label="Close menu"><X size={18}/></button></div>
+      <div className="side-caption">{locale==="ar"?"مساحة العمل":"WORKSPACE"}</div>
+      <button className={"nav-link"+(section==="overview"?" selected":"")} onClick={()=>nav("overview")}><LayoutDashboard size={17}/><span>{t.overview}</span></button>
+      <button className={"nav-link"+(section==="content"&&!activeType?" selected":"")} onClick={()=>nav("content")}><FolderKanban size={17}/><span>{locale==="ar"?"كل المحتوى":"All content"}</span><b>{totals.all}</b></button>
+      {typeGroups.map(group=><div className="nav-group" key={group.title}><div className="side-caption">{group.title}</div>{group.items.map(([type,label,Icon])=><button key={type} className={"nav-link sub-link"+(section==="content"&&activeType===type?" selected":"")} onClick={()=>nav("content",type)}><Icon size={16}/><span>{label}</span></button>)}</div>)}
+      <div className="side-caption">{locale==="ar"?"إدارة المنصة":"PLATFORM"}</div>
+      <button className={"nav-link"+(section==="media"?" selected":"")} onClick={()=>nav("media")}><Image size={17}/><span>{locale==="ar"?"مكتبة الوسائط":"Media library"}</span><small>{locale==="ar"?"قريبًا":"Soon"}</small></button>
+      <button className={"nav-link"+(section==="settings"?" selected":"")} onClick={()=>nav("settings")}><Settings2 size={17}/><span>{locale==="ar"?"إعدادات الموقع":"Site settings"}</span><small>{locale==="ar"?"قريبًا":"Soon"}</small></button>
+      <button className={"nav-link"+(section==="activity"?" selected":"")} onClick={()=>nav("activity")}><Activity size={17}/><span>{locale==="ar"?"النشاط والتدقيق":"Activity & audit"}</span></button>
+      <div className="side-bottom"><div className="owner-chip"><span className="owner-avatar"><UserRound size={17}/></span><div><strong>{owner.name||owner.email}</strong><small>{locale==="ar"?"مالك المنصة":"Platform owner"}</small></div></div><button onClick={signOut}><LogOut size={16}/>{t.logout}</button></div>
+    </aside>
+    <section className="main-area">
+      <header className="admin-topbar"><div className="topbar-left"><button className="mobile-menu" onClick={()=>setMobileNav(true)} aria-label="Open menu"><Menu size={20}/></button><div><small>{locale==="ar"?"بوابة الإدارة / مساحة العمل":"ADMIN PORTAL / WORKSPACE"}</small><strong>{sectionTitle}</strong></div></div><div className="header-actions"><span className="topbar-status"><i/>{locale==="ar"?"بيئة التطوير":"DEVELOPMENT"}</span><button onClick={()=>setLocale(locale==="ar"?"en":"ar")}><Globe2 size={16}/>{t.language}</button></div></header>
+      {section==="content"?<ContentManager locale={locale} initialType={activeType} createRequest={createRequest}/>:section==="activity"?<AuditLog locale={locale}/>:section==="media"||section==="settings"?<div className="page"><section className="coming-panel"><span className="coming-icon">{section==="media"?<Image size={24}/>:<Settings2 size={24}/>}</span><h1>{sectionTitle}</h1><p>{locale==="ar"?"هذا القسم موجود ضمن هيكل لوحة التحكم، لكن ربطه التشغيلي يحتاج واجهات API وتكامل تخزين/إعدادات قبل تفعيله. لم نضع أدوات شكلية توهم بأنها تحفظ البيانات.":"This section is in the admin navigation, but operational activation requires API and storage/settings integration. No fake save controls are shown."}</p><button className="manager-secondary" onClick={()=>nav("content")}><FolderKanban size={16}/>{locale==="ar"?"العودة إلى إدارة المحتوى":"Back to content"}</button></section></div>:<div className="page">
+        <div className="dashboard-welcome"><div><span className="live"><Activity size={14}/>{t.live}</span><h1>{locale==="ar"?"مساحة إدارة الهوية الرقمية":"Digital identity workspace"}</h1><p>{locale==="ar"?"إدارة المحتوى المهني من مركز واحد، مع متابعة النشر والتحديثات.":"Manage your professional presence from one place."}</p></div><button className="welcome-action" onClick={()=>{setActiveType("");setSection("content");setCreateRequest(v=>v+1);}}><Plus size={17}/>{locale==="ar"?"إضافة محتوى جديد":"Create content"}</button></div>
+        <div className="cards">{cards.map(card=>{const Icon=card.icon;return <article key={card.name} className={"metric-card "+card.tone}><span><Icon size={19}/></span><small>{card.name}</small><strong>{card.value.toLocaleString(locale)}</strong><em>{locale==="ar"?"من قاعدة البيانات":"DATABASE"}</em></article>})}</div>
+        <div className="overview-grid"><section className="panel breakdown-panel"><div className="panel-heading"><div><h2>{locale==="ar"?"توزيع المحتوى":"Content distribution"}</h2><p>{locale==="ar"?"السجلات حسب النوع والحالة":"Records by type and lifecycle"}</p></div><button onClick={()=>nav("content")}>{locale==="ar"?"إدارة المحتوى":"Manage"}<ChevronLeft size={15}/></button></div>
+          {overview?.contentCounts.length? <div className="distribution-list">{Object.entries(overview.contentCounts.reduce((acc,row)=>{acc[row.contentType]=(acc[row.contentType]||0)+row.total;return acc;},{} as Record<string,number>)).sort((a,b)=>b[1]-a[1]).map(([type,count])=><button key={type} className="distribution-row" onClick={()=>nav("content",type)}><span>{typeGroups.flatMap(g=>g.items).find(i=>i[0]===type)?.[1]||type}</span><div className="distribution-track"><i style={{width:(totals.all?count/totals.all*100:0)+"%"}}/></div><b>{count}</b></button>)}</div>:<p className="empty">{t.empty}</p>}
+        </section><section className="panel workflow-panel"><div className="panel-heading"><div><h2>{locale==="ar"?"حالة المنصة":"Platform status"}</h2><p>{locale==="ar"?"مؤشرات الاتصال والتشغيل":"Connection and runtime indicators"}</p></div><ShieldCheck size={20}/></div><div className="status"><ShieldCheck size={18}/><span>{t.auth}</span><b>READY</b></div><div className="status"><Activity size={18}/><span>{t.db}</span><b>READY</b></div><div className="status"><UserRound size={18}/><span>{t.ownerActive}</span><b>ACTIVE</b></div><div className="workflow-note"><Sparkles size={16}/>{locale==="ar"?"المحتوى الجديد يبدأ كمسودة، ثم ينتقل للمراجعة قبل النشر.":"New content starts as draft, then moves through review before publishing."}</div></section></div>
+        <section className="panel quick-panel"><div className="panel-heading"><div><h2>{locale==="ar"?"وصول سريع للأقسام":"Quick access"}</h2><p>{locale==="ar"?"انتقل مباشرة إلى نوع المحتوى الذي تريد إدارته":"Jump to the content type you want to manage"}</p></div></div><div className="quick-grid">{typeGroups.flatMap(g=>g.items).map(([type,label,Icon])=><button key={type} onClick={()=>nav("content",type)}><Icon size={17}/><span>{label}</span><ChevronLeft size={14}/></button>)}</div></section>
       </div>}
     </section>
   </main>;
