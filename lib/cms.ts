@@ -1,0 +1,123 @@
+import "server-only";
+import { neon } from "@neondatabase/serverless";
+
+export type CmsLocale = "ar" | "en";
+export type CmsContentType =
+  | "profile" | "education" | "experience" | "project" | "product"
+  | "credential" | "skill" | "research" | "lab" | "contribution"
+  | "publication" | "organization" | "award" | "achievement";
+
+export type CmsRecord = {
+  id: string;
+  type: CmsContentType;
+  slug: string;
+  title: string;
+  summary: string | null;
+  body: Record<string, unknown>;
+  payload: Record<string, unknown>;
+  featured: boolean;
+  sortOrder: number;
+  updatedAt: string | Date;
+  publishedAt: string | Date | null;
+};
+
+export type CmsCollection = {
+  records: CmsRecord[];
+  archivedSlugs: string[];
+};
+
+const connectionString = () => process.env.DIPEP_CMS_DATABASE_URL;
+
+export async function getCmsCollection(
+  type: CmsContentType,
+  locale: CmsLocale
+): Promise<CmsCollection> {
+  const url = connectionString();
+  if (!url) return { records: [], archivedSlugs: [] };
+
+  try {
+    const sql = neon(url);
+    const [rows, archived] = await Promise.all([
+      sql`
+        SELECT
+          i.id::text AS id,
+          i.content_type AS type,
+          i.slug,
+          t.title,
+          t.summary,
+          t.body,
+          i.payload,
+          i.featured,
+          i.sort_order AS "sortOrder",
+          i.updated_at AS "updatedAt",
+          i.published_at AS "publishedAt"
+        FROM public.content_items AS i
+        INNER JOIN public.content_translations AS t
+          ON t.content_id = i.id
+        WHERE i.content_type = ${type}
+          AND i.status = 'published'
+          AND i.visibility = 'public'
+          AND t.locale = ${locale}
+          AND t.translation_status = 'complete'
+        ORDER BY i.featured DESC, i.sort_order ASC, i.updated_at DESC
+        LIMIT 100
+      `,
+      sql`
+        SELECT slug
+        FROM public.content_items
+        WHERE content_type = ${type}
+          AND visibility = 'public'
+          AND status = 'archived'
+      `
+    ]);
+    return {
+      records: rows as unknown as CmsRecord[],
+      archivedSlugs: archived.map((row) => String(row.slug))
+    };
+  } catch (error) {
+    console.error("[dipep-cms] read failed", {
+      type,
+      locale,
+      error: error instanceof Error ? error.message : "unknown"
+    });
+    return { records: [], archivedSlugs: [] };
+  }
+}
+
+export async function getCmsRecord(
+  type: CmsContentType,
+  slug: string,
+  locale: CmsLocale
+): Promise<CmsRecord | null> {
+  const collection = await getCmsCollection(type, locale);
+  return collection.records.find((record) => record.slug === slug) ?? null;
+}
+
+export function mergeCmsBySlug<T extends { slug: string }>(
+  current: T[],
+  collection: CmsCollection,
+  mapRecord: (record: CmsRecord, previous?: T) => T
+): T[] {
+  const records = new Map(current.map((item) => [item.slug, item]));
+  for (const record of collection.records) {
+    records.set(record.slug, mapRecord(record, records.get(record.slug)));
+  }
+  for (const slug of collection.archivedSlugs) records.delete(slug);
+  return [...records.values()];
+}
+
+export function cmsObject(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? value as Record<string, unknown>
+    : {};
+}
+
+export function cmsString(value: unknown, fallback = ""): string {
+  return typeof value === "string" ? value : fallback;
+}
+
+export function cmsStringArray(value: unknown, fallback: string[] = []): string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === "string")
+    ? value
+    : fallback;
+}
