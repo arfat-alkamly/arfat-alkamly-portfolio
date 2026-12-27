@@ -1,11 +1,11 @@
 import Script from 'next/script';
-import {researchProgramsEnglish} from '../../data/research-proposals';
+import {researchProgramsEnglish, type ResearchProposal} from '../../data/research-proposals';
 import {researchJsonLd} from '../../lib/structured-data';
 import { ArrowUpRight, Fingerprint, ShieldCheck } from 'lucide-react';
 
-export default function ResearchPageEnglish(){
+export default function ResearchPageEnglish({records=researchProgramsEnglish}:{records?:ResearchProposal[]}){
  return <main id="main-content" className="content-page rs-page" dir="ltr">
-  <Script id="research-proposals-en-jsonld" type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(researchJsonLd(researchProgramsEnglish,'en')).replace(/</g,'\\u003c')}}/>
+  <Script id="research-proposals-en-jsonld" type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(researchJsonLd(records,'en')).replace(/</g,'\\u003c')}}/>
   <div className="rs-topline"><span>ARFAT ALKAMLI / RESEARCH OFFICE</span><span>CYBERSECURITY · ENGINEERING · APPLIED RESEARCH</span></div>
   <section className="rs-identity">
    <div className="rs-identity-grid" aria-hidden="true"><i/><i/><i/><i/></div>
@@ -14,10 +14,10 @@ export default function ResearchPageEnglish(){
    <div className="rs-identity-footer"><span>RESEARCH PROFILE / AK-2026</span><span>YEMEN <i/> INDEPENDENT TECHNICAL RESEARCH</span></div>
   </section>
   <section className="rs-orcid"><div className="rs-orcid-main"><span className="rs-orcid-mark">iD</span><div><small>INTERNATIONAL RESEARCHER IDENTIFIER</small><h2>Researcher Identifier</h2><p>Researcher record on ORCID</p></div></div><a href="https://orcid.org/0009-0008-1348-5146" target="_blank" rel="noopener noreferrer"><b>0009-0008-1348-5146</b><span>View ORCID record <ArrowUpRight size={15}/></span></a></section>
-  <section className="rs-intro-section"><div><span className="rs-section-kicker">RESEARCH PORTFOLIO / 01</span><h2>Research Program & Proposals</h2><p>A collection of focused research concepts intended for further development into academic plans and applied studies. Each topic identifies a problem, proposed method, and expected outputs.</p></div><div className="rs-count"><b>13</b><span>RESEARCH<br/>PROPOSALS</span></div></section>
+  <section className="rs-intro-section"><div><span className="rs-section-kicker">RESEARCH PORTFOLIO / 01</span><h2>Research Program & Proposals</h2><p>A collection of focused research concepts intended for further development into academic plans and applied studies. Each topic identifies a problem, proposed method, and expected outputs.</p></div><div className="rs-count"><b>{records.length}</b><span>RESEARCH<br/>PROPOSALS</span></div></section>
   <div className="rs-status-legend"><span><i className="approved"/> Personal research plan</span><span><i className="preparing"/> In preparation</span><span><i className="active"/> Research development</span></div>
   <section className="rs-research-grid" aria-label="Research proposals">
-   {researchProgramsEnglish.map(item=><article id={`proposal-${item.id}`} className="rs-paper" key={item.id}>
+   {records.map(item=><article id={`proposal-${item.id}`} className="rs-paper" key={item.id}>
     <div className="rs-paper-top"><span className="rs-paper-number">RESEARCH / {item.id}</span><span className={'rs-status '+item.tone}>{item.status}</span></div>
     <span className="rs-paper-category">{item.category}</span><h3>{item.title}</h3><p className="rs-paper-summary">{item.summary}</p>
     <div className="rs-paper-detail"><b>Research question</b><p>{item.question}</p></div>
