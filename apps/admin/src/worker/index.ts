@@ -533,7 +533,9 @@ export default {
           if (typeof row.key !== "string" || !allowed.has(row.key) || !["public","owner_private","operational"].includes(visibility)) {
             return secure(json({ error: "INVALID_SETTING" }, 400));
           }
-          if (JSON.stringify(row.value).length > 20000) return secure(json({ error: "SETTING_TOO_LARGE" }, 413));
+          const encodedValue = JSON.stringify(row.value);
+          if (encodedValue === undefined) return secure(json({ error: "INVALID_SETTING_VALUE" }, 400));
+          if (encodedValue.length > 20000) return secure(json({ error: "SETTING_TOO_LARGE" }, 413));
           await db.insert(siteSettings).values({
             settingKey: row.key, settingValue: row.value, visibility,
             updatedByAuthUserId: owner.authUserId, updatedAt: new Date()
