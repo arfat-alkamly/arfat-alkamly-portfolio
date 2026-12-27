@@ -7,9 +7,9 @@ The administration application is an independent React/Vite SPA with a Vercel No
 - **Hosting:** Vercel project `dipep-admin`, application root `apps/admin`.
 - **Frontend:** React 19 + Vite; static build output in `dist/`.
 - **API:** `api/[...path].ts` adapts Vercel Node.js requests to Web `Request`/`Response` and invokes the existing API handler.
-- **Authentication:** Managed Neon Auth through the same-origin `/api/auth/*` proxy. Do not call Neon Auth directly from the browser; the proxy enforces persistent failed-login lockout.
+- **Authentication:** The browser SDK connects directly to the development branch Neon Auth endpoint using the public `VITE_NEON_AUTH_URL` value. No same-origin auth proxy is used.
 - **Database:** Neon PostgreSQL on the `development` branch, using the least-privilege `dipep_admin_runtime` connection.
-- **Authorization:** verified Neon Auth identity plus an active matching `admin_accounts` owner row. Deny by default.
+- **Authorization:** the Vercel API verifies Neon Auth JWT signature, issuer, audience, and verified-email claim, then requires an active `admin_accounts` row matching both auth user ID and email. Deny by default.
 - **Browser checks:** Playwright; CI runs typecheck, production build and Chromium E2E tests.
 
 ## Vercel environment variables
@@ -17,7 +17,8 @@ The administration application is an independent React/Vite SPA with a Vercel No
 Configure these as server-side Vercel variables only:
 
 - `DATABASE_URL`: least-privilege Neon development runtime connection string.
-- `NEON_AUTH_BASE_URL`: Neon Auth development endpoint.
+- `NEON_AUTH_BASE_URL`: server-only Neon Auth development endpoint, used to validate JWT issuer.
+- `VITE_NEON_AUTH_URL`: public Neon Auth development endpoint, used by the browser SDK. It is not a secret.
 - `NEON_AUTH_JWKS_URL`: Neon Auth development JWKS endpoint.
 
 These variables are scoped to Vercel Preview and Development environments only. Do not add development database credentials to Production. Never expose them through `VITE_*` variables or commit them to Git.
@@ -36,7 +37,7 @@ The Vite development server serves the UI. For full local API/auth integration, 
 
 - Vercel Preview deployments are protected by Vercel team SSO.
 - Public registration remains disabled; owner access is allowlisted.
-- Keep the same-origin auth proxy and login lockout guard intact.
+- Keep owner authorization checks in the Vercel API intact. Neon Auth owns the sign-in/session flow; never move owner authorization into the browser.
 - The public website and its `portfolio` branch are not part of this project.
 - Do not import content or connect public-site reads until the owner has reviewed the canonical import manifest and public content contract.
 - Media upload remains unavailable until a private storage provider and upload pipeline are selected and tested.
