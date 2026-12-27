@@ -138,7 +138,7 @@ export default function App() {
     setError("");
     if (!email.trim()) { setError("EMAIL_REQUIRED"); return; }
     try {
-      const result = await authClient.sendVerificationEmail({ email: email.trim(), callbackURL: window.location.origin + "/" });
+      const result = await (authClient as any).emailOtp.sendVerificationOtp({ email: email.trim(), type: "email-verification" });
       if (result?.error) {
         const code = typeof result.error.code === "string" ? result.error.code : "AUTH_REQUEST_FAILED";
         const status = typeof result.error.status === "number" ? result.error.status : undefined;
@@ -231,7 +231,7 @@ export default function App() {
           setError("EMAIL_NOT_VERIFIED");
           return;
         }
-        if (code === "INVALID_CREDENTIALS") { setError("INVALID_CREDENTIALS"); return; }
+        if (code === "INVALID_CREDENTIALS" || code === "INVALID_EMAIL_OR_PASSWORD") { setError("INVALID_CREDENTIALS"); return; }
         if (code === "INVALID_ORIGIN") { setError("INVALID_ORIGIN"); return; }
         if (code === "OWNER_FORBIDDEN") { setError("OWNER_FORBIDDEN"); return; }
         throw new Error(code || authError.message || "SIGN_IN_FAILED");
