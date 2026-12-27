@@ -2,7 +2,7 @@ export type LabRecord = {
   id: string; name: string; en: string; category: string; status: string;
   summary: string; goal: string; environment: string; tools: string[];
   objectives: string[]; workflow: string[]; safety: string; outputs: string[];
-  icon: string;
+  icon: string; cmsManaged?: boolean;
 };
 
 export const labs: LabRecord[] = [
