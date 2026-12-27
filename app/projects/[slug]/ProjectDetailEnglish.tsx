@@ -3,6 +3,7 @@ import Image from 'next/image';
 import {ArrowLeft,ArrowUpRight} from 'lucide-react';
 import {notFound} from 'next/navigation';
 import {projects, projectFilters} from '../../../data/projects';
+import {getCmsRecord,toCmsProject} from '../../../lib/cms';
 import {projectJsonLd} from '../../../lib/structured-data';
 import AegisTitanProfile from './AegisTitanProfile';
 import ProjectVisualShowcase from './ProjectVisualShowcase';
@@ -60,11 +61,14 @@ export function getProjectSeoCopy(slug:string) {
   return entry ? { label: entry.label, summary: seoDescriptions[slug] ?? entry.summary } : null;
 }
 
-export default function ProjectDetailEnglish({slug}:{slug:string}) {
- const p=projects.find(x=>x.slug===slug);
+export default async function ProjectDetailEnglish({slug}:{slug:string}) {
+ const base=projects.find(x=>x.slug===slug);
+ const cms=slug==='aegis-titan'?null:await getCmsRecord('project',slug,'en');
+ const p=base?(cms?toCmsProject(cms,base,'en'):base):(cms?toCmsProject(cms,undefined,'en'):null);
  if(!p) notFound();
  if(slug==='aegis-titan') return <AegisTitanProfile locale="en"/>;
- const d=copy[slug]??{label:p.label,summary:p.summary,status:p.status,contribution:p.contribution,overview:p.summary,purpose:'Apply the project’s technical approach to its intended problem space.',architecture:p.stack,role:p.contribution};
+ if(!base) return <main id="main-content" className="content-page project-case" dir="ltr"><Link className="back-link" href="/en/projects"><ArrowLeft size={16}/> Back to projects</Link><span className="eyebrow">PUBLISHED PROJECT</span><h1>{p.name}</h1><p className="lead">{p.summary}</p><div className="case-meta"><span>{p.label}</span><span>{p.status}</span></div>{p.contribution&&<section className="content-panel"><h2>Contribution</h2><p>{p.contribution}</p></section>}{p.stack.length>0&&<section className="content-panel"><h2>Technologies & tools</h2><div className="skill-tags">{p.stack.map(x=><span key={x}>{x}</span>)}</div></section>}<div className="case-actions">{p.repository&&<a href={p.repository} target="_blank" rel="noopener noreferrer">Project repository <ArrowUpRight size={16}/></a>}<Link href="/en/projects">Back to all projects <ArrowUpRight size={16}/></Link></div></main>;
+ const d=p.cmsManaged?{label:p.label,summary:p.summary,status:p.status,contribution:p.contribution,overview:p.summary,purpose:'Project information published from the DIPEP content manager.',architecture:p.stack,role:p.contribution}:copy[slug]??{label:p.label,summary:p.summary,status:p.status,contribution:p.contribution,overview:p.summary,purpose:'Apply the project’s technical approach to its intended problem space.',architecture:p.stack,role:p.contribution};
  const brief=researchBriefs[slug];
  const ev=evidence[slug];
  const structuredData=projectJsonLd({...p,name:d.name??p.name,summary:d.summary},'en');
