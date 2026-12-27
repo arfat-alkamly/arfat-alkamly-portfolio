@@ -1,4 +1,4 @@
-import worker from "../server-dist/index.js";
+import apiHandler from "../server-dist/index.js";
 import type { Env } from "../src/worker/index";
 
 type HeaderValue = string | string[] | undefined;
@@ -27,7 +27,7 @@ export default async function handler(req: IncomingRequest, res: OutgoingRespons
     const url=new URL(req.url||"/api/index",`${protocol}://${host}`);
 
     // Vercel routes every /api/* request to this stable function endpoint.
-    // Restore the original API path before passing the request to the worker.
+    // Restore the original API path before passing the request to the API handler.
     const apiPath=url.searchParams.get("__path");
     url.searchParams.delete("__path");
     if(!apiPath || !/^[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*$/.test(apiPath)){
@@ -52,7 +52,7 @@ export default async function handler(req: IncomingRequest, res: OutgoingRespons
     const request=new Request(url,{method,headers,...(body?{body:body as BodyInit}:{})});
     const runtime=(globalThis as typeof globalThis & {process?:{env?:Record<string,string|undefined>}}).process?.env??{};
     const env:Env={DATABASE_URL:runtime.DATABASE_URL??"",NEON_AUTH_BASE_URL:runtime.NEON_AUTH_BASE_URL??"",NEON_AUTH_JWKS_URL:runtime.NEON_AUTH_JWKS_URL??""};
-    const response=await worker.fetch(request,env);
+    const response=await apiHandler.fetch(request,env);
     res.statusCode=response.status;
     const responseHeaders=response.headers as Headers & {getSetCookie?:()=>string[]};
     const cookies=responseHeaders.getSetCookie?.()??[];
