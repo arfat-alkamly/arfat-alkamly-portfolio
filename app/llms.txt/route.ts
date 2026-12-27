@@ -62,7 +62,7 @@ Use the canonical page URLs above for citations. Treat project status and eviden
   return new Response(content, {
     headers: {
       'Content-Type': 'text/plain; charset=utf-8',
-      'Cache-Control': 'public, max-age=3600, s-maxage=86400',
+      'Cache-Control': 'public, max-age=60, s-maxage=60',
       'X-Content-Type-Options': 'nosniff',
     },
   });
