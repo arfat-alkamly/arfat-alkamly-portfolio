@@ -3,12 +3,12 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { allCredentials, type CredentialCategory } from '../data/credentials';
+import type { CredentialCategory, CredentialRecord } from '../data/credentials';
 
 type Locale = 'ar' | 'en';
 type Filter = 'all' | CredentialCategory;
 
-function credentialMatchesQuery(credential: (typeof allCredentials)[number], normalizedQuery: string) {
+function credentialMatchesQuery(credential: CredentialRecord, normalizedQuery: string) {
   if (!normalizedQuery) return true;
   const searchable = [
     credential.titleEn,
@@ -46,23 +46,23 @@ const filters: { value: Filter; ar: string; en: string }[] = [
   { value: 'entrepreneurship', ar: 'ريادة الأعمال', en: 'Entrepreneurship' },
 ];
 
-export default function CredentialsDirectory({ locale }: { locale: Locale }) {
+export default function CredentialsDirectory({ locale, credentials }: { locale: Locale; credentials: CredentialRecord[] }) {
   const en = locale === 'en';
   const [query, setQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState<Filter>('all');
 
   const filtered = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase();
-    return allCredentials.filter((credential) => {
+    return credentials.filter((credential) => {
       const matchesFilter = activeFilter === 'all' || credential.category === activeFilter;
       return matchesFilter && credentialMatchesQuery(credential, normalized);
     });
-  }, [activeFilter, query]);
+  }, [activeFilter, query, credentials]);
 
   const professional = filtered.filter((item) => item.kind === 'professional');
   const workshops = filtered.filter((item) => item.kind === 'workshop');
   const normalizedQuery = query.trim().toLocaleLowerCase();
-  const matchingQueryRecords = allCredentials.filter((credential) => credentialMatchesQuery(credential, normalizedQuery));
+  const matchingQueryRecords = credentials.filter((credential) => credentialMatchesQuery(credential, normalizedQuery));
   const filterCounts: Record<Filter, number> = {
     all: matchingQueryRecords.length,
     cybersecurity: matchingQueryRecords.filter((item) => item.category === 'cybersecurity').length,
@@ -73,10 +73,10 @@ export default function CredentialsDirectory({ locale }: { locale: Locale }) {
     entrepreneurship: matchingQueryRecords.filter((item) => item.category === 'entrepreneurship').length,
   };
   const countLabel = en
-    ? `${filtered.length} of ${allCredentials.length} credentials`
-    : `${filtered.length} من أصل ${allCredentials.length} شهادة وورشة`;
+    ? `${filtered.length} of ${credentials.length} credentials`
+    : `${filtered.length} من أصل ${credentials.length} شهادة وورشة`;
 
-  const renderRows = (items: typeof allCredentials, offset: number) => (
+  const renderRows = (items: CredentialRecord[], offset: number) => (
     <div className="credential-directory-list">
       {items.map((credential, index) => {
         const title = en ? credential.titleEn : credential.titleAr;
