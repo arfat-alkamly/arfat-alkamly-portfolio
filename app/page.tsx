@@ -23,10 +23,13 @@ import {
 } from 'lucide-react';
 import { siteUrl } from '../lib/site';
 import { localizedAlternates } from '../lib/seo';
-import { projects, projectLifecycle } from '../data/projects';
-import { allCredentials, professionalCredentials } from '../data/credentials';
+import { projects as staticProjects, projectLifecycle } from '../data/projects';
+import { allCredentials as staticCredentials } from '../data/credentials';
 import { skillDomainsAr } from '../data/skills-directory';
 import HomePageEnglish from './HomePageEnglish';
+import {getCmsCollection,mergeCmsBySlug,toCmsProject,toCmsCredential} from '../lib/cms';
+
+export const revalidate = 60;
 import './home.css';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -102,7 +105,18 @@ const projectPhotos: Record<string, { src: string; alt: string }> = {
 
 export default async function HomePage() {
   const locale = (await cookies()).get('portfolio-locale')?.value === 'en' ? 'en' : 'ar';
-  if (locale === 'en') return <HomePageEnglish />;
+  const [projectCollection, credentialCollection] = await Promise.all([
+    getCmsCollection('project', locale),
+    getCmsCollection('credential', locale)
+  ]);
+  const projects = mergeCmsBySlug(staticProjects, projectCollection, (record, previous) =>
+    record.slug === 'aegis-titan' ? previous! : toCmsProject(record, previous, locale)
+  );
+  const allCredentials = mergeCmsBySlug(staticCredentials, credentialCollection, (record, previous) =>
+    toCmsCredential(record, previous, locale)
+  );
+  const professionalCredentials = allCredentials.filter(item => item.kind === 'professional');
+  if (locale === 'en') return <HomePageEnglish projects={projects} credentials={allCredentials} />;
 
   const featured = featuredSlugs
     .map((slug) => projects.find((project) => project.slug === slug))
