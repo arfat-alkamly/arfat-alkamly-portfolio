@@ -1,4 +1,5 @@
 import { allCredentials } from '../data/credentials';
+import type { CredentialRecord } from '../data/credentials';
 import type { ResearchProposal } from '../data/research-proposals';
 
 import {siteUrl} from './site';
@@ -36,7 +37,7 @@ export function personJsonLd(locale: 'ar' | 'en' = 'ar') {
   };
 }
 
-export function credentialsJsonLd(locale: 'ar' | 'en' = 'ar') {
+export function credentialsJsonLd(locale: 'ar' | 'en' = 'ar', credentials: CredentialRecord[] = allCredentials) {
   const en = locale === 'en';
   return {
     '@context': 'https://schema.org',
@@ -46,8 +47,8 @@ export function credentialsJsonLd(locale: 'ar' | 'en' = 'ar') {
       ? 'Professional digital badges and completed workshop certificates, with issuer and verification details where available.'
       : 'الشارات المهنية الرقمية وشهادات الورش المكتملة، مع بيانات الجهات المانحة والتحقق عند توفرها.',
     inLanguage: locale,
-    numberOfItems: allCredentials.length,
-    itemListElement: allCredentials.map((credential, index) => ({
+    numberOfItems: credentials.length,
+    itemListElement: credentials.map((credential, index) => ({
       '@type': 'ListItem',
       position: index + 1,
       item: {
