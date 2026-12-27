@@ -36,6 +36,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: title, template: en ? '%s | Arfat Alkamli' : '%s | عرفات الكاملي' },
     description,
     applicationName: 'ARFAT ALKAMLI',
+    verification: { google: 'R4dOoVwmTRZgFmt1mGRQFFo2hbQhr7QQDucCi_2mU20' },
     keywords: [
       'Arfat Alkamli',
       'عرفات الكاملي',
