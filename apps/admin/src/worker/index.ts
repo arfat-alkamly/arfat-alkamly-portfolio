@@ -1,8 +1,8 @@
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { neon } from "@neondatabase/serverless";
-import { and, asc, desc, eq, ilike, or, sql as drizzleSql } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, isNull, or, sql as drizzleSql } from "drizzle-orm";
 import { getDatabase } from "../db/client";
-import { adminAccounts, auditEvents, contentItems, contentRevisions, contentTranslations, siteSettings } from "../db/schema";
+import { adminAccounts, auditEvents, contentItems, contentRevisions, contentTranslations, mediaAssets, siteSettings } from "../db/schema";
 import { archiveSchema, contentCreateSchema, contentTypes, contentUpdateSchema, publishSchema, validateContentPayload } from "../domain/content";
 
 export type Env = {
@@ -497,6 +497,20 @@ export default {
         const owner = await requireOwner(request, env);
         if (owner instanceof Response) return secure(owner);
         return secure(await createContent(request, env, owner));
+      }
+      if (url.pathname === "/api/admin/media" && request.method === "GET") {
+        const owner = await requireOwner(request, env);
+        if (owner instanceof Response) return secure(owner);
+        const db = getDatabase(env.DATABASE_URL);
+        const limit = Math.min(100, Math.max(1, Number(url.searchParams.get("limit") ?? 50) || 50));
+        const rows = await db.select({
+          id: mediaAssets.id, storageProvider: mediaAssets.storageProvider,
+          originalFilename: mediaAssets.originalFilename, detectedMimeType: mediaAssets.detectedMimeType,
+          byteSize: mediaAssets.byteSize, checksumSha256: mediaAssets.checksumSha256,
+          visibility: mediaAssets.visibility, status: mediaAssets.status,
+          metadata: mediaAssets.metadata, createdAt: mediaAssets.createdAt
+        }).from(mediaAssets).where(isNull(mediaAssets.deletedAt)).orderBy(desc(mediaAssets.createdAt)).limit(limit);
+        return secure(json({ assets: rows }));
       }
       if (url.pathname === "/api/admin/settings" && request.method === "GET") {
         const owner = await requireOwner(request, env);
