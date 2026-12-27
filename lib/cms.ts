@@ -1,6 +1,7 @@
 import "server-only";
 import { neon } from "@neondatabase/serverless";
 import type { Project, ProjectCategory } from "../data/projects";
+import type { CredentialRecord, CredentialCategory } from "../data/credentials";
 
 export type CmsLocale = "ar" | "en";
 export type CmsContentType =
@@ -188,5 +189,49 @@ export function toCmsProject(
     ...(stage ? { stage } : {}),
     updatedAt,
     cmsManaged: true
+  };
+}
+
+export function toCmsCredential(
+  record: CmsRecord,
+  previous: CredentialRecord | undefined,
+  locale: CmsLocale
+): CredentialRecord {
+  const payload = cmsObject(record.payload);
+  const body = cmsObject(record.body);
+  const categoryValues: CredentialCategory[] = ["cybersecurity","networking","programming","ai","digital","entrepreneurship"];
+  const category = categoryValues.includes(payload.category as CredentialCategory)
+    ? payload.category as CredentialCategory
+    : previous?.category ?? "digital";
+  const kind = payload.kind === "workshop" ? "workshop" : payload.kind === "professional" ? "professional" : previous?.kind ?? "professional";
+  const imagePath = cmsString(payload.imagePath, previous?.image ?? "");
+  const image = imagePath.startsWith("/") && !imagePath.startsWith("//") ? imagePath : previous?.image ?? "";
+  const title = record.title;
+  const summary = record.summary ?? "";
+  const description = cmsString(body.description, summary);
+  const issuer = cmsString(body.issuer, cmsString(payload[locale === "en" ? "issuerEn" : "issuerAr"]));
+  const program = cmsString(body.program, cmsString(payload[locale === "en" ? "programEn" : "programAr"]));
+  const date = cmsString(body.date, cmsString(payload[locale === "en" ? "dateEn" : "dateAr"]));
+  const competencies = Array.isArray(payload.competencies) ? payload.competencies as CredentialRecord["competencies"] : previous?.competencies;
+  return {
+    ...(previous ?? {
+      slug: record.slug, kind, category, titleEn: "", titleAr: "",
+      issuerEn: "", issuerAr: "", programEn: "", programAr: "",
+      dateEn: "", dateAr: "", summaryEn: "", summaryAr: "",
+      descriptionEn: "", descriptionAr: "", image
+    }),
+    slug: record.slug,
+    kind,
+    category,
+    ...(locale === "en"
+      ? { titleEn: title, summaryEn: summary, descriptionEn: description, issuerEn: issuer, programEn: program, dateEn: date }
+      : { titleAr: title, summaryAr: summary, descriptionAr: description, issuerAr: issuer, programAr: program, dateAr: date }),
+    image,
+    skills: cmsStringArray(payload.skills, previous?.skills ?? []),
+    ...(competencies ? { competencies } : {}),
+    ...(typeof payload.badgeId === "string" ? { badgeId: payload.badgeId } : {}),
+    ...(typeof payload.verifyUrl === "string" ? { verifyUrl: payload.verifyUrl } : {}),
+    ...(typeof payload.documentUrl === "string" ? { documentUrl: payload.documentUrl } : {}),
+    ...(typeof payload.credentialCode === "string" ? { credentialCode: payload.credentialCode } : {})
   };
 }
