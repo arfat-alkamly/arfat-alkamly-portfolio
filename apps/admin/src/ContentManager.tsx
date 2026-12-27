@@ -95,8 +95,7 @@ const fieldSets:Record<string,PayloadField[]> = {
   {key:"outcome",kind:"textarea",labelAr:"المخرجات المتوقعة",labelEn:"Expected outcome"},
   {key:"tags",kind:"list",labelAr:"الوسوم",labelEn:"Tags"},
   {key:"tone",kind:"select",labelAr:"مرحلة الفكرة",labelEn:"Research stage",options:["approved","preparing","active"]}
- ]
-
+ ],
  product:[
   {key:"category",kind:"text",labelAr:"تصنيف المنتج",labelEn:"Product category"},
   {key:"productType",kind:"text",labelAr:"نوع المنتج",labelEn:"Product type"},
