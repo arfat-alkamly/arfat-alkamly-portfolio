@@ -96,6 +96,64 @@ const fieldSets:Record<string,PayloadField[]> = {
   {key:"tags",kind:"list",labelAr:"الوسوم",labelEn:"Tags"},
   {key:"tone",kind:"select",labelAr:"مرحلة الفكرة",labelEn:"Research stage",options:["approved","preparing","active"]}
  ]
+
+ product:[
+  {key:"category",kind:"text",labelAr:"تصنيف المنتج",labelEn:"Product category"},
+  {key:"productType",kind:"text",labelAr:"نوع المنتج",labelEn:"Product type"},
+  {key:"roleAr",kind:"text",labelAr:"الدور بالعربية",labelEn:"Role (Arabic)"},
+  {key:"roleEn",kind:"text",labelAr:"الدور بالإنجليزية",labelEn:"Role (English)"},
+  {key:"features",kind:"list",labelAr:"الميزات (سطر لكل ميزة)",labelEn:"Features (one per line)"},
+  {key:"technology",kind:"list",labelAr:"التقنيات",labelEn:"Technologies"},
+  {key:"repository",kind:"url",labelAr:"المستودع",labelEn:"Repository"},
+  {key:"demoUrl",kind:"url",labelAr:"رابط العرض",labelEn:"Demo URL"},
+  {key:"documentationUrl",kind:"url",labelAr:"التوثيق",labelEn:"Documentation URL"},
+  {key:"imagePath",kind:"text",labelAr:"مسار الصورة",labelEn:"Image path"}
+ ],
+ contribution:[
+  {key:"contributionType",kind:"text",labelAr:"نوع المساهمة",labelEn:"Contribution type"},
+  {key:"organizationAr",kind:"text",labelAr:"الجهة بالعربية",labelEn:"Organization (Arabic)"},
+  {key:"organizationEn",kind:"text",labelAr:"الجهة بالإنجليزية",labelEn:"Organization (English)"},
+  {key:"roleAr",kind:"text",labelAr:"الدور بالعربية",labelEn:"Role (Arabic)"},
+  {key:"roleEn",kind:"text",labelAr:"الدور بالإنجليزية",labelEn:"Role (English)"},
+  {key:"date",kind:"text",labelAr:"التاريخ",labelEn:"Date"},
+  {key:"link",kind:"url",labelAr:"الرابط",labelEn:"Link"},
+  {key:"evidence",kind:"url",labelAr:"رابط الإثبات",labelEn:"Evidence URL"}
+ ],
+ publication:[
+  {key:"publicationType",kind:"text",labelAr:"نوع المنشور",labelEn:"Publication type"},
+  {key:"authors",kind:"list",labelAr:"المؤلفون",labelEn:"Authors"},
+  {key:"publisher",kind:"text",labelAr:"الناشر أو الجهة",labelEn:"Publisher"},
+  {key:"publicationDate",kind:"text",labelAr:"تاريخ النشر",labelEn:"Publication date"},
+  {key:"doi",kind:"text",labelAr:"معرّف DOI",labelEn:"DOI"},
+  {key:"url",kind:"url",labelAr:"رابط النشر",labelEn:"Publication URL"},
+  {key:"documentUrl",kind:"url",labelAr:"رابط الوثيقة",labelEn:"Document URL"},
+  {key:"citation",kind:"textarea",labelAr:"صيغة الاستشهاد",labelEn:"Citation"}
+ ],
+ organization:[
+  {key:"organizationType",kind:"text",labelAr:"نوع المنظمة",labelEn:"Organization type"},
+  {key:"roleAr",kind:"text",labelAr:"الدور بالعربية",labelEn:"Role (Arabic)"},
+  {key:"roleEn",kind:"text",labelAr:"الدور بالإنجليزية",labelEn:"Role (English)"},
+  {key:"relationship",kind:"text",labelAr:"طبيعة العلاقة",labelEn:"Relationship"},
+  {key:"website",kind:"url",labelAr:"الموقع الرسمي",labelEn:"Official website"},
+  {key:"logoPath",kind:"text",labelAr:"مسار الشعار",labelEn:"Logo path"}
+ ],
+ award:[
+  {key:"issuerAr",kind:"text",labelAr:"الجهة المانحة بالعربية",labelEn:"Issuer (Arabic)"},
+  {key:"issuerEn",kind:"text",labelAr:"الجهة المانحة بالإنجليزية",labelEn:"Issuer (English)"},
+  {key:"awardDate",kind:"text",labelAr:"تاريخ التكريم",labelEn:"Award date"},
+  {key:"awardType",kind:"text",labelAr:"نوع التكريم",labelEn:"Award type"},
+  {key:"criteria",kind:"textarea",labelAr:"معايير التكريم",labelEn:"Award criteria"},
+  {key:"evidenceUrl",kind:"url",labelAr:"رابط الإثبات",labelEn:"Evidence URL"},
+  {key:"imagePath",kind:"text",labelAr:"مسار الصورة",labelEn:"Image path"}
+ ],
+ achievement:[
+  {key:"achievementType",kind:"text",labelAr:"نوع الإنجاز",labelEn:"Achievement type"},
+  {key:"date",kind:"text",labelAr:"التاريخ",labelEn:"Date"},
+  {key:"context",kind:"textarea",labelAr:"السياق",labelEn:"Context"},
+  {key:"metrics",kind:"list",labelAr:"المؤشرات (سطر لكل مؤشر)",labelEn:"Metrics (one per line)"},
+  {key:"relatedProject",kind:"text",labelAr:"المشروع المرتبط",labelEn:"Related project"},
+  {key:"evidenceUrl",kind:"url",labelAr:"رابط الإثبات",labelEn:"Evidence URL"}
+
 };
 function defaultPayload(type:string):Record<string,unknown>{
  if(type==="project") return {category:"academic",stack:[],contribution:""};
@@ -103,6 +161,12 @@ function defaultPayload(type:string):Record<string,unknown>{
  if(type==="skill") return {domainId:"engineering",level:""};
  if(type==="lab") return {category:"",status:""};
  if(type==="research") return {status:"",question:"",method:"",outcome:""};
+ if(type==="product") return {category:"",productType:"",features:[],technology:[]};
+ if(type==="contribution") return {contributionType:"",organizationAr:"",roleAr:""};
+ if(type==="publication") return {publicationType:"",authors:[]};
+ if(type==="organization") return {organizationType:"",roleAr:"",relationship:""};
+ if(type==="award") return {issuerAr:"",awardDate:"",awardType:""};
+ if(type==="achievement") return {achievementType:"",date:"",metrics:[]};
  return {};
 }
 const blank={contentType:"project",slug:"",ownershipBasis:"owner_owned",visibility:"owner_private",status:"draft",featured:false,sortOrder:0,titleAr:"",titleEn:"",summaryAr:"",summaryEn:"",bodyAr:"{}",bodyEn:"{}",payload:JSON.stringify(defaultPayload("project"),null,2)};
@@ -226,7 +290,7 @@ export default function ContentManager({locale}:{locale:Locale}) {
   {showForm&&<div className="editor-backdrop"><form className="editor-card" onSubmit={save}>
    <div className="editor-head"><h2>{editing?t.edit:t.add}</h2><button type="button" onClick={closeForm} aria-label="Close"><X size={18}/></button></div>
    <div className="editor-grid">
-    <label>{t.type}<select value={form.contentType} onChange={e=>{const type=e.target.value;setForm({...form,contentType:type,payload:JSON.stringify(defaultPayload(type),null,2)});}}>{types.map(v=><option key={v}>{v}</option>)}</select></label>
+    <label>{t.type}<select value={form.contentType} onChange={e=>{const type=e.target.value;setForm({...form,contentType:type,payload:JSON.stringify(defaultPayload(type),null,2)});}}>{types.map(v=><option key={v} value={v}>{({profile:locale==="ar"?"الملف الشخصي":"Profile",education:locale==="ar"?"التعليم":"Education",experience:locale==="ar"?"الخبرات":"Experience",project:locale==="ar"?"المشاريع":"Projects",product:locale==="ar"?"المنتجات":"Products",credential:locale==="ar"?"الشهادات":"Credentials",skill:locale==="ar"?"المهارات":"Skills",research:locale==="ar"?"الأبحاث":"Research",lab:locale==="ar"?"المختبرات":"Labs",contribution:locale==="ar"?"المساهمات":"Contributions",publication:locale==="ar"?"المنشورات":"Publications",organization:locale==="ar"?"المنظمات":"Organizations",award:locale==="ar"?"الجوائز":"Awards",achievement:locale==="ar"?"الإنجازات":"Achievements"} as Record<string,string>)[v]}</option>)}</select></label>
     <label>{t.slug}<input required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" value={form.slug} onChange={e=>setForm({...form,slug:e.target.value})}/></label>
     <label>{t.ownership}<select value={form.ownershipBasis} onChange={e=>setForm({...form,ownershipBasis:e.target.value})}><option value="owner_owned">{t.owner}</option><option value="owner_contribution">{t.contribution}</option><option value="external_organization">{t.external}</option><option value="third_party_reference">{t.third}</option><option value="platform_operational">{t.operational}</option></select></label>
     <label>{t.visibility}<select value={form.visibility} onChange={e=>setForm({...form,visibility:e.target.value})}><option value="owner_private">{t.private}</option><option value="public">{t.public}</option><option value="sensitive">{t.sensitive}</option><option value="operational">{t.operational}</option></select></label>
