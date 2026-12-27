@@ -157,7 +157,7 @@ const fieldSets:Record<string,PayloadField[]> = {
   {key:"metrics",kind:"list",labelAr:"المؤشرات (سطر لكل مؤشر)",labelEn:"Metrics (one per line)"},
   {key:"relatedProject",kind:"text",labelAr:"المشروع المرتبط",labelEn:"Related project"},
   {key:"evidenceUrl",kind:"url",labelAr:"رابط الإثبات",labelEn:"Evidence URL"}
-
+ ],
 };
 function defaultPayload(type:string):Record<string,unknown>{
  if(type==="project") return {category:"academic",stack:[],contribution:""};
