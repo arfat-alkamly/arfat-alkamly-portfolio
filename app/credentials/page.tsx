@@ -25,7 +25,7 @@ export default async function CredentialsPage() {
   const locale = (await cookies()).get('portfolio-locale')?.value === 'en' ? 'en' : 'ar';
   const collection = await getCmsCollection('credential', locale);
   const credentials = mergeCmsBySlug(allCredentials, collection, (record, previous) => toCmsCredential(record, previous, locale));
-  const structuredData = credentialsJsonLd(locale);
+  const structuredData = credentialsJsonLd(locale, credentials);
   return (
     <>
       <Script
