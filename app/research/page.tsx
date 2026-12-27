@@ -5,6 +5,10 @@ import Script from 'next/script';
 import { cookies } from 'next/headers';
 import ResearchPageEnglish from './ResearchPageEnglish';
 import {researchPrograms} from '../../data/research-proposals';
+import type {ResearchProposal} from '../../data/research-proposals';
+import {getCmsCollection,toCmsResearch} from '../../lib/cms';
+
+export const revalidate = 60;
 import {researchJsonLd} from '../../lib/structured-data';
 import {localizedAlternates,localizedOpenGraph} from '../../lib/seo';
 import {ArrowUpRight, Fingerprint, ShieldCheck} from 'lucide-react';
@@ -18,9 +22,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return {title,description,alternates:localizedAlternates('/research',en?'en':'ar'),openGraph:{...localizedOpenGraph(en),type:'website',title,description,url:siteUrl+'/'+(en?'en':'ar')+'/research',images:[{url:'/opengraph-image',width:1200,height:630,alt:title}]},twitter:{card:'summary_large_image',title,description,images:['/opengraph-image']}};
 }
 
-async function ResearchPageArabic(){
+async function ResearchPageArabic({records}:{records:ResearchProposal[]}){
   return <main id="main-content" className="content-page rs-page">
-    <Script id="research-proposals-ar-jsonld" type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(researchJsonLd(researchPrograms,'ar')).replace(/</g,'\\u003c')}}/>
+    <Script id="research-proposals-ar-jsonld" type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(researchJsonLd(records,'ar')).replace(/</g,'\\u003c')}}/>
     <div className="rs-topline"><span>ARFAT ALKAMLI / RESEARCH OFFICE</span><span>CYBERSECURITY · ENGINEERING · APPLIED RESEARCH</span></div>
 
     <section className="rs-identity">
@@ -48,7 +52,7 @@ async function ResearchPageArabic(){
 
     <section className="rs-intro-section">
       <div><span className="rs-section-kicker">RESEARCH PORTFOLIO / 01</span><h2>برنامج الأبحاث والمقترحات العلمية</h2><p>مجموعة من التصورات البحثية المتخصصة التي صيغت لتكون قابلة للتحويل إلى خطط أكاديمية ودراسات تطبيقية، مع تحديد المشكلة والمنهجية والمخرجات المتوقعة لكل موضوع.</p></div>
-      <div className="rs-count"><b>13</b><span>RESEARCH<br/>PROPOSALS</span></div>
+      <div className="rs-count"><b>{records.length}</b><span>RESEARCH<br/>PROPOSALS</span></div>
     </section>
 
     <div className="rs-status-legend">
@@ -58,7 +62,7 @@ async function ResearchPageArabic(){
     </div>
 
     <section className="rs-research-grid" aria-label="المقترحات البحثية">
-      {researchPrograms.map(item=><article id={`proposal-${item.id}`} className="rs-paper" key={item.id}>
+      {records.map(item=><article id={`proposal-${item.id}`} className="rs-paper" key={item.id}>
         <div className="rs-paper-top"><span className="rs-paper-number">RESEARCH / {item.id}</span><span className={'rs-status '+item.tone}>{item.status}</span></div>
         <span className="rs-paper-category">{item.category}</span>
         <h3>{item.title}</h3>
@@ -96,5 +100,14 @@ async function ResearchPageArabic(){
 
 export default async function ResearchPage(){
   const en = (await cookies()).get('portfolio-locale')?.value === 'en';
-  return en ? <ResearchPageEnglish /> : <ResearchPageArabic />;
+  const locale = en ? 'en' : 'ar';
+  const collection = await getCmsCollection('research', locale);
+  const byId = new Map(researchPrograms.map(item => [item.id, item]));
+  for (const record of collection.records) {
+    const id = record.slug.replace(/^research-/, '');
+    byId.set(id, toCmsResearch(record, byId.get(id), locale));
+  }
+  for (const slug of collection.archivedSlugs) byId.delete(slug.replace(/^research-/, ''));
+  const records = [...byId.values()];
+  return en ? <ResearchPageEnglish records={records} /> : <ResearchPageArabic records={records} />;
 }
