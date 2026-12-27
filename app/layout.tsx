@@ -6,7 +6,6 @@ import '../components/LanguageStyles.css';
 import '../components/SiteShell.css';
 import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
-import { localizedAlternates } from '../lib/seo';
 import { personJsonLd } from '../lib/structured-data';
 import { siteUrl } from '../lib/site';
 
@@ -46,7 +45,6 @@ export async function generateMetadata(): Promise<Metadata> {
       'DFIR',
     ],
     authors: [{ name: 'Arfat Alkamli', url: siteUrl }],
-    alternates: localizedAlternates('/', locale),
     openGraph: {
       type: 'website',
       locale: en ? 'en_US' : 'ar_YE',
@@ -64,7 +62,6 @@ export async function generateMetadata(): Promise<Metadata> {
       ],
     },
     twitter: { card: 'summary_large_image', title, description, images: ['/opengraph-image'] },
-    robots: { index: true, follow: true },
   };
 }
 
