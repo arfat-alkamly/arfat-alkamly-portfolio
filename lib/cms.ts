@@ -2,6 +2,7 @@ import "server-only";
 import { neon } from "@neondatabase/serverless";
 import type { Project, ProjectCategory } from "../data/projects";
 import type { CredentialRecord, CredentialCategory } from "../data/credentials";
+import type { ResearchProposal } from "../data/research-proposals";
 
 export type CmsLocale = "ar" | "en";
 export type CmsContentType =
@@ -268,5 +269,34 @@ export function toCmsLab(
     outputs,
     icon: cmsString(payload.icon, previous?.icon ?? "FlaskConical"),
     cmsManaged: true
+  };
+}
+
+export function toCmsResearch(
+  record: CmsRecord,
+  previous: ResearchProposal | undefined,
+  locale: CmsLocale
+): ResearchProposal {
+  const payload = cmsObject(record.payload);
+  const body = cmsObject(record.body);
+  const id = record.slug.replace(/^research-/, "");
+  const toneValue = cmsString(payload.tone, previous?.tone ?? "active");
+  const tone = ["approved","preparing","active"].includes(toneValue) ? toneValue : "active";
+  const category = cmsString(
+    locale === "en" ? payload.categoryEn : payload.categoryAr,
+    cmsString(body.category, previous?.category ?? "")
+  );
+  return {
+    id,
+    category,
+    en: cmsString(payload.categoryEn, previous?.en ?? ""),
+    title: record.title,
+    status: cmsString(payload[locale === "en" ? "statusEn" : "statusAr"], previous?.status ?? ""),
+    tone,
+    summary: record.summary ?? previous?.summary ?? "",
+    question: cmsString(body.question, previous?.question ?? ""),
+    method: cmsString(body.method, previous?.method ?? ""),
+    outcome: cmsString(body.outcome, previous?.outcome ?? ""),
+    tags: cmsStringArray(body.tags ?? payload.tags, previous?.tags ?? [])
   };
 }
